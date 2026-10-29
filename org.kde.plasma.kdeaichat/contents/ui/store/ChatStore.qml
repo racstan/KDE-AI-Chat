@@ -249,7 +249,7 @@ Item {
         for (var i = 0; i < metas.length; i++) {
             var session = Object.assign({}, metas[i]);
             // A chat without a mode (or a count) is read now: its mode is inferred from its messages (chat/EffectiveConfig.js).
-            if (lazy === true && /^(provider|opencode|pi)$/.test(String(session.source || "")) && typeof session.messageCount === "number") {
+            if (lazy === true && /^(provider|opencode|pi|agui)$/.test(String(session.source || "")) && typeof session.messageCount === "number") {
                 session.messages = [];
                 session.messagesUnloaded = true;
                 written[session.value] = null;
@@ -300,7 +300,10 @@ Item {
     // Writes a new index from the chat files (IndexRebuild.qml). callback(count) when done.
     function rebuildIndex(callback) { rebuilder.run(callback); }
 
-    IndexRebuild { id: rebuilder; store: store }
+    // Chats on disk that are not in `sessions` yet (after a restore or an import), as chat list entries.
+    function freshChats(sessions) { return rebuilder.freshChats(sessions); }
+
+    IndexRebuild { id: rebuilder; chatStore: store }
 
     // Schedules a save of `sessions`; immediate writes now (if ready).
     // `changed` (optional) lists the ids of the chats whose messages may have
