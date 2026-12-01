@@ -18,7 +18,9 @@ Item {
 
     readonly property var list: [
         {"file": "ConfigConnection.qml", "name": "settings-connection"},
+        {"file": "ConfigFeatures.qml", "name": "settings-features"},
         {"file": "ConfigChat.qml", "name": "settings-chat"},
+        {"file": "ConfigTools.qml", "name": "settings-tools"},
         {"file": "ConfigPersonality.qml", "name": "settings-personality"},
         {"file": "ConfigMemory.qml", "name": "settings-memory", "ready": function(p) { return !pages.shown(p, "memoryEmpty") && pages.kit.find(p, "memorySearch") !== null; }},
         {"file": "ConfigSchedules.qml", "name": "settings-schedules", "ready": function(p) { return pages.kit.find(p, "scheduleRow") !== null; }},
@@ -59,6 +61,23 @@ Item {
             page.voiceTtsOn = true;   // the switch is on the Features page
             page.cfg_voiceTtsEngine = "speechnote";
             kit.later(800, done);
+        }},
+        {"file": "ConfigFeatures.qml", "name": "settings-features-end", "prep": function(page, done) {
+            if (page.flickable) page.flickable.contentY = Math.max(0, page.flickable.contentHeight - page.flickable.height);
+            kit.later(400, done);
+        }},
+        {"file": "ConfigDesktop.qml", "name": "settings-quick-actions", "prep": function(page, done) {
+            var heading = pages.byText(page, "Actions") || pages.byText(page, "Quick actions");
+            if (!heading) { kit.fail("the Actions section was not found"); return; }
+            pages.scrollTo(page, heading);
+            kit.later(400, done);
+        }},
+        {"file": "ConfigSchedules.qml", "name": "settings-watch-editor", "ready": function(p) { return pages.kit.find(p, "scheduleRow") !== null; },
+         "prep": function(page, done) {
+            var button = pages.byPred(page, function(i) { return typeof i.text === "string" && i.text.indexOf("New watch") === 0 && i.clicked !== undefined; });
+            if (!button) { kit.fail("the New watch button was not found"); return; }
+            button.clicked();
+            kit.later(1500, done);
         }},
         {"file": "ConfigSchedules.qml", "name": "settings-schedule-dialog", "ready": function(p) { return pages.kit.find(p, "scheduleRow") !== null; },
          "prep": function(page, done) {

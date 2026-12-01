@@ -11,6 +11,7 @@ Item {
 
     property var tour: null
     property var kit: null
+    property var dots: null   // the panel-status-dots overlay while it is shown
     readonly property var app: tour.app
     readonly property var composer: tour.body.composerItem
     readonly property string longText: "Here is a comparison of the three modes.\n\n| Mode | Talks to | Good for |\n|---|---|---|\n| Direct | any provider over HTTP | quick questions |\n| OpenCode | a local OpenCode server | coding in a folder |\n| Pi | the Pi agent | small agent tasks |\n\nA tiny example of the direct request:\n\n```python\nimport json, urllib.request\n\nbody = {\"model\": \"nova-demo\", \"stream\": True,\n        \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}\nreq = urllib.request.Request(\"http://127.0.0.1:8080/v1/chat/completions\",\n                             json.dumps(body).encode())\n```\n\n**Tip:** pick the mode once per chat; a chat keeps its mode."
@@ -109,6 +110,43 @@ Item {
                 kit.later(900, done);
             });
         }, cleanup: function() { tour.plasmoidRef.configuration.perChatModelSettings = false; }}),
+
+        // Background tasks (on in the media seed): the composer's "Run as background task" button and the Tasks list.
+        step("chat-run-as-task", {chat: tour.demoChat, setup: function(done) {
+            app.chatInputText = "Research the best day trips from Lisbon by train and summarise them.";
+            kit.waitFor("the Run as background task button", function() { var b = kit.find(tour.target, "runAsTaskButton"); return b !== null && b.visible; }, 5000, done);
+        }, cleanup: function() { app.chatInputText = ""; }}),
+
+        step("chat-tasks-list", {chat: tour.demoChat, setup: function(done) {
+            // The entry is in the ⋮ menu, which is outside the item tree until it opens.
+            var menu = kit.find(tour.target, "moreButton").menu, item = null;
+            for (var i = 0; i < menu.count; i++)
+                if (menu.itemAt(i) && menu.itemAt(i).objectName === "tasksItem") item = menu.itemAt(i);
+            if (!item || !app.tasksRef || !app.tasksRef.featureOn) { kit.fail("the Background tasks menu entry was not found (or the feature is off)"); return; }
+            item.triggered();
+            kit.waitFor("the Tasks list", function() { var e = kit.find(tour.target, "tasksClose"); return e !== null && e.visible; }, 5000, done);
+        }, cleanup: function() { var c = kit.find(tour.target, "tasksClose"); if (c) c.clicked(); }}),
+
+        // The panel icon's status dot in each state, drawn over the chat (the panel itself is outside the widget's item).
+        step("panel-status-dots", {chat: tour.demoChat, setup: function(done) {
+            var row = Qt.createQmlObject('import QtQuick; import org.kde.kirigami as Kirigami; Rectangle { color: Kirigami.Theme.backgroundColor; '
+                + 'border.color: Kirigami.Theme.disabledTextColor; radius: 6; width: 300; height: 70; z: 9000; anchors.centerIn: parent; '
+                + 'property var kinds: ["idle", "working", "reply", "needs", "error"]; '
+                + 'Row { anchors.centerIn: parent; spacing: 24; Repeater { model: parent.parent.kinds; delegate: Kirigami.Icon { '
+                + 'required property string modelData; source: "dialog-messages"; width: 32; height: 32 } } } }', tour.target, "dots");
+            var component = Qt.createComponent(Qt.resolvedUrl("../chat/PanelBadge.qml"));
+            if (component.status !== Component.Ready) { kit.fail("PanelBadge.qml: " + component.errorString()); return; }
+            kit.later(300, function() {
+                var icons = row.children[0].children;
+                for (var i = 0; i < icons.length; i++) {
+                    if (!icons[i].modelData) continue;
+                    var badge = component.createObject(icons[i], {"kind": icons[i].modelData, "iconSize": 32});
+                    badge.anchors.right = icons[i].right; badge.anchors.bottom = icons[i].bottom;
+                }
+                extras.dots = row;
+                kit.later(500, done);
+            });
+        }, cleanup: function() { if (extras.dots) extras.dots.destroy(); extras.dots = null; }}),
 
         step("chat-more-menu", {chat: tour.demoChat, setup: function(done) {
             var button = kit.find(tour.target, "moreButton");

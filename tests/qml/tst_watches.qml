@@ -169,7 +169,7 @@ Item {
             compare(watch.kind, "appears");
             compare(watch.needle, "in stock");
             compare(watch.intervalMinutes, 60);
-            compare(watch.chatId, "chat-news", "the first chat that is not incognito or archived");
+            compare(watch.chatId, "", "a new watch writes into no chat until one is picked");
         }
 
         function test_the_helper_error_is_shown_and_the_form_stays() {

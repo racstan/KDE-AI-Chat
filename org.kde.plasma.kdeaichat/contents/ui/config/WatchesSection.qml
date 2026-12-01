@@ -26,7 +26,8 @@ ColumnLayout {
     function openNew(values) {
         section.editingId = "";
         editor.error = "";
-        editor.draft = Draft.fromItem(values || {"chatId": section.sessions.length ? String(section.sessions[0].value) : ""});
+        // A new watch writes into no chat until one is picked: from Settings, the "first" chat is just the last one used.
+        editor.draft = Draft.fromItem(values || {"chatId": ""});
         editor.visible = true;
     }
 
