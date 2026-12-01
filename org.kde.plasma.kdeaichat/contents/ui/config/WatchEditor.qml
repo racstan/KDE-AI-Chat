@@ -54,6 +54,9 @@ ColumnLayout {
             text: editor.draft.name
             onTextEdited: editor.set("name", text)
         }
+        SettingHelp {
+            text: i18n("A name to recognise the watch in the list and in the alert. Leave it empty to use the site name.")
+        }
         QQC2.TextField {
             objectName: "watchUrlField"
             Kirigami.FormData.label: i18n("Web address:")
@@ -63,6 +66,9 @@ ColumnLayout {
             text: editor.draft.url
             onTextEdited: editor.set("url", text)
         }
+        SettingHelp {
+            text: i18n("The page to watch. Only public web addresses work; addresses on your own computer or network are refused.")
+        }
         QQC2.ComboBox {
             objectName: "watchKindField"
             Kirigami.FormData.label: i18n("Tell me when:")
@@ -70,6 +76,9 @@ ColumnLayout {
             model: [i18n("The page changes"), i18n("A price drops below…"), i18n("A text appears…")]
             currentIndex: Math.max(0, Draft.KINDS.indexOf(editor.draft.kind))
             onActivated: index => editor.set("kind", Draft.KINDS[index])
+        }
+        SettingHelp {
+            text: i18n("A change means the text of the page is different from last time (clock times, dates and counters are ignored). A price drops below a number you give, or a text you give shows up on the page.")
         }
         QQC2.TextField {
             objectName: "watchThresholdField"
@@ -81,6 +90,10 @@ ColumnLayout {
             text: editor.draft.threshold
             onTextEdited: editor.set("threshold", text)
         }
+        SettingHelp {
+            visible: editor.draft.kind === "below"
+            text: i18n("You are told when the price on the page is lower than this number, for example 80.")
+        }
         QQC2.TextField {
             objectName: "watchAnchorField"
             Kirigami.FormData.label: i18n("Price is after the text:")
@@ -89,6 +102,10 @@ ColumnLayout {
             placeholderText: i18n("Optional, for example “Price”. Without it the first price on the page is used.")
             text: editor.draft.anchor
             onTextEdited: editor.set("anchor", text)
+        }
+        SettingHelp {
+            visible: editor.draft.kind === "below"
+            text: i18n("The price is the first number after this text on the page. Leave it empty to use the first price-like number on the page.")
         }
         QQC2.TextField {
             objectName: "watchNeedleField"
@@ -99,6 +116,10 @@ ColumnLayout {
             text: editor.draft.needle
             onTextEdited: editor.set("needle", text)
         }
+        SettingHelp {
+            visible: editor.draft.kind === "appears"
+            text: i18n("You are told when this text is on the page. Capital letters do not matter.")
+        }
         QQC2.ComboBox {
             objectName: "watchIntervalField"
             Kirigami.FormData.label: i18n("Check every:")
@@ -106,6 +127,9 @@ ColumnLayout {
             model: Draft.INTERVALS.map(function(i) { return i18n(i.label); })
             currentIndex: Draft.intervalIndex(editor.draft.intervalMinutes)
             onActivated: index => editor.set("intervalMinutes", Draft.INTERVALS[index].minutes)
+        }
+        SettingHelp {
+            text: i18n("How often the page is checked, from 15 minutes to a day. After a failed check the wait grows (up to a day) until the page answers again.")
         }
         QQC2.ComboBox {
             objectName: "watchChatField"
@@ -115,12 +139,18 @@ ColumnLayout {
             currentIndex: Draft.chatIndex(editor.chats, editor.draft.chatId)
             onActivated: index => editor.set("chatId", index === 0 ? "" : editor.chats[index - 1].id)
         }
+        SettingHelp {
+            text: i18n("The chat that gets a line when something happens. Choose no chat to only get a notification. Incognito chats are not offered.")
+        }
         QQC2.CheckBox {
             objectName: "watchNotifyField"
             Kirigami.FormData.label: i18n("Notification:")
             text: i18n("Show a desktop notification")
             checked: editor.draft.notify !== false
             onToggled: editor.set("notify", checked)
+        }
+        SettingHelp {
+            text: i18n("Show a desktop notification with the name and what happened. Turn it off to only get the line in the chat.")
         }
     }
 
