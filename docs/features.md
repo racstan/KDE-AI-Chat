@@ -8,6 +8,7 @@ A feature that is off adds nothing to the chat: its buttons and shortcuts are go
 | --- | --- | --- |
 | Memory | on | Settings → Memory |
 | Read web pages | off | Settings → Tools |
+| Watch web pages | off | Settings → Schedules → Watches ([details](watches.md)) |
 | Read aloud | off | Settings → Voice |
 | Dictation | off | Settings → Voice |
 | Ask from KRunner | off | Settings → Desktop integration |

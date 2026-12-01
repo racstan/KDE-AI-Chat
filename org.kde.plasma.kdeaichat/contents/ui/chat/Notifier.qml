@@ -130,6 +130,32 @@ Item {
         return true;
     }
 
+    // A web page watch has news (chat/ScheduleInbox.qml): its name and what happened, "Open page" (http, https) and "Open chat".
+    property var watchSender: notifier.showWatch
+    function watchAlert(chatId, name, text, url) {
+        watchSender(String(name || "").trim() || i18n("Web page watch"), escapeMarkup(String(text || "")), String(chatId), String(url || ""));
+        return true;
+    }
+
+    function showWatch(title, text, chatId, url) {
+        const n = notificationComponent.createObject(notifier, {"title": title, "text": text, "chatId": chatId, "iconName": "view-visible"});
+        if (!n)
+            return;
+        const actions = [];
+        if (/^https?:\/\//i.test(url)) {
+            const page = actionComponent.createObject(n, {"label": i18n("Open page")});
+            page.activated.connect(function() { Qt.openUrlExternally(url); });
+            actions.push(page);
+        }
+        if (chatId !== "") {
+            const chatAction = actionComponent.createObject(n, {"label": i18n("Open chat")});
+            chatAction.activated.connect(function() { notifier.openChat(chatId); });
+            actions.push(chatAction);
+        }
+        n.actions = actions;
+        n.sendEvent();
+    }
+
     // A quick action (chat/QuickActions.qml) finished or could not: kind is copied, noProvider, noClipboard or
     // failed. The text of the answer is never in the notification; `name` is the action's own name.
     function quickAction(kind, name, detail) {

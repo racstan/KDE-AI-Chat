@@ -8,7 +8,7 @@ const path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "../../org.kde.plasma.kdeaichat/contents/ui/chat/Commands.js"), "utf8")
     .replace(/^\s*\.pragma\s+library\s*$/m, "");
 const ctx = {};
-vm.runInNewContext(src + "\nthis.exports = {parse, resolve, suggest, find, COMMANDS, MODES, rememberArg};", ctx);
+vm.runInNewContext(src + "\nthis.exports = {parse, resolve, suggest, find, COMMANDS, MODES, rememberArg, watchArg};", ctx);
 const C = ctx.exports;
 const plain = x => JSON.parse(JSON.stringify(x));
 const templates = [{name: "fix", prompt: "Fix this:"}, {name: "modeling", prompt: "Model it"}, {name: "new-year", prompt: "Hi"}];
@@ -75,4 +75,21 @@ assert.deepStrictEqual(names(C.suggest("/model gpt", [], off)), ["notice:perChat
 assert.deepStrictEqual(names(C.suggest("/variant ", [], off)), ["notice:perChatOff"]);
 assert.deepStrictEqual(names(C.suggest("/mode p", [], off)), ["option:pi", "option:opencode"], "/mode is not per chat");
 assert.deepStrictEqual(names(C.suggest("/model gpt", [], Object.assign({}, ctx2, {perChat: true}))), ["option:gpt-4", "option:gpt-4o"]);
+
+// /watch fills the Watches form; it is listed only while the feature is on.
+assert.ok(!names(C.suggest("/wa", [], {})).includes("command:watch"), "hidden while off");
+assert.ok(names(C.suggest("/wa", [], {watches: true})).includes("command:watch"));
+assert.strictEqual(C.resolve("/watch https://x.example/").command.name, "watch");
+assert.deepStrictEqual(plain(C.watchArg("https://x.example/p")), {ok: true, draft: {url: "https://x.example/p", kind: "changed"}});
+assert.deepStrictEqual(plain(C.watchArg("https://x.example/p changed")).draft.kind, "changed");
+assert.deepStrictEqual(plain(C.watchArg("https://x.example/p below 79,5 Price now")),
+    {ok: true, draft: {url: "https://x.example/p", kind: "below", threshold: "79.5", anchor: "Price now"}});
+assert.deepStrictEqual(plain(C.watchArg("https://x.example/p appears in stock")),
+    {ok: true, draft: {url: "https://x.example/p", kind: "appears", needle: "in stock"}});
+assert.deepStrictEqual(plain(C.watchArg("")), {ok: false, problem: "url"});
+assert.deepStrictEqual(plain(C.watchArg("file:///etc/passwd")), {ok: false, problem: "url"});
+assert.deepStrictEqual(plain(C.watchArg("https://x.example/p below")), {ok: false, problem: "price"});
+assert.deepStrictEqual(plain(C.watchArg("https://x.example/p below cheap")), {ok: false, problem: "price"});
+assert.deepStrictEqual(plain(C.watchArg("https://x.example/p appears")), {ok: false, problem: "text"});
+assert.deepStrictEqual(plain(C.watchArg("https://x.example/p sometimes")), {ok: false, problem: "kind"});
 console.log("ok");

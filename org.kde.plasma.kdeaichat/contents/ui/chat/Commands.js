@@ -22,6 +22,9 @@
 //                               chat only, "/remember project: <text>" for its project
 //   /memories [question]        send all memories with this question (or with the next message),
 //                               not only the ones that match it
+//   /watch <url> [changed | below <price> [text before it] | appears <text>]
+//                               fills the form for a web page watch (Settings → Schedules → Watches);
+//                               never adds one by itself. Listed only while "Watch web pages" is on.
 
 var MODES = ["direct", "opencode", "pi"];
 
@@ -34,8 +37,43 @@ var COMMANDS = [
     {"name": "mode", "args": "<direct|opencode|pi>", "description": "Mode for NEW chats only; this chat keeps its mode"},
     {"name": "image", "args": "<prompt>", "description": "Make a picture with the default image service"},
     {"name": "remember", "args": "<text>", "description": "Save a memory for every chat"},
-    {"name": "memories", "args": "[question]", "description": "Send all your memories with this question"}
+    {"name": "memories", "args": "[question]", "description": "Send all your memories with this question"},
+    {"name": "watch", "args": "<url> [changed|below <price>|appears <text>]", "description": "Watch a web page for a change, a price or a text", "needsWatches": true}
 ];
+
+// The argument of /watch: {ok: true, draft: {url, kind, threshold?, anchor?, needle?}} or {ok: false, problem}
+// where problem is "url", "kind", "price" or "text". "/watch <url>" watches for a change.
+function watchArg(arg) {
+    var match = /^(\S+)(?:\s+(.*))?$/.exec(String(arg || "").trim());
+    if (!match || !/^https?:\/\/[^\s\/]+/i.test(match[1]))
+        return {"ok": false, "problem": "url"};
+    var draft = {"url": match[1], "kind": "changed"};
+    var rest = (match[2] || "").trim();
+    var word = /^(\S+)\s*(.*)$/.exec(rest);
+    if (!word)
+        return {"ok": true, "draft": draft};
+    var kind = word[1].toLowerCase();
+    var tail = word[2].trim();
+    if (kind === "changed" && tail === "")
+        return {"ok": true, "draft": draft};
+    if (kind === "below") {
+        var price = /^(\d+(?:[.,]\d+)?)\s*(.*)$/.exec(tail);
+        if (!price)
+            return {"ok": false, "problem": "price"};
+        draft.kind = "below";
+        draft.threshold = price[1].replace(",", ".");
+        draft.anchor = price[2].trim();
+        return {"ok": true, "draft": draft};
+    }
+    if (kind === "appears") {
+        if (tail === "")
+            return {"ok": false, "problem": "text"};
+        draft.kind = "appears";
+        draft.needle = tail;
+        return {"ok": true, "draft": draft};
+    }
+    return {"ok": false, "problem": "kind"};
+}
 
 // The argument of /remember: {scope: "all"|"chat"|"project", text}. A
 // leading "chat:" or "project:" picks the scope.
@@ -116,7 +154,9 @@ function suggest(text, templates, ctx) {
     if (/[ \n]/.test(text))
         return [];
     var query = text.substring(1);
-    var commands = COMMANDS.filter(function(c) { return !c.needsVariants || ctx.hasVariants === true; });
+    var commands = COMMANDS.filter(function(c) {
+        return (!c.needsVariants || ctx.hasVariants === true) && (!c.needsWatches || ctx.watches === true);
+    });
     var result = rank(commands, query, function(c) { return c.name; }).map(function(c) {
         return {"kind": "command", "name": c.name, "usage": c.args, "description": c.description, "insert": "/" + c.name + (c.args !== "" ? " " : "")};
     });
