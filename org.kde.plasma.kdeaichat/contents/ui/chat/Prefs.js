@@ -23,6 +23,7 @@ var defaults = {
     "headerShowNewChat": true,
     "headerShowInfo": true,
     // Behaviour (Chat).
+    "chatShortcuts": "",           // JSON {id: keys} of the chat shortcuts changed in Appearance; "" = defaults (ShortcutList.js)
     "sendKey": "enter",            // "enter" (Shift+Enter: new line) or "ctrlEnter" (Enter: new line)
     "autoScroll": true,
     "timeFormat": "24h",           // "24h" (as before), "12h" or "system"
@@ -57,6 +58,7 @@ var quickActionsDefaults = {
 var lookKeys = ["chatFontScale", "chatDensity", "chatStyle", "codeTheme", "accentColor"];
 var layoutKeys = ["customPopupWidth", "customPopupHeight", "historySide", "showWorkspaceBar",
                   "headerShowHistory", "headerShowPin", "headerShowSettings", "headerShowNewChat", "headerShowInfo"];
+var shortcutKeys = ["chatShortcuts"];   // Appearance: the changed chat shortcuts
 var behaviourKeys = ["sendKey", "autoScroll", "timeFormat", "confirmDeleteChat", "newChatOnOpen"];
 
 var minFontScale = 50;
@@ -151,7 +153,7 @@ var appearancePageDefaults = {
     "appDisplayName": "KDE AI Chat", "customIcon": "dialog-messages",
     "panelIconMode": "icon", "panelIconFile": "", "panelIconHoverOnly": false,
     "notifyOnReply": true, "notifyOnError": true, "notifyOnScheduled": true, "notifyOnInput": true,
-    "playNotificationSound": true
+    "playNotificationSound": true, "chatShortcuts": ""
 };
 var chatPageDefaults = {
     "contextMessageLimit": -1, "autoNameChats": true, "allowAskUser": true,

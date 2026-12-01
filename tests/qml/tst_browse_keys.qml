@@ -50,6 +50,7 @@ Item {
         name: "BrowseKeys"
 
         function init() {
+            chat.plasmoid = {configuration: {firstRunDismissed: true}};
             chat.loading = false;
             chat.editingMessageIndex = -1;
             chat.editingDraft = "";
@@ -198,6 +199,26 @@ Item {
             compare(view.list.selectedIndex, -1);
             verify(field.activeFocus, "still typing the answer");
             field.destroy();
+        }
+
+        function test_9_the_browsing_and_quote_keys_follow_the_settings() {
+            chat.plasmoid = {configuration: {firstRunDismissed: true,
+                chatShortcuts: '{"browseUp":"Ctrl+K","browseDown":"Ctrl+J","quote":"Ctrl+R"}'}};
+            composer.input.forceActiveFocus();
+            keyClick(Qt.Key_Up);
+            compare(view.list.selectedIndex, -1, "Up no longer browses");
+            keyClick(Qt.Key_K, Qt.ControlModifier);
+            compare(view.list.selectedIndex, 3, "the new key picks the latest message");
+            keyClick(Qt.Key_K, Qt.ControlModifier);
+            compare(view.list.selectedIndex, 2);
+            keyClick(Qt.Key_Up);
+            compare(view.list.selectedIndex, 2, "the old key does nothing in the list");
+            keyClick(Qt.Key_J, Qt.ControlModifier);
+            compare(view.list.selectedIndex, 3);
+            keyClick(Qt.Key_Q, Qt.ControlModifier);
+            compare(composer.quoteChips.quotes.length, 0, "the old quote key does nothing");
+            keyClick(Qt.Key_R, Qt.ControlModifier);
+            compare(composer.quoteChips.quotes.length, 1, "the new quote key quotes the picked message");
         }
     }
 }

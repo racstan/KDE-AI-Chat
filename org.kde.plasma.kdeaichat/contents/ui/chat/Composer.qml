@@ -21,6 +21,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PC3
 import "Commands.js" as Commands
+import "ShortcutList.js" as ShortcutList
 // i18n() comes from Plasma (KLocalizedContext), which qmllint cannot see.
 // qmllint disable unqualified
 
@@ -90,21 +91,23 @@ ColumnLayout {
         msgInput.insert(msgInput.cursorPosition, text);
     }
 
-    // Up/Down/PageUp/PageDown for browsing the messages; true if used.
+    // The browsing keys (Up/Down/PgUp/PgDown by default; Settings → Appearance) for browsing the messages; true if used.
     function browseKey(event) {
         var list = composer.chat.msgListViewRef;
-        if (!list || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier | Qt.ShiftModifier)))
+        if (!list)
             return false;
+        var overrides = composer.prefs ? composer.prefs.chatShortcuts : "";
+        function is(id) { return ShortcutList.matches(event.key, event.modifiers, ShortcutList.keysFor(id, overrides)); }
         var empty = msgInput.text === "";
-        if (event.key === Qt.Key_Up && empty)
+        if (empty && is("browseUp"))
             return list.browse(-1);
-        if (event.key === Qt.Key_Down && empty)
+        if (empty && is("browseDown"))
             return list.browse(1);
-        // With text, PageUp/PageDown keep scrolling the input when it overflows.
+        // With text, the first/latest message keys keep scrolling the input when it overflows.
         var scrolls = !empty && msgInput.contentHeight > msgInput.height - msgInput.topPadding - msgInput.bottomPadding;
-        if (event.key === Qt.Key_PageUp && !scrolls)
+        if (!scrolls && is("firstMessage"))
             return list.jumpFirst();
-        if (event.key === Qt.Key_PageDown && !scrolls)
+        if (!scrolls && is("latestMessage"))
             return list.jumpLatest();
         return false;
     }

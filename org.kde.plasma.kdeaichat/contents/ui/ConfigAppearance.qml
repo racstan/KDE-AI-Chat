@@ -11,7 +11,6 @@ import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import "config" as Config
 import "store" as Store
-import "chat/ShortcutList.js" as ShortcutList
 import "chat/Prefs.js" as Prefs
 
 // i18n() is provided by Plasma at runtime.
@@ -45,6 +44,7 @@ KCM.SimpleKCM {
     property alias cfg_headerShowSettings: layoutForm.showSettings
     property alias cfg_headerShowNewChat: layoutForm.showNewChat
     property alias cfg_headerShowInfo: layoutForm.showInfo
+    property alias cfg_chatShortcuts: shortcutsEditor.value
 
     // "Reset this page": every setting here back to its default.
     function resetPage() {
@@ -55,32 +55,6 @@ KCM.SimpleKCM {
 
     // Runs the helper's commands (the animation file check); tests pass a fake.
     property var runHelper: defaultRunner.run
-
-    // The labels as literal i18n() calls, so they get extracted for translation.
-    function shortcutLabel(id) {
-        var labels = {
-            "newChat": i18n("New chat"),
-            "incognito": i18n("New incognito chat (never saved)"),
-            "searchChats": i18n("Search all chats"),
-            "history": i18n("Show or hide the history"),
-            "info": i18n("Show or hide the chat info panel"),
-            "focusInput": i18n("Focus the message input"),
-            "stop": i18n("Stop the reply; cancel an edit"),
-            "regenerate": i18n("Regenerate the last reply"),
-            "copyReply": i18n("Copy the last reply"),
-            "nextChat": i18n("Next chat"),
-            "prevChat": i18n("Previous chat"),
-            "settings": i18n("Open the settings"),
-            "editLast": i18n("Edit your last message"),
-            "quote": i18n("Quote the picked message in your next one"),
-            "readAloud": i18n("Read aloud the selected text or the picked message; stop reading"),
-            "browseUp": i18n("Previous message (input empty, or after clicking the chat)"),
-            "browseDown": i18n("Next message; past the latest, back to the input"),
-            "firstMessage": i18n("Jump to the first message"),
-            "latestMessage": i18n("Jump to the latest message")
-        };
-        return labels[id] || id;
-    }
 
     Store.HelperRunner {
         id: defaultRunner
@@ -193,25 +167,15 @@ KCM.SimpleKCM {
                 Kirigami.FormData.label: i18n("Keyboard shortcuts")
             }
 
-            Repeater {
-                model: ShortcutList.shortcuts
-                delegate: QQC2.Label {
-                    required property var modelData
-                    objectName: "shortcutRow"
-                    Kirigami.FormData.label: modelData.keys
-                    text: page.shortcutLabel(modelData.id)
-                    wrapMode: Text.WordWrap
-                    Layout.fillWidth: true
-                }
+            Config.ShortcutsEditor {
+                id: shortcutsEditor
+                objectName: "shortcutsEditor"
+                Layout.fillWidth: true
             }
 
-            QQC2.Label {
+            Config.SettingHelp {
                 objectName: "shortcutNote"
-                Layout.fillWidth: true
-                Layout.maximumWidth: Kirigami.Units.gridUnit * 24
-                wrapMode: Text.WordWrap
-                opacity: 0.7
-                text: i18n("These work while the chat is open. To open the widget from anywhere, set its global shortcut on the \"Keyboard Shortcuts\" page of this window.")
+                text: i18n("These work while the chat is open. Click a key, then press the new keys. A key shown in red is already taken. To open the widget from anywhere, set its global shortcut on the \"Keyboard Shortcuts\" page of this window.")
             }
         }
 
