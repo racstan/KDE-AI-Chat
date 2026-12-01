@@ -47,6 +47,8 @@ WATCHED_FILES = (
     "backends/OpenCodeEvents.js",
     "backends/OpenCodeHistory.js",
     "backends/PiBackend.js",
+    "backends/AgUiBackend.js",
+    "backends/AgUiEvents.js",
     "backends/AgentEvents.js",
     "backends/HordeBackend.js",
     "backends/PollinationsBackend.js",

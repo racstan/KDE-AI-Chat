@@ -87,6 +87,11 @@ var features = [
         "explanation": I18N_NOOP("Adds a keyboard shortcut (%1) and a camera button next to the message box that take a picture of the current window with Spectacle and attach it to your message. Nothing is sent until you send it; the picture stays on this computer until then. The shortcut is removed when you turn this off.")
     },
     {
+        "id": "agUi", "key": "agUiEnabled", "group": "chat", "page": "Connection", "heavy": true, "default": false,
+        "title": I18N_NOOP("AG-UI agents"),
+        "explanation": I18N_NOOP("Adds a way to chat with an agent that speaks the AG-UI protocol (for example one built with LangGraph, Mastra, CrewAI or the Claude Agent SDK). Your messages, pictures and attached files go to the address you set on the Connection page. Turning this off stops all requests to it; existing AG-UI chats are kept.")
+    },
+    {
         "id": "panelStatus", "key": "panelStatusEnabled", "group": "chat", "page": "Appearance", "heavy": false, "default": true,
         "title": I18N_NOOP("Panel icon status"),
         "explanation": I18N_NOOP("A small dot on the panel icon shows when the AI is writing, needs your approval, has finished a reply you have not seen, or failed, so you can close the chat and still know when to come back. The tooltip says what is going on.")

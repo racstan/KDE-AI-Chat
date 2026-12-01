@@ -1,0 +1,2 @@
+{"type":"RUN_STARTED","threadId":"t1","runId":"r1"}
+{"type":"RUN_ERROR","message":"model overloaded","code":"overloaded"}

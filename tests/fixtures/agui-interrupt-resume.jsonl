@@ -1,0 +1,4 @@
+{"type":"RUN_STARTED","threadId":"t1","runId":"r2"}
+{"type":"TOOL_CALL_RESULT","messageId":"t2","toolCallId":"c1","content":"{\"error\":\"denied\"}"}
+{"type":"TEXT_MESSAGE_CHUNK","messageId":"m2","role":"assistant","delta":"Okay, I left it alone."}
+{"type":"RUN_FINISHED","threadId":"t1","runId":"r2"}
