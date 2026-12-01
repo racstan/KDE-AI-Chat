@@ -39,11 +39,15 @@ def _read(primary: bool) -> str:
     return ""
 
 
-def read_selection() -> Tuple[str, Optional[str]]:
-    """(text, "selection" | "clipboard"), or ("", None) when both are empty or no tool exists."""
+def read_selection(primary_only: bool = False) -> Tuple[str, Optional[str]]:
+    """(text, "selection" | "clipboard"), or ("", None) when both are empty or no tool exists.
+    primary_only: never fall back to the clipboard (quick actions send the text to the AI, so they only
+    ever send what the user selected)."""
     text = _read(True)
     if text:
         return text, "selection"
+    if primary_only:
+        return "", None
     text = _read(False)
     return (text, "clipboard") if text else ("", None)
 

@@ -1,6 +1,6 @@
 # Desktop integration
 
-You can ask KDE AI Chat from other parts of your desktop. **Settings → Features** has three switches for it: **Ask from KRunner**, **Ask about a file in Dolphin** and **Ask about selected text**. All are **off** until you turn them on. **Settings → Desktop integration** keeps the KRunner word and shows what is installed. They add small files outside the widget and remove them again when you switch them off. The widget has to be on your panel or desktop.
+You can ask KDE AI Chat from other parts of your desktop. **Settings → Features** has four switches for it: **Ask from KRunner**, **Ask about a file in Dolphin**, **Ask about selected text** and **Quick actions on selected text**. All are **off** until you turn them on. **Settings → Desktop integration** keeps the KRunner word and shows what is installed. They add small files outside the widget and remove them again when you switch them off. The widget has to be on your panel or desktop.
 
 ![Settings, Desktop integration page](media/settings-desktop-light.png)
 *Settings → Desktop integration.*
@@ -21,6 +21,26 @@ Select text in any app and press **Meta+Alt+A**. The widget opens with the text 
 
 Change or remove the shortcut in System Settings → Keyboard → Shortcuts, under "Ask KDE AI Chat about the selected text" (use "Add Application" there if it is not listed).
 
+## Quick actions on selected text
+
+Select text in any app and press **Meta+Alt+1** to **Meta+Alt+5** to run an action on it. The five actions start as **Rewrite** (clearer, same meaning and language), **Fix grammar** (spelling and grammar only), **Shorter** (about half as long), **Explain** and **Translate** (into English; if the text is already English, into the language of your Plasma locale). Turn the feature on in **Settings → Features**; it is **off** by default because the selected text is sent to your AI provider.
+
+**Settings → Desktop integration → Actions** lists the five actions. For each one you can change the **name**, the **instruction** the AI gets, and what happens with the result:
+
+- **Copy the result** (Rewrite, Fix grammar, Shorter, Translate): nothing opens. The widget asks your AI provider once, copies the answer to the clipboard and shows a notification, "Result copied — paste with Ctrl+V". The notification never shows the text. Nothing is saved as a chat.
+- **Show in a new chat** (Explain): the popup opens with a new chat that holds the question and the answer, like any chat.
+
+**Reset the actions to the defaults** brings the original five back.
+
+How it works and what it needs:
+
+- The request uses the provider and model of the chat you have open, in direct mode (an API provider with its key). If none is set up, the notification says so and has an **Open settings** button; nothing is sent.
+- Only the text you selected (the primary selection) is used. If nothing is selected the action does nothing and says so; unlike "Ask about selected text" it never falls back to the clipboard, because it would send that text to the AI.
+- Copying uses `wl-copy` (Wayland, package `wl-clipboard`), or `xclip` or `xsel` (X11). Without one the notification says it could not copy the result.
+- The text reaches the helper through private files, never a command line, and nothing is logged.
+- The shortcuts are the ones Plasma reads from five small files; change them in System Settings → Keyboard → Shortcuts, under "KDE AI Chat quick action 1" to "5". Switching the feature off removes the files, and the shortcuts with them.
+- **Replacing the selected text in place is not offered.** It would need a background program with the right to type into other apps (a root service such as `ydotool`), or a permission prompt each time on Wayland, and neither is worth it here. Press Ctrl+V to paste the result over your selection.
+
 ## Safety rules for the ask inbox
 
 Other programs hand a question to the widget through a private "ask inbox": one private file per request in your runtime folder, which is gone at logout. So a question never sits on a command line that other users could read. The rules:
@@ -33,11 +53,11 @@ Other programs hand a question to the widget through a private "ask inbox": one 
 
 ## Command line
 
-`kdeaichat-ask [--new-chat] [--send] [--file PATH] "question"` (or `kdeaichat-ask --selection`). It is in the widget's `contents/ui/scripts/` folder. Use `--stdin` to pass a private question without putting it on the command line.
+`kdeaichat-ask [--new-chat] [--send] [--file PATH] "question"` (or `kdeaichat-ask --selection`, or `kdeaichat-ask --action N` for quick action N). It is in the widget's `contents/ui/scripts/` folder. Use `--stdin` to pass a private question without putting it on the command line.
 
 ## Before you remove the widget
 
-Turn the three switches off first (in **Settings → Features**). Their files live outside the widget, so removing the widget does not remove them.
+Turn the four switches off first (in **Settings → Features**). Their files live outside the widget, so removing the widget does not remove them.
 
 ## Notifications
 

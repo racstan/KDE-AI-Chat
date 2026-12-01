@@ -5,7 +5,7 @@
 // show a note while their feature is off. When a feature is off its buttons, shortcuts and
 // background work are gone (the rest of the widget reads the same keys).
 //
-// KRunner, the Dolphin entry and the selection shortcut need small files outside the widget. On
+// KRunner, the Dolphin entry, the selection shortcut and the quick-action shortcuts need small files outside the widget. On
 // OK/Apply, saveConfig() asks the helper (desktop_sync) to install or remove them, with the
 // KRunner word from the Desktop integration page (config/FeatureDraft.js); that page does the
 // same, so the result is the same in either order.
@@ -33,6 +33,7 @@ KCM.SimpleKCM {
     property bool cfg_krunnerEnabled: false
     property bool cfg_dolphinMenuEnabled: false
     property bool cfg_selectionShortcutEnabled: false
+    property bool cfg_quickActionsEnabled: false
 
     // The saved settings (tests pass their own).
     property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null
@@ -41,7 +42,7 @@ KCM.SimpleKCM {
     property string errorText: ""
     // The desktop switches as saved, to see what changed.
     property var savedDesktop: ({})
-    readonly property var desktopKeys: ["krunnerEnabled", "dolphinMenuEnabled", "selectionShortcutEnabled"]
+    readonly property var desktopKeys: ["krunnerEnabled", "dolphinMenuEnabled", "selectionShortcutEnabled", "quickActionsEnabled"]
 
     function saved(key) {
         return configuration && configuration[key] !== undefined ? configuration[key] === true : (Features.byKey(key) || {"default": false})["default"];
@@ -74,6 +75,7 @@ KCM.SimpleKCM {
             return;
         var now = {"krunnerEnabled": page.cfg_krunnerEnabled, "dolphinMenuEnabled": page.cfg_dolphinMenuEnabled,
                    "selectionShortcutEnabled": page.cfg_selectionShortcutEnabled,
+                   "quickActionsEnabled": page.cfg_quickActionsEnabled,
                    "krunnerPrefix": configuration && configuration.krunnerPrefix ? configuration.krunnerPrefix : "ai"};
         var payload = Draft.desktopPayload(now, savedDesktop.krunnerEnabled !== page.cfg_krunnerEnabled);
         helperRunner.run("desktop_sync", payload, function(stdout, exitCode, stderr) { page.takeStatus(stdout); });

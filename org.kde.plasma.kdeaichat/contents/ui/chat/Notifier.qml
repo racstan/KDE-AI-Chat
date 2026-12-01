@@ -46,6 +46,9 @@ Item {
                                         && chat.voiceManagerRef.ttsEnabled === true
 
     signal openChat(string chatId)
+    signal openSettings()
+    // function(title, text, withSettings): shows one quick-action notification. Tests replace it.
+    property var quickSender: notifier.showQuick
 
     // The buttons of a notification: [{label, run}]. "Open chat" always; "Read aloud" only for a finished
     // reply with something to read (readText) while read aloud is on. Incognito chats get the same buttons.
@@ -122,6 +125,42 @@ Item {
         var name = String(taskName || "").trim();
         sender(name ? i18n("%1 is ready", name) : i18n("A scheduled prompt is ready"), escapeMarkup(preview(message)), String(chatId), false);
         return true;
+    }
+
+    // A quick action (chat/QuickActions.qml) finished or could not: kind is copied, noProvider, noClipboard or
+    // failed. The text of the answer is never in the notification; `name` is the action's own name.
+    function quickAction(kind, name, detail) {
+        var title = String(name || "").trim() || i18n("Quick action");
+        if (kind === "copied")
+            quickSender(title, i18n("Result copied — paste with Ctrl+V"), false);
+        else if (kind === "noProvider")
+            quickSender(title, i18n("No AI provider is set up for direct mode, so nothing was sent. Add one in the settings."), true);
+        else if (kind === "noClipboard")
+            quickSender(title, i18n("Could not copy the result: no clipboard tool (wl-copy, xclip or xsel) was found."), false);
+        else
+            quickSender(title, preview(detail) || i18n("The request failed."), false);
+    }
+
+    function showQuick(title, text, withSettings) {
+        var n = quickComponent.createObject(notifier, {"title": escapeMarkup(title), "text": escapeMarkup(text),
+                                                       "iconName": withSettings ? "dialog-warning" : "dialog-messages"});
+        if (!n)
+            return;
+        if (withSettings) {
+            const action = actionComponent.createObject(n, {"label": i18n("Open settings")});
+            action.activated.connect(function() { notifier.openSettings(); });
+            n.actions = [action];
+        }
+        n.sendEvent();
+    }
+
+    Component {
+        id: quickComponent
+        Notification {
+            componentName: "plasma_workspace"
+            eventId: "notification"
+            autoDelete: true
+        }
     }
 
     // --- Input needed -------------------------------------------------------------
