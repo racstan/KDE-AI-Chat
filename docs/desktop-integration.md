@@ -82,3 +82,5 @@ The widget shows desktop notifications (**Settings → Appearance → Notificati
 ### Reply from a notification
 
 The notification for a finished reply has a **Reply…** box (Plasma's own inline reply). Type your answer and press Send: it goes into **that notification's chat** as a new message, without opening the popup, even if another chat is open. The widget then shows that chat. Your half-written message in the box is kept. If another reply is still being written, or the open chat is incognito, nothing is sent: the notification opens the chat and your text waits in its message box. There is no reply box on errors, scheduled or task notifications, or in incognito chats. Turn it off in **Settings → Features → Reply from a notification** (on by default; it adds no background work). If your notification service has no inline reply, the button just opens the chat.
+
+![Reply from a notification in Settings → Features](media/settings-features-reply-light.png)
