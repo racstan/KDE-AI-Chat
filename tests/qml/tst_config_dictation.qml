@@ -65,7 +65,7 @@ Item {
             verify(component.status === Component.Ready, component.errorString());
             page = component.createObject(root, Object.assign({"width": width || root.width, "height": root.height,
                 "runHelper": root.fakeHelper, "walletCall": function(member, args, onReply, onError) { onError("no wallet in tests"); },
-                "pluginOverride": {"system": "mock"}, "cfg_sttEnabled": true}, cfg || {}));
+                "pluginOverride": {"system": "mock"}, "sttOn": true}, cfg || {}));
             verify(page !== null);
             tryVerify(function() { return engineCombo().count > 0; }, 3000);
             wait(50);
@@ -175,7 +175,7 @@ Item {
         }
 
         function test_5_screenshots_wide_and_narrow() {
-            open({"cfg_voiceTtsEnabled": true, "cfg_voiceTtsEngine": "system"});
+            open({"voiceTtsOn": true, "cfg_voiceTtsEngine": "system"});
             wait(400);
             screenshot(page, "config-voice-both-on");
             page.cfg_sttEngine = "remote";
@@ -183,7 +183,7 @@ Item {
             screenshot(page, "config-voice-both-on-server");
             page.destroy();
             page = null;
-            open({"cfg_voiceTtsEnabled": true, "cfg_voiceTtsEngine": "remote", "cfg_sttEngine": "remote"}, 480);
+            open({"voiceTtsOn": true, "cfg_voiceTtsEngine": "remote", "cfg_sttEngine": "remote"}, 480);
             wait(400);
             screenshot(page, "config-voice-narrow");
             verify(page.width <= 480);

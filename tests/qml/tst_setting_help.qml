@@ -127,7 +127,7 @@ Item {
         }
 
         function test_voice_page_read_aloud() {
-            open("ConfigVoice.qml", {"cfg_voiceTtsEnabled": true, "cfg_sttEnabled": false,
+            open("ConfigVoice.qml", {"voiceTtsOn": true, "sttOn": false,
                                      "runHelper": function(command, payload, onDone) {
                                          if (onDone) onDone(JSON.stringify({"ok": true}), 0, "");
                                      },
