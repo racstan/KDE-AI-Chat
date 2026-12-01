@@ -269,7 +269,7 @@ def test_missing_chat_and_unsupported_mode_fail_kindly(on, monkeypatch):
     monkeypatch.setattr(task_run.schedule_chat, "find_chat", lambda cid: {"appletId": "1", "directory": "/n", "meta": {"value": cid}})
     monkeypatch.setattr(task_run.applet_config, "applet_settings", lambda aid: {})
     monkeypatch.setattr(task_run.schedule_chat, "load_projects", lambda d: [])
-    assert task_run.run(task["id"]) == "failed" and "can't run yet" in task_store.get(task["id"])["error"]
+    assert task_run.run(task["id"], runners={"direct": lambda *a: {}}) == "failed" and "can't run yet" in task_store.get(task["id"])["error"]
 
 
 def test_always_allowed_list_is_read_safely():

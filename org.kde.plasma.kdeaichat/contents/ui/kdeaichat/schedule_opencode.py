@@ -24,7 +24,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from kdeaichat import opencode_probe, opencode_server, schedule_opencode_v2
 from kdeaichat.schedule_direct import RunError
@@ -112,7 +112,12 @@ class Server:
                     pass
 
 
-def _answer(base: str, directory: str, event: Any, session_id: str, notes: List[str]) -> None:
+# decide(kind, label) -> bool: a background task (task_agents.py) lets the user answer permission requests; without it
+# nobody can, and each one is refused.
+Decide = Optional[Callable[[str, str], bool]]
+
+
+def _answer(base: str, directory: str, event: Any, session_id: str, notes: List[str], decide: Decide = None) -> None:
     props = (event.get("properties") or {}) if isinstance(event, dict) else {}
     if props.get("sessionID") != session_id:
         return
@@ -120,9 +125,12 @@ def _answer(base: str, directory: str, event: Any, session_id: str, notes: List[
     try:
         # The note first: the refusal lets the reply finish, and the run reads the notes then.
         if event.get("type") in ("permission.asked", "permission.v2.asked"):
-            notes.append(f"OpenCode asked for permission ({props.get('permission') or 'a tool'}); "
-                         "no one was there to allow it, so it was refused.")
-            _request("POST", _url(base, f"/permission/{rid}/reply", directory), {"reply": "reject"})
+            what = str(props.get("permission") or "a tool")
+            allow = decide("permission", what) if decide else False
+            if not allow:
+                notes.append(f"OpenCode asked for permission ({what}); "
+                             + ("it was refused." if decide else "no one was there to allow it, so it was refused."))
+            _request("POST", _url(base, f"/permission/{rid}/reply", directory), {"reply": "once" if allow else "reject"})
         elif event.get("type") in ("question.asked", "question.v2.asked"):
             notes.append("OpenCode asked a question; no one was there to answer, so it was dismissed.")
             _request("POST", _url(base, f"/question/{rid}/reject", directory))
@@ -131,7 +139,7 @@ def _answer(base: str, directory: str, event: Any, session_id: str, notes: List[
 
 
 def _watch(base: str, directory: str, session_id: str, notes: List[str], stop: threading.Event,
-           connected: threading.Event) -> None:
+           connected: threading.Event, decide: Decide = None) -> None:
     """Rejects permission requests and questions for our session until stopped."""
     while not stop.is_set():
         try:
@@ -143,7 +151,7 @@ def _watch(base: str, directory: str, session_id: str, notes: List[str], stop: t
                     line = raw.decode("utf-8", "replace").strip()
                     if line.startswith("data:"):
                         try:
-                            _answer(base, directory, json.loads(line[5:].strip()), session_id, notes)
+                            _answer(base, directory, json.loads(line[5:].strip()), session_id, notes, decide)
                         except ValueError:
                             pass
         except OSError:
@@ -164,12 +172,13 @@ def prompt_body(text: str, eff: Dict[str, Any], system: str, use_agent_model: bo
     return body
 
 
-def run(config: Dict[str, Any], chat: Dict[str, Any], directory: str, body: Dict[str, Any], timeout: float) -> Dict[str, Any]:
+def run(config: Dict[str, Any], chat: Dict[str, Any], directory: str, body: Dict[str, Any], timeout: float,
+        decide: Decide = None, on_session: Optional[Callable[[str], None]] = None) -> Dict[str, Any]:
     """Runs one prompt; returns {content, reasoning, tokens?, notes, sessionId}. Raises RunError."""
     server = Server(base_url(config), directory)
     if server.kind == "v2":
         try:
-            return schedule_opencode_v2.run(server.base, server.password, chat, directory, body, timeout)
+            return schedule_opencode_v2.run(server.base, server.password, chat, directory, body, timeout, decide, on_session)
         finally:
             server.close()
     notes: List[str] = []
@@ -183,8 +192,10 @@ def run(config: Dict[str, Any], chat: Dict[str, Any], directory: str, body: Dict
                     session_id = str((created or {}).get("id") or "")
                     if not session_id:
                         raise RunError("OpenCode didn't create a session.")
+                if on_session:
+                    on_session(session_id)
                 connected = threading.Event()
-                threading.Thread(target=_watch, args=(server.base, directory, session_id, notes, stop, connected),
+                threading.Thread(target=_watch, args=(server.base, directory, session_id, notes, stop, connected, decide),
                                  daemon=True).start()
                 connected.wait(10)   # listen before the prompt goes out, so no request is missed
                 sid = urllib.parse.quote(session_id, safe="")

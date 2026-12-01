@@ -17,7 +17,7 @@ import json
 import threading
 import time
 import urllib.parse
-from typing import Any, Dict, List
+from typing import Any, Callable, Dict, List, Optional
 
 from kdeaichat import pi_bridge
 from kdeaichat.schedule_direct import RunError
@@ -45,7 +45,7 @@ def _text(message: Dict[str, Any], kind: str) -> str:
     return "\n".join(str(p.get(key, "")) for p in message.get("content") or [] if isinstance(p, dict) and p.get("type") == kind)
 
 
-def run(chat_id: str, body: Dict[str, Any], timeout: float) -> Dict[str, Any]:
+def run(chat_id: str, body: Dict[str, Any], timeout: float, decide: Optional[Callable[[str, str], bool]] = None) -> Dict[str, Any]:
     """Runs one prompt; returns {content, reasoning, tokens?, notes}. Raises RunError."""
     if body.get("thinking") not in THINKING:
         body = dict(body, thinking="")
@@ -102,9 +102,12 @@ def run(chat_id: str, body: Dict[str, Any], timeout: float) -> Dict[str, Any]:
                 if message.get("stopReason") == "error":
                     error = "Pi: " + str(message.get("errorMessage") or "the request failed.")
             elif kind == "extension_ui_request" and event.get("method") in ("confirm", "select", "input", "editor"):
-                answer = {"confirmed": False} if event["method"] == "confirm" else {"cancelled": True}
+                title = str(event.get("title") or "")[:200]
+                allow = event["method"] == "confirm" and decide is not None and decide("confirm", title)
+                answer = {"confirmed": allow} if event["method"] == "confirm" else {"cancelled": True}
                 _post(port, token, f"/chats/{quoted}/ui-response", dict(answer, id=str(event.get("id", ""))))
-                notes.append(f"Pi asked \"{str(event.get('title') or '')[:200]}\"; no one was there to answer, so it was declined.")
+                if not allow:
+                    notes.append(f"Pi asked \"{title}\"; " + ("it was declined." if decide else "no one was there to answer, so it was declined."))
             elif kind == "agent_settled":
                 if error:
                     raise RunError(error)

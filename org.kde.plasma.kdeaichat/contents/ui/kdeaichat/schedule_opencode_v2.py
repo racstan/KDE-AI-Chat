@@ -13,7 +13,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from kdeaichat import opencode_probe
 from kdeaichat.schedule_direct import RunError
@@ -48,8 +48,11 @@ def _quote(value: str) -> str:
     return urllib.parse.quote(value, safe="")
 
 
+Decide = Optional[Callable[[str, str], bool]]   # see schedule_opencode.Decide
+
+
 def _watch(base: str, password: str, directory: str, sid: str, notes: List[str], ended: Dict[str, Any],
-           stop: threading.Event, connected: threading.Event) -> None:
+           stop: threading.Event, connected: threading.Event, decide: Decide = None) -> None:
     """Refuses permission requests for our session and notes when its run ended."""
     headers = {"Accept": "text/event-stream"}
     headers.update(opencode_probe.auth_header(password))
@@ -68,12 +71,13 @@ def _watch(base: str, password: str, directory: str, sid: str, notes: List[str],
                         event = json.loads(line[5:].strip())
                     except ValueError:
                         continue
-                    _on_event(base, password, directory, sid, event, notes, ended)
+                    _on_event(base, password, directory, sid, event, notes, ended, decide)
         except OSError:
             stop.wait(1)
 
 
-def _on_event(base: str, password: str, directory: str, sid: str, event: Any, notes: List[str], ended: Dict[str, Any]) -> None:
+def _on_event(base: str, password: str, directory: str, sid: str, event: Any, notes: List[str], ended: Dict[str, Any],
+              decide: Decide = None) -> None:
     if not isinstance(event, dict) or not isinstance(event.get("data"), dict):
         return
     data = event["data"]
@@ -81,11 +85,14 @@ def _on_event(base: str, password: str, directory: str, sid: str, event: Any, no
         return
     kind = event.get("type")
     if kind == "permission.asked":
-        notes.append(f"OpenCode asked for permission ({data.get('action') or 'a tool'}); "
-                     "no one was there to allow it, so it was refused.")
+        what = str(data.get("action") or "a tool")
+        allow = decide("permission", what) if decide else False
+        if not allow:
+            notes.append(f"OpenCode asked for permission ({what}); "
+                         + ("it was refused." if decide else "no one was there to allow it, so it was refused."))
         try:
             _call(base, password, "POST", f"/api/session/{_quote(sid)}/permission/{_quote(str(data.get('id', '')))}/reply",
-                  "", {"decision": "reject"})
+                  "", {"decision": "once" if allow else "reject"})
         except (OSError, ValueError):
             pass
     elif kind in END_EVENTS:
@@ -181,7 +188,8 @@ def _prepare(base: str, password: str, chat: Dict[str, Any], directory: str, v1:
     return made
 
 
-def run(base: str, password: str, chat: Dict[str, Any], directory: str, v1_body: Dict[str, Any], timeout: float) -> Dict[str, Any]:
+def run(base: str, password: str, chat: Dict[str, Any], directory: str, v1_body: Dict[str, Any], timeout: float,
+        decide: Decide = None, on_session: Optional[Callable[[str], None]] = None) -> Dict[str, Any]:
     """Runs one prompt; returns {content, reasoning, tokens?, notes, sessionId}. Raises RunError."""
     notes: List[str] = []
     ended: Dict[str, Any] = {}
@@ -191,8 +199,10 @@ def run(base: str, password: str, chat: Dict[str, Any], directory: str, v1_body:
         for attempt in range(2):
             try:
                 sid = _prepare(base, password, chat, directory, v1_body, sid)
+                if on_session:
+                    on_session(sid)
                 connected = threading.Event()
-                threading.Thread(target=_watch, args=(base, password, directory, sid, notes, ended, stop, connected), daemon=True).start()
+                threading.Thread(target=_watch, args=(base, password, directory, sid, notes, ended, stop, connected, decide), daemon=True).start()
                 connected.wait(10)   # listen before the prompt goes out, so no request is missed
                 _call(base, password, "POST", f"/api/session/{_quote(sid)}/prompt", directory, _body(v1_body), timeout=30)
                 break

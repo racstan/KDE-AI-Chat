@@ -10,7 +10,7 @@ import json
 import time
 from typing import Any, Callable, Dict, Optional
 
-from kdeaichat import applet_config, schedule_chat, schedule_wallet, task_control, task_direct, task_store
+from kdeaichat import applet_config, schedule_chat, schedule_wallet, task_agents, task_control, task_direct, task_store
 from kdeaichat import schedule_context as ctx
 from kdeaichat.schedule_direct import RunError
 from kdeaichat.schedule_wallet import WalletUnavailable
@@ -55,7 +55,7 @@ def always_allowed(config: Dict[str, Any]) -> list:
     return [n for n in names if isinstance(n, str)] if isinstance(names, list) else []
 
 
-RUNNERS: Dict[str, Callable[..., Outcome]] = {"direct": _direct}
+RUNNERS: Dict[str, Callable[..., Outcome]] = dict(task_agents.RUNNERS, direct=_direct)
 
 
 def record(tid: str, outcome: Outcome) -> Optional[Dict[str, Any]]:
