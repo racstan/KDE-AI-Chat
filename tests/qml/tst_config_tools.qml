@@ -126,7 +126,7 @@ Item {
             compare(named("searchCombo").currentText, "None");
             verify(!named("searxField").visible);
             verify(!named("keyField").visible);
-            compare(named("fetchCheck").checked, false);
+            compare(named("webFetchNote").visible, true, "off until Settings → Features turns it on");
             compare(page.cfg_toolsAlwaysAllowed, "[]");
             for (var name in page)
                 if (name.indexOf("cfg_") === 0)
@@ -244,11 +244,13 @@ Item {
             verify(named("keyField").visible);
         }
 
-        function test_reading_web_pages_is_a_setting() {
+        function test_reading_web_pages_switch_lives_in_features() {
             open();
-            compare(named("fetchCheck").text, "Let the AI read web pages (fetch_url)");
-            mouseClick(named("fetchCheck"));
-            compare(page.cfg_webFetchEnabled, true);
+            compare(named("webFetchNote").text, "Reading web pages is off. Turn it on in Settings → Features.");
+            compare(named("fetchCheck"), null, "no second switch here");
+            verify(!("cfg_webFetchEnabled" in page), "the key is bound on the Features page only");
+            page.webFetchOn = true;
+            compare(named("webFetchNote").visible, false);
         }
 
         function test_ask_again_clears_the_always_allowed_list() {

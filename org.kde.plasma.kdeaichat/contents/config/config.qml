@@ -11,6 +11,11 @@ ConfigModel {
         source: "ConfigConnection.qml"
     }
     ConfigCategory {
+        name: i18n("Features")
+        icon: "preferences-plugin"
+        source: "ConfigFeatures.qml"
+    }
+    ConfigCategory {
         name: i18n("Chat")
         icon: "dialog-messages"
         source: "ConfigChat.qml"

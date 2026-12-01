@@ -94,10 +94,10 @@ Item {
 
         function test_switches_are_off_and_nothing_runs() {
             open({});
-            var read = named("readAloudSwitch");
-            var dictation = named("dictationSwitch");
-            compare(read.checked, false);
-            compare(dictation.checked, false);
+            compare(named("readAloudSwitch"), null, "the switches are on the Features page only");
+            compare(named("dictationSwitch"), null);
+            compare(named("readAloudOffNote").text, "Read aloud is off. Turn it on in Settings → Features.");
+            compare(named("dictationOffNote").text, "Dictation is off. Turn it on in Settings → Features.");
             verify(!named("ttsEngineCombo").visible, "no engine choice while read aloud is off");
             wait(600);
             compare(root.helperCalls.length, 0, "no probe while off");
@@ -108,7 +108,7 @@ Item {
         }
 
         function test_only_speech_note_the_system_voice_and_a_speech_server_are_listed() {
-            open({"cfg_voiceTtsEnabled": true});
+            open({"voiceTtsOn": true});
             tryVerify(function() { return named("ttsEngineCombo").count > 0 && !voiceProbe().probing; }, 5000);
             tryCompare(named("ttsEngineCombo"), "count", 3, 3000);
             compare(engineValues(), ["speechnote", "system", "remote"], "no Kokoro, Flite, Piper, natural voice or custom command");
@@ -122,7 +122,7 @@ Item {
         function test_a_saved_engine_of_an_earlier_build_shows_as_speech_note() {
             var gone = ["neural", "kokoro", "flite", "piper", "command"];
             for (var i = 0; i < gone.length; i++) {
-                open({"cfg_voiceTtsEnabled": true, "cfg_voiceTtsEngine": gone[i]});
+                open({"voiceTtsOn": true, "cfg_voiceTtsEngine": gone[i]});
                 tryVerify(function() { return named("ttsEngineCombo").count > 0 && !voiceProbe().probing; }, 5000);
                 compare(page.engine.id, "speechnote", gone[i]);
                 compare(named("ttsEngineCombo").currentText, "Speech Note (any language, recommended)", gone[i]);
@@ -133,7 +133,7 @@ Item {
         }
 
         function test_options_persist_per_engine() {
-            open({"cfg_voiceTtsEnabled": true, "cfg_voiceTtsEngine": "system", "cfg_voiceTtsSystemVoice": ""});
+            open({"voiceTtsOn": true, "cfg_voiceTtsEngine": "system", "cfg_voiceTtsSystemVoice": ""});
             var probe = voiceProbe();
             tryCompare(probe, "probing", false, 5000);
             verify(shownOption("voiceTtsSystemLanguage"));
@@ -166,7 +166,7 @@ Item {
         }
 
         function test_say_hello_speaks_and_stops() {
-            open({"cfg_voiceTtsEnabled": true, "cfg_voiceTtsEngine": "system", "cfg_voiceTtsSystemVoice": "Bob"});
+            open({"voiceTtsOn": true, "cfg_voiceTtsEngine": "system", "cfg_voiceTtsSystemVoice": "Bob"});
             var probe = voiceProbe();
             tryCompare(probe, "probing", false, 5000);
             var button = named("ttsTestButton");

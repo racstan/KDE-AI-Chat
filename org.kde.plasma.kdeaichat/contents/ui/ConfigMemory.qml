@@ -26,7 +26,8 @@ import "config/MemoryList.js" as MemoryList
 KCM.SimpleKCM {
     id: page
 
-    property alias cfg_memoryEnabled: enabledSwitch.checked
+    // The master switch is in Settings → Features; here it is only read.
+    property bool memoryOn: plasmoidObject ? plasmoidObject.configuration.memoryEnabled !== false : true
     // Characters of memories sent with a message; 0 = no limit.
     property int cfg_memoryBudget: 2000
 
@@ -122,23 +123,19 @@ KCM.SimpleKCM {
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
 
+        Kirigami.InlineMessage {
+            objectName: "memoryOffNote"
+            Layout.fillWidth: true
+            visible: !page.memoryOn
+            text: i18n("Memory is off. Turn it on in Settings → Features. Your notes are kept.")
+        }
+
         Kirigami.FormLayout {
             Layout.fillWidth: true
 
-            QQC2.Switch {
-                id: enabledSwitch
-                objectName: "memoryEnabledSwitch"
-                Kirigami.FormData.label: i18n("Memory:")
-                text: i18n("Use memories in chats")
-            }
-
-            Config.SettingHelp {
-                text: i18n("When on, the AI is reminded of the notes below that fit what you ask. Turn off to chat without them; the notes are kept. Each chat can also turn memory off in its Chat info panel.")
-            }
-
             RowLayout {
                 Kirigami.FormData.label: i18n("Send per message:")
-                enabled: enabledSwitch.checked
+                enabled: page.memoryOn
 
                 QQC2.SpinBox {
                     Accessible.name: i18n("Send per message")

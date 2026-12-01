@@ -1,10 +1,11 @@
-// Settings → Desktop integration (ConfigDesktop.qml): both switches off by default, each with its
-// explanation; OK/Apply asks the helper to install or remove (desktop_sync) with the switches as they
-// are; a bad prefix is replaced by "ai"; an error from the helper is shown. The helper is a stand-in.
+// Settings → Desktop integration (ConfigDesktop.qml): the switches are on the Features page (a note says so
+// while one is off); OK/Apply asks the helper to install or remove (desktop_sync) with the switches as the
+// Features page has them (config/FeatureDraft.js); a bad prefix is replaced by "ai"; an error from the helper is shown. The helper is a stand-in.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtTest
 import org.kde.kirigami as Kirigami
+import "../../org.kde.plasma.kdeaichat/contents/ui/config/FeatureDraft.js" as Draft
 
 Item {
     id: root
@@ -43,15 +44,15 @@ Item {
         readonly property url uiDir: Qt.resolvedUrl("../../org.kde.plasma.kdeaichat/contents/ui/")
         property var page: null
 
-        function open() {
+        function open(extra) {
             var component = Qt.createComponent(uiDir + "ConfigDesktop.qml");
             verify(component.status === Component.Ready, component.errorString());
-            page = component.createObject(root, {"width": root.width, "height": root.height, "helperRunner": helper});
+            page = component.createObject(root, Object.assign({"width": root.width, "height": root.height, "helperRunner": helper}, extra || {}));
             verify(page !== null);
             tryVerify(() => page.status !== null, 3000);
             return page;
         }
-        function init() { helper.calls = []; helper.errors = []; }
+        function init() { helper.calls = []; helper.errors = []; Draft.reset(); }
         function cleanup() {
             if (page)
                 page.destroy();
@@ -59,22 +60,23 @@ Item {
             wait(100);
         }
 
-        function test_1_both_off_by_default_and_nothing_installed_by_opening() {
+        function test_1_all_off_by_default_with_a_note_each_and_nothing_installed_by_opening() {
             open();
-            compare(findChild(page, "krunnerSwitch").checked, false);
-            compare(findChild(page, "dolphinSwitch").checked, false);
-            compare(findChild(page, "selectionSwitch").checked, false);
+            compare(findChild(page, "krunnerSwitch"), null, "the switches are on the Features page");
+            compare(findChild(page, "krunnerOffNote").text, "Asking from KRunner is off. Turn it on in Settings → Features.");
+            compare(findChild(page, "dolphinOffNote").visible, true);
+            compare(findChild(page, "selectionOffNote").visible, true);
             compare(findChild(page, "krunnerPrefix").enabled, false, "no prefix to set while KRunner is off");
             compare(helper.calls.map(c => c.command), ["desktop_status"]);
             wait(200);
             screenshot(page, "config-desktop-off");
         }
 
-        function test_2_apply_installs_what_is_switched_on() {
+        function test_2_apply_installs_what_the_features_page_switched_on() {
             open();
-            findChild(page, "krunnerSwitch").checked = true;
-            findChild(page, "dolphinSwitch").checked = true;
-            findChild(page, "selectionSwitch").checked = true;
+            Draft.set("krunnerEnabled", true);
+            Draft.set("dolphinMenuEnabled", true);
+            Draft.set("selectionShortcutEnabled", true);
             findChild(page, "krunnerPrefix").text = "ask";
             page.saveConfig();
             tryVerify(() => helper.calls.length === 2, 3000);
@@ -91,7 +93,7 @@ Item {
 
         function test_3_a_prefix_with_spaces_falls_back_to_ai() {
             open();
-            findChild(page, "krunnerSwitch").checked = true;
+            Draft.set("krunnerEnabled", true);
             findChild(page, "krunnerPrefix").text = "two words";
             compare(page.cleanPrefix, "ai");
             page.saveConfig();
@@ -102,10 +104,18 @@ Item {
         function test_4_a_failure_is_shown_in_plain_words() {
             open();
             helper.errors = ["Dolphin: already exists and is not from KDE AI Chat"];
-            findChild(page, "dolphinSwitch").checked = true;
+            Draft.set("dolphinMenuEnabled", true);
             page.saveConfig();
             tryVerify(() => findChild(page, "desktopError").visible, 3000);
             verify(findChild(page, "desktopError").text.indexOf("Dolphin") >= 0);
+        }
+
+        function test_5_saved_switches_hide_the_notes_and_enable_the_prefix() {
+            open({"krunnerOn": true, "dolphinOn": false, "selectionOn": true});
+            compare(findChild(page, "krunnerOffNote").visible, false);
+            compare(findChild(page, "dolphinOffNote").visible, true);
+            compare(findChild(page, "selectionOffNote").visible, false);
+            compare(findChild(page, "krunnerPrefix").enabled, true);
         }
     }
 }

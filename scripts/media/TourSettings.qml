@@ -56,7 +56,7 @@ Item {
             kit.later(400, done);
         }},
         {"file": "ConfigVoice.qml", "name": "settings-voice-speechnote", "prep": function(page, done) {
-            page.cfg_voiceTtsEnabled = true;
+            page.voiceTtsOn = true;   // the switch is on the Features page
             page.cfg_voiceTtsEngine = "speechnote";
             kit.later(800, done);
         }},

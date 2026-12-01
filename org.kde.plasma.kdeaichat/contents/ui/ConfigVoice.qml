@@ -1,4 +1,5 @@
-// Settings → Voice: two switches, both off by default. "Read aloud" adds a
+// Settings → Voice: the options of two features, both off by default and switched in Settings → Features
+// (config/Features.js; a note here says so while one is off). "Read aloud" adds a
 // read-aloud button to replies and picks the engine (voice/TtsEngines.js:
 // Speech Note, the system voice, or a speech server); "Dictation" adds the
 // microphone button and picks Speech Note or a speech server. Speech Note is a
@@ -26,7 +27,8 @@ KCM.SimpleKCM {
     id: page
 
     // Read aloud
-    property alias cfg_voiceTtsEnabled: readCheck.checked
+    // The two master switches live in Settings → Features (Features.js); here they are only read.
+    property bool voiceTtsOn: configuration ? configuration.voiceTtsEnabled === true : false
     property alias cfg_voiceTtsAuto: ttsAutoCheck.checked
     property string cfg_voiceTtsEngine: Engines.defaultEngine
     property string cfg_voiceTtsSystemLanguage: ""
@@ -40,7 +42,7 @@ KCM.SimpleKCM {
     property string cfg_voiceTtsSpeechNoteModel: ""
 
     // Dictation (speech-to-text): voice/SttConfig.js lists these keys.
-    property alias cfg_sttEnabled: enabledCheck.checked
+    property bool sttOn: configuration ? configuration.sttEnabled === true : false
     property bool cfg_voiceAutoSend: true
     property string cfg_sttEngine: "speechnote"
     property string cfg_sttLanguage: "auto"
@@ -53,7 +55,7 @@ KCM.SimpleKCM {
     readonly property var sttDraft: {
         var draft = {};
         for (var i = 0; i < SttConfig.KEYS.length; i++)
-            draft[SttConfig.KEYS[i]] = page["cfg_" + SttConfig.KEYS[i]];
+            draft[SttConfig.KEYS[i]] = SttConfig.KEYS[i] === "sttEnabled" ? page.sttOn : page["cfg_" + SttConfig.KEYS[i]];
         return SttConfig.payload(draft);
     }
 
@@ -103,18 +105,18 @@ KCM.SimpleKCM {
     // Engines are looked for once read aloud is on (and the page is complete).
     property bool _complete: false
     function probeIfNeeded() {
-        if (_complete && cfg_voiceTtsEnabled && probe.available.length === 0 && !probe.probing)
+        if (_complete && voiceTtsOn && probe.available.length === 0 && !probe.probing)
             probe.refresh();
-        var remote = (cfg_voiceTtsEnabled && engine.id === "remote") || (cfg_sttEnabled && SttConfig.migratedEngine(cfg_sttEngine) === "remote");
+        var remote = (voiceTtsOn && engine.id === "remote") || (sttOn && SttConfig.migratedEngine(cfg_sttEngine) === "remote");
         if (_complete && remote && wallet.status === "unknown") {
             if (walletCall)
                 wallet.call = walletCall;
             wallet.load();
         }
     }
-    onCfg_voiceTtsEnabledChanged: probeIfNeeded()
+    onVoiceTtsOnChanged: probeIfNeeded()
     onCfg_sttEngineChanged: probeIfNeeded()
-    onCfg_sttEnabledChanged: probeIfNeeded()
+    onSttOnChanged: probeIfNeeded()
     onEngineChanged: probeIfNeeded()
     Component.onCompleted: { _complete = true; probeIfNeeded(); }
 
@@ -153,40 +155,32 @@ KCM.SimpleKCM {
     }
 
     ColumnLayout {
+        Kirigami.InlineMessage {
+            objectName: "readAloudOffNote"
+            Layout.fillWidth: true
+            visible: !page.voiceTtsOn
+            text: i18n("Read aloud is off. Turn it on in Settings → Features.")
+        }
+
+        Kirigami.InlineMessage {
+            objectName: "dictationOffNote"
+            Layout.fillWidth: true
+            visible: !page.sttOn
+            text: i18n("Dictation is off. Turn it on in Settings → Features.")
+        }
+
         Kirigami.FormLayout {
             id: voiceForm
             Layout.fillWidth: true
-            QQC2.CheckBox {
-                id: readCheck
-                objectName: "readAloudSwitch"
-                Kirigami.FormData.label: i18n("Read aloud:")
-                text: i18n("Offer to read replies aloud")
-            }
-
-            Config.SettingHelp {
-                text: i18n("Adds a speaker button under each reply that reads it out loud. Choose the voice below.")
-            }
-
-            QQC2.CheckBox {
-                id: enabledCheck
-                objectName: "dictationSwitch"
-                Kirigami.FormData.label: i18n("Dictation:")
-                text: i18n("Show a microphone button in the chat")
-            }
-
-            Config.SettingHelp {
-                text: i18n("Speak instead of typing: press the microphone, talk, and your words are written into the message box. The speech is turned into text on this computer unless you pick a server below.")
-            }
-
             Kirigami.Separator {
                 Kirigami.FormData.isSection: true
                 Kirigami.FormData.label: i18n("Read aloud")
-                visible: readCheck.checked
+                visible: page.voiceTtsOn
             }
 
             RowLayout {
                 Kirigami.FormData.label: i18n("Engine:")
-                visible: readCheck.checked
+                visible: page.voiceTtsOn
                 QQC2.ComboBox {
                     Accessible.name: i18n("Engine")
                     id: engineCombo
@@ -220,7 +214,7 @@ KCM.SimpleKCM {
             }
 
             Config.SettingHelp {
-                visible: readCheck.checked
+                visible: page.voiceTtsOn
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 24
                 details: i18n("The engine is the program that makes the speech. Speech Note is a separate app with natural voices in many languages; \"System voices\" works without any setup but sounds robotic; a speech server is one you run or pay for.")
                 text: i18n(page.engine.note)
@@ -235,7 +229,7 @@ KCM.SimpleKCM {
                     voiceProbe: probe
                     keyStore: wallet
                     engineId: modelData.engine
-                    visible: readCheck.checked && engineId === page.engine.id
+                    visible: page.voiceTtsOn && engineId === page.engine.id
                     language: {
                         var spec = Engines.engine(engineId).options.filter(function(o) { return o.type === "language"; })[0];
                         return spec ? String(page.optionValue(spec.key) || "") : "";
@@ -248,11 +242,11 @@ KCM.SimpleKCM {
         Config.SpeechNotePanel {
             objectName: "speechNoteReadAloud"
             role: "tts"
-            showKeepReady: !(cfg_sttEnabled && SttConfig.migratedEngine(cfg_sttEngine) === "speechnote")   // shown once, with dictation when that uses it
+            showKeepReady: !(sttOn && SttConfig.migratedEngine(cfg_sttEngine) === "speechnote")   // shown once, with dictation when that uses it
             form: page
             status: speechNoteInfo
             twin: voiceForm
-            visible: readCheck.checked && page.engine.id === "speechnote"
+            visible: page.voiceTtsOn && page.engine.id === "speechnote"
             active: visible
         }
 
@@ -263,7 +257,7 @@ KCM.SimpleKCM {
 
             RowLayout {
                 Kirigami.FormData.label: i18n("Try it:")
-                visible: readCheck.checked
+                visible: page.voiceTtsOn
                 QQC2.Button {
                     objectName: "ttsTestButton"
                     text: tester.isPlaying ? i18n("Stop") : i18n("Say Hello")
@@ -281,32 +275,32 @@ KCM.SimpleKCM {
             }
 
             Config.SettingHelp {
-                visible: readCheck.checked
+                visible: page.voiceTtsOn
                 text: i18n("Plays a short greeting with the settings above, so you can hear them before saving.")
             }
 
             QQC2.CheckBox {
                 id: ttsAutoCheck
-                visible: readCheck.checked
+                visible: page.voiceTtsOn
                 text: i18n("Read every reply aloud when it is finished")
             }
 
             Config.SettingHelp {
-                visible: readCheck.checked
+                visible: page.voiceTtsOn
                 text: i18n("Hands-free: each new reply is spoken without pressing the speaker button. Stop it with the stop button or Ctrl+Shift+S.")
             }
 
             Kirigami.Separator {
                 Kirigami.FormData.isSection: true
                 Kirigami.FormData.label: i18n("Dictation")
-                visible: enabledCheck.checked
+                visible: page.sttOn
             }
         }
 
         Config.DictationSettings {
             id: dictation
-            visible: enabledCheck.checked
-            active: enabledCheck.checked
+            visible: page.sttOn
+            active: page.sttOn
             form: page
             keyStore: wallet
             runHelper: page.runHelper

@@ -41,7 +41,7 @@ def _xml_defaults():
 
 
 def test_defaults_match_main_xml():
-    data = _run("console.log(JSON.stringify([defaults, appearancePageDefaults, chatPageDefaults]));")
+    data = _run("console.log(JSON.stringify([defaults, appearancePageDefaults, chatPageDefaults, featureDefaults]));")
     xml = _xml_defaults()
     for table in data:
         for key, value in table.items():

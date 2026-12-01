@@ -75,7 +75,7 @@ Item {
             page = component.createObject(root, Object.assign({"width": root.width, "height": root.height,
                 "runHelper": root.fakeHelper, "waitHelper": root.fakeHelper, "walletCall": function(member, args, onReply, onError) { onError("no wallet in tests"); },
                 "pluginOverride": {"system": "mock"},
-                "cfg_voiceTtsEnabled": true, "cfg_sttEnabled": true}, cfg || {}));
+                "voiceTtsOn": true, "sttOn": true}, cfg || {}));
             verify(page !== null);
             return page;
         }
@@ -268,14 +268,14 @@ Item {
             shown[0].value = 15;
             shown[0].valueModified();
             compare(page.cfg_speechNoteKeepReadyMinutes, 15);
-            page.cfg_sttEnabled = false;
+            page.sttOn = false;
             wait(50);
             shown = testCase.findChildren(page, "speechNoteKeepReady").filter(function(i) { return i.visible; });
             compare(shown.length, 1, "with dictation off it is next to read aloud");
         }
 
         function test_the_switches_off_ask_nothing() {
-            open("installed", 820, {"cfg_voiceTtsEnabled": false, "cfg_sttEnabled": false});
+            open("installed", 820, {"voiceTtsOn": false, "sttOn": false});
             wait(500);
             compare(root.names().indexOf("speechnote_status"), -1, "Speech Note is not started while both are off");
         }

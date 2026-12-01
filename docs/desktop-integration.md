@@ -1,6 +1,6 @@
 # Desktop integration
 
-You can ask KDE AI Chat from other parts of your desktop. **Settings → Desktop integration** has three switches. All are **off** until you turn them on. They add small files outside the widget and remove them again when you switch them off. The widget has to be on your panel or desktop.
+You can ask KDE AI Chat from other parts of your desktop. **Settings → Features** has three switches for it: **Ask from KRunner**, **Ask about a file in Dolphin** and **Ask about selected text**. All are **off** until you turn them on. **Settings → Desktop integration** keeps the KRunner word and shows what is installed. They add small files outside the widget and remove them again when you switch them off. The widget has to be on your panel or desktop.
 
 ![Settings, Desktop integration page](media/settings-desktop-light.png)
 *Settings → Desktop integration.*
@@ -37,7 +37,7 @@ Other programs hand a question to the widget through a private "ask inbox": one 
 
 ## Before you remove the widget
 
-Turn the three switches off first. Their files live outside the widget, so removing the widget does not remove them.
+Turn the three switches off first (in **Settings → Features**). Their files live outside the widget, so removing the widget does not remove them.
 
 ## Notifications
 

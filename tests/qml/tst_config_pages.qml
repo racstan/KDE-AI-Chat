@@ -347,7 +347,7 @@ Item {
         // Read aloud: tst_config_voice.qml; dictation: tst_config_dictation.qml.
         function test_voice_page_off_runs_nothing() {
             shellLog = [];
-            open("ConfigVoice.qml", {"cfg_sttEnabled": false, "cfg_voiceTtsEnabled": false, "cfg_voiceTtsAuto": false,
+            open("ConfigVoice.qml", {"sttOn": false, "voiceTtsOn": false, "cfg_voiceTtsAuto": false,
                                      "cfg_voiceAutoSend": true,
                                      "runHelper": function(command, payload, onDone) { testCase.shellLog.push(command); if (onDone) onDone("{}", 0, ""); }});
             noSecretSettings();

@@ -58,7 +58,7 @@ Item {
         function open(enabled) {
             var component = Qt.createComponent(uiDir + "ConfigMemory.qml");
             verify(component.status === Component.Ready, component.errorString());
-            page = component.createObject(root, {"width": root.width, "height": root.height, "cfg_memoryEnabled": enabled !== false,
+            page = component.createObject(root, {"width": root.width, "height": root.height, "memoryOn": enabled !== false,
                 "helperRunner": helper, "chatTitles": {"c-1": "Trip planning"}, "projectNames": {"p-1": "KDE AI Chat"}});
             verify(page !== null);
             waitIdle();
@@ -102,7 +102,7 @@ Item {
             compare(texts(), ["Call me Sam", "Likes green tea", "The widget targets Qt 6", "Prefers metric units"]);
             var scopes = findChildren(page, "memoryScope").map(function(l) { return l.text; });
             compare(scopes, ["Chat “Trip planning” · pinned", "One chat · off", "Project “KDE AI Chat” · off", "All chats"]);
-            verify(findChild(page, "memoryEnabledSwitch").checked);
+            verify(!findChild(page, "memoryOffNote").visible);
             var off = findChild(page, "memoryOffMessage");
             verify(off.visible, "turned-off memories are pointed out");
             verify(off.text.indexOf("2 memories are turned off") === 0);
@@ -188,15 +188,14 @@ Item {
             tryCompare(field, "text", "");
         }
 
-        function test_7_the_global_switch_is_a_setting_and_memories_are_not() {
+        function test_7_the_global_switch_is_in_features_and_memories_are_not_settings() {
             open(false);
-            verify(!findChild(page, "memoryEnabledSwitch").checked);
-            mouseClick(findChild(page, "memoryEnabledSwitch"));
-            verify(page.cfg_memoryEnabled);
-            // Nothing about the memories themselves is a cfg_ property.
+            verify(findChild(page, "memoryOffNote").visible, "a note points to Settings → Features");
+            compare(findChild(page, "memoryEnabledSwitch"), null, "the switch is on the Features page only");
+            // Nothing about the memories themselves is a cfg_ property, and the master key is not bound here.
             for (var key in page) {
                 if (key.indexOf("cfg_") === 0)
-                    verify(["cfg_memoryEnabled", "cfg_memoryBudget"].indexOf(key.replace(/(Default)?(Changed)?$/, "")) >= 0, key);
+                    verify(["cfg_memoryBudget"].indexOf(key.replace(/(Default)?(Changed)?$/, "")) >= 0, key);
             }
         }
 

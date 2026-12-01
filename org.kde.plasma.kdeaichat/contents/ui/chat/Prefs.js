@@ -31,6 +31,18 @@ var defaults = {
 };
 
 // The keys each settings page owns (for its "Reset this page").
+// The master switches of the optional features (Settings → Features, config/Features.js lists them with
+// their explanations). Their defaults are also in main.xml.
+var featureDefaults = {
+    "memoryEnabled": true,
+    "webFetchEnabled": false,
+    "voiceTtsEnabled": false,
+    "sttEnabled": false,
+    "krunnerEnabled": false,
+    "dolphinMenuEnabled": false,
+    "selectionShortcutEnabled": false
+};
+
 var lookKeys = ["chatFontScale", "chatDensity", "chatStyle", "codeTheme", "accentColor"];
 var layoutKeys = ["customPopupWidth", "customPopupHeight", "historySide", "showWorkspaceBar",
                   "headerShowHistory", "headerShowPin", "headerShowSettings", "headerShowNewChat", "headerShowInfo"];

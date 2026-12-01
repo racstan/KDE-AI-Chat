@@ -86,6 +86,7 @@ The widget works out of the box. Some features need a small tool; if one is miss
 ## Documentation
 
 - [Getting started](docs/getting-started.md): your first chat in a few minutes
+- [Features](docs/features.md): switch each optional feature on or off in one place
 - [Providers](docs/providers.md): AI services, local servers, custom providers and API keys
 - [Modes](docs/modes.md): direct, OpenCode and Pi
 - [Tools](docs/tools.md): MCP servers, web search and web pages in direct chats

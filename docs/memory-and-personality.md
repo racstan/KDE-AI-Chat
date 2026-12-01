@@ -42,7 +42,7 @@ Both confirm with "Saved to memory" and an **Undo**.
 *Settings → Memory.*
 
 **How memories are used**
-- **Use memories in chats** switches memory on or off for every chat.
+- **Memory** in **Settings → Features** switches memory on or off for every chat. **Settings → Memory** shows a note while it is off; your notes are kept.
 - With each message, the pinned notes and the notes that best fit what you ask go along, up to a size you choose in **Send per message** (2000 characters by default; a lower number keeps requests small, or choose no limit). They are picked by the words you use, so "plans on Saturday" finds a note about Saturday, but "this weekend" may not.
 - To send **all** your notes with one question, start it with `/memories`, like `/memories what am I doing this weekend?`. Typing `/memories` alone does the same for your next message.
 - Notes go along with the message you send, not with the AI's standing instructions, so the rest of the conversation stays the same from message to message: replies don't slow down and the provider's discount for repeated text keeps working. Changes in **Settings → Memory** are used from your next message on. Memories brought over from an older version start turned off; **Turn on all** switches them on.

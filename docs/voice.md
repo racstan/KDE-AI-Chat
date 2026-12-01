@@ -1,6 +1,6 @@
 # Voice
 
-**Dictation** (talk instead of typing) and **read aloud** (the widget speaks the replies) are both **off by default**. Switch them on in **Settings → Voice**.
+**Dictation** (talk instead of typing) and **read aloud** (the widget speaks the replies) are both **off by default**. Switch them on in **Settings → Features**; the voice and language options are in **Settings → Voice**.
 
 The widget does not install or run speech models itself. The speech is done by a separate app, **Speech Note**.
 
@@ -13,7 +13,7 @@ The widget does not install or run speech models itself. The speech is done by a
 
 1. **Install it.** From Flathub: [net.mkiol.SpeechNote](https://flathub.org/apps/net.mkiol.SpeechNote), or from your distribution's package.
 2. **Open Speech Note once** and download a **speech-to-text** model (for dictation) and a **voice** (for read aloud) in your language. The languages and models are chosen in Speech Note, not in the widget.
-3. In the widget's **Settings → Voice**, switch on **Dictation** and/or **Read aloud**. Speech Note is the default engine. If you don't want Speech Note's own default model or voice, pick one in the **Speech model** and **Voice** lists. Each name shows its language.
+3. In the widget's **Settings → Features**, switch on **Dictation** and/or **Read aloud**. Then open **Settings → Voice**. Speech Note is the default engine. If you don't want Speech Note's own default model or voice, pick one in the **Speech model** and **Voice** lists. Each name shows its language.
 
 Settings → Voice shows whether Speech Note is installed. **Say Hello** (read aloud) and **Test** (dictation) try your settings. It says "Speech Note has no speech-to-text model yet" or "no voice yet" if you still need to download one. Until you have a voice in Speech Note (or while it isn't installed), replies are read with the system voice.
 
@@ -30,14 +30,14 @@ Speech Note starts when you dictate or read, and stops by itself when idle. The 
 
 ## Dictation
 
-- Switch on **Dictation**, then **Show a microphone button in the chat**.
+- Switch on **Dictation** in **Settings → Features**. A microphone button appears in the chat.
 - Press the microphone, talk, and press it again (Stop). Your words are written into the message box. **Esc** drops what you said.
 - **Send the transcript right away**: on, your words are sent as soon as you stop; off, they wait in the message box so you can check them first.
 - **Spoken language**: "Detect automatically" works for most people. Choosing yours helps with short phrases.
 
 ## Read aloud
 
-- Switch on **Read aloud** and **Offer to read replies aloud** to get a speaker button under each reply.
+- Switch on **Read aloud** in **Settings → Features** to get a speaker button under each reply.
 - **Ctrl+Shift+S** reads the selected text, otherwise the picked message, otherwise the last reply; press it again to stop. Right-click selected text in a message to choose Read aloud.
 - While a message is read aloud, the sentence being read glows and the glow moves along. With the system voice the word being said glows a little brighter. The glow never changes what you have selected.
 - **Read every reply aloud when it is finished** speaks each new reply by itself. Stop it with the stop button or Ctrl+Shift+S.
