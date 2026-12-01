@@ -76,6 +76,8 @@ KCM.SimpleKCM {
         shareDraft();
         if (page.cfg_watchesEnabled !== page.saved("watchesEnabled"))   // the timer follows the switch
             helperRunner.run("watch_sync", {"enabled": page.cfg_watchesEnabled}, null);
+        if (page.cfg_backgroundTasksEnabled !== page.saved("backgroundTasksEnabled"))   // off stops running tasks
+            helperRunner.run("task_sync", {"enabled": page.cfg_backgroundTasksEnabled}, null);
         if (!desktopChanged())
             return;
         var now = {"krunnerEnabled": page.cfg_krunnerEnabled, "dolphinMenuEnabled": page.cfg_dolphinMenuEnabled,
