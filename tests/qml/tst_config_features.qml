@@ -43,8 +43,12 @@ Item {
         function open(saved) {
             var component = Qt.createComponent(uiDir + "ConfigFeatures.qml");
             verify(component.status === Component.Ready, component.errorString());
-            page = component.createObject(root, {"width": root.width, "height": root.height, "helperRunner": helper,
-                                                 "configuration": saved || {}});
+            // Plasma starts the cfg_ values at the saved settings.
+            var props = {"width": root.width, "height": root.height, "helperRunner": helper, "configuration": saved || {}};
+            for (var key in (saved || {}))
+                if (typeof saved[key] === "boolean")
+                    props["cfg_" + key] = saved[key];
+            page = component.createObject(root, props);
             verify(page !== null);
             wait(50);
             return page;

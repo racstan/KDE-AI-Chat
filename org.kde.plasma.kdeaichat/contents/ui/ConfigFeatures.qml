@@ -123,21 +123,29 @@ KCM.SimpleKCM {
             text: page.errorText
         }
 
+        // Plain columns, no Kirigami.FormLayout: a Repeater directly in a FormLayout makes its layout
+        // log TypeErrors, and the rows here are built from the registry.
         Repeater {
             model: Features.usedGroups()
 
-            delegate: Kirigami.FormLayout {
-                id: groupForm
+            delegate: ColumnLayout {
+                id: groupColumn
                 required property var modelData
                 Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing
+
+                Kirigami.Heading {
+                    objectName: "featureGroup-" + groupColumn.modelData.id
+                    level: 3
+                    text: i18n(groupColumn.modelData.title)
+                }
 
                 Kirigami.Separator {
-                    Kirigami.FormData.isSection: true
-                    Kirigami.FormData.label: i18n(groupForm.modelData.title)
+                    Layout.fillWidth: true
                 }
 
                 Repeater {
-                    model: Features.inGroup(groupForm.modelData.id)
+                    model: Features.inGroup(groupColumn.modelData.id)
 
                     delegate: ColumnLayout {
                         id: row
