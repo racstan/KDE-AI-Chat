@@ -81,13 +81,13 @@ def _on_event(base: str, password: str, directory: str, sid: str, event: Any, no
         return
     kind = event.get("type")
     if kind == "permission.asked":
+        notes.append(f"OpenCode asked for permission ({data.get('action') or 'a tool'}); "
+                     "no one was there to allow it, so it was refused.")
         try:
             _call(base, password, "POST", f"/api/session/{_quote(sid)}/permission/{_quote(str(data.get('id', '')))}/reply",
                   "", {"decision": "reject"})
         except (OSError, ValueError):
             pass
-        notes.append(f"OpenCode asked for permission ({data.get('action') or 'a tool'}); "
-                     "no one was there to allow it, so it was refused.")
     elif kind in END_EVENTS:
         if kind == "session.execution.failed":
             err = data.get("error")

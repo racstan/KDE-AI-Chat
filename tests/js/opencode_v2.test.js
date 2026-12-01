@@ -1,0 +1,246 @@
+// Tests for OpenCode 2.x support (backends/OpenCodeProbe.js, OpenCodeV2.js, OpenCodeV2Events.js and
+// OpenCodeBackend.send with the 2.x routes), run by tests/test_opencode_v2.py.
+"use strict";
+const fs = require("fs");
+const vm = require("vm");
+const assert = require("assert");
+const path = require("path");
+
+function load(file, names) {
+    const src = fs.readFileSync(path.join(__dirname, "../../org.kde.plasma.kdeaichat/contents/ui/backends", file), "utf8")
+        .replace(/^\s*\.pragma\s+library\s*$/m, "");
+    const ctx = {encodeURIComponent, unescape};
+    vm.runInNewContext(src + "\nthis.exports = {" + names.join(",") + "};", ctx);
+    return ctx.exports;
+}
+const Probe = load("OpenCodeProbe.js", ["probe", "authHeader", "isUp"]);
+const V2 = load("OpenCodeV2.js", ["api", "toHistory", "catalogAsV1"]);
+const V2E = load("OpenCodeV2Events.js", ["createEventMapper", "permissionSession"]);
+const OC = load("OpenCodeBackend.js", ["send", "replyPermission", "V1"]);
+const createInner = load("OpenCodeEvents.js", ["createEventMapper"]).createEventMapper;
+const DB = load("DirectBackend.js", ["createSseParser"]);
+const plain = x => JSON.parse(JSON.stringify(x));
+const SID = "ses_2";
+
+// A fake server: routes maps "path" -> [status, body] (a string body is sent as is, an object as JSON).
+function fakeXhr(routes, seen) {
+    return () => ({
+        readyState: 0, status: 0, responseText: "", headers: {},
+        open(m, u) { this.method = m; this.url = u; },
+        setRequestHeader(k, v) { this.headers[k] = v; },
+        send() {
+            const p = this.url.replace(/^https?:\/\/[^/]+/, "").split("?")[0];
+            seen.push({method: this.method, path: p, auth: this.headers.Authorization || ""});
+            const r = routes[p];
+            this.readyState = 4;
+            if (!r) { this.status = 0; } else { this.status = r[0]; this.responseText = typeof r[1] === "string" ? r[1] : JSON.stringify(r[1]); }
+            this.onreadystatechange();
+        }
+    });
+}
+function probe(routes, auth) {
+    let result = null; const seen = [];
+    Probe.probe({xhrFactory: fakeXhr(routes, seen), baseUrl: "http://h:1/", auth: auth || ""}, r => { result = plain(r); });
+    return {result, seen};
+}
+const HTML = "<!doctype html><html></html>";
+
+const tests = {
+    auth_header_is_basic_with_user_opencode() {
+        assert.strictEqual(Probe.authHeader(""), "");
+        assert.strictEqual(Probe.authHeader("secret"), "Basic " + Buffer.from("opencode:secret").toString("base64"));
+        assert.strictEqual(Probe.authHeader("pässword"), "Basic " + Buffer.from("opencode:pässword").toString("base64"));
+    },
+
+    probe_finds_v1() {
+        const {result} = probe({"/global/health": [200, {healthy: true, version: "1.18.2"}]});
+        assert.deepStrictEqual(result, {kind: "v1", version: "1.18.2", status: 200});
+    },
+
+    probe_finds_v2_behind_html_health() {
+        const {result} = probe({"/global/health": [200, HTML], "/api/info": [200, {version: "2.0.1", pid: 1, urls: [], paths: {tmp: "/t"}}]});
+        assert.deepStrictEqual(result, {kind: "v2", version: "2.0.1", status: 200});
+    },
+
+    html_health_alone_is_not_healthy() {
+        const {result} = probe({"/global/health": [200, HTML], "/api/info": [200, HTML]});
+        assert.strictEqual(result.kind, "not-api");
+        assert.ok(!Probe.isUp(result.kind));
+        // Plain text or an empty 200 is no OpenCode either.
+        assert.strictEqual(probe({"/global/health": [200, "ok"]}).result.kind, "not-api");
+    },
+
+    probe_v2_with_password() {
+        const routes = {"/global/health": [401, {error: "unauthorized"}], "/api/info": [401, {error: "unauthorized"}]};
+        assert.strictEqual(probe(routes).result.kind, "v2-auth");
+        const denied = probe(routes, Probe.authHeader("wrong"));
+        assert.strictEqual(denied.result.kind, "v2-denied");
+        assert.ok(denied.seen.every(s => s.auth === Probe.authHeader("wrong")));
+        assert.ok(Probe.isUp("v2-auth") && Probe.isUp("v2-denied"));
+    },
+
+    probe_nothing_listening_or_other_status() {
+        assert.strictEqual(probe({}).result.kind, "down");
+        assert.deepStrictEqual(plain(probe({"/global/health": [500, {}], "/api/info": [500, {}]}).result), {kind: "http", version: "", status: 500});
+    },
+
+    v2_routes_directory_and_prompt_body() {
+        const api = V2.api;
+        assert.strictEqual(api.url("http://h:1/v1", "/session/x/prompt", "/w d"), "http://h:1/api/session/x/prompt?location[directory]=%2Fw%20d");
+        const body = {parts: [{type: "text", text: "hi"}, {type: "file", mime: "image/png", url: "data:image/png;base64,AA"}],
+                      agent: "build", model: {providerID: "anthropic", modelID: "sonnet"}, variant: "high", system: "Be brief."};
+        const create = api.createSession({title: "T", directory: "/w", body});
+        assert.deepStrictEqual(plain(create), {path: "/session", withDirectory: false, body: {title: "T", agent: "build",
+            model: {id: "sonnet", providerID: "anthropic", variant: "high"}, location: {directory: "/w"}}});
+        const prompt = api.prompt({sessionId: "ses_2", body});
+        assert.strictEqual(prompt.path, "/session/ses_2/prompt");
+        assert.strictEqual(prompt.body.resume, true);
+        assert.ok(prompt.body.text.startsWith("[Instructions from KDE AI Chat]\nBe brief.\n[End of instructions]\n\nhi"), prompt.body.text);
+        assert.ok(!("agent" in prompt.body) && !("model" in prompt.body) && !("system" in prompt.body));
+        assert.deepStrictEqual(plain(prompt.body.files), [{uri: "data:image/png;base64,AA", name: "image"}]);
+        assert.deepStrictEqual(plain(api.beforePrompt({sessionId: "ses_2", body})).map(c => c.path), ["/session/ses_2/agent", "/session/ses_2/model"]);
+        assert.deepStrictEqual(plain(api.permissionReply("ses_2", "per_1", "once")), {path: "/session/ses_2/permission/per_1/reply", body: {decision: "once"}, withDirectory: false});
+        assert.strictEqual(api.abort("ses_2").path, "/session/ses_2/interrupt");
+        assert.strictEqual(api.busy({data: {ses_2: {type: "running"}}}, "ses_2"), true);
+        assert.strictEqual(api.busy({data: {}}, "ses_2"), false);
+    },
+
+    v2_catalog_and_history_are_converted() {
+        const catalog = V2.catalogAsV1({data: [
+            {id: "a/m1", modelID: "m1", providerID: "a", enabled: true, variants: ["low", "high"]},
+            {id: "a/m2", modelID: "m2", providerID: "a", enabled: false},
+            {id: "b/m3", modelID: "m3", providerID: "b", variants: {fast: {}}}]});
+        assert.deepStrictEqual(plain(catalog.providers.map(p => [p.id, Object.keys(p.models)])), [["a", ["m1"]], ["b", ["m3"]]]);
+        assert.deepStrictEqual(Object.keys(catalog.providers[0].models.m1.variants), ["low", "high"]);
+        const history = V2.toHistory([
+            {id: "msg_u", type: "user", text: "Make a file", time: {created: 5}},
+            {id: "msg_a", type: "assistant", time: {created: 6}, tokens: {input: 7, output: 2, reasoning: 1}, cost: 0.01,
+             content: [{type: "reasoning", text: "think"}, {type: "text", text: "Done."},
+                       {type: "tool", id: "c1", name: "write", state: {status: "completed", input: {filePath: "a"}, content: [{type: "text", text: "ok"}]}}]},
+            {id: "msg_i", type: "idle", outcome: "succeeded"}]);
+        assert.strictEqual(history.length, 2);
+        assert.strictEqual(history[0].info.role, "user");
+        assert.deepStrictEqual(plain(history[1].parts.map(p => p.type)), ["reasoning", "text", "tool", "step-finish"]);
+        assert.strictEqual(history[1].parts[2].state.output, "ok");
+    },
+
+    v2_events_become_backend_events() {
+        const out = [];
+        const m = V2E.createEventMapper(SID, e => out.push(plain(e)), createInner);
+        const ev = (type, data) => m.handle({id: "evt", created: 1, type, data: Object.assign({sessionID: SID}, data)});
+        ev("session.execution.started", {});
+        ev("session.reasoning.delta", {assistantMessageID: "msg_a", ordinal: 0, delta: "hmm "});
+        ev("session.text.delta", {assistantMessageID: "msg_a", ordinal: 0, delta: "Created "});
+        ev("session.text.delta", {assistantMessageID: "msg_a", ordinal: 0, delta: "it."});
+        ev("session.tool.called", {assistantMessageID: "msg_a", id: "call_1", name: "write", input: {filePath: "hello.txt"}, executed: true});
+        ev("permission.asked", {id: "per_1", action: "edit", resources: ["hello.txt"], metadata: {}});
+        ev("permission.replied", {requestID: "per_1", reply: "once"});
+        ev("session.tool.success", {assistantMessageID: "msg_a", id: "call_1", content: [{type: "text", text: "Wrote hello.txt"}]});
+        ev("session.tool.called", {assistantMessageID: "msg_a", id: "call_2", name: "bash", input: {}, executed: true});
+        ev("session.tool.failed", {assistantMessageID: "msg_a", id: "call_2", error: {type: "x", message: "exit 1"}});
+        // Another session's text is not this reply's.
+        m.handle({type: "session.text.delta", data: {sessionID: "ses_other", assistantMessageID: "m2", ordinal: 0, delta: "NO"}});
+        ev("session.idle", {});
+        const text = out.filter(e => e.type === "text_delta").map(e => e.delta).join("");
+        assert.strictEqual(text, "Created it.");
+        assert.strictEqual(out.filter(e => e.type === "reasoning_delta").map(e => e.delta).join(""), "hmm ");
+        assert.deepStrictEqual(out.filter(e => e.type === "tool_start").map(e => e.name), ["write", "bash"]);
+        assert.deepStrictEqual(out.filter(e => e.type === "tool_end").map(e => [e.callId, e.isError, e.output]), [["call_1", false, "Wrote hello.txt"], ["call_2", true, "exit 1"]]);
+        const asked = out.find(e => e.type === "permission_request");
+        assert.deepStrictEqual([asked.id, asked.permission, asked.patterns], ["per_1", "edit", ["hello.txt"]]);
+        assert.strictEqual(out.find(e => e.type === "permission_resolved").id, "per_1");
+        assert.strictEqual(V2E.permissionSession("per_1"), SID);
+        assert.deepStrictEqual(out[out.length - 1], {type: "done", reason: "complete"});
+    },
+
+    v2_failure_is_an_error() {
+        const out = [];
+        const m = V2E.createEventMapper(SID, e => out.push(plain(e)), createInner);
+        m.handle({type: "session.execution.started", data: {sessionID: SID}});
+        m.handle({type: "session.execution.failed", data: {sessionID: SID, error: {type: "api", message: "out of credits"}}});
+        assert.ok(out.some(e => e.type === "error" && e.message.includes("out of credits")));
+        assert.deepStrictEqual(out[out.length - 1], {type: "done", reason: "error"});
+    },
+
+    send_v2_creates_session_with_agent_model_then_prompts_with_auth() {
+        const requests = [];
+        let stream = null;
+        const xhrFactory = () => ({readyState: 0, status: 0, responseText: "", headers: {},
+            open(m, u) { this.method = m; this.url = u; }, setRequestHeader(k, v) { this.headers[k] = v; }, abort() { this.aborted = true; },
+            send(body) {
+                this.body = body ? JSON.parse(body) : null;
+                if (this.method === "GET") { stream = this; return; }
+                requests.push(this);
+                this.readyState = 4;
+                if (this.url.endsWith("/api/session")) { this.status = 200; this.responseText = '{"data":{"id":"ses_new"}}'; } else this.status = 200;
+                this.onreadystatechange();
+            }});
+        const events = [];
+        const auth = Probe.authHeader("pw");
+        const handle = OC.send({baseUrl: "http://127.0.0.1:4096", directory: "/w", sessionId: "", title: "T", api: V2.api, auth,
+            body: {parts: [{type: "text", text: "hi"}], agent: "build", model: {providerID: "p", modelID: "m"}},
+            xhrFactory, parserFactory: DB.createSseParser,
+            mapperFactory: (id, emit) => V2E.createEventMapper(id, emit, createInner), onEvent: e => events.push(plain(e))});
+        assert.deepStrictEqual(events.slice(0, 2), [{type: "session", id: "ses_new"}, {type: "start"}]);
+        assert.strictEqual(requests[0].url, "http://127.0.0.1:4096/api/session");
+        assert.deepStrictEqual(requests[0].body, {title: "T", agent: "build", model: {id: "m", providerID: "p"}, location: {directory: "/w"}});
+        assert.strictEqual(stream.url, "http://127.0.0.1:4096/api/event?location[directory]=%2Fw");
+        assert.strictEqual(stream.headers.Authorization, auth);
+        stream.readyState = 3; stream.status = 200;
+        stream.responseText = 'event: server.connected\ndata: {"id":"e1","created":1,"type":"server.connected","data":{}}\n\n';
+        stream.onreadystatechange();
+        assert.strictEqual(requests.length, 2);
+        assert.ok(requests[1].url.startsWith("http://127.0.0.1:4096/api/session/ses_new/prompt?"));
+        assert.strictEqual(requests[1].headers.Authorization, auth);
+        assert.strictEqual(requests[1].body.text, "hi");
+        const text = 'event: session.text.delta\ndata: ' + JSON.stringify({id: "e2", created: 2, type: "session.text.delta",
+            data: {sessionID: "ses_new", assistantMessageID: "msg_a", ordinal: 0, delta: "Hello"}}) + "\n\n"
+            + 'event: session.idle\ndata: ' + JSON.stringify({id: "e3", created: 3, type: "session.idle", data: {sessionID: "ses_new"}}) + "\n\n";
+        stream.responseText += text;
+        stream.onreadystatechange();
+        assert.deepStrictEqual(events.filter(e => e.type === "text_delta").map(e => e.delta), ["Hello"]);
+        assert.deepStrictEqual(events[events.length - 1], {type: "done", reason: "complete"});
+    },
+
+    send_v2_existing_session_sets_agent_and_model_and_abort_interrupts() {
+        const requests = [];
+        let stream = null;
+        const xhrFactory = () => ({readyState: 0, status: 0, responseText: "", headers: {},
+            open(m, u) { this.method = m; this.url = u; }, setRequestHeader(k, v) { this.headers[k] = v; }, abort() {},
+            send(body) {
+                this.body = body ? JSON.parse(body) : null;
+                if (this.method === "GET") { stream = this; return; }
+                requests.push(this); this.readyState = 4; this.status = 204; this.onreadystatechange();
+            }});
+        const events = [];
+        const handle = OC.send({baseUrl: "http://h:1", directory: "", sessionId: "ses_old", api: V2.api, auth: "", maxReconnects: 0,
+            body: {parts: [{type: "text", text: "again"}], agent: "plan", model: {providerID: "p", modelID: "m"}},
+            xhrFactory, parserFactory: DB.createSseParser, mapperFactory: (id, emit) => V2E.createEventMapper(id, emit, createInner), onEvent: e => events.push(e)});
+        stream.readyState = 3; stream.status = 200;
+        stream.responseText = 'data: {"type":"server.connected","data":{}}\n\n';
+        stream.onreadystatechange();
+        assert.deepStrictEqual(requests.map(r => r.url.replace("http://h:1", "")),
+            ["/api/session/ses_old/agent", "/api/session/ses_old/model", "/api/session/ses_old/prompt"]);
+        assert.deepStrictEqual(requests[0].body, {agent: "plan"});
+        handle.abort();
+        assert.strictEqual(requests[3].url, "http://h:1/api/session/ses_old/interrupt");
+    },
+
+    reply_permission_v2_uses_session_and_decision() {
+        const sent = [];
+        const xhrFactory = () => ({open(m, u) { this.m = m; this.u = u; }, setRequestHeader(k, v) { this.h = (this.h || "") + k + "=" + v + ";"; },
+            send(body) { sent.push({m: this.m, u: this.u, h: this.h, body: JSON.parse(body)}); this.readyState = 4; this.status = 204; this.onreadystatechange(); }});
+        let ok = null;
+        OC.replyPermission({baseUrl: "http://h:1", directory: "/w", xhrFactory, api: V2.api, auth: "Basic x", sessionId: "ses_2"}, "per_1", "always", r => { ok = r; });
+        assert.strictEqual(ok, true);
+        assert.deepStrictEqual(plain(sent), [{m: "POST", u: "http://h:1/api/session/ses_2/permission/per_1/reply",
+                                              h: "Content-Type=application/json;Authorization=Basic x;", body: {decision: "always"}}]);
+    },
+};
+
+let failed = 0;
+for (const [name, fn] of Object.entries(tests)) {
+    try { fn(); console.log("PASS " + name); }
+    catch (e) { failed++; console.log("FAIL " + name + "\n  " + String(e.stack || e).split("\n").slice(0, 5).join("\n  ")); }
+}
+process.exit(failed ? 1 : 0);

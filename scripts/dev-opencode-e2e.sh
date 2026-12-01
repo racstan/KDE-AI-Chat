@@ -4,6 +4,8 @@
 # by the widget itself, DEV_SEND_MESSAGE) and prints the saved chat and the requests the widget made.
 #
 # Usage: scripts/dev-opencode-e2e.sh [port]   (default 4921)
+# OpenCode 2: MOCK_OPENCODE_VERSION=2 scripts/dev-opencode-e2e.sh (optionally MOCK_OPENCODE_PASSWORD=pw;
+# the widget then needs the password under the KWallet entry opencode-server).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

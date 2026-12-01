@@ -118,13 +118,14 @@ def _answer(base: str, directory: str, event: Any, session_id: str, notes: List[
         return
     rid = urllib.parse.quote(str(props.get("id", "")), safe="")
     try:
+        # The note first: the refusal lets the reply finish, and the run reads the notes then.
         if event.get("type") in ("permission.asked", "permission.v2.asked"):
-            _request("POST", _url(base, f"/permission/{rid}/reply", directory), {"reply": "reject"})
             notes.append(f"OpenCode asked for permission ({props.get('permission') or 'a tool'}); "
                          "no one was there to allow it, so it was refused.")
+            _request("POST", _url(base, f"/permission/{rid}/reply", directory), {"reply": "reject"})
         elif event.get("type") in ("question.asked", "question.v2.asked"):
-            _request("POST", _url(base, f"/question/{rid}/reject", directory))
             notes.append("OpenCode asked a question; no one was there to answer, so it was dismissed.")
+            _request("POST", _url(base, f"/question/{rid}/reject", directory))
     except (OSError, ValueError):
         pass
 
