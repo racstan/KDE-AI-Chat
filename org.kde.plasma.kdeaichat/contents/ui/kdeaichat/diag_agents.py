@@ -16,7 +16,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlsplit
 
-from kdeaichat import chats, opencode_server, pi_bridge, procs
+from kdeaichat import chats, opencode_probe, opencode_server, pi_bridge, procs
 
 TIMEOUT = 3.0
 VERSION_TIMEOUT = 5.0
@@ -127,29 +127,34 @@ def _is_local(url: str) -> bool:
         return False
 
 
-def check_opencode(raw_url: str, timeout: float = TIMEOUT) -> List[Dict[str, Any]]:
-    """OpenCode mode: the program, and the server at the configured address."""
+def check_opencode(raw_url: str, timeout: float = TIMEOUT, password: Optional[str] = None) -> List[Dict[str, Any]]:
+    """OpenCode mode: the program, and the server at the configured address (and which version it is)."""
     url = opencode_base(raw_url)
     if not valid_http_url(url):
         return [row("opencode-server", "opencode", "error", "opencode-bad-url", raw_url)]
     binary = opencode_server.find_binary()
     version = _version([binary]) if binary else ""
-    outcome, status, data = probe(url + "/global/health", timeout)
-    if outcome == "ok":
-        server_version = str(data.get("version") or "") if isinstance(data, dict) else ""
-        found = server_version or version
-        return [row("opencode-server", "opencode", "ok", "opencode-running", url, found) if found
-                else row("opencode-server", "opencode", "ok", "opencode-running-plain", url)]
+    found = opencode_probe.probe(url, opencode_probe.wallet_password() if password is None else password, timeout)
+    kind = found["kind"]
+    if kind in ("v1", "v2"):
+        shown = found["version"] or version
+        code = "opencode-running" if kind == "v1" else "opencode-running-2"
+        return [row("opencode-server", "opencode", "ok", code, url, shown) if shown
+                else row("opencode-server", "opencode", "ok", code + "-plain", url)]
+    if kind in ("v2-auth", "v2-denied"):
+        return [row("opencode-server", "opencode", "error", "opencode-" + kind, url)]
     rows = []
     if not binary and _is_local(url):
         rows.append(row("opencode-program", "opencode", "error", "opencode-missing"))
-    if outcome == "http":
-        rows.append(row("opencode-server", "opencode", "error", "opencode-not-server", url, status))
-    elif outcome in ("refused", "timeout") and _is_local(url) and binary:
+    if kind == "not-api":
+        rows.append(row("opencode-server", "opencode", "error", "opencode-not-api", url))
+    elif kind == "http":
+        rows.append(row("opencode-server", "opencode", "error", "opencode-not-server", url, found["status"]))
+    elif kind in ("down", "timeout") and _is_local(url) and binary:
         # The widget starts `opencode serve` itself for a local address (chat/OpenCodeMode.qml).
         rows.append(row("opencode-server", "opencode", "ok", "opencode-starts", url, version) if version
                     else row("opencode-server", "opencode", "ok", "opencode-starts-plain", url))
-    elif outcome == "timeout":
+    elif kind == "timeout":
         rows.append(row("opencode-server", "opencode", "error", "opencode-timeout", url))
     elif binary or not _is_local(url):
         rows.append(row("opencode-server", "opencode", "error", "opencode-unreachable", url))

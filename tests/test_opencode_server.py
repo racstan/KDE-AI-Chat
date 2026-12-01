@@ -21,8 +21,11 @@ port = int(sys.argv[sys.argv.index("--port") + 1])
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
-        self.send_response(200 if self.path == "/global/health" else 404)
+        ok = self.path == "/global/health"
+        self.send_response(200 if ok else 404)
+        self.send_header("Content-Type", "application/json")
         self.end_headers()
+        self.wfile.write(b'{"healthy": true, "version": "1.18.2"}' if ok else b'{}')
 HTTPServer(("127.0.0.1", port), H).serve_forever()
 """
 
