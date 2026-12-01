@@ -40,7 +40,7 @@ Item {
             page.cfg_agUiEnabled = true;
             var title = pages.byText(page, "AG-UI agents");
             if (!title) { kit.fail("the AG-UI agents switch was not found"); return; }
-            pages.scrollTo(page, title, Kirigami.Units.gridUnit * 3);
+            pages.scrollTo(page, title, Kirigami.Units.gridUnit * 8);
             kit.later(400, done);
         }},
         {"file": "ConfigConnection.qml", "name": "settings-connection-agui", "prep": function(page, done) {

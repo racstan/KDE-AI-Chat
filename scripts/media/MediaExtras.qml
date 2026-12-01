@@ -192,7 +192,14 @@ Item {
                           "contextItems": ["✓ get_forecast: Lisbon"]}),
                 extras.m("permission_request", "Weather agent asks for permission: **read_calendar**",
                          {"model": "Weather agent", "status": "pending", "canAlways": false, "permissionId": "i1", "harness": "agui",
-                          "tool": "read_calendar", "arguments": ["Read your calendar for this weekend?"]})]}, function() {
+                          "tool": "read_calendar", "arguments": ["Read your calendar for this weekend?"]})],
+                setup: function(done) {
+                    // The activity (thinking and the tool call) is opened, so the tool card is in the picture.
+                    var box = kit.find(tour.target, "activitySummary");
+                    if (!box) { kit.fail("the activity summary was not found"); return; }
+                    box.clicked();
+                    kit.later(700, done);
+                }}, function() {
                 c.useAgUi = false; c.agUiEnabled = false; c.agUiUrl = ""; c.agUiName = "";
                 next();
             });

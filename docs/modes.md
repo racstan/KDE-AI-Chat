@@ -1,16 +1,17 @@
 # Modes
 
-KDE AI Chat can send your messages in three ways. You choose the way for **new chats** in **Settings → Connection**, under **Send messages**.
+KDE AI Chat can send your messages in three ways, and in a fourth if you turn on AG-UI agents (Settings → Features). You choose the way for **new chats** in **Settings → Connection**, under **Send messages**.
 
 | Mode | What it is | Good for |
 | :--- | :--- | :--- |
 | **Directly to a provider** (Direct) | The widget talks to an AI service, or to a model on your computer such as Ollama. | Everyday chat. The usual choice. |
 | **Through OpenCode** | [OpenCode](https://opencode.ai/), a separate coding agent, does the work. It can read and change files in the chat's folder. It has to be installed. | Coding help. |
 | **Through Pi** | Like OpenCode, but with the Pi coding agent, which also has to be installed. | Coding help. |
+| **Through an AG-UI agent** (optional) | An agent that is already running somewhere and speaks the [AG-UI](https://docs.ag-ui.com/) protocol. You give its web address. Off until you turn it on in Settings → Features. | An agent you or your team built or host. |
 
 ## A chat keeps its mode
 
-**A chat can't change mode.** A chat started in Direct mode stays Direct. A chat started in OpenCode stays OpenCode. A chat started in Pi stays Pi. This holds for every chat, including one that is still writing a reply.
+**A chat can't change mode.** A chat started in Direct mode stays Direct. A chat started in OpenCode stays OpenCode. A chat started in Pi stays Pi, and an AG-UI chat stays AG-UI. This holds for every chat, including one that is still writing a reply.
 
 Changing the mode in Settings (or with the `/mode` command) only affects **new chats**. Your open chat does not move.
 
@@ -57,6 +58,30 @@ The widget starts a small helper that runs one Pi per chat, in the chat's own fo
 ![A Pi chat](media/chat-pi-light.png)
 *A Pi chat.*
 
+## AG-UI mode
+
+[AG-UI](https://docs.ag-ui.com/) is an open protocol that many agent frameworks speak: LangGraph and LangChain, Mastra, CrewAI, Google ADK, Pydantic AI, the Claude Agent SDK and more. If you (or your team) run such an agent, this mode chats with it directly. The widget needs nothing installed: it sends your messages to the agent's web address and shows what comes back.
+
+1. Turn on **AG-UI agents** in Settings → Features (it is off by default, because your messages, pictures and attached files go to that address) and press Apply.
+2. In Settings → Connection choose **Through an AG-UI agent** and enter the **Address** of the agent's endpoint (for example `https://example.com/agent`; `http://` is fine for your own computer or network).
+3. If the agent asks for a key, type it in **Key**. It is sent as `Authorization: Bearer <key>` and kept in KDE Wallet, never in a file.
+4. Give the agent a **Name** if you like; it shows on its replies. **Test connection** sends one short message ("Reply with OK.") and tells you whether the agent answered, refused the key, was not found, or doesn't speak AG-UI.
+
+Replies stream as they are written, and the agent's thinking and tool calls show as cards, as in the other agent modes. When the agent needs your approval it ends its run with a request; the chat shows an **Allow / Reject** card (or a question card with its choices or a free-text answer). Your answer starts a new run on the same conversation and the reply continues. There is no "always allow". A card that can't be answered any more (you pressed Stop, the request ran out, or you restarted the widget) shows as **Expired**. Servers that report approvals the LangGraph way (a `on_interrupt` event) work too.
+
+The chat sends its messages as the conversation, your Personality and project text as context, and pictures as picture parts. The agent chooses its own model, so there is nothing to pick in the chat. Attached documents are named by their path, as in Pi and OpenCode, so an agent on another computer can't read them. Tools of your own desktop (frontend tools), shared state and schedules or background tasks are not part of AG-UI mode. When the switch is turned off, nothing is sent; an AG-UI chat stays readable with a note.
+
+![An AG-UI chat: thinking, a tool call and an approval card](media/chat-agui-light.png)
+*An AG-UI chat: thinking, a tool call and an approval card.*
+
+![The AG-UI section of Settings → Connection](media/settings-connection-agui-light.png)
+*The AG-UI section of Settings → Connection.*
+
+![AG-UI agents in Settings → Features](media/settings-features-agui-light.png)
+*AG-UI agents in Settings → Features.*
+
+To try the mode without a real agent, run `python3 scripts/dev-agui-mock.py` and use `http://127.0.0.1:8000/agent` as the address (ask about "the weather", to "delete" something, or say "langgraph" or "error").
+
 ## Folders (workspaces)
 
 Every mode can have a **workspace**: a folder on your computer. It shows under the header as "No workspace" until you choose one, and a button clears it. In Settings → Chat you can set a **Default workspace for new chats**. The agent modes read and change files in this folder. A folder in your home is shown as `~/...`.
@@ -67,7 +92,7 @@ Every mode can have a **workspace**: a folder on your computer. It shows under t
 ## Attached files in each mode
 
 - **Direct chats** have no file tools, so an attached document (PDF, Word, CSV, text) is read by the widget and its text is put into your message. When that text is very large (over about 100,000 characters) the file shows a warning icon: sending it may be slow or expensive, and the AI may not use all of it.
-- **Pi and OpenCode chats** do not read the document. The message just names the file ("Attached file: /path/to/book.pdf") and the agent reads only what it needs with its own tools, so a long book does not go into every question. The file stays where it is, so it must still be there when the agent reads it.
+- **Pi, OpenCode and AG-UI chats** do not read the document. The message just names the file ("Attached file: /path/to/book.pdf") and the agent reads only what it needs with its own tools, so a long book does not go into every question. The file stays where it is, so it must still be there when the agent reads it.
 - **Images** are sent with the message in every mode.
 
 ## Per-chat model settings
@@ -82,7 +107,7 @@ Some models can think longer before answering. When the selected model offers th
 
 ## Where do my messages go?
 
-The small badge in the status line by the message box says it: "OpenRouter · online", "Ollama · this computer", "Ollama · your network", or "OpenCode agent" / "Pi agent". An agent runs on your computer but sends your messages to the model it is set up with.
+The small badge in the status line by the message box says it: "OpenRouter · online", "Ollama · this computer", "Ollama · your network", or "OpenCode agent" / "Pi agent". An AG-UI agent is judged by its address: "Weather agent · online", "· your network" or "· this computer". OpenCode and Pi run on your computer but send your messages to the model it is set up with.
 
 ## When an error is about the model
 
