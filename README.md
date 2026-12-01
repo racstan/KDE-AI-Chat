@@ -93,6 +93,7 @@ The widget works out of the box. Some features need a small tool; if one is miss
 - [Chats](docs/chats.md): history, search, projects, incognito, commands and more
 - [Memory and personality](docs/memory-and-personality.md)
 - [Schedules](docs/schedules.md)
+- [Watch web pages](docs/watches.md): be told when a page changes, a price drops or a text appears
 - [Pictures](docs/pictures.md)
 - [Voice](docs/voice.md)
 - [Desktop integration](docs/desktop-integration.md)

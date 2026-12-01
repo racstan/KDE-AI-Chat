@@ -11,6 +11,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import "Commands.js" as Commands
+import "../store" as Store
 // i18n() comes from Plasma (KLocalizedContext), which qmllint cannot see.
 // qmllint disable unqualified
 
@@ -25,6 +26,14 @@ Item {
     // The picker's draft was loaded for the "/" being typed.
     property bool prepared: false
 
+    readonly property bool watchesOn: !!chat && !!chat.plasmoid && chat.plasmoid.configuration.watchesEnabled === true
+    // runHelper(command, payload, onDone): the /watch draft goes to the helper in a private file; tests replace it.
+    property var runHelper: function(command, payload, onDone) {
+        helper.helperPath = chat.getHelperPath();
+        helper.run(command, payload, onDone);
+    }
+    property QtObject helperObject: Store.HelperRunner { id: helper }
+
     readonly property var variantIds: {
         var ids = [];
         var options = picker ? picker.variantOptions : [];
@@ -37,6 +46,7 @@ Item {
         "hasVariants": variantIds.length > 0,
         "variants": variantIds,
         "perChat": !!picker && picker.perChat,
+        "watches": watchesOn,
         "models": picker ? (picker.modelList || []).map(function(m) { return String(m); }) : []
     })
 
@@ -132,6 +142,8 @@ Item {
             runRemember(arg);
         } else if (name === "memories") {
             runMemories(arg);
+        } else if (name === "watch") {
+            runWatch(arg);
         } else {
             apply("model", arg);
         }
@@ -184,6 +196,34 @@ Item {
             clearInput();
         } else {
             show(i18n("Memories are not available."));
+        }
+    }
+
+    // /watch <url> ...: leaves the values for the Watches form and points to it; adds nothing by itself.
+    // Kept in the box when it can't run, so it can be fixed.
+    function runWatch(arg) {
+        var parsed = Commands.watchArg(arg);
+        if (!watchesOn) {
+            show(i18n("Watching web pages is off. Turn it on in Settings → Features."));
+        } else if (chat.incognito && chat.incognito.active) {
+            show(i18n("A watch is saved on this computer, so it can't be made from an incognito chat. Add it in Settings → Schedules."));
+        } else if (!parsed.ok) {
+            show(parsed.problem === "url" ? i18n("Write the page address first, like /watch https://example.com/page below 80.")
+               : parsed.problem === "price" ? i18n("After “below” write the price, like /watch https://example.com/page below 80.")
+               : parsed.problem === "text" ? i18n("After “appears” write the text, like /watch https://example.com/page appears in stock.")
+               : i18n("Use changed, below <price> or appears <text> after the address."));
+        } else {
+            const draft = Object.assign({"chatId": String(chat.currentSessionId)}, parsed.draft);
+            runHelper("watch_draft_set", {"draft": draft}, function(stdout, exitCode, stderr) {
+                if (exitCode !== 0) {
+                    show(i18n("The watch form could not be filled in."));
+                    return;
+                }
+                clearInput();
+                show(i18n("Open Settings → Schedules → Watches: the form is filled in. Nothing is watched until you save it."));
+                if (typeof chat.openSettings === "function")
+                    chat.openSettings();
+            });
         }
     }
 

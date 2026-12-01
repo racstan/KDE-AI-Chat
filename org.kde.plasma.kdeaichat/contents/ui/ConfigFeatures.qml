@@ -35,6 +35,7 @@ KCM.SimpleKCM {
     property bool cfg_selectionShortcutEnabled: false
     property bool cfg_quickActionsEnabled: false
     property bool cfg_panelStatusEnabled: true
+    property bool cfg_watchesEnabled: false
 
     // The saved settings (tests pass their own).
     property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null
@@ -72,6 +73,8 @@ KCM.SimpleKCM {
     // Called by Plasma on OK/Apply, before it saves the cfg_ values.
     function saveConfig() {
         shareDraft();
+        if (page.cfg_watchesEnabled !== page.saved("watchesEnabled"))   // the timer follows the switch
+            helperRunner.run("watch_sync", {"enabled": page.cfg_watchesEnabled}, null);
         if (!desktopChanged())
             return;
         var now = {"krunnerEnabled": page.cfg_krunnerEnabled, "dolphinMenuEnabled": page.cfg_dolphinMenuEnabled,

@@ -11,7 +11,7 @@ import "../../org.kde.plasma.kdeaichat/contents/ui/config/FeatureDraft.js" as Dr
 Item {
     id: root
     width: 760
-    height: 900
+    height: 1200
 
     function i18n(text) {
         for (var i = 1; i < arguments.length; i++)
