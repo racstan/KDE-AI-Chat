@@ -86,6 +86,11 @@ QtObject {
         return -1;
     }
 
+    // Tells the panel icon's status (chat/PanelStatus.qml, through the notifier) what happened.
+    function track(change, chatId, requestId) {
+        try { replies.notifierRef.status.track(change, chatId, requestId); } catch (trackErr) { console.error("Panel status failed:", trackErr); }
+    }
+
     // Applies one backend event (DirectBackend.js / OpenCodeBackend.js / PiBackend.js) to the chat.
     function applyBackendEvent(event, model, extra) {
         if (AgentEvents.isReplyEvent(event.type)) {
@@ -104,14 +109,17 @@ QtObject {
                 return;
             var request = isPermission ? AgentEvents.permissionMessage(event, extra, Date.now()) : AgentEvents.questionMessage(event, extra, Date.now());
             chat.messages = chat.messages.concat([request]);
+            replies.track("request", chat.currentSessionId, event.id);
             chat.triggerNotificationSound(false);
             try { replies.notifierRef.inputNeeded(chat.currentSessionId, chat.currentSessionTitle, request); } catch (notifyErr) { console.error("Notification failed:", notifyErr); }
             chat.saveCurrentSessionState(true);
         } else if (event.type === "permission_resolved") {
+            replies.track("resolved", "", event.id);
             replies.updateMessageAt(replies.findRequestMessage("permission_request", "permissionId", event.id), function(msg) {
                 msg.status = event.reply === "reject" ? "denied" : "allowed";
             });
         } else if (event.type === "question_resolved") {
+            replies.track("resolved", "", event.id);
             replies.updateMessageAt(replies.findRequestMessage("question_request", "questionId", event.id), function(msg) {
                 if (msg.status !== "answered" && msg.status !== "dismissed") msg.status = event.status;
             });
@@ -143,6 +151,7 @@ QtObject {
         } else if (event.type === "done") {
             chat.streamBuffer.flush();
             var completed = event.reason === "complete";
+            const doneChatId = chat.activeRequestSessionId || chat.currentSessionId;
             if (completed && chat.currentStreamIndex >= 0) {
                 var msgs = chat.messages.slice();
                 var reply = Object.assign({}, msgs[chat.currentStreamIndex]);
@@ -167,6 +176,7 @@ QtObject {
             chat.activeRequestSessionId = "";
             chat.requestGeneration++;
             if (completed) {
+                replies.track("reply", doneChatId, "");
                 try { chat.triggerNotificationSound(); replies.notifierRef.replyFinished(chat.currentSessionId, chat.currentSessionTitle, reply ? reply.content : ""); } catch (notifyErr) { console.error("Notification failed:", notifyErr); }
             }
             try { chat.saveCurrentSessionState(true); } catch (saveErr) { console.error("Session save failed:", saveErr); }

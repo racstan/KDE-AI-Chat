@@ -43,6 +43,10 @@ The name shows at the top of the chat and when you hover over the widget. You ca
 ![The widget's icon setting](media/settings-icon-light.png)
 *The widget's icon setting.*
 
+### Status dot on the icon
+
+A small dot in the corner of the panel icon shows what your chats are doing, so you can close the chat and still know when to come back. One state shows at a time, in this order: **needs you** (a permission or question card is waiting; orange), **error** (the last request failed; red), **working** (a reply is being written or a tool runs; the highlight colour, pulsing gently), **new reply** (a reply finished while the chat was closed; green). Nothing shows when none applies. Opening the chat clears its new reply and error. The colours come from your Plasma theme, the pulse follows Plasma's animation speed and is still when animations are off, and the dot works with every icon type. Hover the icon for one line of text, such as "Waiting for your approval in Plans"; an incognito chat counts but its name is never shown. Turn it off in **Settings → Features → Panel icon status**; it has no other options.
+
 ## Avatars
 
 In **Settings → Personality** you can give the AI and yourself an avatar: an icon from your theme, an image, an animated image or a short video, with the same limits as the panel icon. The chat shows your name and the AI's name above the messages, once for each run of messages from the same sender.

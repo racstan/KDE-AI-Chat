@@ -34,6 +34,7 @@ KCM.SimpleKCM {
     property bool cfg_dolphinMenuEnabled: false
     property bool cfg_selectionShortcutEnabled: false
     property bool cfg_quickActionsEnabled: false
+    property bool cfg_panelStatusEnabled: true
 
     // The saved settings (tests pass their own).
     property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null

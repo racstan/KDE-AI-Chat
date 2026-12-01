@@ -19,6 +19,8 @@ MouseArea {
 
     // main.qml's root (expanded, plasmoid); tests pass a stand-in.
     property var chat: null
+    // chat/PanelStatus.qml (kind, line), or null: the badge and the tooltip line. Tests pass a stand-in.
+    property var status: null
     readonly property var configuration: chat && chat.plasmoid ? chat.plasmoid.configuration : null
 
     readonly property string customIcon: configuration && configuration.customIcon ? String(configuration.customIcon) : Logic.DEFAULT_ICON
@@ -66,6 +68,24 @@ MouseArea {
     }
 
     readonly property real side: Math.min(width, height) * 0.8
+
+    // The status dot sits on top of every mode (icon, animation, video) and its tooltip line is added
+    // to the widget's tooltip while something is going on.
+    PanelBadge {
+        objectName: "panelStatusBadge"
+        z: 10
+        anchors.right: parent.right
+        anchors.top: parent.top
+        iconSize: icon.side
+        kind: icon.status ? icon.status.kind : "idle"
+    }
+    Binding {
+        target: icon.chat
+        property: "toolTipSubText"
+        value: icon.status ? icon.status.line : ""
+        when: !!icon.status && icon.status.line !== ""
+        restoreMode: Binding.RestoreBindingOrValue
+    }
 
     Image {
         objectName: "panelIconImage"

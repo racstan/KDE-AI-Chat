@@ -60,6 +60,7 @@ QtObject {
         }]);
         chat.scrollToBottom();
         chat.saveCurrentSessionState(true);
+        try { sender.notifierRef.status.track("failed", chat.currentSessionId, ""); } catch (trackErr) { console.error("Panel status failed:", trackErr); }
         sender.notifierRef.failed(chat.currentSessionId, chat.currentSessionTitle, text);
     }
 
