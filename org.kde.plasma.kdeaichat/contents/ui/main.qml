@@ -524,9 +524,7 @@ PlasmoidItem {
     }
 
     // The panel icon, still or animated (Settings → Appearance).
-    compactRepresentation: Chat.PanelIcon {
-        chat: root
-    }
+    compactRepresentation: Chat.PanelIcon { chat: root; status: notifier.status }
 
     fullRepresentation: Item {
         implicitWidth: root.popupPreferredWidth

@@ -41,7 +41,8 @@ var featureDefaults = {
     "krunnerEnabled": false,
     "dolphinMenuEnabled": false,
     "selectionShortcutEnabled": false,
-    "quickActionsEnabled": false
+    "quickActionsEnabled": false,
+    "panelStatusEnabled": true
 };
 
 // The five quick actions (Settings → Desktop integration → Actions; config/QuickActions.js): JSON, in order

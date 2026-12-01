@@ -45,6 +45,9 @@ Item {
     readonly property bool readAloudOn: chat !== null && chat.voiceManagerRef !== undefined && chat.voiceManagerRef !== null
                                         && chat.voiceManagerRef.ttsEnabled === true
 
+    // What the panel icon shows (chat/PanelStatus.qml); the reply code reports to it through here.
+    readonly property PanelStatus status: PanelStatus { chat: notifier.chat }
+
     signal openChat(string chatId)
     signal openSettings()
     // function(title, text, withSettings): shows one quick-action notification. Tests replace it.
