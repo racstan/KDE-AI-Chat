@@ -10,7 +10,7 @@ import json
 import time
 from typing import Any, Callable, Dict, Optional
 
-from kdeaichat import applet_config, schedule_chat, schedule_wallet, task_agents, task_control, task_direct, task_store
+from kdeaichat import applet_config, schedule_chat, schedule_wallet, task_agents, task_control, task_deliver, task_direct, task_store
 from kdeaichat import schedule_context as ctx
 from kdeaichat.schedule_direct import RunError
 from kdeaichat.schedule_wallet import WalletUnavailable
@@ -114,7 +114,7 @@ def run(tid: str, deliver: Optional[Callable[[Dict[str, Any]], None]] = None, ru
 
 
 def cmd_task_run(payload: Dict[str, Any]) -> None:
-    run(str(payload.get("id", "")))
+    run(str(payload.get("id", "")), deliver=task_deliver.deliver)
 
 
 COMMANDS = {"task_run": cmd_task_run}
