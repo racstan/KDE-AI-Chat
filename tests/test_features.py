@@ -99,6 +99,25 @@ def test_the_page_is_listed_and_every_old_page_has_its_off_note():
         assert "Settings → Features" in source
 
 
+def test_a_draft_does_not_outlive_its_dialog():
+    # Features page: KRunner on, then Cancel (the page forgets its keys). A later dialog that opens only the
+    # Desktop page must see the saved setting (off), not the old draft.
+    path = os.path.join(UI, "config", "FeatureDraft.js")
+    out = _node(path, """
+var saved = {krunnerEnabled: false, dolphinMenuEnabled: false, selectionShortcutEnabled: false, krunnerPrefix: "ai"};
+set("krunnerEnabled", true); set("dolphinMenuEnabled", true); set("selectionShortcutEnabled", true);
+set("krunnerPrefix", "ask");
+forget(["krunnerEnabled", "dolphinMenuEnabled", "selectionShortcutEnabled"]);   // Features page destroyed
+var featuresGone = desktopPayload(saved, false);
+forget(["krunnerPrefix"]);                                                       // Desktop page destroyed
+console.log(JSON.stringify({featuresGone: featuresGone, allGone: desktopPayload(saved, false)}));
+""")
+    assert out["featuresGone"]["krunner"] is False and out["featuresGone"]["prefix"] == "ask"
+    assert out["allGone"] == {"krunner": False, "dolphin": False, "selection": False, "prefix": "ai", "restart_krunner": False}
+    for name in ("ConfigFeatures.qml", "ConfigDesktop.qml"):
+        assert "Component.onDestruction: Draft.forget(" in _read(os.path.join(UI, name)), name
+
+
 def test_desktop_payload_is_the_same_whichever_page_asks():
     path = os.path.join(UI, "config", "FeatureDraft.js")
     out = _node(path, """

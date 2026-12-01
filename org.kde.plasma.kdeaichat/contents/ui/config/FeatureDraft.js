@@ -10,6 +10,14 @@
 
 var values = {};
 
+// A page that goes away (the dialog was closed, or cancelled) takes back what it put here, so a draft never
+// outlives the dialog it was made in: the next dialog starts from the saved settings. Each page forgets
+// only its own keys, because the other page may still be open.
+function forget(keys) {
+    for (var i = 0; i < keys.length; i++)
+        delete values[keys[i]];
+}
+
 // Forgets everything (tests).
 function reset() {
     values = {};

@@ -92,6 +92,16 @@ Item {
             compare(helper.calls.length, 0);
         }
 
+        function test_5_cancel_takes_the_draft_back() {
+            open();
+            mouseClick(findChild(page, "featureSwitch-krunner"));
+            compare(Draft.get("krunnerEnabled", "saved"), true);
+            page.destroy();
+            page = null;
+            wait(100);
+            compare(Draft.get("krunnerEnabled", "saved"), "saved", "a closed dialog leaves no draft behind");
+        }
+
         function test_4_apply_installs_and_removes_the_desktop_files() {
             open({"dolphinMenuEnabled": true, "krunnerPrefix": "hey"});
             mouseClick(findChild(page, "featureSwitch-krunner"));

@@ -89,6 +89,9 @@ KCM.SimpleKCM {
         }
     }
 
+    // Cancel or close: what this page shared is dropped, the next dialog starts from the saved settings.
+    Component.onDestruction: Draft.forget(desktopKeys)
+
     Component.onCompleted: {
         savedDesktop = desktopSnapshot();
         shareDraft();

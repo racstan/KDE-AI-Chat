@@ -58,6 +58,9 @@ KCM.SimpleKCM {
         }
     }
 
+    // Cancel or close: the KRunner word shared with the Features page is dropped.
+    Component.onDestruction: Draft.forget(["krunnerPrefix"])
+
     onCleanPrefixChanged: Draft.set("krunnerPrefix", cleanPrefix)
 
     Component.onCompleted: helperRunner.run("desktop_status", {}, function(stdout) { page.takeStatus(stdout); })
