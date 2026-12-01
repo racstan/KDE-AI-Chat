@@ -65,6 +65,11 @@ var features = [
         "id": "selectionShortcut", "key": "selectionShortcutEnabled", "group": "desktop", "page": "Desktop integration", "heavy": true, "default": false,
         "title": I18N_NOOP("Ask about selected text"),
         "explanation": I18N_NOOP("Adds a keyboard shortcut (Meta+Alt+A) that works in any app: select some text, press it, and the widget opens with the text quoted in the message box. Nothing is sent until you send it. The shortcut is removed when you turn this off.")
+    },
+    {
+        "id": "quickActions", "key": "quickActionsEnabled", "group": "desktop", "page": "Desktop integration", "heavy": true, "default": false,
+        "title": I18N_NOOP("Quick actions on selected text"),
+        "explanation": I18N_NOOP("Select text in any app and press Meta+Alt+1 to 5 to rewrite it, fix its grammar, shorten it, explain it or translate it. The selected text is sent to the AI provider you set up, and the result is copied so you can paste it. You can change the five actions on the Desktop integration page. The shortcuts are removed when you turn this off.")
     }
 ];
 

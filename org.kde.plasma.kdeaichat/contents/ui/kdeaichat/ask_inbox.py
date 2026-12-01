@@ -1,7 +1,7 @@
 """The ask inbox: how other parts of the desktop hand a question to the widget.
 
 KRunner, the Dolphin menu and the ``kdeaichat-ask`` command (scripts/) write one JSON file per request into
-``$XDG_RUNTIME_DIR/kdeaichat-ask/`` (a 0700 folder; files are 0600): ``{"text", "files", "newChat", "send"}``.
+``$XDG_RUNTIME_DIR/kdeaichat-ask/`` (a 0700 folder; files are 0600): ``{"text", "files", "newChat", "send", "action"}``.
 The runtime folder is private to the user and gone at logout, so the question never sits on the command line
 (where every local user could read it) or in a long-lived file. The widget watches the folder (no polling,
 chat/AskInbox.qml) and calls ``ask_inbox_take``, which claims every file by renaming it (so with two widgets
@@ -12,7 +12,9 @@ are dropped.
 
 Attached files are checked when the widget takes a request (any program of the user can write one): only
 regular readable files under the home folder, with no dot-folder in the path (.ssh, .gnupg, ...), after
-resolving symlinks. Others are dropped and named in ``notes`` (the widget shows them). A request with files
+resolving symlinks.
+A quick action (``kdeaichat-ask --action 1..5``) is a request with ``action`` set (1-5) and the selected text in ``text``;
+it never carries files, and its other flags are ignored: the widget decides what it does (chat/QuickActions.qml). Others are dropped and named in ``notes`` (the widget shows them). A request with files
 never sends by itself: the files are attached and the user presses Enter.
 
 ``KDEAICHAT_ASK_DIR`` replaces the folder (tests, dev runs).
@@ -28,6 +30,7 @@ from kdeaichat import private_payload
 
 MAX_TEXT = 200000
 MAX_FILES = 10
+MAX_ACTION = 5  # quick actions 1..5
 MAX_AGE = 24 * 3600
 MAX_BYTES = 4 * 1024 * 1024
 PREFIX = "ask-"
@@ -56,8 +59,14 @@ def clean(raw: Any) -> Optional[Dict[str, Any]]:
     text = raw.get("text", "")
     text = text if isinstance(text, str) else ""
     files = [f for f in (raw.get("files") or []) if isinstance(f, str) and os.path.isabs(f) and "\0" not in f]
-    item = {"text": text[:MAX_TEXT], "files": files[:MAX_FILES], "newChat": raw.get("newChat") is True,
-            "send": raw.get("send") is True}
+    action = raw.get("action")
+    action = action if isinstance(action, int) and not isinstance(action, bool) and 1 <= action <= MAX_ACTION else 0
+    if action:
+        files = []
+    item = {"text": text[:MAX_TEXT], "files": files[:MAX_FILES], "newChat": raw.get("newChat") is True and not action,
+            "send": raw.get("send") is True and not action}
+    if action:
+        item["action"] = action
     return item if item["text"].strip() or item["files"] else None
 
 
@@ -93,13 +102,13 @@ def check_files(files: List[str]) -> Tuple[List[str], List[Dict[str, str]]]:
 
 
 def write_item(text: str = "", files: Optional[List[str]] = None, new_chat: bool = False, send: bool = False,
-               directory: Optional[str] = None) -> str:
+               directory: Optional[str] = None, action: int = 0) -> str:
     """Leaves one request for the widget; returns the file name. Raises ValueError for an empty or bad request."""
     if len(text) > MAX_TEXT:
         raise ValueError("the text is too long (at most %d characters)" % MAX_TEXT)
     if len(files or []) > MAX_FILES:
         raise ValueError("at most %d files at a time" % MAX_FILES)
-    item = clean({"text": text, "files": files or [], "newChat": new_chat, "send": send})
+    item = clean({"text": text, "files": files or [], "newChat": new_chat, "send": send, "action": action})
     if item is None:
         raise ValueError("nothing to send: give a question or at least one file")
     directory = ensure_dir(directory)

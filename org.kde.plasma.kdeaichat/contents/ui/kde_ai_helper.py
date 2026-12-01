@@ -17,7 +17,7 @@ import base64
 from typing import Any, Callable, Dict
 
 from kdeaichat import (ask_inbox, chats, config_cleanup, desktop_integration, diagnostics, images, local_servers, maintenance, memory, opencode_server,
-                       panel_icon, pi_bridge, pi_models, privacy, schedule_chat, schedule_job, schedule_store, schedules,
+                       panel_icon, pi_bridge, pi_models, privacy, quick_actions, schedule_chat, schedule_job, schedule_store, schedules,
                        speechnote, storage, stt_commands, tool_bridge, tts, voice_legacy)
 
 
@@ -64,7 +64,7 @@ def main() -> None:
     commands: Dict[str, Callable[[Dict[str, Any]], None]] = {}
     for module in (schedules, schedule_store, schedule_job, schedule_chat, stt_commands, maintenance, privacy,
                    chats, images, memory, opencode_server, panel_icon, pi_bridge, pi_models, tool_bridge, tts, voice_legacy,
-                   diagnostics, config_cleanup, speechnote, local_servers, storage, ask_inbox, desktop_integration):
+                   diagnostics, config_cleanup, speechnote, local_servers, storage, ask_inbox, desktop_integration, quick_actions):
         commands.update(module.COMMANDS)
     if command not in commands:
         print(f"Unknown command: {command}")
