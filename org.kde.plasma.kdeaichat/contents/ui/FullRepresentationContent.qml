@@ -115,6 +115,7 @@ Chat.AccentArea {
                 exportDialog.openWith(suggestedFile);
             }
             onScheduleRequested: scheduleOverlay.openForChat(root.currentSessionId) // qmllint disable unqualified
+            onTasksRequested: taskList.openList() // qmllint disable unqualified
         }
 
         Chat.NoticeBanner {
@@ -198,6 +199,15 @@ Chat.AccentArea {
         z: 1002
     }
     // qmllint enable unqualified
+
+    // "Background tasks…": the list of tasks over the chat.
+    Chat.TaskList {
+        id: taskList
+        anchors.fill: parent
+        chat: root // qmllint disable unqualified
+        tasks: root.tasksRef // qmllint disable unqualified
+        z: 1002
+    }
 
     Chat.ExportDialog {
         id: exportDialog

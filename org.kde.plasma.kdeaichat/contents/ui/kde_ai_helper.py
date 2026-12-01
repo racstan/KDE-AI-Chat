@@ -18,7 +18,7 @@ from typing import Any, Callable, Dict
 
 from kdeaichat import (ask_inbox, chats, config_cleanup, desktop_integration, diagnostics, images, local_servers, maintenance, memory, opencode_server,
                        panel_icon, pi_bridge, pi_models, privacy, quick_actions, schedule_chat, schedule_job, schedule_store, schedules,
-                       speechnote, storage, stt_commands, tool_bridge, tts, voice_legacy, watch_check, watch_store)
+                       speechnote, storage, stt_commands, task_approval, task_control, task_run, task_store, tool_bridge, tts, voice_legacy, watch_check, watch_store)
 
 
 def _decode_payload(raw: str) -> Dict[str, Any]:
@@ -56,7 +56,7 @@ def main() -> None:
     command = sys.argv[1]
     from kdeaichat import private_payload
     private_payload.sweep()  # payload files an earlier run never read
-    if command == "run_schedule":  # started by systemd as `run_schedule <id>` (%i), not base64
+    if command in ("run_schedule", "task_run"):  # started by systemd as `run_schedule <id>` (%i), not base64
         payload: Dict[str, Any] = {"id": sys.argv[2] if len(sys.argv) > 2 else ""}
     else:
         payload = _decode_payload(sys.argv[2]) if len(sys.argv) > 2 else {}
@@ -64,7 +64,7 @@ def main() -> None:
     commands: Dict[str, Callable[[Dict[str, Any]], None]] = {}
     for module in (schedules, schedule_store, schedule_job, schedule_chat, stt_commands, maintenance, privacy,
                    chats, images, memory, opencode_server, panel_icon, pi_bridge, pi_models, tool_bridge, tts, voice_legacy,
-                   diagnostics, config_cleanup, speechnote, local_servers, storage, ask_inbox, desktop_integration, quick_actions, watch_check, watch_store):
+                   diagnostics, config_cleanup, speechnote, local_servers, storage, ask_inbox, desktop_integration, quick_actions, task_approval, task_control, task_run, task_store, watch_check, watch_store):
         commands.update(module.COMMANDS)
     if command not in commands:
         print(f"Unknown command: {command}")

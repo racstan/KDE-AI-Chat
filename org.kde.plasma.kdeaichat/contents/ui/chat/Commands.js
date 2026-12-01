@@ -22,6 +22,7 @@
 //                               chat only, "/remember project: <text>" for its project
 //   /memories [question]        send all memories with this question (or with the next message),
 //                               not only the ones that match it
+//   /task <what to do>          runs the job as a background task (Tasks list), only while the feature is on
 //   /watch <url> [changed | below <price> [text before it] | appears <text>]
 //                               fills the form for a web page watch (Settings → Schedules → Watches);
 //                               never adds one by itself. Listed only while "Watch web pages" is on.
@@ -38,7 +39,8 @@ var COMMANDS = [
     {"name": "image", "args": "<prompt>", "description": "Make a picture with the default image service"},
     {"name": "remember", "args": "<text>", "description": "Save a memory for every chat"},
     {"name": "memories", "args": "[question]", "description": "Send all your memories with this question"},
-    {"name": "watch", "args": "<url> [changed|below <price>|appears <text>]", "description": "Watch a web page for a change, a price or a text", "needsWatches": true}
+    {"name": "watch", "args": "<url> [changed|below <price>|appears <text>]", "description": "Watch a web page for a change, a price or a text", "needsWatches": true},
+    {"name": "task", "args": "<what to do>", "description": "Run a job as a background task", "needsTasks": true}
 ];
 
 // The argument of /watch: {ok: true, draft: {url, kind, threshold?, anchor?, needle?}} or {ok: false, problem}
@@ -155,7 +157,7 @@ function suggest(text, templates, ctx) {
         return [];
     var query = text.substring(1);
     var commands = COMMANDS.filter(function(c) {
-        return (!c.needsVariants || ctx.hasVariants === true) && (!c.needsWatches || ctx.watches === true);
+        return (!c.needsVariants || ctx.hasVariants === true) && (!c.needsWatches || ctx.watches === true) && (!c.needsTasks || ctx.tasks === true);
     });
     var result = rank(commands, query, function(c) { return c.name; }).map(function(c) {
         return {"kind": "command", "name": c.name, "usage": c.args, "description": c.description, "insert": "/" + c.name + (c.args !== "" ? " " : "")};

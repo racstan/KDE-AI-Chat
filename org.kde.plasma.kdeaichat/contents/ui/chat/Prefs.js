@@ -43,7 +43,8 @@ var featureDefaults = {
     "selectionShortcutEnabled": false,
     "quickActionsEnabled": false,
     "panelStatusEnabled": true,
-    "watchesEnabled": false
+    "watchesEnabled": false,
+    "backgroundTasksEnabled": false
 };
 
 // The five quick actions (Settings → Desktop integration → Actions; config/QuickActions.js): JSON, in order

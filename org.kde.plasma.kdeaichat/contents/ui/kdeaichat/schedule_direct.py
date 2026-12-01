@@ -21,7 +21,7 @@ class RunError(Exception):
 
 
 def build_request(cfg: Dict[str, Any], key: str, model: str, system: str,
-                  messages: List[Dict[str, str]], max_tokens: int) -> Dict[str, Any]:
+                  messages: List[Dict[str, Any]], max_tokens: int, tools: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     headers = {"Content-Type": "application/json"}
     base = cfg["baseUrl"].rstrip("/")
     if cfg["type"] == "anthropic":
@@ -41,6 +41,8 @@ def build_request(cfg: Dict[str, Any], key: str, model: str, system: str,
                 "max_tokens": max_tokens, "stream": False}
         if re.match(r"^https?://([^/]*\.)?openrouter\.ai(/|$)", base, re.I):
             body["usage"] = {"include": True}
+    if tools:
+        body["tools"] = tools   # background tasks (task_direct.py): the shapes of DirectTools.toolDefinitions
     for name, value in (cfg.get("headers") or {}).items():
         if value:
             headers[str(name)] = str(value)
@@ -108,10 +110,11 @@ def parse_response(kind: str, obj: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
-def send(cfg: Dict[str, Any], key: str, model: str, system: str, messages: List[Dict[str, str]],
-         max_tokens: int, timeout: float, opener: Optional[Any] = None) -> Dict[str, Any]:
-    """Sends the request; returns parse_response's dict. Raises RunError."""
-    req = build_request(cfg, key, model, system, messages, max_tokens)
+def post(cfg: Dict[str, Any], key: str, model: str, system: str, messages: List[Dict[str, Any]],
+         max_tokens: int, timeout: float, opener: Optional[Any] = None,
+         tools: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """Sends the request; returns the decoded response object (the raw JSON). Raises RunError."""
+    req = build_request(cfg, key, model, system, messages, max_tokens, tools)
     data = json.dumps(req["body"]).encode("utf-8")
     request = urllib.request.Request(req["url"], data=data, headers=req["headers"], method="POST")
     try:
@@ -133,7 +136,16 @@ def send(cfg: Dict[str, Any], key: str, model: str, system: str, messages: List[
         raise RunError("Could not read the provider's response.") from None
     if not isinstance(obj, dict):
         raise RunError("Could not read the provider's response.")
+    obj["_insecure_key_url"] = bool(key and http_safe.insecure_key_url(req["url"]))
+    return obj
+
+
+def send(cfg: Dict[str, Any], key: str, model: str, system: str, messages: List[Dict[str, str]],
+         max_tokens: int, timeout: float, opener: Optional[Any] = None) -> Dict[str, Any]:
+    """Sends the request; returns parse_response's dict. Raises RunError."""
+    obj = post(cfg, key, model, system, messages, max_tokens, timeout, opener)
+    insecure = obj.pop("_insecure_key_url", False)
     result = parse_response(cfg["type"], obj)
-    if key and http_safe.insecure_key_url(req["url"]):
+    if insecure:
         result["warning"] = http_safe.INSECURE_KEY_WARNING
     return result

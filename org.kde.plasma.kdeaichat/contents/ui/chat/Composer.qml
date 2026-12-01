@@ -316,6 +316,20 @@ ColumnLayout {
             }
         }
 
+        // Hands the typed text to a background task instead of sending it (chat/Tasks.qml); only while that feature is on.
+        PC3.ToolButton {
+            objectName: "runAsTaskButton"
+            visible: !!composer.chat.tasksRef && composer.chat.tasksRef.featureOn && !(composer.chat.incognito && composer.chat.incognito.active)
+            icon.name: "view-task"
+            Layout.preferredHeight: Kirigami.Units.gridUnit * 3
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
+            enabled: composer.chat.chatInputText.trim() !== "" && composer.chat.chatInputText.trim().charAt(0) !== "/"
+            Accessible.name: i18n("Run as background task")
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.text: i18n("Run this as a background task: it keeps working after you close the chat and the answer comes back here")
+            onClicked: runner.startTask(msgInput.text.trim())
+        }
+
         // The accent-filled button in the Plasma theme's colours (#15).
         PrimaryButton {
             id: sendButton
