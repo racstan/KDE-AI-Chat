@@ -13,7 +13,11 @@ Item {
     width: 640
     height: 220
 
-    function i18n(text) { return text; }
+    function i18n(text) {
+        for (var i = 1; i < arguments.length; i++)
+            text = text.replace("%" + i, arguments[i]);
+        return text;
+    }
 
     FakeChat {
         id: chat
