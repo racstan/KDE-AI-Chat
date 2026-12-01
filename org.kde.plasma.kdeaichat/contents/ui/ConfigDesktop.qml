@@ -71,7 +71,7 @@ KCM.SimpleKCM {
         if (page.screenshotOn)
             rows.push({"id": "screenshot", "name": i18n("Ask about my screen")});
         if (page.actionsOn) {
-            for (var n = 1; n <= 5; n++)
+            for (let n = 1; n <= 5; n++)
                 rows.push({"id": "action" + n, "name": i18n("Quick action %1", n)});
         }
         return rows;
@@ -93,7 +93,7 @@ KCM.SimpleKCM {
     }
 
     Config.DesktopKeys {
-        id: shortcutKeys
+        id: liveKeys
         runner: page.helperRunner
     }
 
@@ -206,7 +206,7 @@ KCM.SimpleKCM {
 
                 QQC2.Label {
                     objectName: "shortcutKey-" + keyRow.modelData.id
-                    text: shortcutKeys.keys(keyRow.modelData.id)
+                    text: liveKeys.keys(keyRow.modelData.id)
                     font.bold: true
                 }
 
@@ -215,7 +215,7 @@ KCM.SimpleKCM {
                     text: i18n("Change…")
                     icon.name: "configure-shortcuts"
                     Accessible.name: i18n("Change the key of: %1", keyRow.modelData.name)
-                    onClicked: shortcutKeys.openSettings()
+                    onClicked: liveKeys.openSettings()
                 }
             }
         }
@@ -233,7 +233,7 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             opacity: 0.75
-            text: i18n("Select text in any app and press the key of an action (%1 to %2 now) to run it on the text. The selected text is sent to the AI provider you set up, and nothing else is kept. “Copy the result” puts the answer on the clipboard and tells you; paste it yourself with Ctrl+V. “Show in a new chat” opens the chat with the question and the answer. The keys can be changed in System Settings → Shortcuts.", shortcutKeys.keys("action1"), shortcutKeys.keys("action5"))
+            text: i18n("Select text in any app and press the key of an action (%1 to %2 now) to run it on the text. The selected text is sent to the AI provider you set up, and nothing else is kept. “Copy the result” puts the answer on the clipboard and tells you; paste it yourself with Ctrl+V. “Show in a new chat” opens the chat with the question and the answer. The keys can be changed in System Settings → Shortcuts.", liveKeys.keys("action1"), liveKeys.keys("action5"))
         }
 
         Kirigami.InlineMessage {
@@ -248,7 +248,7 @@ KCM.SimpleKCM {
             objectName: "actionsEditor"
             Layout.fillWidth: true
             active: page.actionsOn
-            shortcutKeys: shortcutKeys
+            shortcutKeys: liveKeys
         }
     }
 }

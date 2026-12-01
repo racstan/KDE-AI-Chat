@@ -80,6 +80,7 @@ ColumnLayout {
 
             required property var modelData
             readonly property string current: ShortcutList.keysFor(modelData.id, editor.value)
+            readonly property var currentVar: current
             readonly property bool changed: ShortcutList.normalize(current) !== ShortcutList.normalize(modelData.keys)
 
             // The key button shows what is in use; a Reset (or an edit elsewhere) changes `current`.
@@ -106,11 +107,11 @@ ColumnLayout {
                 KQuickControls.KeySequenceItem {
                     id: keyItem
                     objectName: "shortcutKeys_" + row.modelData.id
-                    keySequence: row.current
+                    keySequence: row.currentVar
                     showClearButton: false
                     checkForConflictsAgainst: KQuickControls.ShortcutType.None
                     Accessible.name: i18n("Key for: %1", editor.labelFor(row.modelData.id))
-                    onKeySequenceModified: editor.setKeys(row.modelData.id, keyItem.keySequence.toString())
+                    onKeySequenceModified: editor.setKeys(row.modelData.id, String(keyItem.keySequence))
                 }
 
                 QQC2.Button {

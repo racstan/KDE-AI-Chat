@@ -35,7 +35,7 @@ QtObject {
             return;
         desktopKeys.runner.run("desktop_shortcuts", {}, function(stdout) {
             try {
-                var data = JSON.parse(String(stdout).trim().split("\n").pop());
+                const data = JSON.parse(String(stdout).trim().split("\n").pop());
                 if (data && data.shortcuts)
                     desktopKeys.live = data.shortcuts;
             } catch (e) {
