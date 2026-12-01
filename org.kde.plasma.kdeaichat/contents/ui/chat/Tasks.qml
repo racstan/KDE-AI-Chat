@@ -98,6 +98,10 @@ Item {
             done({"ok": false, "error": i18n("Background tasks are turned off in Settings → Features.")});
             return;
         }
+        if (chat.effectiveConfig(chatId).mode === "agui") {
+            done({"ok": false, "error": i18n("Background tasks aren't available in AG-UI chats.")});
+            return;
+        }
         if (String(chatId).indexOf("s-incognito-") === 0 || (chat.incognito && chat.incognito.active)) {
             done({"ok": false, "error": i18n("Incognito chats can't start background tasks.")});
             return;

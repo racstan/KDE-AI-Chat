@@ -339,7 +339,7 @@ ColumnLayout {
         // Hands the typed text to a background task instead of sending it (chat/Tasks.qml); only while that feature is on.
         PC3.ToolButton {
             objectName: "runAsTaskButton"
-            visible: !!composer.chat.tasksRef && composer.chat.tasksRef.featureOn && !(composer.chat.incognito && composer.chat.incognito.active)
+            visible: !!composer.chat.tasksRef && composer.chat.tasksRef.featureOn && !composer.chat.agUiMode && !(composer.chat.incognito && composer.chat.incognito.active)
             icon.name: "view-task"
             Layout.preferredHeight: Kirigami.Units.gridUnit * 3
             Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5

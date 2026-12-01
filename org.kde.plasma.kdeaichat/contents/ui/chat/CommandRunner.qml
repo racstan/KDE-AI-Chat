@@ -216,6 +216,8 @@ Item {
         var parsed = Tasks.commandArg(arg);
         if (!tasksOn) {
             show(i18n("Background tasks are turned off. Turn them on in Settings → Features."));
+        } else if (chat.agUiMode) {
+            show(i18n("Background tasks aren't available in AG-UI chats."));
         } else if (chat.incognito && chat.incognito.active) {
             show(i18n("Incognito chats can't start background tasks."));
         } else if (!parsed.ok) {
