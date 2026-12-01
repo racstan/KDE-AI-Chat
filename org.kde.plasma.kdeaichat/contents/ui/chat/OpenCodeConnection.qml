@@ -1,0 +1,128 @@
+// How the widget reaches the OpenCode server: which one it is (1.x or 2.x, from
+// backends/OpenCodeProbe.js), the 2.x password (KWallet entry "opencode-server",
+// sent only as an Authorization header), and starting a local server when none
+// answers. Used by chat/OpenCodeMode.qml (chats) and config/OpenCodeSettings.qml.
+// A health reply that is a web page or not JSON never counts as a server.
+import QtQuick
+import "../backends/OpenCodeProbe.js" as OpenCodeProbe
+import "../backends/OpenCodeV2.js" as OpenCodeV2
+
+// i18n() is provided by Plasma at runtime.
+// qmllint disable unqualified
+
+QtObject {
+    id: connection
+
+    // KWallet keys by entry id (store/Wallet.qml `keys`).
+    property var walletKeys: ({})
+    // function(command, payload, callback(stdout)): runs a helper command.
+    property var runHelper: null
+    // function(callback): reads KWallet again (the helper may have stored a password).
+    property var reloadKeys: null
+
+    property string kind: ""         // "v1" or "v2" once a server was found
+    property string version: ""
+    property string checkedUrl: ""
+    readonly property bool v2: kind === "v2"
+    // What OpenCodeBackend.send takes as `api`: the 2.x routes, or nothing for 1.x.
+    readonly property var api: v2 ? OpenCodeV2.api : null
+
+    function password() {
+        return String((walletKeys || {})["opencode-server"] || "");
+    }
+
+    // The Authorization header value for the server ("" when there is no password).
+    function auth() {
+        return v2 ? OpenCodeProbe.authHeader(password()) : "";
+    }
+
+    // Looks at the server (starts nothing). done(result): see OpenCodeProbe.probe.
+    function detect(baseUrl, done) {
+        OpenCodeProbe.probe({"xhrFactory": function() { return new XMLHttpRequest(); }, "baseUrl": baseUrl,
+                             "auth": OpenCodeProbe.authHeader(connection.password()), "timeout": 2000}, function(result) {
+            connection.checkedUrl = baseUrl;
+            if (result.kind === "v1" || result.kind === "v2") {
+                connection.kind = result.kind;
+                connection.version = result.version;
+            } else if (result.kind === "v2-auth" || result.kind === "v2-denied") {
+                connection.kind = "v2";   // it is a 2.x server, only the password is missing or wrong
+                connection.version = "";
+            } else {
+                connection.kind = "";
+                connection.version = "";
+            }
+            done(result);
+        });
+    }
+
+    // The version of the server at baseUrl, from the last look if it was this address.
+    function known(baseUrl, done) {
+        if (connection.kind !== "" && connection.checkedUrl === baseUrl)
+            done();
+        else
+            connection.detect(baseUrl, function() { done(); });
+    }
+
+    // Plain words for a look that did not find a usable server.
+    function describe(result, baseUrl) {
+        var kind = result.kind;
+        if (kind === "v2-auth")
+            return i18n("OpenCode 2 at %1 needs its password. Enter it in Settings → Connection → OpenCode (Server password); it is the OPENCODE_PASSWORD the server was started with.", baseUrl);
+        if (kind === "v2-denied")
+            return i18n("OpenCode 2 at %1 refused the saved password. Check Server password in Settings → Connection → OpenCode.", baseUrl);
+        if (kind === "not-api")
+            return i18n("Something answers at %1 with a web page, not OpenCode's API. If this is OpenCode 2, its API could not be read there: check the address, and that the widget is up to date.", baseUrl);
+        if (kind === "http")
+            return i18n("%1 answered HTTP %2, which is not an OpenCode server.", baseUrl, result.status);
+        if (kind === "timeout")
+            return i18n("OpenCode at %1 didn't answer in time.", baseUrl);
+        return i18n("OpenCode isn't reachable at %1.", baseUrl);
+    }
+
+    // Makes sure a usable OpenCode server answers at baseUrl; starts one (through
+    // the helper) when the address is local and nothing is there. done(ok, message).
+    function ensure(baseUrl, directory, done) {
+        var finished = false;
+        function finish(ok, message) { if (!finished) { finished = true; done(ok, message); } }
+        function fail(result) { connection.kind = ""; finish(false, connection.describe(result, baseUrl)); }
+        function afterStart(result) {
+            // The helper may have made a password and put it in KWallet: read it, then look again.
+            var reload = result.password === true && connection.reloadKeys;
+            var look = function() {
+                connection.detect(baseUrl, function(found) {
+                    if (found.kind === "v1" || found.kind === "v2") finish(true, "");
+                    else fail(found);
+                });
+            };
+            if (reload) connection.reloadKeys(look); else look();
+        }
+        function notRunning(result) {
+            var match = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\]):(\d+)/i.exec(baseUrl);
+            if (!match || !connection.runHelper) {
+                fail(result);
+                return;
+            }
+            connection.runHelper("opencode_server_start", {"port": Number(match[2]), "directory": directory}, function(stdout) {
+                var started = {};
+                try { started = JSON.parse(stdout); } catch (e) { started = {}; }
+                if (started.status === "started" || started.status === "already-running")
+                    afterStart(started);
+                else
+                    finish(false, i18n("OpenCode isn't running at %1 and couldn't be started: %2.", baseUrl, started.message || i18n("unknown error")));
+            });
+        }
+        function look(retried) {
+            connection.detect(baseUrl, function(result) {
+                if (result.kind === "v1" || result.kind === "v2")
+                    finish(true, "");
+                else if ((result.kind === "v2-auth" || result.kind === "v2-denied") && !retried && connection.reloadKeys)
+                    connection.reloadKeys(function() { look(true); });   // the wallet may not have been read yet
+                else if (result.kind === "down" || result.kind === "timeout" || result.kind === "unreachable")
+                    notRunning(result);
+                else
+                    fail(result);
+            });
+        }
+        look(false);
+    }
+}

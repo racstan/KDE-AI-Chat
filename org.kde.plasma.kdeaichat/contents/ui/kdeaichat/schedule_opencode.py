@@ -7,7 +7,8 @@ which answers once the reply is complete (backends/OpenCodeBackend.js uses
 the async route plus the event stream; the result is the same).
 
 The server: the one configured in Settings (openCodeUrl) if it answers.
-Otherwise, for a local URL, a temporary ``opencode serve`` on a free
+Both 1.x and 2.x servers work (opencode_probe finds out which; 2.x runs are in
+schedule_opencode_v2.py). Otherwise, for a local URL, a temporary ``opencode serve`` on a free
 loopback port is started for this run and stopped afterwards, so nothing
 keeps running between schedules. Nobody can answer permission requests or
 questions: while the prompt runs, the event stream is watched and each one
@@ -25,7 +26,7 @@ import urllib.parse
 import urllib.request
 from typing import Any, Dict, List, Optional
 
-from kdeaichat import opencode_server
+from kdeaichat import opencode_probe, opencode_server, schedule_opencode_v2
 from kdeaichat.schedule_direct import RunError
 
 
@@ -49,14 +50,6 @@ def _request(method: str, url: str, body: Optional[Dict[str, Any]] = None, timeo
     return json.loads(text) if text.strip() else None
 
 
-def _healthy(base: str) -> bool:
-    try:
-        with urllib.request.urlopen(base + "/global/health", timeout=2) as response:
-            return 200 <= response.status < 300
-    except OSError:
-        return False
-
-
 def _free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -64,22 +57,34 @@ def _free_port() -> int:
 
 
 class Server:
-    """The configured server, or a temporary one for this run (stopped by close())."""
+    """The configured server, or a temporary one for this run (stopped by close()).
+
+    ``kind`` is "v1" or "v2" (opencode_probe); ``password`` is the 2.x server's
+    Basic-auth password (KWallet for the configured server, a random one for a
+    temporary server).
+    """
 
     def __init__(self, base: str, directory: str):
         self.process: Optional[subprocess.Popen] = None
         self.base = base
-        if _healthy(base):
+        self.password = opencode_probe.wallet_password()
+        found = opencode_probe.probe(base, self.password)
+        if opencode_probe.is_up(found["kind"]):
+            if found["kind"] not in ("v1", "v2"):
+                raise RunError(opencode_probe.message(found, base))
+            self.kind = found["kind"]
             return
         host = urllib.parse.urlparse(base).hostname or ""
-        if host not in ("127.0.0.1", "localhost", "::1"):
-            raise RunError(f"OpenCode isn't reachable at {base}.")
+        if found["kind"] in ("not-api", "http") or host not in ("127.0.0.1", "localhost", "::1"):
+            raise RunError(opencode_probe.message(found, base))
         binary = opencode_server.find_binary()
         if not binary:
             raise RunError("OpenCode isn't installed (no `opencode` command found).")
         port = _free_port()
         cwd = directory if directory and os.path.isdir(directory) else os.path.expanduser("~")
-        self.process = subprocess.Popen([binary, "serve", "--port", str(port), "--hostname", "127.0.0.1"], cwd=cwd,
+        self.password = opencode_probe.new_password() if opencode_probe.binary_major(binary) >= 2 else ""
+        env = dict(os.environ, OPENCODE_PASSWORD=self.password) if self.password else None   # never on the command line
+        self.process = subprocess.Popen([binary, "serve", "--port", str(port), "--hostname", "127.0.0.1"], cwd=cwd, env=env,
                                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                         start_new_session=True, close_fds=True)
         self.base = f"http://127.0.0.1:{port}"
@@ -87,7 +92,9 @@ class Server:
         while time.time() < deadline:
             if self.process.poll() is not None:
                 break
-            if _healthy(self.base):
+            result = opencode_probe.probe(self.base, self.password)
+            if result["kind"] in ("v1", "v2"):
+                self.kind = result["kind"]
                 return
             time.sleep(0.3)
         self.close()
@@ -111,13 +118,14 @@ def _answer(base: str, directory: str, event: Any, session_id: str, notes: List[
         return
     rid = urllib.parse.quote(str(props.get("id", "")), safe="")
     try:
+        # The note first: the refusal lets the reply finish, and the run reads the notes then.
         if event.get("type") in ("permission.asked", "permission.v2.asked"):
-            _request("POST", _url(base, f"/permission/{rid}/reply", directory), {"reply": "reject"})
             notes.append(f"OpenCode asked for permission ({props.get('permission') or 'a tool'}); "
                          "no one was there to allow it, so it was refused.")
+            _request("POST", _url(base, f"/permission/{rid}/reply", directory), {"reply": "reject"})
         elif event.get("type") in ("question.asked", "question.v2.asked"):
-            _request("POST", _url(base, f"/question/{rid}/reject", directory))
             notes.append("OpenCode asked a question; no one was there to answer, so it was dismissed.")
+            _request("POST", _url(base, f"/question/{rid}/reject", directory))
     except (OSError, ValueError):
         pass
 
@@ -159,6 +167,11 @@ def prompt_body(text: str, eff: Dict[str, Any], system: str, use_agent_model: bo
 def run(config: Dict[str, Any], chat: Dict[str, Any], directory: str, body: Dict[str, Any], timeout: float) -> Dict[str, Any]:
     """Runs one prompt; returns {content, reasoning, tokens?, notes, sessionId}. Raises RunError."""
     server = Server(base_url(config), directory)
+    if server.kind == "v2":
+        try:
+            return schedule_opencode_v2.run(server.base, server.password, chat, directory, body, timeout)
+        finally:
+            server.close()
     notes: List[str] = []
     stop = threading.Event()
     try:

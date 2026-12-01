@@ -38,7 +38,7 @@ KCM.SimpleKCM {
 
     readonly property string mode: cfg_useOpenCode ? "opencode" : (cfg_usePi ? "pi" : "direct")
     readonly property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null
-    // Only the direct mode uses API keys, so the wallet is opened for it alone.
+    // Only the direct mode (API keys) and OpenCode (a 2.x server's password) use the wallet.
     // (A property so a test can pass a fake.)
     property Store.Wallet wallet: Store.Wallet {}
     property bool walletRequested: false
@@ -51,7 +51,7 @@ KCM.SimpleKCM {
     }
 
     function loadWalletForDirectMode() {
-        if (mode === "direct" && !walletRequested) {
+        if ((mode === "direct" || mode === "opencode") && !walletRequested) {
             walletRequested = true;
             wallet.load();
         }
@@ -134,6 +134,7 @@ KCM.SimpleKCM {
             visible: page.mode === "opencode"
             active: page.mode === "opencode"
             helper: page.helperRunner
+            wallet: page.wallet
         }
 
         Config.PiSettings {

@@ -18,6 +18,10 @@
 //   {type: "question_request", id, questions}
 //   {type: "question_resolved", id, status}               "answered" | "dismissed"
 //
+// OpenCode 2.x has other routes (OpenCodeV2.js); send() takes the flavour as
+// options.api (default: the 1.x routes below, V1) and, for a 2.x server that
+// wants a password, options.auth (an Authorization header value).
+//
 // Self-contained (no QML globals, no .import): the SSE parser, the event
 // mapper (OpenCodeEvents.createEventMapper) and XMLHttpRequest are passed in,
 // so tests run it in node.
@@ -45,13 +49,43 @@ function promptBody(options) {
     return body;
 }
 
+// The 1.x routes, as the adapter send() works with (see OpenCodeV2.js for the 2.x one).
+var V1 = {
+    "version": 1,
+    "url": url,
+    "createSession": function(options) { return {"path": "/session", "body": {"title": options.title || "KDE AI Chat"}}; },
+    "sessionId": function(json) { return String((json || {}).id || ""); },
+    "beforePrompt": function() { return []; },
+    "prompt": function(options) { return {"path": "/session/" + encodeURIComponent(options.sessionId) + "/prompt_async", "body": options.body}; },
+    "eventsPath": "/event",
+    "historyPath": function(sessionId) { return "/session/" + encodeURIComponent(sessionId) + "/message"; },
+    "history": function(json) { return Array.isArray(json) ? json : null; },
+    "permissionsPath": "/permission",
+    "permissionEvents": function(json) {
+        var events = [];
+        for (var i = 0; Array.isArray(json) && i < json.length; i++) events.push({"type": "permission.asked", "properties": json[i]});
+        return events;
+    },
+    "questionsPath": "/question",
+    "statusPath": "/session/status",
+    "busy": function(json, sessionId) { return !!json && typeof json === "object" && !!json[sessionId] && json[sessionId].type !== "idle"; },
+    "abort": function(sessionId) { return {"path": "/session/" + encodeURIComponent(sessionId) + "/abort", "body": null}; },
+    "permissionReply": function(sessionId, requestId, reply) {
+        return {"path": "/permission/" + encodeURIComponent(requestId) + "/reply", "body": {"reply": reply}};
+    },
+    "catalogPaths": ["/config/providers", "/provider"],
+    "catalog": function(json) { return json; },
+    "agentsPath": "/agent"
+};
+
 // One HTTP request; calls done(status, responseText).
-function _request(xhrFactory, method, target, body, timeoutMs, done) {
+function _request(xhrFactory, method, target, body, timeoutMs, done, auth) {
     var xhr = xhrFactory();
     try {
         xhr.open(method, target, true);
         if (timeoutMs > 0) xhr.timeout = timeoutMs;
         xhr.setRequestHeader("Content-Type", "application/json");
+        if (auth) xhr.setRequestHeader("Authorization", auth);
         xhr.onreadystatechange = function() {
             if (xhr.readyState === 4) done(xhr.status, xhr.responseText || "");
         };
@@ -81,6 +115,8 @@ function _json(status, text, fallback) {
 // Returns {abort()}.
 function send(options) {
     var directory = options.directory || "";
+    var api = options.api || V1;
+    var auth = options.auth || "";
     var later = options.later || function(fn) { fn(); };
     var maxReconnects = options.maxReconnects === undefined ? 5 : options.maxReconnects;
     var stream = null;
@@ -109,13 +145,17 @@ function send(options) {
         options.onEvent({"type": "done", "reason": "error"});
         close();
     }
+    function call(method, path, body, timeout, done, withDirectory) {
+        return _request(options.xhrFactory, method, api.url(options.baseUrl, path, withDirectory === false ? "" : directory), body, timeout, done, auth);
+    }
     function createSession(done) {
-        _request(options.xhrFactory, "POST", url(options.baseUrl, "/session", directory), {"title": options.title || "KDE AI Chat"}, 15000,
-                 function(status, text) {
+        var request = api.createSession({"title": options.title, "directory": directory, "body": options.body});
+        call("POST", request.path, request.body, 15000, function(status, text) {
             if (closed) return;
-            var id = String((_json(status, text, {}) || {}).id || "");
+            var id = api.sessionId(_json(status, text, {}));
             if (!id) {
                 fail(status === 0 ? "OpenCode: could not reach the server at " + options.baseUrl + ". Is `opencode serve` running?"
+                     : status === 401 || status === 403 ? "OpenCode: the server refused the password (HTTP " + status + "). Check Server password in Settings."
                      : "OpenCode: could not create a session (HTTP " + status + ").");
                 return;
             }
@@ -123,51 +163,63 @@ function send(options) {
             mapper = options.mapperFactory(sessionId, emit);
             options.onEvent({"type": "session", "id": id});
             done();
-        });
+        }, request.withDirectory);
+    }
+    // 2.x: the agent and model are set on a session that already exists, one call at a time.
+    function prepare(calls, done) {
+        if (calls.length === 0) { done(); return; }
+        call("POST", calls[0].path, calls[0].body, 15000, function() { if (!closed) prepare(calls.slice(1), done); });
     }
     function prompt() {
         if (started || closed) return;
         started = true;
-        _request(options.xhrFactory, "POST", url(options.baseUrl, "/session/" + encodeURIComponent(sessionId) + "/prompt_async", directory),
-                 options.body, 30000, function(status, text) {
-            if (closed) return;
-            if (status >= 200 && status < 300) {
-                accepted = true;
-            } else if (status === 404 && !renewed) {
-                renewed = true;
-                createSession(function() {
-                    emit({"type": "notice", "level": "info", "message": "OpenCode no longer had this chat's session; continuing in a new one."});
-                    started = false;
-                    prompt();
-                });
-            } else {
-                fail(status === 0 ? "OpenCode: could not reach the server at " + options.baseUrl + "."
-                     : "OpenCode: the server refused the prompt (HTTP " + status + ")." + (text ? " " + text.substring(0, 300) : ""));
-            }
+        var fresh = renewed || !options.sessionId;
+        prepare(fresh ? [] : api.beforePrompt({"sessionId": sessionId, "body": options.body}), function() {
+            var request = api.prompt({"sessionId": sessionId, "body": options.body});
+            call("POST", request.path, request.body, 30000, function(status, text) {
+                if (closed) return;
+                if (status >= 200 && status < 300) {
+                    accepted = true;
+                } else if (status === 404 && !renewed) {
+                    renewed = true;
+                    createSession(function() {
+                        emit({"type": "notice", "level": "info", "message": "OpenCode no longer had this chat's session; continuing in a new one."});
+                        started = false;
+                        prompt();
+                    });
+                } else {
+                    fail(status === 0 ? "OpenCode: could not reach the server at " + options.baseUrl + "."
+                         : "OpenCode: the server refused the prompt (HTTP " + status + ")." + (text ? " " + text.substring(0, 300) : ""));
+                }
+            });
         });
     }
     // After a reconnect: the reply's messages and open requests, then whether it still runs.
     function catchUp() {
         var m = mapper;
         var get = function(path, done) {
-            _request(options.xhrFactory, "GET", url(options.baseUrl, path, directory), null, 15000, function(status, text) {
+            call("GET", path, null, 15000, function(status, text) {
                 if (!closed && m === mapper) done(status, text);
             });
         };
-        get("/session/" + encodeURIComponent(sessionId) + "/message", function(status, text) {
-            var history = _json(status, text, null);
-            if (Array.isArray(history)) m.replay(history);
-            get("/permission", function(s1, t1) {
-                var asked = _json(s1, t1, []);
-                for (var i = 0; Array.isArray(asked) && i < asked.length; i++) m.handle({"type": "permission.asked", "properties": asked[i]});
-                get("/question", function(s2, t2) {
+        function finishWithStatus() {
+            get(api.statusPath, function(s3, t3) {
+                var states = _json(s3, t3, null);
+                if (states && typeof states === "object")
+                    m.syncStatus(api.busy(states, sessionId));
+            });
+        }
+        get(api.historyPath(sessionId), function(status, text) {
+            var history = api.history(_json(status, text, null));
+            if (history) m.replay(history);
+            get(api.permissionsPath, function(s1, t1) {
+                var asked = api.permissionEvents(_json(s1, t1, null));
+                for (var i = 0; i < asked.length; i++) m.handle(asked[i]);
+                if (!api.questionsPath) { finishWithStatus(); return; }
+                get(api.questionsPath, function(s2, t2) {
                     var questions = _json(s2, t2, []);
                     for (var j = 0; Array.isArray(questions) && j < questions.length; j++) m.handle({"type": "question.asked", "properties": questions[j]});
-                    get("/session/status", function(s3, t3) {
-                        var states = _json(s3, t3, null);
-                        if (states && typeof states === "object")
-                            m.syncStatus(!!states[sessionId] && states[sessionId].type !== "idle");
-                    });
+                    finishWithStatus();
                 });
             });
         });
@@ -210,7 +262,8 @@ function send(options) {
             if (stream === xhr && (xhr.readyState === 4 || offset > 50000000)) lost();
         };
         xhr.onerror = function() { if (stream === xhr) lost(); };
-        xhr.open("GET", url(options.baseUrl, "/event", directory), true);
+        xhr.open("GET", api.url(options.baseUrl, api.eventsPath, directory), true);
+        if (auth) xhr.setRequestHeader("Authorization", auth);
         xhr.send();
     }
     function begin() {
@@ -228,8 +281,10 @@ function send(options) {
     return {
         "abort": function() {
             if (closed) return;
-            if (sessionId)
-                _request(options.xhrFactory, "POST", url(options.baseUrl, "/session/" + encodeURIComponent(sessionId) + "/abort", directory), null, 10000, function() {});
+            if (sessionId) {
+                var stop = api.abort(sessionId);
+                call("POST", stop.path, stop.body, 10000, function() {});
+            }
             if (mapper) mapper.markAborted();
             else { options.onEvent({"type": "done", "reason": "aborted"}); close(); }
         }
@@ -237,9 +292,13 @@ function send(options) {
 }
 
 // Answers a permission request: reply is "once" | "always" | "reject".
+// options: baseUrl, directory, xhrFactory, and for 2.x api, auth and sessionId
+// (the request's own session is used when the event stream told which).
 function replyPermission(options, requestId, reply, done) {
-    _request(options.xhrFactory, "POST", url(options.baseUrl, "/permission/" + encodeURIComponent(requestId) + "/reply", options.directory),
-             {"reply": reply}, 15000, function(status) { if (done) done(status >= 200 && status < 300, status); });
+    var api = options.api || V1;
+    var request = api.permissionReply(options.sessionId || "", requestId, reply);
+    _request(options.xhrFactory, "POST", api.url(options.baseUrl, request.path, request.withDirectory === false ? "" : options.directory),
+             request.body, 15000, function(status) { if (done) done(status >= 200 && status < 300, status); }, options.auth);
 }
 
 // Answers a question: answers is one array of selected labels per question;
@@ -247,5 +306,5 @@ function replyPermission(options, requestId, reply, done) {
 function replyQuestion(options, requestId, answers, done) {
     var path = "/question/" + encodeURIComponent(requestId) + (answers === null ? "/reject" : "/reply");
     _request(options.xhrFactory, "POST", url(options.baseUrl, path, options.directory),
-             answers === null ? null : {"answers": answers}, 15000, function(status) { if (done) done(status >= 200 && status < 300, status); });
+             answers === null ? null : {"answers": answers}, 15000, function(status) { if (done) done(status >= 200 && status < 300, status); }, options.auth);
 }
