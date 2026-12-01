@@ -55,7 +55,7 @@ Open Settings → Voice. It says whether Speech Note is installed and whether it
 
 ## KRunner does not offer "ai"
 
-Switch the KRunner option on in Settings → Desktop integration. If it still does not show, restart KRunner: `kquitapp6 krunner`.
+Switch **Ask from KRunner** on in Settings → Features. If it still does not show, restart KRunner: `kquitapp6 krunner`.
 
 ## A chat is shown empty with a notice
 

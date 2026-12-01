@@ -1,6 +1,6 @@
 # Tools in direct chats
 
-In a **direct** chat the AI can use tools: tools from your own **MCP servers**, a **web search**, and **reading a web page**. You set them up in **Settings → Tools**. OpenCode and Pi chats have their own tools and don't use these.
+In a **direct** chat the AI can use tools: tools from your own **MCP servers**, a **web search**, and **reading a web page**. You set them up in **Settings → Tools**; reading web pages is switched on in **Settings → Features**. OpenCode and Pi chats have their own tools and don't use these.
 
 **Every tool call waits for you.** The chat shows what the AI wants to run and with which input, with three buttons:
 
@@ -50,6 +50,8 @@ Choose where searches go:
 Keys are kept in KWallet, in the **KDEAIChat-tools** folder. The widget itself never reads them back; only the tool process does, when a search runs.
 
 ## Reading a web page
+
+Turn on **Read web pages** in **Settings → Features**; it is off until you do, and each page still asks you first.
 
 `fetch_url` downloads one page and gives the AI its readable text (at most about 50,000 characters). It only connects to public addresses: links to your computer or your home network, or redirects that lead there, are refused.
 
