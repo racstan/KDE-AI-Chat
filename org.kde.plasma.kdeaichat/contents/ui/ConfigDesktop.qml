@@ -213,7 +213,7 @@ KCM.SimpleKCM {
                 QQC2.Button {
                     objectName: "shortcutChange-" + keyRow.modelData.id
                     text: i18n("Change…")
-                    icon.name: "preferences-desktop-keyboard-shortcut"
+                    icon.name: "configure-shortcuts"
                     Accessible.name: i18n("Change the key of: %1", keyRow.modelData.name)
                     onClicked: shortcutKeys.openSettings()
                 }
