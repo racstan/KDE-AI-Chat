@@ -25,7 +25,8 @@ KCM.SimpleKCM {
     property alias cfg_toolServers: serversArea.text
     property string cfg_webSearchProvider: "none"
     property alias cfg_searxngUrl: searxField.text
-    property alias cfg_webFetchEnabled: fetchCheck.checked
+    // The web page switch is in Settings → Features; here it is only read.
+    property bool webFetchOn: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration.webFetchEnabled === true : false
     property string cfg_toolsAlwaysAllowed: "[]"
 
     // Runs the helper's commands; tests pass a fake with run(command, payload, onDone).
@@ -162,7 +163,7 @@ KCM.SimpleKCM {
         chat: QtObject {
             property var plasmoid: QtObject {
                 property var configuration: ({"toolServers": serversArea.text, "webSearchProvider": page.cfg_webSearchProvider,
-                                              "searxngUrl": searxField.text, "webFetchEnabled": fetchCheck.checked})
+                                              "searxngUrl": searxField.text, "webFetchEnabled": page.webFetchOn})
             }
         }
     }
@@ -342,15 +343,12 @@ KCM.SimpleKCM {
                 color: page.keyMessageIsError ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
             }
 
-            QQC2.CheckBox {
-                id: fetchCheck
-                objectName: "fetchCheck"
+            Kirigami.InlineMessage {
+                objectName: "webFetchNote"
                 Kirigami.FormData.label: i18n("Web pages:")
-                text: i18n("Let the AI read web pages (fetch_url)")
-            }
-
-            Config.SettingHelp {
-                text: i18n("Lets the AI open a web address and read the page with the “fetch_url” tool. Each page asks you first. Addresses on your own computer or network are refused.")
+                Layout.fillWidth: true
+                visible: !page.webFetchOn
+                text: i18n("Reading web pages is off. Turn it on in Settings → Features.")
             }
 
             Kirigami.Separator {

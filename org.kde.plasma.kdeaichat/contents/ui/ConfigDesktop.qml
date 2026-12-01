@@ -1,9 +1,12 @@
 // Settings → Desktop integration: ask the widget from KRunner, from Dolphin and about selected text.
 //
-// Both need small files outside the widget (a KRunner plugin and a Dolphin menu entry), so they are opt-in:
-// all switches are off by default. On OK/Apply, saveConfig() asks the helper (desktop_sync) to install the
-// files of the switches that are on and to remove those of the switches that are off. Nothing here holds a
-// secret; the helper only ever touches its own files (see kdeaichat/desktop_integration.py).
+// They need small files outside the widget (a KRunner plugin, a Dolphin menu entry, a shortcut), so they are
+// opt-in. The three switches are on the Features page (config/Features.js); this page keeps the KRunner word
+// and tells which ones are off. On OK/Apply, saveConfig() asks the helper (desktop_sync) to install the files
+// of the switches that are on and to remove those of the switches that are off, with the switches as the
+// Features page has them (config/FeatureDraft.js); the Features page does the same, so it works in either
+// order. Nothing here holds a secret; the helper only ever touches its own files (see
+// kdeaichat/desktop_integration.py).
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -11,6 +14,7 @@ import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import "store" as Store
 import "config" as Config
+import "config/FeatureDraft.js" as Draft
 
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
@@ -18,10 +22,12 @@ import "config" as Config
 KCM.SimpleKCM {
     id: page
 
-    property alias cfg_krunnerEnabled: krunnerSwitch.checked
     property alias cfg_krunnerPrefix: prefixField.text
-    property alias cfg_dolphinMenuEnabled: dolphinSwitch.checked
-    property alias cfg_selectionShortcutEnabled: selectionSwitch.checked
+    // The saved switches (set on the Features page); here they are only read.
+    readonly property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null
+    property bool krunnerOn: configuration ? configuration.krunnerEnabled === true : false
+    property bool dolphinOn: configuration ? configuration.dolphinMenuEnabled === true : false
+    property bool selectionOn: configuration ? configuration.selectionShortcutEnabled === true : false
 
     // Runs the helper's commands; tests pass a fake with run(command, payload, onDone).
     property var helperRunner: defaultRunner
@@ -29,18 +35,17 @@ KCM.SimpleKCM {
     property var status: null
     property string errorText: ""
     // The prefix as the runner will use it: one word, no spaces.
-    readonly property string cleanPrefix: {
-        var word = String(prefixField.text).trim();
-        return word.length > 0 && word.length <= 24 && !/\s/.test(word) ? word : "ai";
-    }
+    readonly property string cleanPrefix: Draft.cleanPrefix(prefixField.text)
     readonly property bool prefixValid: String(prefixField.text).trim() === "" || String(prefixField.text).trim() === cleanPrefix
 
     // Called by Plasma on OK/Apply, before it saves the cfg_ values.
     function saveConfig() {
-        helperRunner.run("desktop_sync", {
-            "krunner": krunnerSwitch.checked, "dolphin": dolphinSwitch.checked, "selection": selectionSwitch.checked, "prefix": cleanPrefix,
-            "restart_krunner": status === null || status.krunner !== krunnerSwitch.checked
-        }, function(stdout, exitCode, stderr) { page.takeStatus(stdout); });
+        Draft.set("krunnerPrefix", cleanPrefix);
+        var krunner = Draft.get("krunnerEnabled", page.krunnerOn) === true;
+        helperRunner.run("desktop_sync", Draft.desktopPayload({"krunnerEnabled": page.krunnerOn, "dolphinMenuEnabled": page.dolphinOn,
+                                                              "selectionShortcutEnabled": page.selectionOn, "krunnerPrefix": cleanPrefix},
+                                                             status === null || status.krunner !== krunner),
+                         function(stdout, exitCode, stderr) { page.takeStatus(stdout); });
     }
 
     function takeStatus(stdout) {
@@ -52,6 +57,8 @@ KCM.SimpleKCM {
             page.errorText = i18n("Could not set this up. Try again.");
         }
     }
+
+    onCleanPrefixChanged: Draft.set("krunnerPrefix", cleanPrefix)
 
     Component.onCompleted: helperRunner.run("desktop_status", {}, function(stdout) { page.takeStatus(stdout); })
 
@@ -70,7 +77,7 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             opacity: 0.75
-            text: i18n("Ask KDE AI Chat from other places on your desktop. These add small files outside the widget, so all are off until you turn them on, and the files are removed again when you turn them off. The widget has to be on your panel or desktop to receive the question. Turn these off before you remove the widget, or the files stay behind.")
+            text: i18n("Ask KDE AI Chat from other places on your desktop. These add small files outside the widget, so all are off until you turn them on in Settings → Features, and the files are removed again when you turn them off. The widget has to be on your panel or desktop to receive the question. Turn these off before you remove the widget, or the files stay behind.")
         }
 
         Kirigami.InlineMessage {
@@ -84,15 +91,12 @@ KCM.SimpleKCM {
         Kirigami.FormLayout {
             Layout.fillWidth: true
 
-            QQC2.Switch {
-                id: krunnerSwitch
-                objectName: "krunnerSwitch"
+            Kirigami.InlineMessage {
+                objectName: "krunnerOffNote"
                 Kirigami.FormData.label: i18n("KRunner:")
-                text: i18n("Ask from KRunner")
-            }
-
-            Config.SettingHelp {
-                text: i18n("Adds KDE AI Chat to KRunner (Alt+Space). Type the word below and a question, for example “ai why is the sky blue”, and press Enter: the widget opens and sends it. Choose “Ask in a new chat” to start a fresh chat instead. KRunner may need a moment, or a restart of KRunner, to notice the change.")
+                Layout.fillWidth: true
+                visible: !page.krunnerOn
+                text: i18n("Asking from KRunner is off. Turn it on in Settings → Features.")
             }
 
             QQC2.TextField {
@@ -100,7 +104,7 @@ KCM.SimpleKCM {
                 id: prefixField
                 objectName: "krunnerPrefix"
                 Kirigami.FormData.label: i18n("Word to type first:")
-                enabled: krunnerSwitch.checked
+                enabled: page.krunnerOn
                 maximumLength: 24
                 placeholderText: "ai"
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 8
@@ -111,26 +115,20 @@ KCM.SimpleKCM {
                                        : i18n("Use one word without spaces. “%1” will be used instead.", page.cleanPrefix)
             }
 
-            QQC2.Switch {
-                id: dolphinSwitch
-                objectName: "dolphinSwitch"
+            Kirigami.InlineMessage {
+                objectName: "dolphinOffNote"
                 Kirigami.FormData.label: i18n("Dolphin:")
-                text: i18n("“Ask KDE AI Chat about this file” in Dolphin")
+                Layout.fillWidth: true
+                visible: !page.dolphinOn
+                text: i18n("The Dolphin menu entry is off. Turn it on in Settings → Features.")
             }
 
-            Config.SettingHelp {
-                text: i18n("Adds an entry to Dolphin’s right-click menu for text files, PDFs, Word documents and pictures. It attaches the file to your message in the widget and opens it, ready for your question. Its contents are sent to the AI only when you send the message.")
-            }
-
-            QQC2.Switch {
-                id: selectionSwitch
-                objectName: "selectionSwitch"
+            Kirigami.InlineMessage {
+                objectName: "selectionOffNote"
                 Kirigami.FormData.label: i18n("Selected text:")
-                text: i18n("Ask about the selected text (Meta+Alt+A)")
-            }
-
-            Config.SettingHelp {
-                text: i18n("Adds a keyboard shortcut that works in any app: select some text, press Meta+Alt+A, and the widget opens with that text quoted in the message box, ready for your question. It is not sent until you type your question and send it. If nothing is selected, the clipboard text is used instead and a short notice says so. You can change the shortcut in System Settings, Keyboard, Shortcuts, under “Ask KDE AI Chat about the selected text”.")
+                Layout.fillWidth: true
+                visible: !page.selectionOn
+                text: i18n("The selected-text shortcut is off. Turn it on in Settings → Features.")
             }
         }
 

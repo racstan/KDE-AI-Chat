@@ -12,16 +12,11 @@ VideoChapter {
         openPage("ConfigVoice.qml", null, function(page) {
             kit.record("voice-settings", scratch, 80, function(done) {
                 kit.later(1500, function() {
-                    var read = byName(page, "readAloudSwitch");
-                    tap(read, scratch, function() {
-                        read.checked = true;
-                        kit.later(1200, function() {
-                            var dictate = byName(page, "dictationSwitch");
-                            tap(dictate, scratch, function() {
-                                dictate.checked = true;
-                                kit.later(1500, function() { scrollThrough(page, 9000, 1400, function() { kit.later(1200, done); }); });
-                            });
-                        });
+                    // The two switches are on the Features page: show the options as if both were on.
+                    page.voiceTtsOn = true;
+                    kit.later(1200, function() {
+                        page.sttOn = true;
+                        kit.later(1500, function() { scrollThrough(page, 9000, 1400, function() { kit.later(1200, done); }); });
                     });
                 });
             }, function() { apply(page); closePage(page, next); });
