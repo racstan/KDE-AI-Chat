@@ -1,5 +1,5 @@
 // The first choice on the Connection page: where messages go. `mode` is
-// "direct", "opencode" or "pi"; chosen(mode) is emitted when the user picks
+// "direct", "opencode", "pi" or "agui"; chosen(mode) is emitted when the user picks
 // another one, and the page decides what that changes.
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -12,6 +12,8 @@ Kirigami.FormLayout {
     id: chooser
 
     property string mode: "direct"
+    // Settings → Features → AG-UI agents: the AG-UI choice is only offered while it is on.
+    property bool agUiEnabled: false
     signal chosen(string mode)
 
     QQC2.RadioButton {
@@ -39,10 +41,26 @@ Kirigami.FormLayout {
     SettingHelp {
         text: i18n("Like OpenCode, but with the Pi coding agent, which also has to be installed. A chat keeps the way it was started; this choice is for new chats.")
     }
+    QQC2.RadioButton {
+        objectName: "agUiChoice"
+        visible: chooser.agUiEnabled
+        text: i18n("Through an AG-UI agent")
+        checked: chooser.mode === "agui"
+        onToggled: if (checked) chooser.chosen("agui")
+    }
+    SettingHelp {
+        visible: chooser.agUiEnabled
+        text: i18n("For an agent that is already running somewhere and speaks AG-UI, such as one built with LangGraph, Mastra, CrewAI or the Claude Agent SDK. You give its web address below.")
+    }
+    SettingHelp {
+        objectName: "agUiOffNote"
+        visible: !chooser.agUiEnabled
+        text: i18n("AG-UI agents are turned off. Turn them on in Settings → Features to chat with one.")
+    }
 
     Kirigami.Separator {
         Kirigami.FormData.isSection: true
-        Kirigami.FormData.label: chooser.mode === "opencode" ? "OpenCode" : "Pi"
+        Kirigami.FormData.label: chooser.mode === "opencode" ? "OpenCode" : chooser.mode === "agui" ? "AG-UI" : "Pi"
         visible: chooser.mode !== "direct"
     }
 }

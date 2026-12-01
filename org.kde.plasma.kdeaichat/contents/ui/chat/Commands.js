@@ -16,7 +16,7 @@
 //   /variant [name]             change this chat's variant (only listed when
 //                               the model has variants)
 //   /new                        start a new chat
-//   /mode <direct|opencode|pi>  the mode of NEW chats only; the open chat keeps its mode
+//   /mode <direct|opencode|pi|agui>  the mode of NEW chats only; the open chat keeps its mode
 //   /image <prompt>             make a picture with the default image service (direct chats only)
 //   /remember <text>            save a memory for every chat; "/remember chat: <text>" for this
 //                               chat only, "/remember project: <text>" for its project
@@ -27,7 +27,7 @@
 //                               fills the form for a web page watch (Settings → Schedules → Watches);
 //                               never adds one by itself. Listed only while "Watch web pages" is on.
 
-var MODES = ["direct", "opencode", "pi"];
+var MODES = ["direct", "opencode", "pi", "agui"];
 
 // name, argument hint ("" = takes none) and the description shown in the
 // list (plain English: the QML passes it through i18n() with the same text).
@@ -144,7 +144,7 @@ function suggest(text, templates, ctx) {
     if (parsed && parsed.spaced) {
         var command = find(parsed.name);
         var pool = !command ? null : command.name === "model" ? ctx.models
-            : command.name === "variant" ? ctx.variants : command.name === "mode" ? MODES : null;
+            : command.name === "variant" ? ctx.variants : command.name === "mode" ? MODES.filter(function(m) { return m !== "agui" || ctx.agUi === true; }) : null;
         if (!pool)
             return [];
         if (ctx.perChat === false && (command.name === "model" || command.name === "variant"))
@@ -168,5 +168,5 @@ function suggest(text, templates, ctx) {
 }
 
 function modeName(mode) {
-    return mode === "opencode" ? "OpenCode" : mode === "pi" ? "Pi" : "Direct";
+    return mode === "opencode" ? "OpenCode" : mode === "pi" ? "Pi" : mode === "agui" ? "AG-UI" : "Direct";
 }

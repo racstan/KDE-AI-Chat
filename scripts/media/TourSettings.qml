@@ -34,6 +34,29 @@ Item {
 
     // Extra shots (guarded: one that can't be reached is skipped, see TourKit.guard).
     readonly property var extraList: [
+        // AG-UI agents (feature switched on for the shot): its entry in Features, and its section in Connection with a passing test.
+        {"file": "ConfigFeatures.qml", "name": "settings-features-agui", "prep": function(page, done) {
+            pages.agUi(true);
+            page.cfg_agUiEnabled = true;
+            var title = pages.byText(page, "AG-UI agents");
+            if (!title) { kit.fail("the AG-UI agents switch was not found"); return; }
+            pages.scrollTo(page, title, Kirigami.Units.gridUnit * 8);
+            kit.later(400, done);
+        }},
+        {"file": "ConfigConnection.qml", "name": "settings-connection-agui", "prep": function(page, done) {
+            pages.agUi(true);
+            page.cfg_useAgUi = true;
+            page.cfg_agUiUrl = "https://agents.example.com/weather";
+            page.cfg_agUiName = "Weather agent";
+            var section = kit.find(page, "agUiSection");
+            if (!section) { kit.fail("the AG-UI section was not found"); return; }
+            section.xhrFactory = pages.fakeAgent;
+            kit.find(page, "agUiCheck").clicked();
+            kit.waitFor("the AG-UI test result", function() { return section.works; }, 8000, function() {
+                pages.scrollTo(page, pages.byText(page, "Through an AG-UI agent"), 0);
+                kit.later(400, done);
+            });
+        }, "cleanup": function() { pages.agUi(false); }},
         {"file": "ConfigConnection.qml", "name": "settings-providers-find", "prep": function(page, done) {
             var button = pages.byText(page, "Find local servers");
             if (!button) { kit.fail("the Find local servers button was not found"); return; }
@@ -108,6 +131,30 @@ Item {
         }
         return null;
     }
+    // The AG-UI feature and mode chosen (or put back) in the settings the pages read.
+    function agUi(on) {
+        var c = plasmoidRef.configuration;
+        c.agUiEnabled = on; c.useAgUi = on;
+        c.agUiUrl = on ? "https://agents.example.com/weather" : "";
+        c.agUiName = on ? "Weather agent" : "";
+    }
+
+    // A stand-in for the agent's HTTP answer (the Test connection button needs no real agent in the media tour).
+    function fakeAgent() {
+        return {readyState: 0, status: 0, responseText: "", resp: {},
+            open: function() {}, setRequestHeader: function() {}, abort: function() {},
+            getResponseHeader: function(k) { return k === "Content-Type" ? "text/event-stream" : null; },
+            send: function() {
+                var x = this;
+                Qt.callLater(function() {
+                    x.status = 200; x.readyState = 2; x.onreadystatechange();
+                    x.responseText = [{type: "RUN_STARTED"}, {type: "TEXT_MESSAGE_CHUNK", messageId: "m", delta: "OK"}, {type: "RUN_FINISHED"}]
+                        .map(function(e) { return "data: " + JSON.stringify(e) + "\n\n"; }).join("");
+                    x.readyState = 3; x.onreadystatechange();
+                });
+            }};
+    }
+
     function byText(page, text) { return byPred(page, function(i) { return i.text === text; }); }
 
     function shown(page, objectName) {
@@ -150,7 +197,7 @@ Item {
         fill(page);
         var finish = function() {
             kit.later(900, function() {
-                kit.shot(scratch, entry.name, function() { page.destroy(); kit.later(400, then); });
+                kit.shot(scratch, entry.name, function() { page.destroy(); if (entry.cleanup) entry.cleanup(); kit.later(400, then); });
             });
         };
         var settled = function() {

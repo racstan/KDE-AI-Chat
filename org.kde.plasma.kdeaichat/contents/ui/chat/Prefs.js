@@ -46,7 +46,8 @@ var featureDefaults = {
     "screenshotEnabled": false,
     "panelStatusEnabled": true,
     "watchesEnabled": false,
-    "backgroundTasksEnabled": false
+    "backgroundTasksEnabled": false,
+    "agUiEnabled": false
 };
 
 // The five quick actions (Settings → Desktop integration → Actions; config/QuickActions.js): JSON, in order

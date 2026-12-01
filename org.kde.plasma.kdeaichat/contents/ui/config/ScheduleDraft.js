@@ -254,7 +254,8 @@ function missingParts(item) {
 function chatChoices(sessions, keepId) {
     var out = [];
     (sessions || []).forEach(function(s) {
-        if (s && s.value && (!s.archived || s.value === keepId))
+        // AG-UI chats are left out: schedules run in direct, OpenCode or Pi mode only.
+        if (s && s.value && s.source !== "agui" && (!s.archived || s.value === keepId))
             out.push({"id": String(s.value), "title": String(s.text || "").trim() || "New Chat"});
     });
     return out;

@@ -1,10 +1,10 @@
 .pragma library
 
-// Which mode (provider / OpenCode / Pi), provider and model a chat really
+// Which mode (provider / OpenCode / Pi / AG-UI), provider and model a chat really
 // uses. Plain JavaScript on purpose (tested with node): no QML globals.
 //
 // A CHAT KEEPS ITS MODE. The mode is stored on the chat as `source`
-// ("provider" = direct, "opencode" or "pi") when the chat is created, from the
+// ("provider" = direct, "opencode", "pi" or "agui") when the chat is created, from the
 // main mode of that moment, and never changes afterwards: not by the main
 // settings, not by the two settings below, not by the Chat info panel. Changing
 // the main mode only affects chats created later. A chat that was saved
@@ -34,13 +34,13 @@
 //                                          where M left it empty (typically:
 //                                          no model chosen in the main settings)
 // Each mode keeps its own fields (direct: provider + model; OpenCode:
-// provider + model + agent + variant; Pi: provider + model + thinking), so a
+// provider + model + agent + variant; Pi: provider + model + thinking; AG-UI: none, the agent has its own), so a
 // fallback always belongs to the mode in use. A chat's direct model (and its
 // variant) is only used with the provider it was chosen for. A variant is
 // stored as its id only (Variants.js); whether it is still offered by the model
 // is checked when the request is built, not here.
 
-var MODES = ["provider", "opencode", "pi"];
+var MODES = ["provider", "opencode", "pi", "agui"];
 
 function _s(value) {
     return value === undefined || value === null ? "" : String(value).trim();
@@ -52,6 +52,8 @@ function mainMode(main) {
         return "opencode";
     if (main && main.usePi === true)
         return "pi";
+    if (main && main.useAgUi === true)
+        return "agui";
     return "provider";
 }
 
@@ -69,7 +71,7 @@ function inferSource(chat) {
     var messages = chat && Array.isArray(chat.messages) ? chat.messages : [];
     for (var i = 0; i < messages.length; i++) {
         if (messages[i] && _s(messages[i].harnessChatId) !== "")
-            return "pi";
+            return messages[i].harness === "agui" ? "agui" : "pi";
     }
     return "provider";
 }
@@ -79,7 +81,12 @@ function chatMode(chat) {
     return isMode(chat && chat.source) ? _s(chat.source) : inferSource(chat);
 }
 
-var MODE_NAMES = {"provider": "direct provider", "opencode": "OpenCode", "pi": "Pi"};
+var MODE_NAMES = {"provider": "direct provider", "opencode": "OpenCode", "pi": "Pi", "agui": "AG-UI"};
+
+// What an AG-UI agent is called in the chat: the name in Settings → Connection, else a plain default.
+function agUiName(config) {
+    return config && _s(config.agUiName) !== "" ? _s(config.agUiName) : "AG-UI agent";
+}
 
 // What to tell the user when a chat's mode can't be used right now. The chat
 // stays in that mode; it is never switched to another one to get an answer.
@@ -88,7 +95,7 @@ function unavailableText(mode, reason) {
     var detail = _s(reason);
     if (detail !== "" && !/[.!?]$/.test(detail))
         detail += ".";
-    return "This is " + (mode === "opencode" ? "an " : "a ") + name + " chat and it can't answer right now. " + (detail || "Its mode isn't available.")
+    return "This is " + (mode === "opencode" || mode === "agui" ? "an " : "a ") + name + " chat and it can't answer right now. " + (detail || "Its mode isn't available.")
         + " It stays in " + name + " mode (a chat never switches mode). Fix that and send again, or start a new chat in another mode.";
 }
 
@@ -188,6 +195,11 @@ function resolve(main, chat, opts, project) {
         var ocVariant = field(main.openCodeVariant, useChat ? chat.openCodeVariant : "");
         result.variant = ocVariant.value;
         fromChat = ocProvider.from === "chat" || ocModel.from === "chat" || ocAgent.from === "chat" || ocVariant.from === "chat";
+    } else if (mode === "agui") {
+        // The agent chooses its own model: there is nothing to pick here.
+        result.provider = "";
+        result.model = "";
+        result.variant = "";
     } else {
         var piProvider = field(main.piProvider, useChat ? (legacyPi ? chat.chatProvider : chat.piProvider) : "");
         var piModel = field(main.piModel, useChat ? (legacyPi ? chat.chatModel : chat.piModel) : "");
@@ -207,7 +219,9 @@ function resolve(main, chat, opts, project) {
 // modelFor / variantFor(providerId) give that provider's configured model / variant id (ProviderService).
 function mainFromConfig(config, modelFor, variantFor) {
     config = config || {};
+    // AG-UI counts only while its feature switch is on (Settings → Features).
     return {"useOpenCode": config.useOpenCode === true, "usePi": config.usePi === true,
+            "useAgUi": config.useAgUi === true && config.agUiEnabled === true,
             "provider": config.provider, "openCodeProvider": config.openCodeProvider,
             "openCodeModel": config.openCodeModel, "openCodeAgent": config.openCodeAgent,
             "openCodeVariant": config.openCodeVariant, "piProvider": config.piProvider, "piModel": config.piModel,
@@ -261,7 +275,7 @@ function variantText(eff, extra) {
 // standing in for a missing model}.
 function describe(eff, names, opts) {
     var o = opts || {};
-    var label = eff.mode === "opencode" ? "OpenCode" : (eff.mode === "pi" ? "Pi" : _s(o.directLabel));
+    var label = eff.mode === "opencode" ? "OpenCode" : (eff.mode === "pi" ? "Pi" : eff.mode === "agui" ? "AG-UI" : _s(o.directLabel));
     var parts = [];
     if (label)
         parts.push(label);

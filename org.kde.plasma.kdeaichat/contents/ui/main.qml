@@ -55,6 +55,7 @@ PlasmoidItem {
     // The open chat's mode (set by modeSync; a chat keeps the mode it was started in).
     property bool openCodeMode: false
     property bool piMode: false
+    property bool agUiMode: false
     // Shown above the chat when its mode can't be used; the chat stays in that mode.
     property string modeNotice: ""
     property string openCodeAgent: plasmoid.configuration.openCodeAgent || ""
@@ -128,8 +129,8 @@ PlasmoidItem {
     }
 
     Chat.OpenCodeMode { id: openCode; chat: root }
-
     Chat.PiMode { id: piAgent; chat: root }
+    Chat.AgUiMode { id: agUiAgent; chat: root }
 
     Chat.DirectVariant { id: directVariant; chat: root }
 
@@ -232,6 +233,7 @@ PlasmoidItem {
         notifierRef: notifier
         openCodeRef: openCode
         piAgentRef: piAgent
+        agUiAgentRef: agUiAgent
         directToolsRef: directRequest.toolRounds
     }
 
@@ -252,6 +254,7 @@ PlasmoidItem {
         chat: root
         openCodeRef: openCode
         piAgentRef: piAgent
+        agUiAgentRef: agUiAgent
         directToolsRef: directRequest.toolRounds
     }
 

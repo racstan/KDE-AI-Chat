@@ -153,6 +153,7 @@ QtObject {
             openCodeWorkspaceCwd = path;
     }
     property bool piMode: false
+    property bool agUiMode: false
     // Shown above the chat when its mode can't be used (main.qml's modeNotice).
     property string modeNotice: ""
     function sessionIndexById(id) {

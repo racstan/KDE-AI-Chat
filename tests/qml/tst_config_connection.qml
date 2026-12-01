@@ -82,7 +82,7 @@ Item {
         }
 
         readonly property var saved: ({
-            "cfg_useOpenCode": false, "cfg_usePi": false,
+            "cfg_useOpenCode": false, "cfg_usePi": false, "cfg_useAgUi": false, "cfg_agUiUrl": "", "cfg_agUiName": "",
             "cfg_openCodeUrl": "http://127.0.0.1:9/v1", "cfg_openCodeProvider": "anthropic", "cfg_openCodeModel": "claude-sonnet",
             "cfg_openCodeVariant": "",
             "cfg_piProvider": "ollama", "cfg_piModel": "qwen3:8b", "cfg_piThinking": "",

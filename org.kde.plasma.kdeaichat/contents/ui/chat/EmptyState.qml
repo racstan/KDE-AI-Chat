@@ -8,6 +8,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PC3
+import "EffectiveConfig.js" as EffectiveConfig
 import "Privacy.js" as Privacy
 import "Starters.js" as Starters
 // i18n() comes from Plasma (KLocalizedContext), which qmllint cannot see.
@@ -18,13 +19,14 @@ Item {
 
     property var chat: null
 
-    readonly property string mode: chat && chat.openCodeMode ? "opencode" : chat && chat.piMode ? "pi" : "provider"
+    readonly property string mode: chat && chat.openCodeMode ? "opencode" : chat && chat.piMode ? "pi" : chat && chat.agUiMode ? "agui" : "provider"
+    readonly property string agentName: mode === "agui" && chat && chat.plasmoid ? EffectiveConfig.agUiName(chat.plasmoid.configuration) : ""
     readonly property string providerId: mode === "provider" && chat ? chat.getEffectiveProvider(chat.currentSessionId) : ""
     readonly property var providerConfig: mode === "provider" && chat ? chat.getProviderConfig(providerId, chat.currentSessionId) : null
-    readonly property string providerName: mode === "opencode" ? "OpenCode" : mode === "pi" ? "Pi" : chat ? chat.providerDisplayName(providerId) : ""
+    readonly property string providerName: mode === "opencode" ? "OpenCode" : mode === "pi" ? "Pi" : mode === "agui" ? agentName : chat ? chat.providerDisplayName(providerId) : ""
     readonly property string modelName: providerConfig && providerConfig.model ? providerConfig.model : ""
     // Where the messages go: this computer, the local network, online, or an agent (Privacy.js).
-    readonly property var privacy: Privacy.describe(mode, providerConfig ? providerConfig.baseUrl : "")
+    readonly property var privacy: Privacy.describe(mode, mode === "agui" && chat && chat.plasmoid ? String(chat.plasmoid.configuration.agUiUrl || "") : (providerConfig ? providerConfig.baseUrl : ""))
 
     readonly property var templates: chat && chat.promptTemplates ? chat.promptTemplates : []
     // Up to six chips (Starters.js): your templates, the latest other chat, then

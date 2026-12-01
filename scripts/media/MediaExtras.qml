@@ -179,6 +179,32 @@ Item {
             extras.m("question_request", "Pi is asking", {"model": "Pi", "status": "pending", "questionId": "q1", "allowCustom": false,
                      "questions": [{"question": "Open both files?", "options": [{"label": "Yes"}, {"label": "No"}]}]})]}),
 
+        // An AG-UI chat: the feature is switched on and AG-UI chosen for new chats while it is made (restored after).
+        function(next) {
+            var c = tour.plasmoidRef.configuration;
+            c.agUiEnabled = true; c.useAgUi = true; c.agUiUrl = "https://agents.example.com/weather"; c.agUiName = "Weather agent";
+            extras.scene("chat-agui", {title: "Weekend weather", messages: [
+                extras.m("user", "What is the weather in Lisbon this weekend? Should I bring a jacket?"),
+                extras.m("assistant", "Saturday looks sunny and mild, about 22 degrees. Sunday is cooler with a few showers, so a light jacket is a good idea for the evening.\n\nIf you like, I can plan the days around your calendar.",
+                         {"model": "Weather agent", "reasoning": "The user asks about the weekend in Lisbon, so I need the forecast first.",
+                          "tools": {"call-1": {"name": "get_forecast", "detail": "Lisbon", "status": "done", "input": "{\"city\":\"Lisbon\",\"days\":2}",
+                                              "output": "Sat: sunny, 22 C. Sun: showers, 17 C."}},
+                          "contextItems": ["✓ get_forecast: Lisbon"]}),
+                extras.m("permission_request", "Weather agent asks for permission: **read_calendar**",
+                         {"model": "Weather agent", "status": "pending", "canAlways": false, "permissionId": "i1", "harness": "agui",
+                          "tool": "read_calendar", "arguments": ["Read your calendar for this weekend?"]})],
+                setup: function(done) {
+                    // The activity (thinking and the tool call) is opened, so the tool card is in the picture.
+                    var box = kit.find(tour.target, "activitySummary");
+                    if (!box) { kit.fail("the activity summary was not found"); return; }
+                    box.clicked();
+                    kit.later(700, done);
+                }}, function() {
+                c.useAgUi = false; c.agUiEnabled = false; c.agUiUrl = ""; c.agUiName = "";
+                next();
+            });
+        },
+
         step("chat-image", {title: "Lighthouse at dusk", messages: [
             extras.m("user", "Paint a lighthouse at dusk, watercolor."),
             extras.m("assistant", "Here is your picture.", {"images": [{"path": "demo-picture.png", "prompt": "A lighthouse at dusk, watercolor",

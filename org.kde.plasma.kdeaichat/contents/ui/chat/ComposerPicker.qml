@@ -37,7 +37,7 @@ QQC2.Popup {
     readonly property var effective: chat && typeof chat.effectiveConfig === "function"
         ? chat.effectiveConfig(sessionId) : ({"mode": "provider", "provider": "", "model": "", "agent": "", "thinking": ""})
     readonly property string mode: effective.mode
-    readonly property string modeName: mode === "opencode" ? "OpenCode" : mode === "pi" ? "Pi" : i18n("Direct")
+    readonly property string modeName: mode === "opencode" ? "OpenCode" : mode === "pi" ? "Pi" : mode === "agui" ? "AG-UI" : i18n("Direct")
 
     property string filterText: ""
     // Why the last choice did not take effect, if it did not.

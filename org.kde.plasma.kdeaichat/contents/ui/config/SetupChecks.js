@@ -49,6 +49,13 @@ var MESSAGES = {
     "local-http": [I18N_NOOP("%1 at %2 answered with an error (HTTP %3)."), I18N_NOOP("Check the address and the server's log.")],
     "local-no-host": [I18N_NOOP("The computer named in %2 can't be found."), I18N_NOOP("Correct the address of %1.")],
     "local-unreachable": [I18N_NOOP("%1 can't be reached at %2: %3"), I18N_NOOP("Check the address and your network.")],
+    // AG-UI agent
+    "agui-no-url": [I18N_NOOP("No AG-UI agent address is set."), I18N_NOOP("Enter the agent's address under Settings → Connection.")],
+    "agui-bad-url": [I18N_NOOP("The AG-UI agent address isn't a valid web address: %1"),
+                     I18N_NOOP("Correct it under Settings → Connection; it starts with https:// or http://.")],
+    "agui-plain-http": [I18N_NOOP("The AG-UI agent at %1 uses a plain http:// address to another computer, so its key and your messages travel unencrypted."),
+                        I18N_NOOP("Use an https:// address if the agent offers one; plain http is only safe on this computer or a network you trust.")],
+    "agui-ready": [I18N_NOOP("The AG-UI agent address (%1) is set."), I18N_NOOP("Use Test connection under Settings → Connection to see that it answers.")],
     // OpenCode
     "opencode-running": [I18N_NOOP("OpenCode answers at %1 (version %2)."), ""],
     "opencode-running-plain": [I18N_NOOP("OpenCode answers at %1."), ""],
@@ -184,7 +191,20 @@ function directChecks(entries, walletStatus, walletKeys, defaultId) {
     return out;
 }
 
-// The helper's payload. mode: direct|opencode|pi; cfg: plasmoid.configuration
+// AG-UI mode: only looks at the settings (there is nothing to ask an AG-UI agent without sending a message,
+// which the Test connection button on the Connection page does). hasKey: a key is saved in KWallet.
+function aguiChecks(url, hasKey) {
+    var value = String(url || "").trim();
+    if (value === "")
+        return [row("agui", "connection", "error", "agui-no-url")];
+    if (!_validUrl(value))
+        return [row("agui", "connection", "error", "agui-bad-url", [value])];
+    if (_plainHttpRemote(value) && hasKey)
+        return [row("agui", "connection", "warn", "agui-plain-http", [value])];
+    return [row("agui", "connection", "ok", "agui-ready", [value])];
+}
+
+// The helper's payload. mode: direct|opencode|pi|agui; cfg: plasmoid.configuration
 // (or a plain object with the same names); entries as in directChecks.
 var STT_KEYS = ["sttEnabled", "sttEngine", "sttLanguage", "sttRemoteUrl", "sttRemoteModel"];
 var TTS_KEYS = ["voiceTtsEnabled", "voiceTtsEngine", "voiceTtsRemoteUrl"];

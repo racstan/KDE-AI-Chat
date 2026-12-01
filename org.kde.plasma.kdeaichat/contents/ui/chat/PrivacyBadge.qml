@@ -8,6 +8,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PC3
 import "Privacy.js" as Privacy
+import "EffectiveConfig.js" as EffectiveConfig
 // i18n() comes from Plasma (KLocalizedContext), which qmllint cannot see.
 // qmllint disable unqualified
 
@@ -16,11 +17,11 @@ RowLayout {
 
     property var chat: null
 
-    readonly property string mode: chat && chat.openCodeMode ? "opencode" : chat && chat.piMode ? "pi" : "provider"
+    readonly property string mode: chat && chat.openCodeMode ? "opencode" : chat && chat.piMode ? "pi" : chat && chat.agUiMode ? "agui" : "provider"
     readonly property string providerId: mode === "provider" && chat ? chat.getEffectiveProvider(chat.currentSessionId) : ""
     readonly property var providerConfig: mode === "provider" && chat ? chat.getProviderConfig(providerId, chat.currentSessionId) : null
-    readonly property string name: mode === "opencode" ? "OpenCode" : mode === "pi" ? "Pi" : chat ? chat.providerDisplayName(providerId) : ""
-    readonly property var info: Privacy.describe(mode, providerConfig ? providerConfig.baseUrl : "")
+    readonly property string name: mode === "opencode" ? "OpenCode" : mode === "pi" ? "Pi" : mode === "agui" ? (chat && chat.plasmoid ? EffectiveConfig.agUiName(chat.plasmoid.configuration) : "") : chat ? chat.providerDisplayName(providerId) : ""
+    readonly property var info: Privacy.describe(mode, mode === "agui" && chat && chat.plasmoid ? String(chat.plasmoid.configuration.agUiUrl || "") : (providerConfig ? providerConfig.baseUrl : ""))
     readonly property string place: info.place
     readonly property string shortText: ({
         "here": i18n("%1 · this computer", name),

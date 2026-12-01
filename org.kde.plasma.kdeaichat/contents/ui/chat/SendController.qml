@@ -14,6 +14,7 @@ QtObject {
     property var notifierRef: null   // chat/Notifier.qml
     property var openCodeRef: null   // chat/OpenCodeMode.qml
     property var piAgentRef: null    // chat/PiMode.qml
+    property var agUiAgentRef: null  // chat/AgUiMode.qml
     property var directToolsRef: null  // chat/DirectToolRounds.qml
     property var imageJobsRef: chat && chat.imageStore ? chat.imageStore.jobs : null   // chat/ImageJobs.qml
 
@@ -26,6 +27,8 @@ QtObject {
     function invalidateActiveRequest(processQueue) {
         if (sender.directToolsRef)
             sender.directToolsRef.cancelPending();
+        if (sender.agUiAgentRef)
+            sender.agUiAgentRef.cancelPending();
         chat.requestGeneration++;
         chat.activeRequestSessionId = "";
         if (chat.activeXhr) {
@@ -93,7 +96,8 @@ QtObject {
             return sender.validateOpenCodeConfig(chat.currentSessionId);
         if (chat.piMode)
             return "";
-
+        if (chat.agUiMode)
+            return sender.agUiAgentRef.validate();
         var provider = chat.getEffectiveProvider ? chat.getEffectiveProvider(chat.currentSessionId) : (chat.plasmoid.configuration.provider || "openai");
         var providerCfg = chat.getProviderConfig(provider, chat.currentSessionId);
         return sender.validateProviderConfig(provider, providerCfg);
@@ -260,6 +264,10 @@ QtObject {
         }
         if (chat.piMode) {
             sender.piAgentRef.send(requestSessionId, requestGeneration);
+            return ;
+        }
+        if (chat.agUiMode) {
+            sender.agUiAgentRef.send(requestSessionId, requestGeneration);
             return ;
         }
         var provider = chat.getEffectiveProvider(requestSessionId);

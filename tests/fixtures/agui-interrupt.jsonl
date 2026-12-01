@@ -1,0 +1,4 @@
+{"type":"RUN_STARTED","threadId":"t1","runId":"r1"}
+{"type":"TEXT_MESSAGE_CHUNK","messageId":"m1","role":"assistant","delta":"I will delete the file."}
+{"type":"TOOL_CALL_CHUNK","toolCallId":"c1","toolCallName":"delete_file","delta":"{\"path\":\"/tmp/a.txt\"}"}
+{"type":"RUN_FINISHED","threadId":"t1","runId":"r1","outcome":{"type":"interrupt","interrupts":[{"id":"i1","reason":"tool_call","message":"Delete /tmp/a.txt?","toolCallId":"c1"}]}}

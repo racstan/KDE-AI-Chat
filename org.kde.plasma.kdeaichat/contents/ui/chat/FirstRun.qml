@@ -47,7 +47,7 @@ Item {
             "keys": wallet ? wallet.keys : {},
             "isLocal": setup.isLocal,
             "dismissed": configuration.firstRunDismissed === true,
-            "agentMode": configuration.useOpenCode === true || configuration.usePi === true || !!chat.openCodeMode || !!chat.piMode,
+            "agentMode": configuration.useOpenCode === true || configuration.usePi === true || configuration.useAgUi === true || !!chat.openCodeMode || !!chat.piMode || !!chat.agUiMode,
             "walletStatus": wallet ? wallet.status : "ready"
         });
     }

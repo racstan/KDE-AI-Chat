@@ -1,4 +1,4 @@
-// Puts the widget in the open chat's mode (provider / OpenCode / Pi) and keeps
+// Puts the widget in the open chat's mode (provider / OpenCode / Pi / AG-UI) and keeps
 // it there. A chat keeps the mode it was started in (chat/EffectiveConfig.js):
 // the main mode (Settings -> Connection) only decides the mode of NEW chats, so
 // changing it, or the per-chat settings, never moves an open chat to another
@@ -8,6 +8,8 @@
 import QtQuick
 import "EffectiveConfig.js" as EffectiveConfig
 import "../ProviderService.js" as ProviderService
+// i18n() comes from Plasma (KLocalizedContext), which qmllint cannot see.
+// qmllint disable unqualified
 
 Connections {
     id: sync
@@ -46,6 +48,13 @@ Connections {
         }
         sync.chat.openCodeMode = eff.mode === "opencode";
         sync.chat.piMode = eff.mode === "pi";
+        sync.chat.agUiMode = eff.mode === "agui";
+        // An AG-UI chat while the feature is off stays as it is, with a note, and sends nothing.
+        var agUiOff = i18n("AG-UI agents are turned off in Settings → Features.");
+        if (eff.mode === "agui" && config.agUiEnabled !== true)
+            sync.chat.modeNotice = agUiOff;
+        else if (sync.chat.modeNotice === agUiOff)
+            sync.chat.modeNotice = "";
         sync.chat.openCodeAgent = eff.mode === "opencode" ? eff.agent : String(config.openCodeAgent || "");
         // The workspace is the chat's own, else its project's (chat/Projects.js);
         // none when neither has one. (The main setting only fills it in when a
@@ -77,6 +86,8 @@ Connections {
 
     function onUseOpenCodeChanged() { sync.applyOpenChat(); }
     function onUsePiChanged() { sync.applyOpenChat(); }
+    function onUseAgUiChanged() { sync.applyOpenChat(); }
+    function onAgUiEnabledChanged() { sync.applyOpenChat(); }
     function onPerChatModelSettingsChanged() { sync.applyOpenChat(); }
     function onPerChatPriorityChanged() { sync.applyOpenChat(); }
 }
