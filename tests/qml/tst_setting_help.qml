@@ -151,7 +151,11 @@ Item {
             checkPage("RequestOptions");
             page.destroy();
             open("config/ModeChooser.qml");
-            compare(visibleTree(page, []).filter(function(i) { return i.isSettingHelp === true; }).length, 3, "one per way to send");
+            // One per way to send, and while AG-UI is off a fourth line says where to turn it on.
+            compare(visibleTree(page, []).filter(function(i) { return i.isSettingHelp === true; }).length, 4, "three ways and the AG-UI note");
+            page.destroy();
+            open("config/ModeChooser.qml", {"agUiEnabled": true});
+            compare(visibleTree(page, []).filter(function(i) { return i.isSettingHelp === true; }).length, 4, "one per way to send, AG-UI included");
         }
 
         function test_schedule_options() {
