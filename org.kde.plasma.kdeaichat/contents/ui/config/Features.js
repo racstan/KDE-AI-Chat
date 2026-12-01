@@ -95,6 +95,11 @@ var features = [
         "id": "panelStatus", "key": "panelStatusEnabled", "group": "chat", "page": "Appearance", "heavy": false, "default": true,
         "title": I18N_NOOP("Panel icon status"),
         "explanation": I18N_NOOP("A small dot on the panel icon shows when the AI is writing, needs your approval, has finished a reply you have not seen, or failed, so you can close the chat and still know when to come back. The tooltip says what is going on.")
+    },
+    {
+        "id": "notificationReply", "key": "notificationReplyEnabled", "group": "chat", "page": "Appearance", "heavy": false, "default": true,
+        "title": I18N_NOOP("Reply from a notification"),
+        "explanation": I18N_NOOP("The notification for a finished reply gets a reply box: type your answer there and it is sent into that chat without opening the widget. Not offered in incognito chats. Turn off to keep the notification to “Open chat”.")
     }
 ];
 

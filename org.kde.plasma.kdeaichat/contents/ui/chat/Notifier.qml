@@ -5,8 +5,7 @@
 // main.qml. Clicking a notification, or its "Open chat" button, asks main.qml to
 // open that chat (openChat); a finished reply also gets "Read aloud" while read
 // aloud is on (the text is kept in memory for the button, never put on a command
-// line). The actions are Plasma's own KNotification actions.
-// Tests replace `sender` and `inputSender`.
+// line) and a reply box (chat/NotifierReply.qml). Tests replace `sender` and `inputSender`.
 import QtQuick
 import org.kde.notification
 import org.kde.plasma.plasma5support 2.0 as P5Support
@@ -22,8 +21,8 @@ Item {
     property bool replyEnabled: true
     property bool errorEnabled: true
     property bool scheduledEnabled: true
-    // function(title, text, chatId, isError, readText): shows one notification; readText (a finished
-    // reply's text, or "") is what its "Read aloud" button speaks, when there is one.
+    // function(title, text, chatId, isError, readText, canReply): shows one notification; readText is what
+    // "Read aloud" speaks; canReply (a finished reply) may add the reply box.
     property var sender: notifier.showNotification
 
     // The sound is separate from notifications: it also plays with the popup open.
@@ -38,7 +37,6 @@ Item {
     property string visibleChatId: chat ? String(chat.currentSessionId) : ""
     // function(spec): shows one "input needed" notification (inputSpec) and returns it. Tests replace it.
     property var inputSender: notifier.showInput
-    // Request id -> its notification, while it is open.
     property var openInputs: ({})
 
     // Whether read aloud is on (the voice manager is the widget root's voiceManagerRef).
@@ -47,6 +45,8 @@ Item {
 
     // What the panel icon shows (chat/PanelStatus.qml); the reply code reports to it through here.
     readonly property PanelStatus status: PanelStatus { chat: notifier.chat }
+
+    readonly property NotifierReply replier: NotifierReply { chat: notifier.chat; host: notifier }
 
     signal openChat(string chatId)
     signal openSettings()
@@ -86,7 +86,6 @@ Item {
         onNewData: function(sourceName) { disconnectSource(sourceName); }
     }
 
-    // Plain one-line text: no Markdown markup, at most `limit` characters.
     function preview(text, limit) {
         var s = String(text || "");
         s = s.replace(/```[\s\S]*?```/g, " ").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
@@ -110,7 +109,7 @@ Item {
         if (!replyEnabled || popupOpen)
             return false;
         var hidden = isIncognito(chatId);
-        sender(hidden ? i18n("Incognito chat") : chatName(chatTitle), escapeMarkup((hidden ? "" : preview(text)) || i18n("The reply is ready.")), String(chatId), false, String(text || ""));
+        sender(hidden ? i18n("Incognito chat") : chatName(chatTitle), escapeMarkup((hidden ? "" : preview(text)) || i18n("The reply is ready.")), String(chatId), false, String(text || ""), true);
         return true;
     }
 
@@ -345,7 +344,7 @@ Item {
         return n;
     }
 
-    function showNotification(title, text, chatId, isError, readText) {
+    function showNotification(title, text, chatId, isError, readText, canReply) {
         var n = notificationComponent.createObject(notifier, {"title": title, "text": text, "chatId": chatId,
                                                               "iconName": isError ? "dialog-error" : "dialog-messages"});
         if (!n)
@@ -359,6 +358,7 @@ Item {
             });
         }
         n.actions = actions;
+        replier.attach(n, chatId, canReply === true && !isError);
         n.sendEvent();
     }
 

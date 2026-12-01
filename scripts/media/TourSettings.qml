@@ -43,6 +43,12 @@ Item {
             pages.scrollTo(page, title, Kirigami.Units.gridUnit * 8);
             kit.later(400, done);
         }},
+        {"file": "ConfigFeatures.qml", "name": "settings-features-reply", "prep": function(page, done) {
+            var title = pages.byText(page, "Reply from a notification");
+            if (!title) { kit.fail("the Reply from a notification switch was not found"); return; }
+            pages.scrollTo(page, title, Kirigami.Units.gridUnit * 8);
+            kit.later(400, done);
+        }},
         {"file": "ConfigConnection.qml", "name": "settings-connection-agui", "prep": function(page, done) {
             pages.agUi(true);
             page.cfg_useAgUi = true;
