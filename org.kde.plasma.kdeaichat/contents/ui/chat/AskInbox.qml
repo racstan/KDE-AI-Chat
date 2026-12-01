@@ -9,6 +9,7 @@
 //   - files are attached with the normal attachment code (doc_extractor.py);
 //   - the text goes into the message box (after what is already typed there); a request marked "send" is sent
 //     at once, when the box was empty and the files have loaded, and only while the same chat is still open.
+// A request with an action (1-5) is a quick action on selected text: see applyAction().
 // On start it also re-installs the KRunner/Dolphin/shortcut files if those switches are on (so a moved or updated
 // widget keeps them pointing at the right place). `chat` is the widget root (main.qml).
 import QtQuick
@@ -21,6 +22,7 @@ Item {
     property var chat: null
     // runHelper(command, payload, onDone) and whether the chat store is ready to load chats.
     property var runHelper: null
+    property var notifierRef: null      // chat/Notifier.qml, for quick actions
     property bool ready: false
     // The widget's settings (plasmoid.configuration), for the start-up re-install.
     property var config: null
@@ -84,7 +86,24 @@ Item {
         return i18n("Not attached (not a readable file): %1", name);
     }
 
+    // A quick action (Meta+Alt+1 … 5, chat/QuickActions.qml) never touches the open chat's message box: a "copy"
+    // action runs silently, a "chat" action becomes a request that sends itself in a new chat.
+    function applyAction(item) {
+        var first = quick.run(item.action, item.text);
+        if (first === "") {
+            inbox._next();
+            return;
+        }
+        inbox.apply({"text": first, "files": [], "notes": [], "newChat": true, "send": true});
+    }
+
+    QuickActions { id: quick; chat: inbox.chat; config: inbox.config; notifierRef: inbox.notifierRef; runHelper: inbox.runHelper }
+
     function apply(item) {
+        if (item.action > 0) {
+            inbox.applyAction(item);
+            return;
+        }
         chat.triggerInitialLoad();
         chat.expanded = true;
         if (item.newChat === true)
@@ -147,8 +166,8 @@ Item {
         inbox._started = true;
         inbox.take();   // requests that arrived before the widget did; also creates the folder
         var cfg = inbox.config;
-        if (cfg && inbox.runHelper && (cfg.krunnerEnabled === true || cfg.dolphinMenuEnabled === true || cfg.selectionShortcutEnabled === true))
-            inbox.runHelper("desktop_sync", {"krunner": cfg.krunnerEnabled === true, "dolphin": cfg.dolphinMenuEnabled === true, "selection": cfg.selectionShortcutEnabled === true,
+        if (cfg && inbox.runHelper && (cfg.krunnerEnabled === true || cfg.dolphinMenuEnabled === true || cfg.selectionShortcutEnabled === true || cfg.quickActionsEnabled === true))
+            inbox.runHelper("desktop_sync", {"actions": cfg.quickActionsEnabled === true, "krunner": cfg.krunnerEnabled === true, "dolphin": cfg.dolphinMenuEnabled === true, "selection": cfg.selectionShortcutEnabled === true,
                                              "prefix": String(cfg.krunnerPrefix || "ai")}, null);
     }
 

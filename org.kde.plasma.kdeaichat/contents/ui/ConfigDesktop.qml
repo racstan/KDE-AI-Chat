@@ -1,7 +1,8 @@
-// Settings → Desktop integration: ask the widget from KRunner, from Dolphin and about selected text.
+// Settings → Desktop integration: ask the widget from KRunner, from Dolphin and about selected text, and the
+// five quick actions on selected text (Meta+Alt+1 … 5).
 //
-// They need small files outside the widget (a KRunner plugin, a Dolphin menu entry, a shortcut), so they are
-// opt-in. The three switches are on the Features page (config/Features.js); this page keeps the KRunner word
+// They need small files outside the widget (a KRunner plugin, a Dolphin menu entry, shortcuts), so they are
+// opt-in. The four switches are on the Features page (config/Features.js); this page keeps the KRunner word
 // and tells which ones are off. On OK/Apply, saveConfig() asks the helper (desktop_sync) to install the files
 // of the switches that are on and to remove those of the switches that are off, with the switches as the
 // Features page has them (config/FeatureDraft.js); the Features page does the same, so it works in either
@@ -23,11 +24,13 @@ KCM.SimpleKCM {
     id: page
 
     property alias cfg_krunnerPrefix: prefixField.text
+    property alias cfg_quickActionsJson: actionsEditor.value
     // The saved switches (set on the Features page); here they are only read.
     readonly property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null
     property bool krunnerOn: configuration ? configuration.krunnerEnabled === true : false
     property bool dolphinOn: configuration ? configuration.dolphinMenuEnabled === true : false
     property bool selectionOn: configuration ? configuration.selectionShortcutEnabled === true : false
+    property bool actionsOn: configuration ? configuration.quickActionsEnabled === true : false
 
     // Runs the helper's commands; tests pass a fake with run(command, payload, onDone).
     property var helperRunner: defaultRunner
@@ -43,7 +46,8 @@ KCM.SimpleKCM {
         Draft.set("krunnerPrefix", cleanPrefix);
         var krunner = Draft.get("krunnerEnabled", page.krunnerOn) === true;
         helperRunner.run("desktop_sync", Draft.desktopPayload({"krunnerEnabled": page.krunnerOn, "dolphinMenuEnabled": page.dolphinOn,
-                                                              "selectionShortcutEnabled": page.selectionOn, "krunnerPrefix": cleanPrefix},
+                                                              "selectionShortcutEnabled": page.selectionOn, "quickActionsEnabled": page.actionsOn,
+                                                              "krunnerPrefix": cleanPrefix},
                                                              status === null || status.krunner !== krunner),
                          function(stdout, exitCode, stderr) { page.takeStatus(stdout); });
     }
@@ -141,9 +145,39 @@ KCM.SimpleKCM {
             wrapMode: Text.Wrap
             opacity: 0.75
             visible: page.status !== null
-            text: page.status === null ? "" : i18n("Installed now: KRunner %1, Dolphin %2, shortcut %3.",
+            text: page.status === null ? "" : i18n("Installed now: KRunner %1, Dolphin %2, shortcut %3, quick actions %4.",
                   page.status.krunner ? i18n("yes") : i18n("no"), page.status.dolphin ? i18n("yes") : i18n("no"),
-                  page.status.selection ? i18n("yes") : i18n("no"))
+                  page.status.selection ? i18n("yes") : i18n("no"), page.status.actions ? i18n("yes") : i18n("no"))
+        }
+
+        Kirigami.Heading {
+            level: 3
+            text: i18n("Actions")
+        }
+
+        Kirigami.Separator {
+            Layout.fillWidth: true
+        }
+
+        QQC2.Label {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            opacity: 0.75
+            text: i18n("Select text in any app and press Meta+Alt+1 to 5 to run one of these actions on it. The selected text is sent to the AI provider you set up, and nothing else is kept. “Copy the result” puts the answer on the clipboard and tells you; paste it yourself with Ctrl+V. “Show in a new chat” opens the chat with the question and the answer. The shortcuts can be changed in System Settings → Keyboard → Shortcuts.")
+        }
+
+        Kirigami.InlineMessage {
+            objectName: "actionsOffNote"
+            Layout.fillWidth: true
+            visible: !page.actionsOn
+            text: i18n("Quick actions are off. Turn them on in Settings → Features.")
+        }
+
+        Config.QuickActionsEditor {
+            id: actionsEditor
+            objectName: "actionsEditor"
+            Layout.fillWidth: true
+            active: page.actionsOn
         }
     }
 }

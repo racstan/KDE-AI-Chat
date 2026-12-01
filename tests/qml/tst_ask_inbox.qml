@@ -242,4 +242,32 @@ HarnessTestCase {
         createTemporaryObject(inboxComponent, testCase, {"config": {"selectionShortcutEnabled": true}});
         tryVerify(function() { return helperCalls.indexOf("desktop_sync") >= 0; }, 3000, "only the shortcut switch is on");
     }
+
+    function test_a_quick_action_does_not_touch_the_open_chat() {
+        var inbox = createTemporaryObject(inboxComponent, testCase, {"config": {"quickActionsEnabled": false}});
+        queued = [item({"text": "some words", "action": 1})];
+        inbox.take();
+        wait(200);
+        compare(fakeChat.expanded, false, "off: nothing happens, the popup stays closed");
+        compare(fakeChat.chatInputText, "");
+        compare(fakeChat.calls.indexOf("newChat:true"), -1);
+        helperCalls = [];
+        inbox = createTemporaryObject(inboxComponent, testCase, {"config": {"quickActionsEnabled": true}});
+        queued = [item({"text": "some words", "action": 1})];
+        inbox.take();
+        wait(200);
+        compare(fakeChat.expanded, false, "a copy action runs without the popup");
+        compare(fakeChat.chatInputText, "", "and never fills the message box");
+        compare(fakeChat.calls.indexOf("newChat:true"), -1);
+    }
+
+    function test_a_show_in_chat_action_is_sent_in_a_new_chat() {
+        var inbox = createTemporaryObject(inboxComponent, testCase, {"config": {"quickActionsEnabled": true}});
+        fakeChat.chatInputText = "";
+        queued = [item({"text": "a hard sentence", "action": 4})];
+        inbox.take();
+        compare(fakeChat.expanded, true, "Explain opens the popup");
+        compare(fakeChat.calls.indexOf("newChat:true") >= 0, true);
+        tryVerify(function() { return fakeChat.calls.some(c => c.indexOf("send:Explain what the text means") === 0 && c.indexOf("a hard sentence") > 0); }, 3000);
+    }
 }

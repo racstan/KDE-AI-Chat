@@ -142,6 +142,7 @@ PlasmoidItem {
         scheduledEnabled: plasmoid.configuration.notifyOnScheduled
         soundEnabled: plasmoid.configuration.playNotificationSound
         onOpenChat: function(chatId) { root.switchSession(chatId); root.expanded = true; }
+        onOpenSettings: root.openSettings()
     }
 
     VoiceManager {
@@ -261,7 +262,7 @@ PlasmoidItem {
     Chat.HelperCommands { id: helperCommands; chat: root }
 
     Chat.ScheduleInbox { chat: root; notifierRef: notifier; directory: storage.chatDirectory; ready: storage.chatStore.ready; runHelper: storage.runHelper; chatStore: storage.chatStore }
-    Chat.AskInbox { chat: root; runHelper: storage.runHelper; ready: storage.chatStore.ready; config: root.plasmoid.configuration }
+    Chat.AskInbox { chat: root; notifierRef: notifier; runHelper: storage.runHelper; ready: storage.chatStore.ready; config: root.plasmoid.configuration }
 
     Chat.ImageStore { id: images; chat: root }   // images of replies, kept as files in the chat's folder
     readonly property var imageStore: images
