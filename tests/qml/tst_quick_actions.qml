@@ -257,10 +257,11 @@ Item {
             sw.toggled();
             compare(page.cfg_quickActionsEnabled, true);
             page.saveConfig();
-            compare(calls.length, 1);
-            compare(calls[0].c, "desktop_sync");
-            compare(calls[0].p.actions, true);
-            compare(calls[0].p.selection, false);
+            // The page also reads the live desktop keys (desktop_shortcuts); only one sync is sent.
+            var syncs = calls.filter(function(call) { return call.c === "desktop_sync"; });
+            compare(syncs.length, 1);
+            compare(syncs[0].p.actions, true);
+            compare(syncs[0].p.selection, false);
         }
     }
 }
