@@ -112,7 +112,7 @@ Item {
                     if (entry.watchUrl)   // a web page watch (kdeaichat/watch_alert.py)
                         inbox.notifierRef.watchAlert(String(entry.chatId), String(entry.scheduleName || ""), String(entry.watchText || ""), String(entry.watchUrl));
                     else
-                        inbox.notifierRef.scheduledRan(String(entry.chatId), String(entry.scheduleName || ""), String(reply.content || ""));
+                        inbox.notifierRef.scheduledRan(String(entry.chatId), String(entry.scheduleName || ""), entry.noPreview === true ? "" : String(reply.content || ""));   // a task's answer is not shown in the notification
                 }
             }
         }

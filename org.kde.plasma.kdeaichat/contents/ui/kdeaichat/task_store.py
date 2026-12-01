@@ -283,7 +283,11 @@ def _run(action) -> None:  # type: ignore[no-untyped-def]
 
 
 def cmd_task_add(payload: Dict[str, Any]) -> None:
-    _run(lambda: {"task": create(payload)})
+    def action() -> Dict[str, Any]:
+        from kdeaichat import task_agents
+        task = create(payload)
+        return {"task": task, "folder": task_agents.folder_hint(task)}    # "" = a scratch folder (or direct mode)
+    _run(action)
 
 
 def cmd_task_list(payload: Dict[str, Any]) -> None:

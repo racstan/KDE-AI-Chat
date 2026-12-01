@@ -11,6 +11,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import "Commands.js" as Commands
+import "Tasks.js" as Tasks
 import "../store" as Store
 // i18n() comes from Plasma (KLocalizedContext), which qmllint cannot see.
 // qmllint disable unqualified
@@ -26,6 +27,7 @@ Item {
     // The picker's draft was loaded for the "/" being typed.
     property bool prepared: false
 
+    readonly property bool tasksOn: !!chat && !!chat.tasksRef && chat.tasksRef.featureOn === true
     readonly property bool watchesOn: !!chat && !!chat.plasmoid && chat.plasmoid.configuration.watchesEnabled === true
     // runHelper(command, payload, onDone): the /watch draft goes to the helper in a private file; tests replace it.
     property var runHelper: function(command, payload, onDone) {
@@ -47,6 +49,7 @@ Item {
         "variants": variantIds,
         "perChat": !!picker && picker.perChat,
         "watches": watchesOn,
+        "tasks": tasksOn,
         "models": picker ? (picker.modelList || []).map(function(m) { return String(m); }) : []
     })
 
@@ -144,6 +147,8 @@ Item {
             runMemories(arg);
         } else if (name === "watch") {
             runWatch(arg);
+        } else if (name === "task") {
+            runTask(arg);
         } else {
             apply("model", arg);
         }
@@ -197,6 +202,34 @@ Item {
         } else {
             show(i18n("Memories are not available."));
         }
+    }
+
+    // /task <what to do>: starts a background task from this chat (chat/Tasks.qml). The line stays in the box when it
+    // can't run, so it can be fixed.
+    function runTask(arg) {
+        var parsed = Tasks.commandArg(arg);
+        if (!tasksOn) {
+            show(i18n("Background tasks are turned off. Turn them on in Settings → Features."));
+        } else if (chat.incognito && chat.incognito.active) {
+            show(i18n("Incognito chats can't start background tasks."));
+        } else if (!parsed.ok) {
+            show(i18n("Write what the task should do, like /task research the best terminal fonts and summarise."));
+        } else {
+            startTask(parsed.request);
+        }
+    }
+
+    // Starts the task and says where it will work; the box is cleared once it started.
+    function startTask(request) {
+        chat.tasksRef.create(request, chat.currentSessionId, function(result) {
+            if (!result.ok) {
+                show(result.error);
+                return;
+            }
+            clearInput();
+            show(result.folder !== "" ? i18n("Started a task. It works in %1 and the result comes back here.", result.folder)
+                                      : i18n("Started a task. The result comes back here; see all tasks in the ⋮ menu."));
+        });
     }
 
     // /watch <url> ...: leaves the values for the Watches form and points to it; adds nothing by itself.

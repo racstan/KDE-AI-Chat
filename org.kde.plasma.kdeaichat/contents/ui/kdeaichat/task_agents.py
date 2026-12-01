@@ -12,7 +12,7 @@ import os
 import time
 from typing import Any, Callable, Dict, Optional
 
-from kdeaichat import schedule_notify, schedule_opencode, schedule_pi, task_approval, task_store
+from kdeaichat import schedule_chat, schedule_notify, schedule_opencode, schedule_pi, task_approval, task_store
 from kdeaichat import schedule_context as ctx
 from kdeaichat.schedule_exec import _workspace
 from kdeaichat.schedule_direct import RunError
@@ -40,6 +40,20 @@ def prompt_text(task: Dict[str, Any]) -> str:
         parts.append((NOTES_HEADER % (" (only the newest part)" if notes["cut"] else "")) + notes["text"])
     parts.append("Task: " + task["request"])
     return "\n\n".join(parts)
+
+
+def folder_hint(task: Dict[str, Any]) -> str:
+    """Where an OpenCode or Pi task will work, for the start confirmation: its project folder, or "" (a scratch folder)."""
+    if task.get("mode") == "direct":
+        return ""
+    if task.get("projectDir"):
+        return str(task["projectDir"])
+    ref = schedule_chat.find_chat(str(task.get("chatId") or ""))
+    if ref is None:
+        return ""
+    chat = dict(ref["meta"])
+    folder = _workspace({}, chat, ctx.project_of(chat, schedule_chat.load_projects(ref["directory"])))
+    return folder if folder and os.path.isdir(folder) else ""
 
 
 class Approver:

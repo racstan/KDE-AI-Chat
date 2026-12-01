@@ -256,13 +256,13 @@ PlasmoidItem {
     }
 
     Chat.ChatNavigation { id: chatNav; chat: root }
-
     Chat.Attachments { id: attachmentList; chat: root }
-
     Chat.HelperCommands { id: helperCommands; chat: root }
 
     Chat.ScheduleInbox { chat: root; notifierRef: notifier; directory: storage.chatDirectory; ready: storage.chatStore.ready; runHelper: storage.runHelper; chatStore: storage.chatStore }
     Chat.AskInbox { chat: root; notifierRef: notifier; runHelper: storage.runHelper; ready: storage.chatStore.ready; config: root.plasmoid.configuration }
+    Chat.Tasks { id: tasks; chat: root; statusRef: notifier.status }   // background tasks (chat/Tasks.qml)
+    readonly property var tasksRef: tasks
 
     Chat.ImageStore { id: images; chat: root }   // images of replies, kept as files in the chat's folder
     readonly property var imageStore: images

@@ -35,6 +35,7 @@ RowLayout {
     signal chatControlsRequested()
     signal exportRequested(string suggestedFile)
     signal scheduleRequested()
+    signal tasksRequested()
 
     function exportFileName() {
         var cleanTitle = (header.chat.currentSessionTitle || "New Chat").replace(/[\/\?<>\\:\*\|":\s]+/g, "_");
@@ -330,6 +331,14 @@ RowLayout {
                 icon.name: "view-calendar"
                 enabled: !header.inIncognito  // nothing can be scheduled into an incognito chat
                 onTriggered: header.scheduleRequested()
+            }
+            PC3.MenuItem {
+                objectName: "tasksItem"
+                visible: !!header.chat.tasksRef && header.chat.tasksRef.featureOn
+                height: visible ? implicitHeight : 0
+                text: header.chat.tasksRef && header.chat.tasksRef.counts.active > 0 ? i18n("Background tasks (%1 running)…", header.chat.tasksRef.counts.active) : i18n("Background tasks…")
+                icon.name: "view-task"
+                onTriggered: header.tasksRequested()
             }
             PC3.MenuItem {
                 text: i18n("Export chat…")
