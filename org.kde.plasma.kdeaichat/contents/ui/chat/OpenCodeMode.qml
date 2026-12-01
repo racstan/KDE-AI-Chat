@@ -10,6 +10,7 @@ import "../backends/OpenCodeBackend.js" as OpenCodeBackend
 import "../backends/OpenCodeCatalog.js" as OpenCodeCatalog
 import "../backends/OpenCodeEvents.js" as OpenCodeEvents
 import "../backends/OpenCodeHistory.js" as OpenCodeHistory
+import "../backends/OpenCodeV2Events.js" as OpenCodeV2Events
 import "../Variants.js" as Variants
 import "EffectiveConfig.js" as EffectiveConfig
 import "Personality.js" as Personality
@@ -21,6 +22,18 @@ QtObject {
     property int _agentsRequest: 0
     property var _agentWaiters: []
     property Component _timer: Component { Timer {} }
+    // Which OpenCode (1.x or 2.x) answers, its password, starting a local one.
+    property OpenCodeConnection connection: OpenCodeConnection {
+        walletKeys: mode.chat ? mode.chat.walletApiKeys : ({})
+        runHelper: function(command, payload, done) { mode.chat.store.runHelper(command, payload, done); }
+        reloadKeys: function(done) { mode.chat.wallet.load(function() { done(); }); }
+    }
+
+    // The reply mapper for the server's version.
+    function mapperFactory(sessionId, emit) {
+        var v2 = mode.connection.v2;
+        return v2 ? OpenCodeV2Events.createEventMapper(sessionId, emit, OpenCodeEvents.createEventMapper) : OpenCodeEvents.createEventMapper(sessionId, emit);
+    }
 
     // Runs fn after ms (the backend's reconnect delay).
     function later(fn, ms) {
@@ -29,13 +42,12 @@ QtObject {
         timer.start();
     }
 
-    function _openSession() {
-        return chat.sessions[chat.sessionIndexById(chat.currentSessionId)] || null;
-    }
+    function _openSession() { return chat.sessions[chat.sessionIndexById(chat.currentSessionId)] || null; }
 
     // Where a chat's OpenCode requests go.
     function openCodeTarget(sessionId) {
         return {"baseUrl": chat.openCodeBaseUrl(), "xhrFactory": function() { return new XMLHttpRequest(); },
+                "api": mode.connection.api, "auth": mode.connection.auth(),
                 // The chat's own folder, else its project's (chat/Projects.js).
                 "directory": chat.projects ? chat.projects.workspaceFor(sessionId).path
                     : String(chat.getSessionProperty(sessionId, "openCodeWorkspaceCwd", chat.openCodeWorkspaceCwd || "") || "").trim()};
@@ -77,39 +89,7 @@ QtObject {
     // Makes sure an OpenCode server answers at the configured URL; starts one
     // (via the helper) when the URL is local and nothing is running.
     // done(ok, message).
-    function ensureOpenCodeServer(baseUrl, directory, done) {
-        var xhr = new XMLHttpRequest();
-        var finished = false;
-        function finish(ok, message) { if (!finished) { finished = true; done(ok, message); } }
-        function notRunning() {
-            var match = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\]):(\d+)/i.exec(baseUrl);
-            if (!match) {
-                finish(false, "OpenCode isn't reachable at " + baseUrl + ".");
-                return;
-            }
-            chat.store.runHelper("opencode_server_start", {"port": Number(match[2]), "directory": directory}, function(stdout) {
-                var result = {};
-                try { result = JSON.parse(stdout); } catch (e) { result = {}; }
-                if (result.status === "started" || result.status === "already-running")
-                    finish(true, "");
-                else
-                    finish(false, "OpenCode isn't running at " + baseUrl + " and couldn't be started: " + (result.message || "unknown error") + ".");
-            });
-        }
-        try {
-            xhr.open("GET", baseUrl + "/global/health", true);
-            xhr.timeout = 1500;
-            xhr.onreadystatechange = function() {
-                if (xhr.readyState !== XMLHttpRequest.DONE) return;
-                if (xhr.status >= 200 && xhr.status < 300) finish(true, "");
-                else notRunning();
-            };
-            xhr.ontimeout = notRunning;
-            xhr.send();
-        } catch (e) {
-            notRunning();
-        }
-    }
+    function ensureOpenCodeServer(baseUrl, directory, done) { mode.connection.ensure(baseUrl, directory, done); }
 
     function send(sessionId, generation) {
         var target = mode.openCodeTarget(sessionId);
@@ -118,6 +98,7 @@ QtObject {
         mode.ensureOpenCodeServer(target.baseUrl, target.directory, function(ok, message) {
             if (!chat.requestIsCurrent(sessionId, generation))
                 return;
+            target = mode.openCodeTarget(sessionId);   // now that the server's version and password are known
             if (!ok) {
                 // The chat stays an OpenCode chat; it never falls back to another mode.
                 var text = EffectiveConfig.unavailableText("opencode", message);
@@ -166,12 +147,18 @@ QtObject {
             if (callback) callback();
             return;
         }
-        var endpoints = [baseUrl + "/config/providers", baseUrl + "/provider"];
+        mode.connection.known(baseUrl, function() { mode._fetchCatalogFrom(baseUrl, callback); });
+    }
+
+    function _fetchCatalogFrom(baseUrl, callback) {
+        var api = mode.connection.api || OpenCodeBackend.V1;
+        var endpoints = api.catalogPaths.map(function(path) { return api.url(baseUrl, path, ""); });
         var endpointIndex = 0;
         function requestNext() {
             var xhr = new XMLHttpRequest();
             xhr.open("GET", endpoints[endpointIndex], true);
             xhr.timeout = 2000;
+            if (mode.connection.auth()) xhr.setRequestHeader("Authorization", mode.connection.auth());
             var requestFinished = false;
             var finish = function(success) {
                 if (requestFinished) return;
@@ -189,7 +176,7 @@ QtObject {
                     try {
                         if (xhr.responseText.length > 2000000)
                             throw new Error("provider response is too large");
-                        var catalog = OpenCodeCatalog.parse(JSON.parse(xhr.responseText));
+                        var catalog = OpenCodeCatalog.parse(api.catalog(JSON.parse(xhr.responseText)));
                         chat.openCodeProvidersList = catalog.providers;
                         chat.openCodeModelsList = catalog.models;
                         chat.openCodeVariants = catalog.variants;
@@ -237,7 +224,9 @@ QtObject {
             }),
             "xhrFactory": target.xhrFactory,
             "parserFactory": DirectBackend.createSseParser,
-            "mapperFactory": OpenCodeEvents.createEventMapper,
+            "mapperFactory": mode.mapperFactory,
+            "api": target.api,
+            "auth": target.auth,
             "later": function(fn, ms) { mode.later(fn, ms); },
             "onEvent": function(event) {
                 if (event.type === "session")
@@ -254,6 +243,7 @@ QtObject {
             return;
         var target = mode.openCodeTarget(chat.currentSessionId);
         target.directory = chat.messages[index].openCodeDirectory || target.directory;
+        target.sessionId = OpenCodeV2Events.permissionSession(permissionId) || chat.currentOpenCodeSessionId(chat.currentSessionId);
         chat.updateMessageAt(index, function(msg) { msg.status = "answering..."; });
         OpenCodeBackend.replyPermission(target, permissionId, !approved ? "reject" : always ? "always" : "once", function(ok, status) {
             chat.updateMessageAt(chat.findRequestMessage("permission_request", "permissionId", permissionId), function(msg) {
@@ -310,6 +300,11 @@ QtObject {
             finish(null);
             return;
         }
+        mode.connection.known(baseUrl, function() { mode._fetchAgentsFrom(baseUrl, directory, finish); });
+    }
+
+    function _fetchAgentsFrom(baseUrl, directory, finish) {
+        var api = mode.connection.api || OpenCodeBackend.V1;
         var xhr = new XMLHttpRequest();
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE)
@@ -322,8 +317,9 @@ QtObject {
         };
         xhr.ontimeout = function() { finish(null); };
         try {
-            xhr.open("GET", OpenCodeBackend.url(baseUrl, "/agent", directory), true);
+            xhr.open("GET", api.url(baseUrl, api.agentsPath, directory), true);
             xhr.timeout = 5000;
+            if (mode.connection.auth()) xhr.setRequestHeader("Authorization", mode.connection.auth());
             xhr.send();
         } catch (e) {
             finish(null);
@@ -343,6 +339,13 @@ QtObject {
 
     // Replaces the open chat's messages with its OpenCode session's history.
     function syncHistory() {
+        var baseUrl = chat.openCodeBaseUrl();
+        if (!baseUrl || !chat.currentOpenCodeSessionId(chat.currentSessionId))
+            return;
+        mode.connection.known(baseUrl, function() { mode._syncHistoryNow(); });
+    }
+
+    function _syncHistoryNow() {
         var sessionId = chat.currentSessionId;
         var remoteId = chat.currentOpenCodeSessionId(sessionId);
         if (!remoteId)
@@ -368,7 +371,7 @@ QtObject {
                 return;
             }
             var history = null;
-            try { history = xhr.responseText.length > 10000000 ? null : JSON.parse(xhr.responseText); } catch (e) { history = null; }
+            try { history = xhr.responseText.length > 10000000 ? null : (target.api || OpenCodeBackend.V1).history(JSON.parse(xhr.responseText)); } catch (e) { history = null; }
             if (!Array.isArray(history)) {
                 end("OpenCode's answer couldn't be read.");
                 return;
@@ -384,7 +387,9 @@ QtObject {
             chat.scrollToBottom();
         };
         try {
-            xhr.open("GET", OpenCodeBackend.url(target.baseUrl, "/session/" + encodeURIComponent(remoteId) + "/message", target.directory), true);
+            var api = target.api || OpenCodeBackend.V1;
+            xhr.open("GET", api.url(target.baseUrl, api.historyPath(remoteId), target.directory), true);
+            if (target.auth) xhr.setRequestHeader("Authorization", target.auth);
             xhr.send();
         } catch (e) {
             end("invalid OpenCode endpoint.");

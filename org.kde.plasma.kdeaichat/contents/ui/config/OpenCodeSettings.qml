@@ -10,6 +10,8 @@ import org.kde.kirigami as Kirigami
 import "../components" as Components
 import "../Security.js" as Sec
 import "../Variants.js" as Variants
+import "../chat" as Chat
+import "../backends/OpenCodeBackend.js" as OpenCodeBackend
 import "../backends/OpenCodeCatalog.js" as OpenCodeCatalog
 
 // i18n() is provided by Plasma at runtime.
@@ -23,6 +25,7 @@ Kirigami.FormLayout {
     property string model: ""
     property string variant: ""      // the variant's name ("" = none)
     property var helper: null        // store/HelperRunner.qml
+    property var wallet: null        // store/Wallet.qml: holds the 2.x server password
     property bool active: false      // loads the server's providers when true
 
     property var providers: []
@@ -31,6 +34,26 @@ Kirigami.FormLayout {
     readonly property var variants: Variants.fromOpenCodeNames(variantsByModel[provider + "/" + model])
     property string status: ""
     property bool busy: false
+    readonly property bool passwordSaved: !!wallet && !!(wallet.keys || {})["opencode-server"]
+
+    // Which OpenCode (1.x or 2.x) answers, and its password.
+    Chat.OpenCodeConnection {
+        id: connection
+        walletKeys: oc.wallet ? oc.wallet.keys : ({})
+        runHelper: function(command, payload, done) { oc.helper.run(command, payload, function(stdout) { done(stdout); }); }
+        reloadKeys: function(done) { oc.wallet.load(function() { done(); }); }
+    }
+
+    function savePassword(value) {
+        if (!wallet)
+            return;
+        wallet.write("opencode-server", value, function(ok) {
+            oc.status = ok ? (value ? i18n("Password saved in KWallet.") : i18n("Saved password removed."))
+                           : (wallet.statusMessage ? wallet.statusMessage() : i18n("KWallet is not available."));
+            if (ok)
+                oc.refresh();
+        });
+    }
 
     onActiveChanged: if (active) refresh()
     Component.onCompleted: if (active) refresh()
@@ -97,21 +120,40 @@ Kirigami.FormLayout {
     }
 
     function refresh() {
-        var target = Sec.validateHttpUrl(serverRoot() + "/config/providers");
-        if (!target) {
+        if (!Sec.validateHttpUrl(serverRoot())) {
             status = i18n("Enter an http:// or https:// address.");
             return;
         }
         status = i18n("Checking the OpenCode server…");
+        connection.detect(serverRoot(), function(result) {
+            if (result.kind === "v1" || result.kind === "v2" || result.kind === "v2-auth" || result.kind === "v2-denied") {
+                if (result.kind === "v2-auth" || result.kind === "v2-denied") {
+                    oc.providers = [];
+                    oc.status = connection.describe(result, serverRoot());
+                } else {
+                    oc.loadProviders();
+                }
+            } else {
+                oc.providers = [];
+                oc.status = result.kind === "down" || result.kind === "timeout" ? i18n("No OpenCode server is answering at this address.")
+                                                                                 : connection.describe(result, serverRoot());
+            }
+        });
+    }
+
+    function loadProviders() {
+        var api = connection.api || OpenCodeBackend.V1;
+        var target = Sec.validateHttpUrl(api.url(serverRoot(), api.catalogPaths[0], ""));
         var xhr = new XMLHttpRequest();
         xhr.open("GET", target, true);
         xhr.timeout = 15000;
+        if (connection.auth()) xhr.setRequestHeader("Authorization", connection.auth());
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE)
                 return;
             if (xhr.status >= 200 && xhr.status < 300) {
                 try {
-                    oc.applyProviders(JSON.parse(xhr.responseText));
+                    oc.applyProviders(api.catalog(JSON.parse(xhr.responseText)));
                 } catch (e) {
                     oc.status = i18n("The server sent a reply that isn't JSON.");
                 }
@@ -188,6 +230,37 @@ Kirigami.FormLayout {
 
     SettingHelp {
         text: i18n("OpenCode has to be running for these chats. Start runs it in the background; Check looks whether it answers.")
+    }
+
+    RowLayout {
+        Kirigami.FormData.label: i18n("Server password:")
+        spacing: Kirigami.Units.smallSpacing
+
+        QQC2.TextField {
+            id: passwordField
+            objectName: "openCodePassword"
+            Accessible.name: i18n("Server password")
+            Layout.fillWidth: true
+            echoMode: TextInput.Password
+            placeholderText: oc.passwordSaved ? i18n("Saved in KWallet") : i18n("Only OpenCode 2 needs one")
+            enabled: !!oc.wallet
+            onEditingFinished: {
+                if (text !== "") {
+                    oc.savePassword(text);
+                    text = "";
+                }
+            }
+        }
+        QQC2.Button {
+            text: i18n("Remove")
+            icon.name: "edit-delete"
+            visible: oc.passwordSaved
+            onClicked: oc.savePassword("")
+        }
+    }
+
+    SettingHelp {
+        text: i18n("OpenCode 2 servers ask for a password: the OPENCODE_PASSWORD the server was started with. Type it here once; it is kept in KDE Wallet, never in a file. When this widget starts the server itself it makes and keeps one for you.")
     }
 
     QQC2.ComboBox {
