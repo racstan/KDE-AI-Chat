@@ -1,0 +1,42 @@
+.pragma library
+
+// What the Features page has switched but Plasma has not saved yet, shared with the
+// Desktop integration page (`.pragma library` state is one object for the whole settings
+// window). Both pages ask the helper to install or remove the KRunner plugin, the Dolphin
+// entry and the shortcut when OK/Apply is pressed, and Plasma gives them no fixed order, so
+// each one fills what it does not know itself from here: the switches from the Features
+// page, the KRunner word from the Desktop integration page. That way whichever runs last
+// sends the same, complete answer.
+
+var values = {};
+
+// Forgets everything (tests).
+function reset() {
+    values = {};
+}
+
+function set(key, value) {
+    values[key] = value;
+}
+
+// The draft value, or `fallback` (the saved setting) when the page that owns it was never opened.
+function get(key, fallback) {
+    return values.hasOwnProperty(key) ? values[key] : fallback;
+}
+
+// The word KRunner listens for: one word without spaces, at most 24 characters, else "ai".
+function cleanPrefix(text) {
+    var word = String(text === undefined || text === null ? "" : text).trim();
+    return word.length > 0 && word.length <= 24 && !/\s/.test(word) ? word : "ai";
+}
+
+// What desktop_sync takes: the three switches and the KRunner word.
+function desktopPayload(saved, restartAsked) {
+    return {
+        "krunner": get("krunnerEnabled", saved.krunnerEnabled) === true,
+        "dolphin": get("dolphinMenuEnabled", saved.dolphinMenuEnabled) === true,
+        "selection": get("selectionShortcutEnabled", saved.selectionShortcutEnabled) === true,
+        "prefix": cleanPrefix(get("krunnerPrefix", saved.krunnerPrefix)),
+        "restart_krunner": restartAsked
+    };
+}

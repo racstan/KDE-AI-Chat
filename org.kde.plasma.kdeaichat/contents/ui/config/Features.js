@@ -1,0 +1,91 @@
+.pragma library
+
+// The optional features of the widget: what Settings → Features lists, one switch each.
+//
+// To add a feature (project rule: every optional feature can be turned off, and when it is off its
+// buttons, shortcuts and background work are gone):
+//   1. contents/config/main.xml: a Bool entry with its default (heavy or privacy-sensitive: false).
+//   2. chat/Prefs.js: the same key and default in `featureDefaults` (tests/test_prefs.py compares both).
+//   3. Here: one entry in `features` below (id, key, title, explanation, group, page, heavy, default).
+//   4. ConfigFeatures.qml: one `property bool cfg_<key>: <default>` line (a settings page can only save
+//      keys it declares; tests/test_features.py checks that the page has one for every entry).
+//   5. The feature's own code reads the key and does nothing at all when it is off; its detailed options go
+//      on the settings page named in `page`, which shows a one-line note while the feature is off and does
+//      not bind the key itself (no key may be bound on two pages: they would overwrite each other).
+//   6. The explanation: plain words, what it does and when you would want it, one or two sentences.
+//
+// Fields: `group` is one of `groups`; `page` is the name of the settings page with the options;
+// `heavy` marks a feature that is heavy or sends something to the AI or a server (off unless the user
+// turns it on); `default` must equal main.xml.
+
+// Marks text for translation (xgettext -kI18N_NOOP); the QML shows it through i18n().
+function I18N_NOOP(text) {
+    return text;
+}
+
+var groups = [
+    {"id": "chat", "title": I18N_NOOP("Chat")},
+    {"id": "tools", "title": I18N_NOOP("Tools")},
+    {"id": "voice", "title": I18N_NOOP("Voice")},
+    {"id": "desktop", "title": I18N_NOOP("Desktop")}
+];
+
+var features = [
+    {
+        "id": "memory", "key": "memoryEnabled", "group": "chat", "page": "Memory", "heavy": false, "default": true,
+        "title": I18N_NOOP("Memory"),
+        "explanation": I18N_NOOP("The AI is reminded of the notes you asked it to keep when they fit what you ask. Turn off to chat without them; the notes are kept.")
+    },
+    {
+        "id": "webFetch", "key": "webFetchEnabled", "group": "tools", "page": "Tools", "heavy": true, "default": false,
+        "title": I18N_NOOP("Read web pages"),
+        "explanation": I18N_NOOP("Lets the AI open a web address and read the page with the “fetch_url” tool. Each page asks you first. Addresses on your own computer or network are refused.")
+    },
+    {
+        "id": "readAloud", "key": "voiceTtsEnabled", "group": "voice", "page": "Voice", "heavy": true, "default": false,
+        "title": I18N_NOOP("Read aloud"),
+        "explanation": I18N_NOOP("Adds a speaker button under each reply that reads it out loud. Choose the voice on the Voice page.")
+    },
+    {
+        "id": "dictation", "key": "sttEnabled", "group": "voice", "page": "Voice", "heavy": true, "default": false,
+        "title": I18N_NOOP("Dictation"),
+        "explanation": I18N_NOOP("Adds a microphone button: speak instead of typing and your words are written into the message box. The speech is turned into text on this computer unless you pick a server on the Voice page.")
+    },
+    {
+        "id": "krunner", "key": "krunnerEnabled", "group": "desktop", "page": "Desktop integration", "heavy": true, "default": false,
+        "title": I18N_NOOP("Ask from KRunner"),
+        "explanation": I18N_NOOP("Adds KDE AI Chat to KRunner (Alt+Space): type a word and a question, for example “ai why is the sky blue”, and the widget opens and sends it. This adds a small file outside the widget; it is removed when you turn this off.")
+    },
+    {
+        "id": "dolphinMenu", "key": "dolphinMenuEnabled", "group": "desktop", "page": "Desktop integration", "heavy": true, "default": false,
+        "title": I18N_NOOP("Ask about a file in Dolphin"),
+        "explanation": I18N_NOOP("Adds “Ask KDE AI Chat about this file” to Dolphin’s right-click menu for text files, PDFs, Word documents and pictures. The file goes to the AI only when you send your message. This adds a small file outside the widget; it is removed when you turn this off.")
+    },
+    {
+        "id": "selectionShortcut", "key": "selectionShortcutEnabled", "group": "desktop", "page": "Desktop integration", "heavy": true, "default": false,
+        "title": I18N_NOOP("Ask about selected text"),
+        "explanation": I18N_NOOP("Adds a keyboard shortcut (Meta+Alt+A) that works in any app: select some text, press it, and the widget opens with the text quoted in the message box. Nothing is sent until you send it. The shortcut is removed when you turn this off.")
+    }
+];
+
+// The features of one group, in the order above.
+function inGroup(groupId) {
+    return features.filter(function(f) { return f.group === groupId; });
+}
+
+// The groups that have at least one feature.
+function usedGroups() {
+    return groups.filter(function(g) { return inGroup(g.id).length > 0; });
+}
+
+function byKey(key) {
+    for (var i = 0; i < features.length; i++) {
+        if (features[i].key === key)
+            return features[i];
+    }
+    return null;
+}
+
+function keys() {
+    return features.map(function(f) { return f.key; });
+}
