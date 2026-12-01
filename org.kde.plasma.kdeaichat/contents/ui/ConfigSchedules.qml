@@ -27,6 +27,9 @@ KCM.SimpleKCM {
     // store/Wallet.qml, read only when "Describe when" needs a key; tests replace it.
     property var wallet: walletStore
 
+    // The switch is in Settings → Features; here it is only read (the Watches section shows a note while it is off).
+    property bool watchesOn: configuration ? configuration.watchesEnabled === true : false
+
     // "list", "edit" or "history".
     property string view: "list"
     property var historyItem: null
@@ -153,6 +156,15 @@ KCM.SimpleKCM {
                     onDeleteRequested: scheduleService.remove(modelData.id)
                     onEnabledToggled: on => scheduleService.setEnabled(modelData, on)
                 }
+            }
+
+            Config.WatchesSection {
+                objectName: "watchesSection"
+                Layout.fillWidth: true
+                Layout.topMargin: Kirigami.Units.largeSpacing
+                featureOn: page.watchesOn
+                sessions: page.sessions
+                runHelper: page.runHelper
             }
         }
     }

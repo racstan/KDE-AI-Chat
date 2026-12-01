@@ -108,8 +108,12 @@ Item {
             if (result === "added") {
                 changed = true;
                 var reply = entry.messages[entry.messages.length - 1] || {};
-                if (entry.notify === true && entry.notified !== true && inbox.notifierRef)
-                    inbox.notifierRef.scheduledRan(String(entry.chatId), String(entry.scheduleName || ""), String(reply.content || ""));
+                if (entry.notify === true && entry.notified !== true && inbox.notifierRef) {
+                    if (entry.watchUrl)   // a web page watch (kdeaichat/watch_alert.py)
+                        inbox.notifierRef.watchAlert(String(entry.chatId), String(entry.scheduleName || ""), String(entry.watchText || ""), String(entry.watchUrl));
+                    else
+                        inbox.notifierRef.scheduledRan(String(entry.chatId), String(entry.scheduleName || ""), String(reply.content || ""));
+                }
             }
         }
         inbox._merged = merged;
@@ -151,7 +155,11 @@ Item {
     on_CanMergeChanged: scan()
 
     onReadyChanged: {
-        if (inbox.ready && inbox.runHelper)
+        if (inbox.ready && inbox.runHelper) {
             inbox.runHelper("schedules_startup", {}, null);
+            // The web page watch timer follows the switch (kdeaichat/watch_check.py).
+            const on = inbox.chat && inbox.chat.plasmoid && inbox.chat.plasmoid.configuration.watchesEnabled === true;
+            inbox.runHelper("watch_sync", {"enabled": on === true}, null);
+        }
     }
 }

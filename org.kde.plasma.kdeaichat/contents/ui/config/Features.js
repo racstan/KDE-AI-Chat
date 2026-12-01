@@ -42,6 +42,11 @@ var features = [
         "explanation": I18N_NOOP("Lets the AI open a web address and read the page with the “fetch_url” tool. Each page asks you first. Addresses on your own computer or network are refused.")
     },
     {
+        "id": "watches", "key": "watchesEnabled", "group": "tools", "page": "Schedules", "heavy": true, "default": false,
+        "title": I18N_NOOP("Watch web pages"),
+        "explanation": I18N_NOOP("Checks web pages in the background, also when the widget is closed, and tells you when a page changes, a price drops below your number or a text appears, for example “in stock”. Only plain page fetches are made: nothing is sent to an AI, and addresses on your own computer or network are refused. Add and manage watches in Settings → Schedules → Watches.")
+    },
+    {
         "id": "readAloud", "key": "voiceTtsEnabled", "group": "voice", "page": "Voice", "heavy": true, "default": false,
         "title": I18N_NOOP("Read aloud"),
         "explanation": I18N_NOOP("Adds a speaker button under each reply that reads it out loud. Choose the voice on the Voice page.")

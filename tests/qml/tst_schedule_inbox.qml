@@ -39,10 +39,13 @@ TestCase {
     QtObject {
         id: fakeNotifier
         property var sent: []
+        property var watches: []
         function scheduledRan(chatId, name, text) { sent = sent.concat([{chatId: chatId, name: name, text: text}]); }
+        function watchAlert(chatId, name, text, url) { watches = watches.concat([{chatId: chatId, name: name, text: text, url: url}]); }
     }
 
     property var helperCalls: []
+    property var syncCalls: []   // watch_sync, kept apart: it is sent on every start
 
     Component {
         id: inboxComponent
@@ -51,7 +54,10 @@ TestCase {
             notifierRef: fakeNotifier
             chatStore: fakeStore
             runHelper: function(command, payload, onDone) {
-                testCase.helperCalls = testCase.helperCalls.concat([{command: command, payload: payload}]);
+                if (command === "watch_sync")
+                    testCase.syncCalls = testCase.syncCalls.concat([payload]);
+                else
+                    testCase.helperCalls = testCase.helperCalls.concat([{command: command, payload: payload}]);
                 if (onDone) onDone("");
             }
         }
@@ -85,7 +91,9 @@ TestCase {
 
     function init() {
         helperCalls = [];
+        syncCalls = [];
         fakeNotifier.sent = [];
+        fakeNotifier.watches = [];
         fakeChat.persisted = 0;
         fakeChat.loading = false;
         fakeChat.currentSessionId = "open";
@@ -113,6 +121,20 @@ TestCase {
         var done = helperCalls.filter(function(c) { return c.command === "schedule_inbox_done"; })[0];
         compare(done.payload.files, ["run-1792998774764-news.ini"]);
         compare(done.payload.directory, dir);
+    }
+
+    function test_a_watch_alert_shows_the_page_button_notification_and_start_syncs_the_timer() {
+        var dir = freshDir();
+        var inbox = createTemporaryObject(inboxComponent, testCase, {"directory": dir, "ready": true});
+        verify(inbox);
+        tryCompare(syncCalls, "length", 1);
+        compare(syncCalls[0].enabled, false, "the fake chat has no settings: the switch is off");
+        var entry = run("w-1-1", "other", {"scheduleName": "Headphones", "watchUrl": "https://shop.example/p/1",
+                                           "watchText": "Price is now 79.99, below 80"});
+        writeFile(dir + "/inbox", "run-1792998774770-w-1.ini", "entry", JSON.stringify(entry));
+        tryVerify(function() { return fakeNotifier.watches.length === 1; }, 5000, "the watch notification");
+        compare(fakeNotifier.watches[0], {chatId: "other", name: "Headphones", text: "Price is now 79.99, below 80", url: "https://shop.example/p/1"});
+        compare(fakeNotifier.sent.length, 0, "not the scheduled-prompt notification");
     }
 
     function test_the_open_chat_waits_for_a_streaming_reply_and_merges_once() {

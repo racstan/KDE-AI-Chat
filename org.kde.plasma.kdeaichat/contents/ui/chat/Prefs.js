@@ -42,7 +42,8 @@ var featureDefaults = {
     "dolphinMenuEnabled": false,
     "selectionShortcutEnabled": false,
     "quickActionsEnabled": false,
-    "panelStatusEnabled": true
+    "panelStatusEnabled": true,
+    "watchesEnabled": false
 };
 
 // The five quick actions (Settings → Desktop integration → Actions; config/QuickActions.js): JSON, in order
