@@ -47,6 +47,11 @@ var features = [
         "explanation": I18N_NOOP("Checks web pages in the background, also when the widget is closed, and tells you when a page changes, a price drops below your number or a text appears, for example “in stock”. Only plain page fetches are made: nothing is sent to an AI, and addresses on your own computer or network are refused. Add and manage watches in Settings → Schedules → Watches.")
     },
     {
+        "id": "backgroundTasks", "key": "backgroundTasksEnabled", "group": "tools", "page": "Tools", "heavy": true, "default": false,
+        "title": I18N_NOOP("Background tasks"),
+        "explanation": I18N_NOOP("Hand a longer job to its own task with “Run as background task” or /task: it keeps running after you close the chat and its result comes back to the chat with a notification. A task can send many requests to your AI provider and may need your approval for tools. Turning this off stops running tasks; their notes are kept.")
+    },
+    {
         "id": "readAloud", "key": "voiceTtsEnabled", "group": "voice", "page": "Voice", "heavy": true, "default": false,
         "title": I18N_NOOP("Read aloud"),
         "explanation": I18N_NOOP("Adds a speaker button under each reply that reads it out loud. Choose the voice on the Voice page.")

@@ -36,6 +36,7 @@ KCM.SimpleKCM {
     property bool cfg_quickActionsEnabled: false
     property bool cfg_panelStatusEnabled: true
     property bool cfg_watchesEnabled: false
+    property bool cfg_backgroundTasksEnabled: false
 
     // The saved settings (tests pass their own).
     property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null
