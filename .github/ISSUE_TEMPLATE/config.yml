@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or help with setup
+    url: https://github.com/racstan/KDE-AI-Chat/discussions
+    about: Ask in Discussions; the wiki and docs/troubleshooting.md answer the common ones.
+  - name: Report a security problem privately
+    url: https://github.com/racstan/KDE-AI-Chat/security/advisories/new
+    about: Please don't open a public issue for a security problem.
