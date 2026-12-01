@@ -166,8 +166,8 @@ Item {
         inbox._started = true;
         inbox.take();   // requests that arrived before the widget did; also creates the folder
         var cfg = inbox.config;
-        if (cfg && inbox.runHelper && (cfg.krunnerEnabled === true || cfg.dolphinMenuEnabled === true || cfg.selectionShortcutEnabled === true || cfg.quickActionsEnabled === true))
-            inbox.runHelper("desktop_sync", {"actions": cfg.quickActionsEnabled === true, "krunner": cfg.krunnerEnabled === true, "dolphin": cfg.dolphinMenuEnabled === true, "selection": cfg.selectionShortcutEnabled === true,
+        if (cfg && inbox.runHelper && (cfg.krunnerEnabled === true || cfg.dolphinMenuEnabled === true || cfg.selectionShortcutEnabled === true || cfg.quickActionsEnabled === true || cfg.screenshotEnabled === true))
+            inbox.runHelper("desktop_sync", {"actions": cfg.quickActionsEnabled === true, "krunner": cfg.krunnerEnabled === true, "dolphin": cfg.dolphinMenuEnabled === true, "selection": cfg.selectionShortcutEnabled === true, "screenshot": cfg.screenshotEnabled === true,
                                              "prefix": String(cfg.krunnerPrefix || "ai")}, null);
     }
 

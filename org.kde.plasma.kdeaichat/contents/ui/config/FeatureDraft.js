@@ -38,13 +38,14 @@ function cleanPrefix(text) {
     return word.length > 0 && word.length <= 24 && !/\s/.test(word) ? word : "ai";
 }
 
-// What desktop_sync takes: the four switches and the KRunner word.
+// What desktop_sync takes: the five switches and the KRunner word.
 function desktopPayload(saved, restartAsked) {
     return {
         "krunner": get("krunnerEnabled", saved.krunnerEnabled) === true,
         "dolphin": get("dolphinMenuEnabled", saved.dolphinMenuEnabled) === true,
         "selection": get("selectionShortcutEnabled", saved.selectionShortcutEnabled) === true,
         "actions": get("quickActionsEnabled", saved.quickActionsEnabled) === true,
+        "screenshot": get("screenshotEnabled", saved.screenshotEnabled) === true,
         "prefix": cleanPrefix(get("krunnerPrefix", saved.krunnerPrefix)),
         "restart_krunner": restartAsked
     };

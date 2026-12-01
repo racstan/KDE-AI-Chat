@@ -113,7 +113,7 @@ forget(["krunnerPrefix"]);                                                      
 console.log(JSON.stringify({featuresGone: featuresGone, allGone: desktopPayload(saved, false)}));
 """)
     assert out["featuresGone"]["krunner"] is False and out["featuresGone"]["prefix"] == "ask"
-    assert out["allGone"] == {"krunner": False, "dolphin": False, "selection": False, "actions": False, "prefix": "ai", "restart_krunner": False}
+    assert out["allGone"] == {"krunner": False, "dolphin": False, "selection": False, "actions": False, "screenshot": False, "prefix": "ai", "restart_krunner": False}
     for name in ("ConfigFeatures.qml", "ConfigDesktop.qml"):
         assert "Component.onDestruction: Draft.forget(" in _read(os.path.join(UI, name)), name
 
@@ -129,7 +129,7 @@ set("krunnerPrefix", "two words");
 console.log(JSON.stringify({before: before, after: after, bad: desktopPayload(saved, false).prefix,
                             clean: [cleanPrefix(""), cleanPrefix(" x "), cleanPrefix("a".repeat(25)), cleanPrefix(undefined)]}));
 """)
-    assert out["before"] == {"krunner": False, "dolphin": True, "selection": False, "actions": False, "prefix": "ai", "restart_krunner": False}
-    assert out["after"] == {"krunner": True, "dolphin": False, "selection": False, "actions": False, "prefix": "ask", "restart_krunner": True}
+    assert out["before"] == {"krunner": False, "dolphin": True, "selection": False, "actions": False, "screenshot": False, "prefix": "ai", "restart_krunner": False}
+    assert out["after"] == {"krunner": True, "dolphin": False, "selection": False, "actions": False, "screenshot": False, "prefix": "ask", "restart_krunner": True}
     assert out["bad"] == "ai"
     assert out["clean"] == ["ai", "x", "ai", "ai"]

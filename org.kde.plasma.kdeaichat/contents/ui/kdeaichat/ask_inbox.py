@@ -12,7 +12,8 @@ are dropped.
 
 Attached files are checked when the widget takes a request (any program of the user can write one): only
 regular readable files under the home folder, with no dot-folder in the path (.ssh, .gnupg, ...), after
-resolving symlinks.
+resolving symlinks. The one exception is a picture made by ``kdeaichat-ask --screenshot`` (kdeaichat/screenshot.py):
+a file of ours with the name ``kdeaichat_shot_*.png`` directly in the runtime folder.
 A quick action (``kdeaichat-ask --action 1..5``) is a request with ``action`` set (1-5) and the selected text in ``text``;
 it never carries files, and its other flags are ignored: the widget decides what it does (chat/QuickActions.qml). Others are dropped and named in ``notes`` (the widget shows them). A request with files
 never sends by itself: the files are attached and the user presses Enter.
@@ -26,7 +27,7 @@ import stat
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
-from kdeaichat import private_payload
+from kdeaichat import private_payload, screenshot
 
 MAX_TEXT = 200000
 MAX_FILES = 10
@@ -89,6 +90,9 @@ def check_files(files: List[str]) -> Tuple[List[str], List[Dict[str, str]]]:
     for path in files:
         real = os.path.realpath(path)
         name = os.path.basename(path) or path
+        if screenshot.is_screenshot(real):  # a picture of the screen made by kdeaichat-ask --screenshot
+            kept.append(real)
+            continue
         rel = next((r for r in (_inside(real, root) for root in roots) if r is not None), None)
         if rel is None:
             notes.append({"reason": "outside", "name": name})

@@ -42,6 +42,7 @@ var featureDefaults = {
     "dolphinMenuEnabled": false,
     "selectionShortcutEnabled": false,
     "quickActionsEnabled": false,
+    "screenshotEnabled": false,
     "panelStatusEnabled": true,
     "watchesEnabled": false,
     "backgroundTasksEnabled": false

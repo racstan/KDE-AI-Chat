@@ -34,6 +34,7 @@ KCM.SimpleKCM {
     property bool cfg_dolphinMenuEnabled: false
     property bool cfg_selectionShortcutEnabled: false
     property bool cfg_quickActionsEnabled: false
+    property bool cfg_screenshotEnabled: false
     property bool cfg_panelStatusEnabled: true
     property bool cfg_watchesEnabled: false
     property bool cfg_backgroundTasksEnabled: false
@@ -45,7 +46,7 @@ KCM.SimpleKCM {
     property string errorText: ""
     // The desktop switches as saved, to see what changed.
     property var savedDesktop: ({})
-    readonly property var desktopKeys: ["krunnerEnabled", "dolphinMenuEnabled", "selectionShortcutEnabled", "quickActionsEnabled"]
+    readonly property var desktopKeys: ["krunnerEnabled", "dolphinMenuEnabled", "selectionShortcutEnabled", "quickActionsEnabled", "screenshotEnabled"]
 
     function saved(key) {
         return configuration && configuration[key] !== undefined ? configuration[key] === true : (Features.byKey(key) || {"default": false})["default"];
@@ -83,6 +84,7 @@ KCM.SimpleKCM {
         var now = {"krunnerEnabled": page.cfg_krunnerEnabled, "dolphinMenuEnabled": page.cfg_dolphinMenuEnabled,
                    "selectionShortcutEnabled": page.cfg_selectionShortcutEnabled,
                    "quickActionsEnabled": page.cfg_quickActionsEnabled,
+                   "screenshotEnabled": page.cfg_screenshotEnabled,
                    "krunnerPrefix": configuration && configuration.krunnerPrefix ? configuration.krunnerPrefix : "ai"};
         var payload = Draft.desktopPayload(now, savedDesktop.krunnerEnabled !== page.cfg_krunnerEnabled);
         helperRunner.run("desktop_sync", payload, function(stdout, exitCode, stderr) { page.takeStatus(stdout); });

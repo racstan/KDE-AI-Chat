@@ -16,6 +16,7 @@ A feature that is off adds nothing to the chat: its buttons and shortcuts are go
 | Ask about a file in Dolphin | off | Settings → Desktop integration |
 | Ask about selected text | off | Settings → Desktop integration |
 | Quick actions on selected text | off | Settings → Desktop integration → Actions |
+| Ask about my screen | off | Settings → Desktop integration |
 | Panel icon status | on | none: a dot on the panel icon (see [Customising](customising.md)) |
 
 The switch lives only on the Features page. The page of the feature keeps the detailed options (the voice, the KRunner word, the memory size) and shows a one-line note while the feature is off, such as "Dictation is off. Turn it on in Settings → Features." Press OK or Apply to save; the KRunner, Dolphin and shortcut files are installed or removed then, as before.

@@ -1,6 +1,6 @@
 # Desktop integration
 
-You can ask KDE AI Chat from other parts of your desktop. **Settings → Features** has four switches for it: **Ask from KRunner**, **Ask about a file in Dolphin**, **Ask about selected text** and **Quick actions on selected text**. All are **off** until you turn them on. **Settings → Desktop integration** keeps the KRunner word and shows what is installed. They add small files outside the widget and remove them again when you switch them off. The widget has to be on your panel or desktop.
+You can ask KDE AI Chat from other parts of your desktop. **Settings → Features** has five switches for it: **Ask from KRunner**, **Ask about a file in Dolphin**, **Ask about selected text**, **Quick actions on selected text** and **Ask about my screen**. All are **off** until you turn them on. **Settings → Desktop integration** keeps the KRunner word and shows what is installed. They add small files outside the widget and remove them again when you switch them off. The widget has to be on your panel or desktop.
 
 ![Settings, Desktop integration page](media/settings-desktop-light.png)
 *Settings → Desktop integration.*
@@ -20,6 +20,18 @@ Right-click a text file, Markdown, CSV, JSON, PDF, Word document or picture and 
 Select text in any app and press **Meta+Alt+A**. The widget opens with the text quoted (lines starting with ">") in the message box. Type your question below it and send. **Nothing is sent by itself.** If nothing is selected, the clipboard text is quoted instead and a short notice says so.
 
 Change or remove the shortcut in System Settings → Keyboard → Shortcuts, under "Ask KDE AI Chat about the selected text" (use "Add Application" there if it is not listed).
+
+## Ask about my screen
+
+Press **Meta+Alt+S** in any app: Spectacle takes a picture of the window you are in, and the widget opens with the picture attached to the message box, like a pasted picture. Type your question and send. **Nothing is sent by itself**, and the picture stays on your computer until you send it. The switch is in **Settings → Features → Ask about my screen** and is **off** by default because it captures your screen. The shortcut file is installed and removed with the switch; change the key in System Settings → Keyboard → Shortcuts under "Ask KDE AI Chat about my screen".
+
+A camera button next to the message box does the same from inside the chat. It closes the chat for a moment so the window you were in is the active one again, takes the picture of that window, then opens the chat with the picture attached. It is hidden while the switch is off and in incognito chats (whole-screen capture from the button is not offered: the window you were in is what you almost always mean, and it is the same code path as the shortcut).
+
+- Needs **Spectacle** (`spectacle`). If it is missing you get a notification (or a note in the chat) saying how to install it.
+- On **Wayland**, Spectacle may ask once for permission to capture the screen. Allow it and press the shortcut again; if no picture was made you are told so.
+- The picture is a private file (0600) in your runtime folder (`$XDG_RUNTIME_DIR`), named `kdeaichat_shot_…png`, and follows the rules of pasted pictures: it is removed when you send it or take it off the message, anything older than a day is swept, and in an incognito chat it is gone when the chat closes.
+- If the chat's model cannot read images, you get the usual "This model can't read images" message when you send; pick another model or remove the picture.
+- Only the private picture file is named on the command line, never your text.
 
 ## Quick actions on selected text
 
