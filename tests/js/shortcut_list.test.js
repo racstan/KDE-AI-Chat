@@ -64,4 +64,7 @@ assert.deepStrictEqual(plain(S.clashes({newChat: "/"})), [{id: "newChat", kind: 
 assert.deepStrictEqual(plain(S.clashes({browseUp: "PgDown"})).map(c => c.kind + ":" + c.id + ":" + c.other), ["reserved:browseUp:", "duplicate:latestMessage:browseUp"]);
 // a default key taken by another shortcut is a reserved clash and a duplicate
 assert.deepStrictEqual(plain(S.clashes({newChat: "Up"})).map(c => c.kind + ":" + c.id), ["reserved:newChat", "duplicate:browseUp"]);
+// the input's text-editing keys are reserved
+assert.deepStrictEqual(plain(S.clashes({newChat: "ctrl+c"})), [{id: "newChat", kind: "reserved", other: "", key: "Ctrl+C"}]);
+assert.deepStrictEqual(plain(S.clashes({history: "Ctrl+Shift+Z"})), [{id: "history", kind: "reserved", other: "", key: "Ctrl+Shift+Z"}]);
 console.log("ok");

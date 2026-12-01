@@ -138,7 +138,9 @@ function matches(key, modifiers, keys) {
 
 // Keys the chat itself uses in its input and lists: no shortcut may take them (a browsing key may only be one of
 // its own kind, which the duplicate check covers).
-var reservedKeys = ["Enter", "Shift+Enter", "Ctrl+Enter", "Up", "Down", "PgUp", "PgDown", "/"];
+// The text-editing keys of the input (copy, paste, cut, undo, redo, select all) are reserved too.
+var reservedKeys = ["Enter", "Shift+Enter", "Ctrl+Enter", "Up", "Down", "PgUp", "PgDown", "/",
+                    "Ctrl+C", "Ctrl+V", "Ctrl+X", "Ctrl+Z", "Ctrl+Shift+Z", "Ctrl+Y", "Ctrl+A"];
 
 // What is wrong with the keys in use: a list of {id, kind: "duplicate"|"reserved", other, key}, one per
 // shortcut that shares its key with another (other = the id of the first one) or takes a reserved key
