@@ -43,6 +43,8 @@ mkdir -p "$OUT"
 # The local-server scan sees only the fake server, never a real one on this machine.
 export KDEAICHAT_LOCAL_PORTS="$PORT"
 export QML_XHR_ALLOW_FILE_READ=1   # VideoMore.qml reads media-part.txt
+# The tour reports through console.log (MEDIA_SAVED, MEDIA_DONE, ...); some distributions hide qml debug output by default.
+export QT_LOGGING_RULES="${QT_LOGGING_RULES:+$QT_LOGGING_RULES;}qml.debug=true"
 export KDEAICHAT_DSNOTE="$ROOT/scripts/media/fake_dsnote.sh" KDEAICHAT_BUSCTL="$ROOT/scripts/media/fake_busctl.sh"
 # Read aloud through Speech Note talks to the bus directly (not through busctl): pointed at nothing, so it can
 # never reach the real service and play sound. The video reads aloud with Qt's silent test voice instead.

@@ -158,7 +158,10 @@ settings = {"provider": "ollama", "providersJson": json.dumps(providers), "promp
             # The demo OpenCode server (scripts/media/demo_opencode.py) and the folder the agent modes work in; Pi is the fake `pi` on PATH.
             "openCodeUrl": "http://127.0.0.1:%s" % os.environ.get("DEV_MEDIA_OC_PORT", "18766"), "openCodeProvider": "demo",
             "openCodeModel": "nova-coder", "openCodeAgent": "build",
-            "openCodeWorkspaceCwd": PROJECT}   # the agents work in this demo project folder: copies of a few real files
+            "openCodeWorkspaceCwd": PROJECT,   # the agents work in this demo project folder: copies of a few real files
+            # Optional features shown in the media (Settings -> Features): their settings sections are visible only when on.
+            "quickActionsEnabled": "true", "watchesEnabled": "true", "backgroundTasksEnabled": "true",
+            "webFetchEnabled": "true"}
 # Its files (~/Projects/kdeaichat in the sandbox home): the few files the demo OpenCode
 # server reads (scripts/check_file_sizes.py), the attach step attaches (docs/voice.md, the tram picture) and build/ it writes to.
 for rel in ("docs/voice.md", "scripts/check_file_sizes.py", "scripts/media/lisbon-tram.jpg"):
@@ -193,4 +196,8 @@ helper("schedule_save", {"schedule": {
     "id": "morning-brief", "name": "Morning briefing", "chatId": CHAT_LIST[1]["id"], "enabled": True,
     "message": "Give me a short briefing for today: the weather in Lisbon and three things worth knowing.",
     "rules": [{"kind": "weekly", "days": [1, 2, 3, 4, 5], "times": ["08:30"]}]}})
-print("seeded %d chats, memories and a schedule in %s" % (len(CHAT_LIST), SANDBOX))
+# A watch for Settings -> Schedules -> Watches (never checked: the media run has no network and no timer).
+helper("watch_sync", {"enabled": True})
+helper("watch_add", {"watch": {"name": "Lisbon tram timetable", "url": "https://example.org/lisbon/tram-28",
+                               "kind": "appears", "needle": "night service", "intervalMinutes": 180}})
+print("seeded %d chats, memories, a schedule and a watch in %s" % (len(CHAT_LIST), SANDBOX))
