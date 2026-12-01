@@ -36,7 +36,7 @@ FILES = [
     "ConfigConnection.qml", "ConfigFeatures.qml", "ConfigChat.qml", "ConfigPersonality.qml", "ConfigMemory.qml",
     "ConfigSchedules.qml", "ConfigVoice.qml", "ConfigAppearance.qml", "ConfigDesktop.qml", "ConfigSupport.qml", "ConfigTools.qml",
     "config/ModeChooser.qml", "config/RequestOptions.qml", "config/ProviderEditor.qml",
-    "config/OpenCodeSettings.qml", "config/PiSettings.qml", "config/ImageProviderEditor.qml",
+    "config/OpenCodeSettings.qml", "config/PiSettings.qml", "config/AgUiSettings.qml", "config/ImageProviderEditor.qml",
     "config/ScheduleEditor.qml", "config/WatchEditor.qml", "config/ScheduleOptions.qml", "config/DictationSettings.qml",
     "config/AvatarPicker.qml", "config/SpeechNotePanel.qml", "config/TtsOption.qml", "config/IconSettings.qml",
     "config/ChatLookSettings.qml", "config/LayoutSettings.qml", "config/BehaviourSettings.qml",
