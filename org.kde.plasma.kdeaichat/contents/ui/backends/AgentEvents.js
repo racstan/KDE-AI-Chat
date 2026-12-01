@@ -13,7 +13,7 @@
 var MAX_TOOL_TEXT = 4000;
 
 function harnessName(harness) {
-    return harness === "pi" ? "Pi" : "OpenCode";
+    return harness === "pi" ? "Pi" : harness === "agui" ? "AG-UI" : "OpenCode";
 }
 
 function _toolDetail(input) {
@@ -67,7 +67,7 @@ function applyToReply(reply, event) {
     return reply;
 }
 
-// extra: {harness: "opencode"|"pi"|"direct", directory (OpenCode), chatId (Pi), name (who asks; default the agent)}.
+// extra: {harness: "opencode"|"pi"|"agui"|"direct", directory (OpenCode), chatId (Pi), name (who asks; default the agent)}.
 function _request(role, idField, event, extra, now) {
     extra = extra || {};
     var harness = extra.harness || "opencode";
@@ -83,8 +83,8 @@ function permissionMessage(event, extra, now) {
     msg.id = "perm-" + event.id;
     msg.tool = event.permission;
     msg.arguments = event.patterns;
-    // Pi's dialogs are yes/no; OpenCode can also remember the answer.
-    msg.canAlways = msg.harness !== "pi";
+    // Pi's and AG-UI's dialogs are yes/no; OpenCode can also remember the answer.
+    msg.canAlways = msg.harness !== "pi" && msg.harness !== "agui";
     msg.content = msg.model + " asks for permission: **" + event.permission + "**" + (detail ? "\n\n```\n" + detail + "\n```" : "");
     return msg;
 }

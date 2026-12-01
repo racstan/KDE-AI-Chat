@@ -129,9 +129,9 @@ ColumnLayout {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             text: card.status === "answered" ? i18n("Answered: %1", String(card.message.submittedAnswer || ""))
-                : card.status === "dismissed" ? i18n("Dismissed") : i18n("Sending answer…")
+                : card.status === "dismissed" ? i18n("Dismissed") : card.status === "expired" ? i18n("Expired") : i18n("Sending answer…")
             color: card.status === "answered" ? Kirigami.Theme.positiveTextColor
-                 : card.status === "dismissed" ? Kirigami.Theme.disabledTextColor : Kirigami.Theme.textColor
+                 : card.status === "dismissed" || card.status === "expired" ? Kirigami.Theme.disabledTextColor : Kirigami.Theme.textColor
         }
     }
 }

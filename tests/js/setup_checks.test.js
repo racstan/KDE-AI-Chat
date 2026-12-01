@@ -8,7 +8,7 @@ const path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "../../org.kde.plasma.kdeaichat/contents/ui/config/SetupChecks.js"), "utf8")
     .replace(/^\s*\.pragma\s+library\s*$/m, "");
 const ctx = {};
-vm.runInNewContext(src + "\nthis.S = {MESSAGES, ACTIONS, directChecks, helperPayload, message, counts, parseHelper};", ctx);
+vm.runInNewContext(src + "\nthis.S = {MESSAGES, ACTIONS, directChecks, aguiChecks, helperPayload, message, counts, parseHelper};", ctx);
 const S = ctx.S;
 const plain = x => JSON.parse(JSON.stringify(x));
 const codes = rows => plain(rows).map(r => r.status + ":" + r.code);
@@ -88,4 +88,10 @@ assert.deepStrictEqual(codes(S.parseHelper('{"checks":[{"id":"a","area":"x","sta
     ["ok:pdf-ok"]);
 assert.deepStrictEqual(codes(S.parseHelper("Error executing setup_check: boom", 1)), ["warn:check-failed"]);
 assert.deepStrictEqual(codes(S.parseHelper("", 1)), ["warn:check-failed"]);
+// AG-UI mode only looks at the settings.
+assert.deepStrictEqual(codes(S.aguiChecks("", false)), ["error:agui-no-url"]);
+assert.deepStrictEqual(codes(S.aguiChecks("ftp://x", false)), ["error:agui-bad-url"]);
+assert.deepStrictEqual(codes(S.aguiChecks("http://agent.example/run", true)), ["warn:agui-plain-http"]);
+assert.deepStrictEqual(codes(S.aguiChecks("http://agent.example/run", false)), ["ok:agui-ready"]);
+assert.deepStrictEqual(codes(S.aguiChecks("http://127.0.0.1:8000/agent", true)), ["ok:agui-ready"]);
 console.log("PASS setup_checks");

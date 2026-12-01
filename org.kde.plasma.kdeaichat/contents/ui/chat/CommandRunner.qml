@@ -4,7 +4,7 @@
 // A command is never sent to the model. /model and /variant go through the
 // composer picker's apply path (ComposerPicker.qml: a ChatSettingsDraft, saved
 // with setSessionOverrides), so the per-chat settings switch is respected
-// exactly as there. /mode only changes the MAIN setting (useOpenCode / usePi)
+// exactly as there. /mode only changes the MAIN setting (useOpenCode / usePi / useAgUi)
 // for chats created later: the open chat keeps its mode (EffectiveConfig.js).
 // What a command did is said in `notice`, which the status line shows.
 pragma ComponentBehavior: Bound
@@ -50,6 +50,7 @@ Item {
         "perChat": !!picker && picker.perChat,
         "watches": watchesOn,
         "tasks": tasksOn,
+        "agUi": chat.plasmoid.configuration.agUiEnabled === true,
         "models": picker ? (picker.modelList || []).map(function(m) { return String(m); }) : []
     })
 
@@ -128,7 +129,10 @@ Item {
             show(i18n("/new takes no argument."));
             return true;
         }
-        if (name === "model" && arg === "") {
+        if ((name === "model" || name === "variant") && chat.effectiveConfig(chat.currentSessionId).mode === "agui") {
+            show(i18n("An AG-UI agent chooses its own model."));
+            clearInput();
+        } else if (name === "model" && arg === "") {
             clearInput();
             picker.open();
         } else if (name === "new") {
@@ -156,13 +160,15 @@ Item {
     }
 
     function runMode(arg) {
-        if (Commands.MODES.indexOf(arg) < 0) {
-            show(i18n("Use /mode direct, /mode opencode or /mode pi."));
+        var config = chat.plasmoid.configuration;
+        if (Commands.MODES.indexOf(arg) < 0 || (arg === "agui" && config.agUiEnabled !== true)) {
+            show(config.agUiEnabled === true ? i18n("Use /mode direct, /mode opencode, /mode pi or /mode agui.")
+                 : arg === "agui" ? i18n("AG-UI agents are turned off in Settings → Features.") : i18n("Use /mode direct, /mode opencode or /mode pi."));
             return;
         }
-        var config = chat.plasmoid.configuration;
         config.useOpenCode = arg === "opencode";
         config.usePi = arg === "pi";
+        config.useAgUi = arg === "agui";
         var open = chat.effectiveConfig(chat.currentSessionId).mode;
         show(i18n("New chats will use %1. This chat stays %2.", Commands.modeName(arg), Commands.modeName(open === "provider" ? "direct" : open)));
         clearInput();

@@ -59,7 +59,7 @@ Flow {
 
         PC3.Label {
             id: answerLabel
-            text: buttons.message.status === "allowed" ? i18n("Approved") : buttons.message.status === "denied" ? i18n("Rejected") : i18n("Answering…")
+            text: buttons.message.status === "allowed" ? i18n("Approved") : buttons.message.status === "denied" ? i18n("Rejected") : buttons.message.status === "expired" ? i18n("Expired") : i18n("Answering…")
             font.bold: true
             color: buttons.message.status === "allowed" ? Kirigami.Theme.positiveTextColor
                  : buttons.message.status === "denied" ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor

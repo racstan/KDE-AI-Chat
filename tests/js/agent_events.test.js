@@ -47,6 +47,11 @@ const tests = {
         assert.strictEqual(pi.canAlways, false);
         assert.strictEqual(pi.harnessChatId, "s-1");
         assert.strictEqual(pi.content, "Pi asks for permission: **Clear?**");
+        const ag = plain(AE.permissionMessage({id: "i1", permission: "delete_file", patterns: ["Delete?"]}, {harness: "agui", chatId: "s-1", name: "Weather agent"}, 5));
+        assert.strictEqual(ag.model, "Weather agent");
+        assert.strictEqual(ag.harness, "agui");
+        assert.strictEqual(ag.canAlways, false);
+        assert.strictEqual(plain(AE.questionMessage({id: "q", questions: []}, {harness: "agui"}, 5)).model, "AG-UI");
     },
 
     question_cards() {

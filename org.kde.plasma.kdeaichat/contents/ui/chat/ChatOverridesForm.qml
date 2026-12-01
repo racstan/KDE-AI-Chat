@@ -100,13 +100,13 @@ ColumnLayout {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         text: i18n("Mode: %1 (set when the chat was started)", form.draft.mode === "opencode" ? "OpenCode"
-              : form.draft.mode === "pi" ? "Pi" : i18n("direct provider"))
+              : form.draft.mode === "pi" ? "Pi" : form.draft.mode === "agui" ? "AG-UI" : i18n("direct provider"))
     }
 
     OwnModelCheck {
         id: ownModelCheck
         objectName: "ownModelCheck"
-        visible: form.draft.perChat
+        visible: form.draft.perChat && form.draft.mode !== "agui"
         checked: form.draft.ownModel
         onToggled: form.draft.setOwnModel(checked)
     }

@@ -7,7 +7,7 @@
 // chat = {
 //   title,                 chat title
 //   createdAt, exportedAt  ms since the epoch (0 / missing when unknown)
-//   mode                   "provider" | "opencode" | "pi"
+//   mode                   "provider" | "opencode" | "pi" | "agui"
 //   provider, model        what the chat uses now (display strings)
 //   userName, aiName       Settings → Personality names ("" = You / Assistant)
 //   messages               the chat's message list (see below)
@@ -41,7 +41,7 @@ var FORMATS = [
     {"id": "json", "label": "JSON files (*.json)", "ext": "json"}
 ];
 
-var MODE_NAMES = {"provider": "Direct", "opencode": "OpenCode", "pi": "Pi"};
+var MODE_NAMES = {"provider": "Direct", "opencode": "OpenCode", "pi": "Pi", "agui": "AG-UI"};
 var MAX_INPUT = 200;
 var MAX_SUMMARY = 160;
 

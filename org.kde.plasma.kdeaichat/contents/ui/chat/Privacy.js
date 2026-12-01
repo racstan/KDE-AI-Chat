@@ -24,11 +24,12 @@ function placeOf(baseUrl) {
     return "cloud";
 }
 
-// mode: "provider", "opencode" or "pi". Returns {place, icon}; the QML that
+// mode: "provider", "opencode", "pi" or "agui" (an AG-UI agent is judged by its address, like a provider). Returns {place, icon}; the QML that
 // shows it has the (translated) wording for each place.
 function describe(mode, baseUrl) {
     if (mode === "opencode" || mode === "pi")
         return {"place": "agent", "icon": "computer"};
+    // An AG-UI agent runs wherever its address says, so it is judged like a provider.
     var place = placeOf(baseUrl);
     return {"place": place, "icon": place === "here" ? "computer" : place === "network" ? "network-workgroup" : "folder-cloud"};
 }

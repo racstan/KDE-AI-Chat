@@ -70,12 +70,12 @@ function quoteContext(quotes) {
     return blocks.length > 0 ? blocks.join("\n\n") + "\n\n" : "";
 }
 
-// Agent modes (Pi, OpenCode) have file tools: a document is not pasted into
+// Agent modes (Pi, OpenCode, AG-UI) have file tools: a document is not pasted into
 // the message, it is named by its path ("Attached file: <path>") and the agent
 // reads what it needs. Images are still sent inline. Direct mode has no file
 // tools, so it pastes the extracted text.
 function isAgentMode(mode) {
-    return mode === "pi" || mode === "opencode";
+    return mode === "pi" || mode === "opencode" || mode === "agui";
 }
 
 // Extracted text above this many characters gets a warning in direct mode.

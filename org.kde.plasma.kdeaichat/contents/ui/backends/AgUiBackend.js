@@ -276,7 +276,7 @@ function send(options) {
 
 // Setup check: a real, tiny run ("Reply with OK."), read until it ends or timeoutMs, then aborted.
 // options: url, key, xhrFactory, parserFactory, mapperFactory, timers, timeoutMs, makeId. done({ok, kind, message}), kind is
-// "works", "key", "notfound", "notagui", "http", "unreachable", "timeout" or "error".
+// (works also has answer: the first words, and asked: it wanted an approval) "works", "key", "notfound", "notagui", "http", "unreachable", "timeout" or "error".
 function check(options, done) {
     var reply = "";
     var ended = false;
@@ -292,10 +292,10 @@ function check(options, done) {
     var mapper = options.mapperFactory(function(event) {
         if (event.type === "text_delta") reply += event.delta;
         else if (event.type === "error") end({"ok": false, "kind": "error", "message": event.message});
-        else if (event.type === "permission_request" || event.type === "question_request") end({"ok": true, "kind": "works", "message": "The agent answered and asked for an approval."});
+        else if (event.type === "permission_request" || event.type === "question_request") end({"ok": true, "kind": "works", "asked": true, "answer": "", "message": "The agent answered and asked for an approval."});
         else if (event.type === "done" && event.reason === "complete") {
             var words = reply.trim().replace(/\s+/g, " ").substring(0, 60);
-            end({"ok": true, "kind": "works", "message": words ? "The agent answered: " + words : "The agent finished the run."});
+            end({"ok": true, "kind": "works", "asked": false, "answer": words, "message": words ? "The agent answered: " + words : "The agent finished the run."});
         }
     }, {"name": options.name});
     var input = buildInput({"threadId": "check-" + _randomId("t"), "runId": options.makeId ? options.makeId() : _randomId("run"),

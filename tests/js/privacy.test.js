@@ -30,4 +30,8 @@ assert.strictEqual(P.describe("provider", "http://127.0.0.1:11434/v1").place, "h
 assert.strictEqual(P.describe("provider", "http://127.0.0.1:11434/v1").icon, "computer");
 assert.strictEqual(P.describe("provider", "https://api.openai.com/v1").icon, "folder-cloud");
 assert.strictEqual(P.describe("provider", "http://192.168.0.2").icon, "network-workgroup");
+// An AG-UI agent is judged by its address, like a provider.
+assert.strictEqual(P.describe("agui", "http://127.0.0.1:8000/agent").place, "here");
+assert.strictEqual(P.describe("agui", "http://192.168.1.5/agent").place, "network");
+assert.strictEqual(P.describe("agui", "https://agent.example.com/run").place, "cloud");
 console.log("privacy.test.js: ok");

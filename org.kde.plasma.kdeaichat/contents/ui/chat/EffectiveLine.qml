@@ -53,7 +53,7 @@ ColumnLayout {
 
         PC3.Button {
             objectName: "changeModelButton"
-            visible: line.chat !== null
+            visible: line.chat !== null && line.effective.mode !== "agui"
             text: i18n("Change…")
             icon.name: "configure"
             Accessible.name: i18n("Change the model for this chat")

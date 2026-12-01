@@ -23,7 +23,7 @@ QtObject {
 
     property string sessionId: ""
     property string sessionTitle: ""
-    // The chat's mode, "provider" | "opencode" | "pi": fixed when the chat was started.
+    // The chat's mode, "provider" | "opencode" | "pi" | "agui": fixed when the chat was started.
     property string mode: "provider"
     // This chat has its own model settings (provider, model, agent). Only
     // meaningful while "Let chats have their own model settings" is on.
@@ -89,7 +89,8 @@ QtObject {
     // The settings page's "Let chats have their own model settings".
     readonly property bool perChat: _config ? _config.perChatModelSettings === true : false
     // The panel edits provider/model/agent only when chats may have their own and this one does.
-    readonly property bool modelEditable: perChat && ownModel
+    // (An AG-UI agent chooses its own model: nothing to edit.)
+    readonly property bool modelEditable: perChat && ownModel && mode !== "agui"
 
     function _session() {
         var list = rootRef ? (rootRef.sessions || []) : [];

@@ -316,7 +316,7 @@ const tests = {
         assert.strictEqual(x.body.messages[0].content, "Reply with OK.");
         x.answer(200, "text/event-stream");
         x.chunk([{type: "RUN_STARTED"}, {type: "TEXT_MESSAGE_CHUNK", messageId: "m", delta: "OK"}, {type: "RUN_FINISHED"}]);
-        assert.deepStrictEqual(results, [{ok: true, kind: "works", message: "The agent answered: OK"}]);
+        assert.deepStrictEqual(results, [{ok: true, kind: "works", asked: false, answer: "OK", message: "The agent answered: OK"}]);
         assert.ok(x.aborted);
         AG.check(opts(), x => results.push(plain(x)));
         r.requests[1].answer(401, "text/plain");

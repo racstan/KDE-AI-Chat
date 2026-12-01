@@ -1,12 +1,13 @@
 // Settings → Connection: how chats reach a model, and everything that way
 // needs, on one page. The choice at the top (a provider directly, OpenCode or
-// Pi) decides which section is shown below it; the other modes' settings stay
+// Pi or an AG-UI agent) decides which section is shown below it; the other modes' settings stay
 // saved. Each chat can override the model in its own chat settings.
 //
 //   Directly to a provider: the provider list (keys in KWallet, never in the
 //     config), time limit, streaming.
 //   Through OpenCode: server address and controls, provider, model and variant.
 //   Through Pi: provider, model and thinking level.
+//   Through an AG-UI agent: address, key (KWallet), name, a test (only while Settings → Features has it on).
 // A model's variant (reasoning level) has a picker only when the model has
 // variants; the direct providers' variants are chosen in the provider editor.
 import QtQuick
@@ -25,6 +26,9 @@ KCM.SimpleKCM {
 
     property bool cfg_useOpenCode: false
     property bool cfg_usePi: false
+    property bool cfg_useAgUi: false
+    property alias cfg_agUiUrl: agUi.url
+    property alias cfg_agUiName: agUi.agentName
     property alias cfg_openCodeUrl: openCode.url
     property alias cfg_openCodeProvider: openCode.provider
     property alias cfg_openCodeModel: openCode.model
@@ -36,9 +40,11 @@ KCM.SimpleKCM {
     property alias cfg_requestTimeout: requests.timeout
     property alias cfg_disableStreaming: requests.disableStreaming
 
-    readonly property string mode: cfg_useOpenCode ? "opencode" : (cfg_usePi ? "pi" : "direct")
     readonly property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null
-    // Only the direct mode (API keys) and OpenCode (a 2.x server's password) use the wallet.
+    // Settings → Features has the switch; this page only reads it (the saved value).
+    readonly property bool agUiEnabled: !!configuration && configuration.agUiEnabled === true
+    readonly property string mode: cfg_useOpenCode ? "opencode" : (cfg_usePi ? "pi" : (cfg_useAgUi && agUiEnabled ? "agui" : "direct"))
+    // The direct mode (API keys), OpenCode (a 2.x server's password) and AG-UI (the agent's key) use the wallet.
     // (A property so a test can pass a fake.)
     property Store.Wallet wallet: Store.Wallet {}
     property bool walletRequested: false
@@ -48,10 +54,11 @@ KCM.SimpleKCM {
     function setMode(next) {
         cfg_useOpenCode = next === "opencode";
         cfg_usePi = next === "pi";
+        cfg_useAgUi = next === "agui";
     }
 
     function loadWalletForDirectMode() {
-        if ((mode === "direct" || mode === "opencode") && !walletRequested) {
+        if ((mode === "direct" || mode === "opencode" || mode === "agui") && !walletRequested) {
             walletRequested = true;
             wallet.load();
         }
@@ -76,7 +83,8 @@ KCM.SimpleKCM {
             objectName: "modeChooser"
             Layout.fillWidth: true
             mode: page.mode
-            twinFormLayouts: [openCode, pi, requests]
+            agUiEnabled: page.agUiEnabled
+            twinFormLayouts: [openCode, pi, agUi, requests]
             onChosen: function(next) { page.setMode(next); }
         }
 
@@ -146,6 +154,14 @@ KCM.SimpleKCM {
             helper: page.helperRunner
         }
 
+        Config.AgUiSettings {
+            id: agUi
+            objectName: "agUiSection"
+            Layout.fillWidth: true
+            visible: page.mode === "agui"
+            wallet: page.wallet
+        }
+
         Kirigami.Separator { Layout.fillWidth: true }
 
         // What this way of chatting needs on this computer, and how to fix what's missing.
@@ -158,6 +174,7 @@ KCM.SimpleKCM {
             wallet: page.wallet
             mode: page.mode
             openCodeUrl: openCode.url
+            agUiUrl: agUi.url
             helper: page.helperRunner
         }
     }

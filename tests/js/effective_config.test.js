@@ -8,7 +8,7 @@ const path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "../../org.kde.plasma.kdeaichat/contents/ui/chat/EffectiveConfig.js"), "utf8")
     .replace(/^\s*\.pragma\s+library\s*$/m, "");
 const ctx = {};
-vm.runInNewContext(src + "\nthis.exports = {resolve, hasOwnModelSettings, forSession, describe, mainMode, inferSource, chatMode, isMode, unavailableText, agentOwner, variantText, PI_THINKING_LEVELS};", ctx);
+vm.runInNewContext(src + "\nthis.exports = {resolve, hasOwnModelSettings, forSession, describe, mainMode, inferSource, chatMode, isMode, unavailableText, agentOwner, variantText, agUiName, mainFromConfig, PI_THINKING_LEVELS};", ctx);
 const E = ctx.exports;
 const plain = x => JSON.parse(JSON.stringify(x));
 
@@ -27,6 +27,22 @@ const on = (priority) => ({perChat: true, priority});
 const off = {perChat: false, priority: "chat"};
 
 const tests = {
+    agui_mode_has_no_model_and_only_counts_while_its_switch_is_on() {
+        const cfg = {useAgUi: true, agUiEnabled: true};
+        assert.strictEqual(E.mainMode(E.mainFromConfig(cfg, null)), "agui");
+        assert.strictEqual(E.mainMode(E.mainFromConfig({useAgUi: true, agUiEnabled: false}, null)), "provider", "feature off");
+        assert.strictEqual(E.mainMode(E.mainFromConfig({usePi: true, useAgUi: true, agUiEnabled: true}, null)), "pi");
+        const eff = E.resolve(mainDirect, {source: "agui", ownModel: true, chatProvider: "openai", chatModel: "x", chatVariant: "high"}, on("chat"));
+        assert.strictEqual(eff.mode, "agui", "a chat keeps its mode, also while the switch is off");
+        assert.deepStrictEqual([eff.provider, eff.model, eff.variant, eff.thinking], ["", "", "", ""]);
+        assert.strictEqual(E.describe(eff, null, {}), "AG-UI");
+        assert.strictEqual(E.inferSource({messages: [{harnessChatId: "c", harness: "agui"}]}), "agui");
+        assert.strictEqual(E.inferSource({messages: [{harnessChatId: "c", harness: "pi"}]}), "pi");
+        assert.ok(E.unavailableText("agui", "Off").startsWith("This is an AG-UI chat"));
+        assert.strictEqual(E.agUiName({agUiName: "  Helper "}), "Helper");
+        assert.strictEqual(E.agUiName({agUiName: ""}), "AG-UI agent");
+    },
+
     switch_off_ignores_the_chats_model_settings_but_not_its_mode() {
         for (const priority of ["chat", "main"]) {
             // A Pi chat under OpenCode main settings: still Pi, with the main settings' Pi provider and model.

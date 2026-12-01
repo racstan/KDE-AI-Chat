@@ -23,9 +23,10 @@ ColumnLayout {
     property var configuration: null
     // store/Wallet.qml (status and keys); loaded first if it hasn't been yet.
     property var wallet: null
-    // direct | opencode | pi; the settings page passes its unsaved choice.
-    property string mode: configuration ? (configuration.useOpenCode ? "opencode" : (configuration.usePi ? "pi" : "direct")) : "direct"
+    // direct | opencode | pi | agui; the settings page passes its unsaved choice.
+    property string mode: configuration ? (configuration.useOpenCode ? "opencode" : (configuration.usePi ? "pi" : (configuration.useAgUi === true && configuration.agUiEnabled === true ? "agui" : "direct"))) : "direct"
     property string openCodeUrl: configuration ? String(configuration.openCodeUrl || "") : ""
+    property string agUiUrl: configuration ? String(configuration.agUiUrl || "") : ""
     // Anything with run(command, payload, onDone); tests pass a fake.
     property var helper: defaultRunner
     // Only warnings and errors (with a line saying when there are none).
@@ -76,7 +77,7 @@ ColumnLayout {
     }
 
     function _runHelper(list) {
-        var own = mode === "direct" ? SetupChecks.directChecks(list, wallet ? wallet.status : "unknown", wallet ? wallet.keys : {},
+        var own = mode === "agui" ? SetupChecks.aguiChecks(agUiUrl, !!wallet && !!(wallet.keys || {})["ag-ui"]) : mode === "direct" ? SetupChecks.directChecks(list, wallet ? wallet.status : "unknown", wallet ? wallet.keys : {},
                                                                            configuration ? String(configuration.provider || "") : "") : [];
         if (!helper) {
             _done(own.concat(SetupChecks.parseHelper("", 1)));
