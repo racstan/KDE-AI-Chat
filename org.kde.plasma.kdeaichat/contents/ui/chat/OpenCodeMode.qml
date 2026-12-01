@@ -176,7 +176,7 @@ QtObject {
                     try {
                         if (xhr.responseText.length > 2000000)
                             throw new Error("provider response is too large");
-                        var catalog = OpenCodeCatalog.parse(api.catalog(JSON.parse(xhr.responseText)));
+                        const catalog = OpenCodeCatalog.parse(api.catalog(JSON.parse(xhr.responseText)));
                         chat.openCodeProvidersList = catalog.providers;
                         chat.openCodeModelsList = catalog.models;
                         chat.openCodeVariants = catalog.variants;
