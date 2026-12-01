@@ -16,6 +16,7 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PC3
 import "MessageContent.js" as MessageContent
+import "ShortcutList.js" as ShortcutList
 // i18n() comes from Plasma (KLocalizedContext), which qmllint cannot see.
 // qmllint disable unqualified
 
@@ -71,7 +72,12 @@ Item {
             positionViewAtIndex(i, ListView.Contain);
             forceActiveFocus();
         }
-        // Ctrl+Q: quotes the picked message for the next one (chips above the
+        // Whether the key event is the shortcut `id` as set in Settings → Appearance (ShortcutList.js).
+        function isKey(event, id) {
+            var overrides = chatView.chat && chatView.chat.prefs ? chatView.chat.prefs.chatShortcuts : "";
+            return ShortcutList.matches(event.key, event.modifiers, ShortcutList.keysFor(id, overrides));
+        }
+        // The quote key (Ctrl+Q by default): quotes the picked message for the next one (chips above the
         // input, which gets the focus). Returns whether it did.
         function quoteSelected() {
             var message = chatView.chat && selectedIndex >= 0 ? chatView.chat.messages[selectedIndex] : null;
@@ -150,18 +156,18 @@ Item {
             var focused = list.Window.activeFocusItem;
             var typing = !!focused && focused !== list && list.prop(focused, "cursorPosition") !== undefined && list.prop(focused, "readOnly") === false;
             var editing = typing || (!!chatView.chat && chatView.chat.editingMessageIndex >= 0);
-            if (event.key === Qt.Key_Up && plain && !editing) {
+            if (list.isKey(event, "browseUp") && !editing) {
                 browse(-1);
-            } else if (event.key === Qt.Key_Down && plain && !editing) {
+            } else if (list.isKey(event, "browseDown") && !editing) {
                 if (!browse(1))
                     leave();
-            } else if (event.key === Qt.Key_PageUp && plain) {
+            } else if (list.isKey(event, "firstMessage")) {
                 jumpFirst();
-            } else if (event.key === Qt.Key_PageDown && plain) {
+            } else if (list.isKey(event, "latestMessage")) {
                 jumpLatest();
                 if (chatView.chat)
                     chatView.chat.focusInput();
-            } else if (event.key === Qt.Key_Q && selectedIndex >= 0 && (event.modifiers & Qt.ControlModifier) && !(event.modifiers & (Qt.AltModifier | Qt.MetaModifier | Qt.ShiftModifier))) {
+            } else if (selectedIndex >= 0 && list.isKey(event, "quote")) {
                 if (!quoteSelected())
                     return;
             } else if (event.key === Qt.Key_Escape && selectedIndex >= 0) {

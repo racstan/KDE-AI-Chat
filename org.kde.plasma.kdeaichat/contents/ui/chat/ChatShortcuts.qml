@@ -1,10 +1,11 @@
 // Keyboard shortcuts for the chat popup, and the Undo notice that floats
 // above the composer (so it shows whichever page is open).
 //
-// The list (keys and labels) is in ShortcutList.js, also shown in
-// Settings → Appearance. Popup only (Qt.WindowShortcut). None of them is a
+// The list (default keys and labels) is in ShortcutList.js; Settings → Appearance
+// changes the keys (the chatShortcuts setting). Popup only (Qt.WindowShortcut). None of them is a
 // text-editing key, so the input keeps Ctrl+C/V/X/Z/A and Ctrl+arrows.
 //
+// The keys below are the defaults.
 //   Ctrl+N          new chat
 //   Ctrl+Shift+N    new incognito chat (chat/Incognito.qml)
 //   Ctrl+Shift+F    search all chats (searchRequested: the history opens with its search field)
@@ -22,7 +23,7 @@
 //   PgUp / PgDown   first / latest message
 //
 // Up/Down/PgUp/PgDown (browsing; ChatView.qml and Composer.qml, which read
-// the keys from the list below), Esc on a selected message and "/"
+// the keys with ShortcutList.keysFor), Esc on a selected message and "/"
 // (templates) are keys of the list or the input itself.
 //
 // Fills its parent and takes no mouse input; put it once in the popup.
@@ -40,6 +41,10 @@ Item {
     signal chatInfoRequested()
     // Ctrl+Shift+F: the popup opens the history and focuses its search field.
     signal searchRequested()
+
+    // The keys in use for a shortcut (Settings → Appearance); reads the setting, so a change applies at once.
+    readonly property string overrides: !!chat && !!chat.prefs ? chat.prefs.chatShortcuts : ""
+    function keys(id) { return ShortcutList.keysFor(id, shortcuts.overrides); }
 
     function _browsing() {
         var list = shortcuts.chat ? shortcuts.chat.msgListViewRef : null;
@@ -59,32 +64,32 @@ Item {
     z: 5
 
     Shortcut {
-        sequence: ShortcutList.keysFor("newChat")
+        sequence: shortcuts.keys("newChat")
         context: Qt.WindowShortcut
         onActivated: shortcuts.chat.createSession(true)
     }
 
     Shortcut {
-        sequence: ShortcutList.keysFor("incognito")
+        sequence: shortcuts.keys("incognito")
         context: Qt.WindowShortcut
         enabled: !!shortcuts.chat && !!shortcuts.chat.incognito && !shortcuts.chat.loading
         onActivated: shortcuts.chat.incognito.start()
     }
 
     Shortcut {
-        sequence: ShortcutList.keysFor("searchChats")
+        sequence: shortcuts.keys("searchChats")
         context: Qt.WindowShortcut
         onActivated: shortcuts.searchRequested()
     }
 
     Shortcut {
-        sequence: ShortcutList.keysFor("history")
+        sequence: shortcuts.keys("history")
         context: Qt.WindowShortcut
         onActivated: shortcuts.chat.historyOnlyMode = !shortcuts.chat.historyOnlyMode
     }
 
     Shortcut {
-        sequence: ShortcutList.keysFor("stop")
+        sequence: shortcuts.keys("stop")
         context: Qt.WindowShortcut
         // A selected message takes Esc first (ChatView.qml): it clears the selection.
         enabled: !!shortcuts.chat && !shortcuts._browsing() && (shortcuts.chat.loading || shortcuts.chat.editingMessageIndex >= 0)
@@ -99,51 +104,51 @@ Item {
     }
 
     Shortcut {
-        sequence: ShortcutList.keysFor("info")
+        sequence: shortcuts.keys("info")
         context: Qt.WindowShortcut
         onActivated: shortcuts.chatInfoRequested()
     }
 
     Shortcut {
-        sequence: ShortcutList.keysFor("focusInput")
+        sequence: shortcuts.keys("focusInput")
         context: Qt.WindowShortcut
         onActivated: shortcuts.chat.focusInput()
     }
 
     Shortcut {
-        sequence: ShortcutList.keysFor("regenerate")
+        sequence: shortcuts.keys("regenerate")
         context: Qt.WindowShortcut
         enabled: !!shortcuts.chat && !shortcuts.chat.loading && shortcuts._lastReply() >= 0
         onActivated: shortcuts.chat.regenerateResponse(shortcuts._lastReply(), "")
     }
 
     Shortcut {
-        sequence: ShortcutList.keysFor("copyReply")
+        sequence: shortcuts.keys("copyReply")
         context: Qt.WindowShortcut
         enabled: !!shortcuts.chat && shortcuts._lastReply() >= 0
         onActivated: shortcuts.chat.copyTextToClipboard(shortcuts.chat.messages[shortcuts._lastReply()].content)
     }
 
     Shortcut {
-        sequence: ShortcutList.keysFor("nextChat")
+        sequence: shortcuts.keys("nextChat")
         context: Qt.WindowShortcut
         onActivated: shortcuts._goToChat(1)
     }
 
     Shortcut {
-        sequence: ShortcutList.keysFor("prevChat")
+        sequence: shortcuts.keys("prevChat")
         context: Qt.WindowShortcut
         onActivated: shortcuts._goToChat(-1)
     }
 
     Shortcut {
-        sequence: ShortcutList.keysFor("settings")
+        sequence: shortcuts.keys("settings")
         context: Qt.WindowShortcut
         onActivated: shortcuts.chat.openSettings()
     }
 
     Shortcut {
-        sequence: ShortcutList.keysFor("editLast")
+        sequence: shortcuts.keys("editLast")
         context: Qt.WindowShortcut
         enabled: !!shortcuts.chat && !shortcuts.chat.loading
         onActivated: {
@@ -156,7 +161,7 @@ Item {
     // Ctrl+Shift+S: read aloud the selected text (a message, the input or an
     // edit box), else the picked message, else the last reply; stop if reading.
     Shortcut {
-        sequence: ShortcutList.keysFor("readAloud")
+        sequence: shortcuts.keys("readAloud")
         context: Qt.WindowShortcut
         enabled: !!shortcuts.chat && shortcuts.chat.voiceTtsEnabled === true && !!shortcuts.chat.voiceManagerRef
         onActivated: {

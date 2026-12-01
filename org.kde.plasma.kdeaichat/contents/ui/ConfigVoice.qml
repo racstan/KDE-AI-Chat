@@ -17,6 +17,7 @@ import org.kde.kirigami as Kirigami
 import "config" as Config
 import "store" as Store
 import "voice" as Voice
+import "chat/ShortcutList.js" as ShortcutList
 import "voice/TtsEngines.js" as Engines
 import "voice/SttConfig.js" as SttConfig
 
@@ -25,6 +26,9 @@ import "voice/SttConfig.js" as SttConfig
 
 KCM.SimpleKCM {
     id: page
+
+    // The chat shortcuts as saved (Settings → Appearance), for the texts that name a key.
+    readonly property string chatShortcuts: typeof plasmoid !== "undefined" && plasmoid && plasmoid.configuration && typeof plasmoid.configuration.chatShortcuts === "string" ? plasmoid.configuration.chatShortcuts : ""
 
     // Read aloud
     // The two master switches live in Settings → Features (Features.js); here they are only read.
@@ -287,7 +291,7 @@ KCM.SimpleKCM {
 
             Config.SettingHelp {
                 visible: page.voiceTtsOn
-                text: i18n("Hands-free: each new reply is spoken without pressing the speaker button. Stop it with the stop button or Ctrl+Shift+S.")
+                text: i18n("Hands-free: each new reply is spoken without pressing the speaker button. Stop it with the stop button or %1.", ShortcutList.keysFor("readAloud", page.chatShortcuts))
             }
 
             Kirigami.Separator {

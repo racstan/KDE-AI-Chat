@@ -5,6 +5,10 @@ You can ask KDE AI Chat from other parts of your desktop. **Settings → Feature
 ![Settings, Desktop integration page](media/settings-desktop-light.png)
 *Settings → Desktop integration.*
 
+## Changing the keys
+
+The keys named below (Meta+Alt+A, Meta+Alt+S, Meta+Alt+1 to 5, Alt+Space) are the ones KDE starts with. KDE keeps these shortcuts, so you change them in **System Settings → Shortcuts**: **Settings → Desktop integration → Shortcuts** shows the key in use now for each one, with a **Change…** button that opens that page. The texts in the widget show the key you set. The widget never changes your shortcuts itself, and installing it again does not reset them.
+
 ## KRunner
 
 Press **Alt+Space**, type `ai` and a question, for example `ai why is the sky blue`, and press Enter. The widget opens and sends the question to the chat you had open, in that chat's own mode. Choose **Ask in a new chat** to start a new chat in your default mode instead.

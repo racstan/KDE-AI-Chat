@@ -50,7 +50,7 @@ def test_defaults_match_main_xml():
 
 
 def test_page_key_lists_cover_every_option():
-    data = _run("console.log(JSON.stringify([Object.keys(defaults), lookKeys.concat(layoutKeys, behaviourKeys)]));")
+    data = _run("console.log(JSON.stringify([Object.keys(defaults), lookKeys.concat(layoutKeys, behaviourKeys, shortcutKeys)]));")
     assert sorted(data[0]) == sorted(data[1])
 
 

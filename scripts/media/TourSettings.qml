@@ -57,6 +57,17 @@ Item {
             pages.scrollTo(page, icon);
             kit.later(400, done);
         }},
+        {"file": "ConfigAppearance.qml", "name": "settings-shortcuts", "prep": function(page, done) {
+            // One key changed, and one change that takes the key of another shortcut (the warning).
+            page.cfg_chatShortcuts = '{"newChat":"Ctrl+Alt+N","history":"Ctrl+L"}';
+            var editor = kit.find(page, "shortcutsEditor");
+            if (!editor) { kit.fail("the shortcuts editor was not found"); return; }
+            kit.later(600, function() { pages.scrollTo(page, pages.byText(page, "Keyboard shortcuts"), 0); kit.later(400, done); });
+        }},
+        {"file": "ConfigDesktop.qml", "name": "settings-desktop-shortcuts", "prep": function(page, done) {
+            page.selectionOn = true; page.screenshotOn = true; page.actionsOn = true;   // the switches are on the Features page
+            kit.later(1200, function() { pages.scrollTo(page, pages.byText(page, "Shortcuts"), 0); kit.later(400, done); });
+        }},
         {"file": "ConfigVoice.qml", "name": "settings-voice-speechnote", "prep": function(page, done) {
             page.voiceTtsOn = true;   // the switch is on the Features page
             page.cfg_voiceTtsEngine = "speechnote";
