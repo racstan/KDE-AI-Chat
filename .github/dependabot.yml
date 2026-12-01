@@ -1,0 +1,8 @@
+# The widget has no package manifests (QML, JS and Python standard library
+# only), so Dependabot watches the GitHub Actions used by workflows here.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"

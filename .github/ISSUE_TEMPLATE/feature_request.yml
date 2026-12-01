@@ -1,0 +1,21 @@
+name: Feature request
+description: An idea for something the widget could do
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: The task or problem, in your own words. What do you do today instead?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could the widget help?
+      description: Your idea of how it could work. Rough is fine.
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Other apps that do this well, screenshots, links.
