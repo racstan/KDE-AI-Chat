@@ -56,4 +56,8 @@ In **Settings → Personality** you can give the AI and yourself an avatar: an i
 
 ## Keyboard shortcuts
 
-The list of shortcuts is in Settings → Appearance → **Keyboard shortcuts**. Only the shortcut that opens the widget can be changed (in Plasma's widget settings). The others are fixed for now.
+Every shortcut can be changed. The keys named in these docs are the ones the widget starts with; the texts inside the widget always show the key you have set.
+
+- **Keys in the chat** (new chat, search, history, browse the messages, quote and so on): **Settings → Appearance → Keyboard shortcuts**. Click a key, press the new keys, and it works at once. **Reset** puts the original key back. If two shortcuts share a key, or one takes a key the chat already uses (Enter, Shift+Enter, Ctrl+Enter, Up, Down, PgUp, PgDown or /), the row turns red and says so.
+- **Keys that work in any app** (ask about selected text, ask about my screen, the five quick actions): KDE keeps these. **Settings → Desktop integration → Shortcuts** shows the key now in use and a **Change…** button that opens System Settings → Shortcuts. The Features page shows the same key and button next to each of these features.
+- **Opening the widget** from anywhere: the widget's own **Keyboard Shortcuts** page in Plasma's widget settings.

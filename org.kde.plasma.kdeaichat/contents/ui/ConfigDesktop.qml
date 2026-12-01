@@ -63,6 +63,20 @@ KCM.SimpleKCM {
         }
     }
 
+    // The keys of the desktop shortcuts now (Plasma owns them; "Change…" opens its Shortcuts page).
+    readonly property var shortcutRows: {
+        var rows = [];
+        if (page.selectionOn)
+            rows.push({"id": "selection", "name": i18n("Ask about selected text")});
+        if (page.screenshotOn)
+            rows.push({"id": "screenshot", "name": i18n("Ask about my screen")});
+        if (page.actionsOn) {
+            for (var n = 1; n <= 5; n++)
+                rows.push({"id": "action" + n, "name": i18n("Quick action %1", n)});
+        }
+        return rows;
+    }
+
     // Cancel or close: the KRunner word shared with the Features page is dropped.
     Component.onDestruction: Draft.forget(["krunnerPrefix"])
 
@@ -76,6 +90,11 @@ KCM.SimpleKCM {
             var path = decodeURIComponent(String(Qt.resolvedUrl("kde_ai_helper.py")).replace(/^file:\/\//, ""));
             return path.endsWith("/contents/ui/kde_ai_helper.py") ? path : "";
         }
+    }
+
+    Config.DesktopKeys {
+        id: shortcutKeys
+        runner: page.helperRunner
     }
 
     ColumnLayout {
@@ -153,6 +172,56 @@ KCM.SimpleKCM {
 
         Kirigami.Heading {
             level: 3
+            text: i18n("Shortcuts")
+        }
+
+        Kirigami.Separator {
+            Layout.fillWidth: true
+        }
+
+        QQC2.Label {
+            objectName: "shortcutsIntro"
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            opacity: 0.75
+            text: page.shortcutRows.length > 0 ? i18n("These keys work in any app. KDE keeps them, so they are changed in System Settings → Shortcuts; the keys shown here are the ones in use now.")
+                                               : i18n("The shortcuts of the features you turn on in Settings → Features are listed here, with their keys.")
+        }
+
+        Repeater {
+            model: page.shortcutRows
+
+            delegate: RowLayout {
+                id: keyRow
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.largeSpacing
+
+                QQC2.Label {
+                    text: keyRow.modelData.name
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 12
+                    elide: Text.ElideRight
+                }
+
+                QQC2.Label {
+                    objectName: "shortcutKey-" + keyRow.modelData.id
+                    text: shortcutKeys.keys(keyRow.modelData.id)
+                    font.bold: true
+                }
+
+                QQC2.Button {
+                    objectName: "shortcutChange-" + keyRow.modelData.id
+                    text: i18n("Change…")
+                    icon.name: "preferences-desktop-keyboard-shortcut"
+                    Accessible.name: i18n("Change the key of: %1", keyRow.modelData.name)
+                    onClicked: shortcutKeys.openSettings()
+                }
+            }
+        }
+
+        Kirigami.Heading {
+            level: 3
             text: i18n("Actions")
         }
 
@@ -164,7 +233,7 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             opacity: 0.75
-            text: i18n("Select text in any app and press Meta+Alt+1 to 5 to run one of these actions on it. The selected text is sent to the AI provider you set up, and nothing else is kept. “Copy the result” puts the answer on the clipboard and tells you; paste it yourself with Ctrl+V. “Show in a new chat” opens the chat with the question and the answer. The shortcuts can be changed in System Settings → Keyboard → Shortcuts.")
+            text: i18n("Select text in any app and press the key of an action (%1 to %2 now) to run it on the text. The selected text is sent to the AI provider you set up, and nothing else is kept. “Copy the result” puts the answer on the clipboard and tells you; paste it yourself with Ctrl+V. “Show in a new chat” opens the chat with the question and the answer. The keys can be changed in System Settings → Shortcuts.", shortcutKeys.keys("action1"), shortcutKeys.keys("action5"))
         }
 
         Kirigami.InlineMessage {
@@ -179,6 +248,7 @@ KCM.SimpleKCM {
             objectName: "actionsEditor"
             Layout.fillWidth: true
             active: page.actionsOn
+            shortcutKeys: shortcutKeys
         }
     }
 }

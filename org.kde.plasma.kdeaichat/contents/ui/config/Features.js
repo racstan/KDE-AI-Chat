@@ -62,9 +62,9 @@ var features = [
         "explanation": I18N_NOOP("Adds a microphone button: speak instead of typing and your words are written into the message box. The speech is turned into text on this computer unless you pick a server on the Voice page.")
     },
     {
-        "id": "krunner", "key": "krunnerEnabled", "group": "desktop", "page": "Desktop integration", "heavy": true, "default": false,
+        "id": "krunner", "keys": ["krunner"], "key": "krunnerEnabled", "group": "desktop", "page": "Desktop integration", "heavy": true, "default": false,
         "title": I18N_NOOP("Ask from KRunner"),
-        "explanation": I18N_NOOP("Adds KDE AI Chat to KRunner (Alt+Space): type a word and a question, for example “ai why is the sky blue”, and the widget opens and sends it. This adds a small file outside the widget; it is removed when you turn this off.")
+        "explanation": I18N_NOOP("Adds KDE AI Chat to KRunner (open it with %1): type a word and a question, for example “ai why is the sky blue”, and the widget opens and sends it. This adds a small file outside the widget; it is removed when you turn this off.")
     },
     {
         "id": "dolphinMenu", "key": "dolphinMenuEnabled", "group": "desktop", "page": "Desktop integration", "heavy": true, "default": false,
@@ -72,19 +72,19 @@ var features = [
         "explanation": I18N_NOOP("Adds “Ask KDE AI Chat about this file” to Dolphin’s right-click menu for text files, PDFs, Word documents and pictures. The file goes to the AI only when you send your message. This adds a small file outside the widget; it is removed when you turn this off.")
     },
     {
-        "id": "selectionShortcut", "key": "selectionShortcutEnabled", "group": "desktop", "page": "Desktop integration", "heavy": true, "default": false,
+        "id": "selectionShortcut", "keys": ["selection"], "key": "selectionShortcutEnabled", "group": "desktop", "page": "Desktop integration", "heavy": true, "default": false,
         "title": I18N_NOOP("Ask about selected text"),
-        "explanation": I18N_NOOP("Adds a keyboard shortcut (Meta+Alt+A) that works in any app: select some text, press it, and the widget opens with the text quoted in the message box. Nothing is sent until you send it. The shortcut is removed when you turn this off.")
+        "explanation": I18N_NOOP("Adds a keyboard shortcut (%1) that works in any app: select some text, press it, and the widget opens with the text quoted in the message box. Nothing is sent until you send it. The shortcut is removed when you turn this off.")
     },
     {
-        "id": "quickActions", "key": "quickActionsEnabled", "group": "desktop", "page": "Desktop integration", "heavy": true, "default": false,
+        "id": "quickActions", "keys": ["action1", "action5"], "key": "quickActionsEnabled", "group": "desktop", "page": "Desktop integration", "heavy": true, "default": false,
         "title": I18N_NOOP("Quick actions on selected text"),
-        "explanation": I18N_NOOP("Select text in any app and press Meta+Alt+1 to 5 to rewrite it, fix its grammar, shorten it, explain it or translate it. The selected text is sent to the AI provider you set up, and the result is copied so you can paste it. You can change the five actions on the Desktop integration page. The shortcuts are removed when you turn this off.")
+        "explanation": I18N_NOOP("Select text in any app and press %1 to %2 to rewrite it, fix its grammar, shorten it, explain it or translate it. The selected text is sent to the AI provider you set up, and the result is copied so you can paste it. You can change the five actions on the Desktop integration page. The shortcuts are removed when you turn this off.")
     },
     {
-        "id": "screenshot", "key": "screenshotEnabled", "group": "desktop", "page": "Desktop integration", "heavy": true, "default": false,
+        "id": "screenshot", "keys": ["screenshot"], "key": "screenshotEnabled", "group": "desktop", "page": "Desktop integration", "heavy": true, "default": false,
         "title": I18N_NOOP("Ask about my screen"),
-        "explanation": I18N_NOOP("Adds a keyboard shortcut (Meta+Alt+S) and a camera button next to the message box that take a picture of the current window with Spectacle and attach it to your message. Nothing is sent until you send it; the picture stays on this computer until then. The shortcut is removed when you turn this off.")
+        "explanation": I18N_NOOP("Adds a keyboard shortcut (%1) and a camera button next to the message box that take a picture of the current window with Spectacle and attach it to your message. Nothing is sent until you send it; the picture stays on this computer until then. The shortcut is removed when you turn this off.")
     },
     {
         "id": "panelStatus", "key": "panelStatusEnabled", "group": "chat", "page": "Appearance", "heavy": false, "default": true,
@@ -92,6 +92,24 @@ var features = [
         "explanation": I18N_NOOP("A small dot on the panel icon shows when the AI is writing, needs your approval, has finished a reply you have not seen, or failed, so you can close the chat and still know when to come back. The tooltip says what is going on.")
     }
 ];
+
+// An explanation (already translated) with its %1, %2 … replaced by `values`: the keys in use.
+function fill(text, values) {
+    return String(text).replace(/%(\d)/g, function(match, n) {
+        var value = (values || [])[Number(n) - 1];
+        return value === undefined ? match : value;
+    });
+}
+
+// The shortcut ids whose keys an entry names (DesktopKeys.qml), in %1, %2 … order.
+function keyIds(feature) {
+    return (feature && feature.keys) || [];
+}
+
+// The keys of a feature as one short text: "Meta+Alt+A", or "Meta+Alt+1 … Meta+Alt+5" for a range.
+function keyLabel(values) {
+    return values.length > 1 ? values[0] + " … " + values[values.length - 1] : (values[0] || "");
+}
 
 // The features of one group, in the order above.
 function inGroup(groupId) {

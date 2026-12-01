@@ -22,7 +22,18 @@ Item {
     QtObject {
         id: helper
         property var calls: []
+        // The live keys of the desktop shortcuts (config/DesktopKeys.qml); kept apart from `calls`.
+        property var keyCalls: []
+        property var liveKeys: ({"selection": {"keys": "Ctrl+Alt+K", "default": "Meta+Alt+A", "changed": true}})
+        function runKeys(command, onDone) {
+            keyCalls = keyCalls.concat([command]);
+            Qt.callLater(function() { onDone(JSON.stringify({"type": "desktop_shortcuts", "shortcuts": helper.liveKeys}), 0, ""); });
+        }
         function run(command, payload, onDone) {
+            if (command === "desktop_shortcuts" || command === "open_shortcut_settings") {
+                runKeys(command, onDone);
+                return;
+            }
             calls = calls.concat([{command: command, payload: payload}]);
             Qt.callLater(function() { onDone(JSON.stringify({"type": "desktop_status", "errors": []}), 0, ""); });
         }
@@ -53,7 +64,9 @@ Item {
             wait(50);
             return page;
         }
-        function init() { helper.calls = []; Draft.reset(); }
+        readonly property var desktopDefaults: ({"selection": "Meta+Alt+A", "screenshot": "Meta+Alt+S", "krunner": "Alt+Space or Alt+F2",
+                                                 "action1": "Meta+Alt+1", "action5": "Meta+Alt+5"})
+        function init() { helper.calls = []; helper.keyCalls = []; Draft.reset(); }
         function cleanup() {
             if (page)
                 page.destroy();
@@ -70,7 +83,7 @@ Item {
                 var sw = findChild(page, "featureSwitch-" + f.id);
                 verify(sw, f.id + " has no switch");
                 compare(sw.text, f.title);
-                compare(findChild(page, "featureHelp-" + f.id).text, f.explanation);
+                compare(findChild(page, "featureHelp-" + f.id).text, Features.fill(f.explanation, Features.keyIds(f).map(function(id) { return helper.liveKeys[id] ? helper.liveKeys[id].keys : desktopDefaults[id]; })));
                 compare(findChild(page, "featurePage-" + f.id).text, "More options: Settings → " + f.page);
                 compare(sw.checked, f.default, f.id + " starts at its default");
             }
@@ -122,6 +135,21 @@ Item {
             page.saveConfig();
             wait(100);
             compare(helper.calls.length, 1);
+        }
+
+        function test_9_explanations_show_the_keys_in_use_and_change_opens_the_shortcut_settings() {
+            open();
+            var help = findChild(page, "featureHelp-selectionShortcut").text;
+            verify(help.indexOf("Ctrl+Alt+K") >= 0, help);
+            verify(help.indexOf("Meta+Alt+A") < 0, "the default is not typed in");
+            compare(findChild(page, "featureKeysText-selectionShortcut").text, "Key in use: Ctrl+Alt+K");
+            // No reply for the others: their installed keys are shown.
+            compare(findChild(page, "featureKeysText-screenshot").text, "Key in use: Meta+Alt+S");
+            compare(findChild(page, "featureKeysText-quickActions").text, "Key in use: Meta+Alt+1 … Meta+Alt+5");
+            verify(findChild(page, "featureHelp-quickActions").text.indexOf("Meta+Alt+1 to Meta+Alt+5") >= 0);
+            compare(findChild(page, "featureKeys-memory").visible, false, "a feature without a shortcut shows no key row");
+            findChild(page, "featureKeysChange-selectionShortcut").clicked();
+            tryVerify(() => helper.keyCalls.indexOf("open_shortcut_settings") >= 0, 2000);
         }
     }
 }

@@ -13,6 +13,7 @@ import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
 import "config" as Config
 import "chat/Prefs.js" as Prefs
+import "chat/ShortcutList.js" as ShortcutList
 import "chat/DisplayPath.js" as Paths
 
 // i18n() is provided by Plasma at runtime.
@@ -20,6 +21,9 @@ import "chat/DisplayPath.js" as Paths
 
 KCM.SimpleKCM {
     id: page
+
+    // The chat shortcuts as saved (Settings → Appearance), for the texts that name a key.
+    readonly property string chatShortcuts: typeof plasmoid !== "undefined" && plasmoid && plasmoid.configuration && typeof plasmoid.configuration.chatShortcuts === "string" ? plasmoid.configuration.chatShortcuts : ""
 
     property alias cfg_contextMessageLimit: limitSpin.value
     property alias cfg_autoNameChats: autoNameCheck.checked
@@ -111,7 +115,7 @@ KCM.SimpleKCM {
             }
 
             Config.SettingHelp {
-                text: i18n("An incognito chat (the button next to New chat, or Ctrl+Shift+N) is never saved: when you leave it, its messages are gone. With this on, you are asked first.")
+                text: i18n("An incognito chat (the button next to New chat, or %1) is never saved: when you leave it, its messages are gone. With this on, you are asked first.", ShortcutList.keysFor("incognito", page.chatShortcuts))
             }
 
             RowLayout {

@@ -20,6 +20,8 @@ ColumnLayout {
     property string value: Actions.defaultsJson
     // False while the Quick actions switch is off: the fields stay visible but cannot be changed.
     property bool active: true
+    // The keys the five shortcuts have now (DesktopKeys.qml); null shows the defaults.
+    property var shortcutKeys: null
     // What the fields show; set at load and on reset only.
     property var shown: Actions.parse(value)
     property bool _typing: false
@@ -68,7 +70,7 @@ ColumnLayout {
 
             Kirigami.Heading {
                 level: 4
-                text: i18n("Meta+Alt+%1", row.index + 1)
+                text: editor.shortcutKeys ? editor.shortcutKeys.keys("action" + (row.index + 1)) : i18n("Meta+Alt+%1", row.index + 1)
             }
 
             RowLayout {

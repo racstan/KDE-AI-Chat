@@ -42,7 +42,7 @@ A project groups chats. The history starts with **All chats**, then each project
 - **How much of the chat is sent**: **Settings → Chat → Earlier messages sent** sets how many earlier messages go with each request ("All (up to 100)" by default). Fewer is faster and cheaper; more lets the AI remember more.
 - **Queue**: if you write while a reply is coming, your message waits and is sent after it.
 - **Quote**: each message has a **Quote** button (**Ctrl+Q** for the picked message). The quote shows as a chip above the message box and goes to the AI with your message, in every mode.
-- **Browse**: with the message box empty, **Up** and **Down** pick the previous and next message. Esc clears the pick. **Ctrl+E** edits your last message, **Ctrl+Shift+R** regenerates the last reply, **Ctrl+Shift+C** copies it.
+- **Browse** (all keys here can be changed in Settings → Appearance → Keyboard shortcuts): with the message box empty, **Up** and **Down** pick the previous and next message. Esc clears the pick. **Ctrl+E** edits your last message, **Ctrl+Shift+R** regenerates the last reply, **Ctrl+Shift+C** copies it.
 
 ![Part of a reply quoted into the message box](media/chat-quote-light.png)
 *Part of a reply quoted into the message box.*

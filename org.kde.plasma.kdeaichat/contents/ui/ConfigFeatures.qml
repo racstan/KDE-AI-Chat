@@ -116,6 +116,12 @@ KCM.SimpleKCM {
         }
     }
 
+    // The keys the desktop shortcuts have now (the explanations name them); Plasma owns them.
+    Config.DesktopKeys {
+        id: shortcutKeys
+        runner: page.helperRunner
+    }
+
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
 
@@ -162,6 +168,8 @@ KCM.SimpleKCM {
                         id: row
                         required property var modelData
                         objectName: "feature-" + row.modelData.id
+                        // The keys in use of this feature's shortcuts (none for most).
+                        readonly property var keyTexts: Features.keyIds(row.modelData).map(function(id) { return shortcutKeys.keys(id); })
                         spacing: Kirigami.Units.smallSpacing
 
                         QQC2.Switch {
@@ -176,7 +184,27 @@ KCM.SimpleKCM {
 
                         Config.SettingHelp {
                             objectName: "featureHelp-" + row.modelData.id
-                            text: i18n(row.modelData.explanation)
+                            text: Features.fill(i18n(row.modelData.explanation), row.keyTexts)
+                        }
+
+                        RowLayout {
+                            objectName: "featureKeys-" + row.modelData.id
+                            visible: row.keyTexts.length > 0
+                            spacing: Kirigami.Units.smallSpacing
+
+                            QQC2.Label {
+                                objectName: "featureKeysText-" + row.modelData.id
+                                text: i18n("Key in use: %1", Features.keyLabel(row.keyTexts))
+                                font: Kirigami.Theme.smallFont
+                            }
+
+                            QQC2.Button {
+                                objectName: "featureKeysChange-" + row.modelData.id
+                                text: i18n("Change…")
+                                icon.name: "preferences-desktop-keyboard-shortcut"
+                                Accessible.name: i18n("Change the key of: %1", i18n(row.modelData.title))
+                                onClicked: shortcutKeys.openSettings()
+                            }
                         }
 
                         QQC2.Label {
