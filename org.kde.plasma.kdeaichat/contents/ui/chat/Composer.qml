@@ -40,6 +40,9 @@ ColumnLayout {
     // The quick model picker, opened by /model and /variant (CommandRunner.qml).
     readonly property alias picker: modelPicker
 
+    readonly property alias screenshotCapture: screenshotCapture
+    ScreenshotCapture { id: screenshotCapture; chat: composer.chat }
+
     signal attachRequested()
     signal chatInfoRequested()
 
@@ -314,6 +317,20 @@ ColumnLayout {
                 if (txt && txt.trim() !== "")
                     msgInput.insert(msgInput.cursorPosition, txt);
             }
+        }
+
+        // A picture of the current window for the message (chat/ScreenshotCapture.qml); only while that feature is on.
+        PC3.ToolButton {
+            objectName: "screenshotButton"
+            visible: screenshotCapture.available
+            enabled: !screenshotCapture.busy
+            icon.name: "camera-photo"
+            Layout.preferredHeight: Kirigami.Units.gridUnit * 3
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
+            Accessible.name: i18n("Attach a screenshot of the current window")
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.text: i18n("Close this chat for a moment and attach a picture of the window you were in. Nothing is sent until you send it.")
+            onClicked: screenshotCapture.capture()
         }
 
         // Hands the typed text to a background task instead of sending it (chat/Tasks.qml); only while that feature is on.

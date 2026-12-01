@@ -82,6 +82,11 @@ var features = [
         "explanation": I18N_NOOP("Select text in any app and press Meta+Alt+1 to 5 to rewrite it, fix its grammar, shorten it, explain it or translate it. The selected text is sent to the AI provider you set up, and the result is copied so you can paste it. You can change the five actions on the Desktop integration page. The shortcuts are removed when you turn this off.")
     },
     {
+        "id": "screenshot", "key": "screenshotEnabled", "group": "desktop", "page": "Desktop integration", "heavy": true, "default": false,
+        "title": I18N_NOOP("Ask about my screen"),
+        "explanation": I18N_NOOP("Adds a keyboard shortcut (Meta+Alt+S) and a camera button next to the message box that take a picture of the current window with Spectacle and attach it to your message. Nothing is sent until you send it; the picture stays on this computer until then. The shortcut is removed when you turn this off.")
+    },
+    {
         "id": "panelStatus", "key": "panelStatusEnabled", "group": "chat", "page": "Appearance", "heavy": false, "default": true,
         "title": I18N_NOOP("Panel icon status"),
         "explanation": I18N_NOOP("A small dot on the panel icon shows when the AI is writing, needs your approval, has finished a reply you have not seen, or failed, so you can close the chat and still know when to come back. The tooltip says what is going on.")

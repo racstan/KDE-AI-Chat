@@ -31,6 +31,7 @@ KCM.SimpleKCM {
     property bool dolphinOn: configuration ? configuration.dolphinMenuEnabled === true : false
     property bool selectionOn: configuration ? configuration.selectionShortcutEnabled === true : false
     property bool actionsOn: configuration ? configuration.quickActionsEnabled === true : false
+    property bool screenshotOn: configuration ? configuration.screenshotEnabled === true : false
 
     // Runs the helper's commands; tests pass a fake with run(command, payload, onDone).
     property var helperRunner: defaultRunner
@@ -46,7 +47,7 @@ KCM.SimpleKCM {
         Draft.set("krunnerPrefix", cleanPrefix);
         var krunner = Draft.get("krunnerEnabled", page.krunnerOn) === true;
         helperRunner.run("desktop_sync", Draft.desktopPayload({"krunnerEnabled": page.krunnerOn, "dolphinMenuEnabled": page.dolphinOn,
-                                                              "selectionShortcutEnabled": page.selectionOn, "quickActionsEnabled": page.actionsOn,
+                                                              "selectionShortcutEnabled": page.selectionOn, "quickActionsEnabled": page.actionsOn, "screenshotEnabled": page.screenshotOn,
                                                               "krunnerPrefix": cleanPrefix},
                                                              status === null || status.krunner !== krunner),
                          function(stdout, exitCode, stderr) { page.takeStatus(stdout); });

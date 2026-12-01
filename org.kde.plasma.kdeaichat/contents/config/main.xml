@@ -475,6 +475,7 @@
     <entry name="dolphinMenuEnabled" type="Bool"><default>false</default></entry>
     <entry name="selectionShortcutEnabled" type="Bool"><default>false</default></entry>
     <entry name="quickActionsEnabled" type="Bool"><default>false</default></entry>
+    <entry name="screenshotEnabled" type="Bool"><default>false</default></entry>
     <entry name="watchesEnabled" type="Bool"><default>false</default></entry>
     <entry name="panelStatusEnabled" type="Bool"><default>true</default></entry>
     <entry name="backgroundTasksEnabled" type="Bool"><default>false</default></entry>

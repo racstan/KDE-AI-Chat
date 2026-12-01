@@ -3,8 +3,8 @@
 Both live outside the widget's package, so they are installed only while their switch is on, and removed
 when it is switched off:
 
-  desktop_sync    {krunner, dolphin, selection, actions, prefix, restart_krunner} -> {"type": "desktop_status", ...}
-  desktop_status  {} -> {"type": "desktop_status", "krunner": bool, "dolphin": bool, "selection": bool, "actions": bool, "prefix": str}
+  desktop_sync    {krunner, dolphin, selection, actions, screenshot, prefix, restart_krunner} -> {"type": "desktop_status", ...}
+  desktop_status  {} -> {"type": "desktop_status", "krunner": bool, "dolphin": bool, "selection": bool, "actions": bool, "screenshot": bool, "prefix": str}
 
 KRunner: ``krunner/dbusplugins/kdeaichat-runner.desktop`` (describes the D-Bus runner) and
 ``dbus-1/services/org.kde.kdeaichat.runner.service`` (lets D-Bus start scripts/kdeaichat-runner on demand).
@@ -15,6 +15,8 @@ service (kglobalacceld) takes the default shortcut from that key, and the user c
 -> Keyboard -> Shortcuts (the entry is listed there under "Ask KDE AI Chat about the selected text"; if it is
 not, "Add Application..." there finds it). Our file never contains the user's choice, so re-installing
 cannot reset it.
+Screenshot shortcut: ``applications/kdeaichat-ask-screenshot.desktop`` runs ``scripts/kdeaichat-ask --screenshot`` with
+``X-KDE-Shortcuts=Meta+Alt+S``, handled like the selection shortcut (the Ask about my screen switch).
 Quick actions: five more application entries, ``applications/kdeaichat-action-1.desktop`` ... ``-5.desktop``, each running
 ``scripts/kdeaichat-ask --action <n>`` with ``X-KDE-Shortcuts=Meta+Alt+<n>``, handled like the selection shortcut. All five
 are installed together and removed together (the Quick actions switch).
@@ -44,6 +46,8 @@ RUNNER_FILE = "kdeaichat-runner.desktop"
 SERVICE_FILE = SERVICE_NAME + ".service"
 MENU_FILE = "kdeaichat-ask.desktop"
 SELECTION_FILE = "kdeaichat-ask-selection.desktop"
+SCREENSHOT_FILE = "kdeaichat-ask-screenshot.desktop"
+SCREENSHOT_SHORTCUT = "Meta+Alt+S"
 ACTION_COUNT = 5
 DEFAULT_SHORTCUT = "Meta+Alt+A"  # not used by Plasma, KWin or Spectacle by default (Spectacle has Meta+Alt+R)
 MARKER = "X-KDEAIChat-Managed=true"
@@ -127,6 +131,15 @@ def selection_desktop() -> str:
         "Categories=Utility;", "OnlyShowIn=KDE;", "X-KDE-Shortcuts=" + DEFAULT_SHORTCUT, MARKER, ""])
 
 
+def screenshot_desktop() -> str:
+    ask = os.path.join(_scripts_dir(), "kdeaichat-ask")
+    return "\n".join([
+        "[Desktop Entry]", "Type=Application", "Name=Ask KDE AI Chat about my screen",
+        "Comment=Attach a picture of the current window to the message box in KDE AI Chat", "Icon=dialog-messages",
+        "Exec=" + _quote(_python()) + " " + _quote(ask) + " --screenshot", "Terminal=false", "StartupNotify=false",
+        "Categories=Utility;", "OnlyShowIn=KDE;", "X-KDE-Shortcuts=" + SCREENSHOT_SHORTCUT, MARKER, ""])
+
+
 def action_file(number: int) -> str:
     return "kdeaichat-action-%d.desktop" % number
 
@@ -189,6 +202,8 @@ def _files(kind: str) -> List[str]:
         return [os.path.join(f["krunner"], RUNNER_FILE), os.path.join(f["service"], SERVICE_FILE)]
     if kind == "selection":
         return [os.path.join(f["applications"], SELECTION_FILE)]
+    if kind == "screenshot":
+        return [os.path.join(f["applications"], SCREENSHOT_FILE)]
     if kind == "actions":
         return [os.path.join(f["applications"], action_file(n)) for n in range(1, ACTION_COUNT + 1)]
     return [os.path.join(f["menu"], MENU_FILE)]
@@ -203,10 +218,10 @@ def clean_prefix(value: Any) -> str:
     return value if value and len(value) <= 24 and not any(c.isspace() or c in "\"'\\" for c in value) else DEFAULT_PREFIX
 
 
-def _write_state(krunner: bool, dolphin: bool, selection: bool, prefix: str, actions: bool = False) -> None:
+def _write_state(krunner: bool, dolphin: bool, selection: bool, prefix: str, actions: bool = False, screenshot: bool = False) -> None:
     path = folders()["state"]
     data = json.dumps({"krunner": krunner, "dolphin": dolphin, "selection": selection, "actions": actions,
-                       "prefix": prefix})
+                       "screenshot": screenshot, "prefix": prefix})
     common.atomic_write_text(path, data, 0o600)  # removes its temp file when the write fails
 
 
@@ -233,7 +248,7 @@ def _restart_krunner() -> None:
 
 
 def sync(krunner: bool, dolphin: bool, prefix: str = DEFAULT_PREFIX, restart_krunner: bool = False,
-         selection: bool = False, actions: bool = False) -> Dict[str, Any]:
+         selection: bool = False, actions: bool = False, screenshot: bool = False) -> Dict[str, Any]:
     """Makes the files match the switches. Returns the status, with "errors" (plain words) for what failed."""
     prefix = clean_prefix(prefix)
     errors: List[str] = []
@@ -264,6 +279,14 @@ def sync(krunner: bool, dolphin: bool, prefix: str = DEFAULT_PREFIX, restart_kru
     except (OSError, ValueError) as error:
         errors.append("Shortcut: %s" % error)
     try:
+        shot = os.path.join(f["applications"], SCREENSHOT_FILE)
+        if screenshot:
+            _install(shot, screenshot_desktop(), 0o755)
+        else:
+            _remove(shot)
+    except (OSError, ValueError) as error:
+        errors.append("Screenshot shortcut: %s" % error)
+    try:
         for n in range(1, ACTION_COUNT + 1):
             path = os.path.join(f["applications"], action_file(n))
             if actions:
@@ -273,9 +296,9 @@ def sync(krunner: bool, dolphin: bool, prefix: str = DEFAULT_PREFIX, restart_kru
     except (OSError, ValueError) as error:
         errors.append("Quick actions: %s" % error)
     try:
-        if krunner or dolphin or selection or actions or os.path.exists(f["state"]):
+        if krunner or dolphin or selection or actions or screenshot or os.path.exists(f["state"]):
             _write_state(krunner and is_installed("krunner"), dolphin and is_installed("dolphin"),
-                         selection and is_installed("selection"), prefix, actions and is_installed("actions"))
+                         selection and is_installed("selection"), prefix, actions and is_installed("actions"), screenshot and is_installed("screenshot"))
     except OSError as error:
         errors.append("settings file: %s" % error)
     if runner_changed or was != is_installed("krunner"):
@@ -294,12 +317,12 @@ def status(prefix: str = "", errors: Any = None) -> Dict[str, Any]:
         except (OSError, ValueError, AttributeError):
             prefix = DEFAULT_PREFIX
     return {"type": "desktop_status", "krunner": is_installed("krunner"), "dolphin": is_installed("dolphin"),
-            "selection": is_installed("selection"), "actions": is_installed("actions"), "prefix": clean_prefix(prefix), "errors": list(errors or [])}
+            "selection": is_installed("selection"), "actions": is_installed("actions"), "screenshot": is_installed("screenshot"), "prefix": clean_prefix(prefix), "errors": list(errors or [])}
 
 
 def cmd_desktop_sync(payload: Dict[str, Any]) -> None:
     print(json.dumps(sync(payload.get("krunner") is True, payload.get("dolphin") is True, payload.get("prefix", DEFAULT_PREFIX),
-                          payload.get("restart_krunner") is True, payload.get("selection") is True, payload.get("actions") is True)), flush=True)
+                          payload.get("restart_krunner") is True, payload.get("selection") is True, payload.get("actions") is True, payload.get("screenshot") is True)), flush=True)
 
 
 def cmd_desktop_status(payload: Dict[str, Any]) -> None:

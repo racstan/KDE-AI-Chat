@@ -31,7 +31,7 @@ def names(folder):
 
 def test_off_by_default_writes_nothing(dirs, tmp_path):
     status = di.status()
-    assert status == {"type": "desktop_status", "krunner": False, "dolphin": False, "selection": False, "actions": False, "prefix": "ai", "errors": []}
+    assert status == {"type": "desktop_status", "krunner": False, "dolphin": False, "selection": False, "actions": False, "screenshot": False, "prefix": "ai", "errors": []}
     assert di.sync(False, False)["krunner"] is False
     assert not (tmp_path / "krunner").exists() and not (tmp_path / "menus").exists() and not (tmp_path / "xdg").exists()
     assert not (tmp_path / "apps").exists()
