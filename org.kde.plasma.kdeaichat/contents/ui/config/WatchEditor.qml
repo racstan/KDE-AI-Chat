@@ -48,6 +48,7 @@ ColumnLayout {
 
         QQC2.TextField {
             objectName: "watchNameField"
+            Accessible.name: Kirigami.FormData.label
             Kirigami.FormData.label: i18n("Name:")
             Layout.fillWidth: true
             placeholderText: i18n("Headphones price")
@@ -59,6 +60,7 @@ ColumnLayout {
         }
         QQC2.TextField {
             objectName: "watchUrlField"
+            Accessible.name: Kirigami.FormData.label
             Kirigami.FormData.label: i18n("Web address:")
             Layout.fillWidth: true
             placeholderText: "https://"
@@ -71,6 +73,7 @@ ColumnLayout {
         }
         QQC2.ComboBox {
             objectName: "watchKindField"
+            Accessible.name: Kirigami.FormData.label
             Kirigami.FormData.label: i18n("Tell me when:")
             Layout.fillWidth: true
             model: [i18n("The page changes"), i18n("A price drops below…"), i18n("A text appears…")]
@@ -82,6 +85,7 @@ ColumnLayout {
         }
         QQC2.TextField {
             objectName: "watchThresholdField"
+            Accessible.name: Kirigami.FormData.label
             Kirigami.FormData.label: i18n("Price below:")
             Layout.fillWidth: true
             visible: editor.draft.kind === "below"
@@ -96,6 +100,7 @@ ColumnLayout {
         }
         QQC2.TextField {
             objectName: "watchAnchorField"
+            Accessible.name: Kirigami.FormData.label
             Kirigami.FormData.label: i18n("Price is after the text:")
             Layout.fillWidth: true
             visible: editor.draft.kind === "below"
@@ -109,6 +114,7 @@ ColumnLayout {
         }
         QQC2.TextField {
             objectName: "watchNeedleField"
+            Accessible.name: Kirigami.FormData.label
             Kirigami.FormData.label: i18n("Text:")
             Layout.fillWidth: true
             visible: editor.draft.kind === "appears"
@@ -122,6 +128,7 @@ ColumnLayout {
         }
         QQC2.ComboBox {
             objectName: "watchIntervalField"
+            Accessible.name: Kirigami.FormData.label
             Kirigami.FormData.label: i18n("Check every:")
             Layout.fillWidth: true
             model: Draft.INTERVALS.map(function(i) { return i18n(i.label); })
@@ -133,6 +140,7 @@ ColumnLayout {
         }
         QQC2.ComboBox {
             objectName: "watchChatField"
+            Accessible.name: Kirigami.FormData.label
             Kirigami.FormData.label: i18n("Write a line in:")
             Layout.fillWidth: true
             model: editor.chatNames()
