@@ -78,3 +78,7 @@ Turn the four switches off first (in **Settings → Features**). Their files liv
 ## Notifications
 
 The widget shows desktop notifications (**Settings → Appearance → Notifications**) when a reply finishes while the chat is closed, a request fails, a scheduled task runs, or the AI needs an answer or permission ("input needed"). Each one has an **Open chat** button that opens the popup on that chat. A finished reply also has **Read aloud** while read aloud is on. For "input needed", you can often answer right in the notification (answer buttons, a reply box, or Allow and Deny). Incognito chats show no name or text in notifications.
+
+### Reply from a notification
+
+The notification for a finished reply has a **Reply…** box (Plasma's own inline reply). Type your answer and press Send: it goes into **that notification's chat** as a new message, without opening the popup, even if another chat is open. The widget then shows that chat. Your half-written message in the box is kept. If another reply is still being written, or the open chat is incognito, nothing is sent: the notification opens the chat and your text waits in its message box. There is no reply box on errors, scheduled or task notifications, or in incognito chats. Turn it off in **Settings → Features → Reply from a notification** (on by default; it adds no background work). If your notification service has no inline reply, the button just opens the chat.

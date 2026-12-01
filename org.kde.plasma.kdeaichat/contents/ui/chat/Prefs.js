@@ -45,6 +45,7 @@ var featureDefaults = {
     "quickActionsEnabled": false,
     "screenshotEnabled": false,
     "panelStatusEnabled": true,
+    "notificationReplyEnabled": true,
     "watchesEnabled": false,
     "backgroundTasksEnabled": false,
     "agUiEnabled": false

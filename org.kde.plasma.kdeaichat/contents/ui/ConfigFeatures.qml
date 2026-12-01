@@ -36,6 +36,7 @@ KCM.SimpleKCM {
     property bool cfg_quickActionsEnabled: false
     property bool cfg_screenshotEnabled: false
     property bool cfg_panelStatusEnabled: true
+    property bool cfg_notificationReplyEnabled: true
     property bool cfg_watchesEnabled: false
     property bool cfg_backgroundTasksEnabled: false
     property bool cfg_agUiEnabled: false
