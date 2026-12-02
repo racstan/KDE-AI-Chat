@@ -128,8 +128,8 @@ def cmd_backup_create(payload: Dict[str, Any]) -> None:
                 pass
             raise
         _out({"ok": True, "path": dest, "bytes": os.path.getsize(dest), "contents": counts})
-    except (bz.BackupError, ValueError, OSError) as e:
-        _out({"ok": False, "error": str(e) or "The backup could not be written."})
+    except Exception as e:  # always answer with JSON, never a traceback
+        _out({"ok": False, "error": common.plain_error(e, "The backup could not be written.", "backup")})
 
 
 def _chat_ids_in(z: zipfile.ZipFile, members: Dict[str, zipfile.ZipInfo], tmp: str) -> List[Dict[str, Any]]:
@@ -182,8 +182,8 @@ def cmd_backup_inspect(payload: Dict[str, Any]) -> None:
               "counts": {"chats": sum(1 for m in metas if "chats/chat-%s.ini" % m["value"] in members),
                          "memories": len(_list_in(parts["memory"], "memories")),
                          "schedules": len(_list_in(parts["schedules"], "schedules"))}})
-    except (bz.BackupError, ValueError, OSError) as e:
-        _out({"ok": False, "error": str(e) or "The backup could not be read."})
+    except Exception as e:  # always answer with JSON, never a traceback
+        _out({"ok": False, "error": common.plain_error(e, "The backup could not be read.", "backup")})
     finally:
         if z:
             z.close()
@@ -207,8 +207,10 @@ def _restore_chats(z, members, directory, tmp, result) -> None:
             try:
                 bz.copy_member(z, info, staged)
                 raw = qsettings_ini.read_value(staged, "messages", "")
-                if raw and not isinstance(json.loads(raw), list):
-                    raise ValueError("messages")
+                if raw:
+                    msgs = json.loads(raw)
+                    if not isinstance(msgs, list) or not all(isinstance(m, dict) for m in msgs):
+                        raise ValueError("messages")
                 os.replace(staged, os.path.join(directory, "chat-%s.ini" % chat_id))
             except (ValueError, bz.BackupError):
                 result["chatsDamaged"] += 1
@@ -230,6 +232,8 @@ def _restore_blobs(z, members, directory, chat_id) -> None:
         if not match or match.group(2) != folder:
             continue
         target_dir = os.path.join(directory, match.group(1), folder)
+        if os.path.islink(os.path.join(directory, match.group(1))) or os.path.islink(target_dir):
+            continue  # never write through a link
         common.ensure_private_dir(os.path.join(directory, match.group(1)))
         common.ensure_private_dir(target_dir)
         target = os.path.join(target_dir, match.group(3))
@@ -295,7 +299,7 @@ def _restore_schedules(data: Any, result) -> None:
         have = {s["id"] for s in store["schedules"]}
         added = 0
         for raw in incoming:
-            if not isinstance(raw, dict) or raw.get("id") in have or len(store["schedules"]) >= schedule_store.MAX_SCHEDULES:
+            if not isinstance(raw, dict) or not isinstance(raw.get("id"), str) or raw.get("id") in have or len(store["schedules"]) >= schedule_store.MAX_SCHEDULES:
                 result["schedulesSkipped"] += 1
                 continue
             try:
@@ -329,8 +333,8 @@ def cmd_backup_restore(payload: Dict[str, Any]) -> None:
         if payload.get("withSettings") is True and isinstance(parts["settings"], dict):
             result["settings"] = bz.filter_settings(parts["settings"])[0]
         _out(result)
-    except (bz.BackupError, ValueError, OSError) as e:
-        _out({"ok": False, "error": str(e) or "The backup could not be restored."})
+    except Exception as e:  # always answer with JSON, never a traceback
+        _out({"ok": False, "error": common.plain_error(e, "The backup could not be restored.", "backup")})
     finally:
         if z:
             z.close()

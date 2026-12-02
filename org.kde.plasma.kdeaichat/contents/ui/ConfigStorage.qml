@@ -34,6 +34,8 @@ KCM.SimpleKCM {
 
     // The last storage_usage reply (null until it arrives).
     property var usage: null
+    // Safe views of the usage reply (an odd answer never throws).
+    readonly property var speechNote: usage && usage.speech_note && typeof usage.speech_note === "object" ? usage.speech_note : ({})
     property bool loading: false
     property string errorText: ""
     property string doneText: ""
@@ -78,9 +80,23 @@ KCM.SimpleKCM {
         return Fmt.find(usage, id);
     }
 
+    // Scrolls the page so that item (a result box) is fully in view.
+    function ensureVisible(item) {
+        var view = page.flickable;
+        if (!view || !item || !item.visible)
+            return;
+        var top = item.mapToItem(view.contentItem, 0, 0).y;
+        var bottom = top + item.height + Kirigami.Units.largeSpacing;
+        if (bottom > view.contentY + view.height)
+            view.contentY = Math.max(0, Math.min(bottom - view.height, view.contentHeight - view.height));
+        if (top < view.contentY)
+            view.contentY = Math.max(0, top);
+    }
+
     function openFolder(path) {
-        if (path)
-            openUrl(Fmt.fileUrl(path));
+        var url = path ? Fmt.fileUrl(path) : "";
+        if (url !== "")
+            openUrl(url);
     }
 
     function titleOf(id) {
@@ -231,14 +247,14 @@ KCM.SimpleKCM {
 
         Kirigami.Separator {
             Layout.fillWidth: true
-            visible: page.usage !== null && page.usage.speech_note.exists === true
+            visible: page.usage !== null && page.speechNote.exists === true
         }
 
         ColumnLayout {
             objectName: "storageSpeechNote"
             Layout.fillWidth: true
             spacing: 0
-            visible: page.usage !== null && page.usage.speech_note.exists === true
+            visible: page.usage !== null && page.speechNote.exists === true
 
             RowLayout {
                 Layout.fillWidth: true
@@ -254,7 +270,7 @@ KCM.SimpleKCM {
                     objectName: "storageOpenSpeechNote"
                     icon.name: "folder-open"
                     text: i18n("Open folder")
-                    onClicked: page.openFolder(page.usage.speech_note.folder)
+                    onClicked: page.openFolder(page.speechNote.folder)
                 }
             }
 
@@ -271,6 +287,7 @@ KCM.SimpleKCM {
             id: backupSection
             objectName: "backupSection"
             Layout.fillWidth: true
+            onResultShown: function(item) { page.ensureVisible(item); }
             helperRunner: page.helperRunner
             configuration: page.configuration
             widgetVersion: page.plasmoidObject && page.plasmoidObject.metaData ? String(page.plasmoidObject.metaData.version) : ""

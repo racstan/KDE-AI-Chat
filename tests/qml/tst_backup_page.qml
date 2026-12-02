@@ -17,6 +17,8 @@ Item {
         return text;
     }
 
+    function i18np(one, many, n) { return (n === 1 ? one : many).replace("%1", n); }
+
     QtObject {
         id: helper
         property var calls: []
@@ -177,10 +179,24 @@ Item {
             helper.answers = {import_run: {ok: true, format: "chatgpt", imported: 42, existing: 3, empty: 0}};
             section.accepted("import", "/home/u/export.zip");
             tryVerify(() => visibleText("backupDone") !== "", 2000);
-            compare(visibleText("backupDone"), "Imported 42 chats, 3 already there");
+            compare(visibleText("backupDone"), "Imported 42 chats, 3 already there.");
             compare(helper.calls[0].command, "import_run");
             compare(helper.calls[0].payload.path, "/home/u/export.zip");
             compare(fakeConfig.chatsReloadRevision, 1);
+        }
+
+        function test_6b_import_of_nothing_is_a_warning_not_a_success() {
+            open();
+            helper.answers = {import_run: {ok: true, format: "chatgpt", imported: 0, existing: 0, empty: 2}};
+            section.accepted("import", "/home/u/export.zip");
+            tryVerify(() => visibleText("backupDone") !== "", 2000);
+            compare(visibleText("backupDone"), "No usable conversations were found in this file. 2 conversations were skipped because they have no text messages to keep.");
+            compare(findChild(section, "backupDone").type, Kirigami.MessageType.Warning);
+            compare(fakeConfig.chatsReloadRevision, 0);
+            helper.answers = {import_run: {ok: true, format: "chatgpt", imported: 0, existing: 4, empty: 0}};
+            section.accepted("import", "/home/u/export.zip");
+            tryVerify(() => visibleText("backupDone").indexOf("Nothing new") === 0, 2000);
+            compare(findChild(section, "backupDone").type, Kirigami.MessageType.Information);
         }
 
         function test_7_errors_are_shown_and_nothing_reloads() {

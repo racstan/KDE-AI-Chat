@@ -64,6 +64,12 @@ const tests = {
         assert.deepStrictEqual(plain(D.setTime(rule, 0, "7").times), ["07:00"]);
         assert.deepStrictEqual(plain(D.setTime(rule, 0, "7pm").times), ["7pm"]);
     },
+    add_time_after_an_invalid_time_adds_a_valid_one() {
+        const rule = { kind: "daily", times: ["25:99"] };
+        assert.deepStrictEqual(plain(D.addTime(rule).times), ["25:99", "09:00"]);
+        const mixed = { kind: "daily", times: ["07:30", "25:99"] };
+        assert.deepStrictEqual(plain(D.addTime(mixed).times), ["07:30", "25:99", "08:30"]);
+    },
     problems_are_found_per_rule() {
         assert.strictEqual(D.ruleProblem({kind: "weekly", days: [], times: ["09:00"]}), "no-days");
         assert.strictEqual(D.ruleProblem({kind: "daily", times: []}), "no-times");

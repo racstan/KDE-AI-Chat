@@ -64,9 +64,11 @@ QQC2.Frame {
                 Layout.fillWidth: true
                 spacing: 0
                 Kirigami.Heading {
+                    objectName: "scheduleName"
                     level: 4
                     Layout.fillWidth: true
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                     text: row.item.name || i18n("Untitled schedule")
                 }
                 QQC2.Label {

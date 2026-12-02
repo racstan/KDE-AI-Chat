@@ -57,6 +57,30 @@ Item {
              "rules": [], "summary": "", "nextRuns": [], "warnings": [], "runState": {}}
         ]
 
+        function test_save_is_blocked_while_not_valid_and_the_refusal_clears() {
+            open();
+            mouseClick(findChild(page, "newSchedule"));
+            var ed = editor();
+            ed.setRules([{"kind": "minutes", "everyMinutes": 5}]);
+            tryVerify(function() { return visibleChild(ed, "previewError") !== null; }, 3000);
+            verify(!findChild(page, "saveSchedule").enabled, "Save is off while the helper says not valid");
+            ed.setRules(owner);
+            tryVerify(function() { return findChild(page, "saveSchedule").enabled; }, 3000);
+            saveReply = {"ok": false, "error": "write the message to send"};
+            mouseClick(findChild(page, "saveSchedule"));
+            tryVerify(function() { return visibleChild(page, "saveError") !== null; });
+            ed.setRules([{"kind": "weekly", "days": [2], "times": ["10:00"]}]);
+            tryVerify(function() { return visibleChild(page, "saveError") === null; }, 3000);
+        }
+
+        function test_names_are_plain_text() {
+            open();
+            compare(findChild(rows()[0], "scheduleName").textFormat, Text.PlainText);
+            mouseClick(findChild(rows()[0], "scheduleHistory"));
+            tryVerify(function() { return findChild(page, "historyTitle") !== null; });
+            compare(findChild(page, "historyTitle").textFormat, Text.PlainText);
+        }
+
         // The helper's summary of a rule (subset of kdeaichat/schedule_text.py).
         function ruleText(r) {
             var key = JSON.stringify([r.kind, r.days, r.times]);
@@ -292,6 +316,7 @@ Item {
             compare(visibleChild(ed, "previewError").text, "Not valid yet: schedules can run at most every 15 minutes");
             // schedule_save's error: shown, the editor stays open.
             ed.setRules(owner);
+            tryVerify(function() { return findChild(page, "saveSchedule").enabled; }, 3000);
             saveReply = {"ok": false, "error": "write the message to send"};
             mouseClick(findChild(page, "saveSchedule"));
             tryVerify(function() { return visibleChild(page, "saveError") !== null; });

@@ -123,11 +123,17 @@ function setDays(rule, preset) {
     return next;
 }
 
-// Adds a time an hour after the last one (or 09:00).
+// Adds a time an hour after the last valid one (or 09:00); never another invalid time.
 function addTime(rule) {
     var next = _copy(rule);
     var times = (next.times || []).slice();
-    var last = times.length ? times[times.length - 1] : "";
+    var last = "";
+    for (var i = times.length - 1; i >= 0; i--) {
+        if (normalizeTime(times[i]) === times[i]) {
+            last = times[i];
+            break;
+        }
+    }
     var h = last ? (Number(last.substring(0, 2)) + 1) % 24 : 9;
     var candidate = _pad(h) + ":" + (last ? last.substring(3, 5) : "00");
     while (times.indexOf(candidate) >= 0 && times.length < 24) {

@@ -89,6 +89,12 @@ ColumnLayout {
         }
     }
 
+    // A refused save's message goes away as soon as the schedule is edited.
+    Connections {
+        target: form
+        function onDraftChanged() { dialog.saveError = ""; }
+    }
+
     Config.ScheduleEditor {
         id: form
         Layout.fillWidth: true
@@ -114,7 +120,7 @@ ColumnLayout {
             objectName: "saveSchedule"
             text: i18n("Save")
             icon.name: "document-save"
-            enabled: form.rulesValid && !dialog.saving
+            enabled: form.rulesValid && !form.previewFailed && !dialog.saving
             onClicked: dialog.save()
         }
         QQC2.Button {

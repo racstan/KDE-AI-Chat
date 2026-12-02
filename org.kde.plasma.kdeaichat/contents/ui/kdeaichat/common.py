@@ -8,6 +8,7 @@ import fcntl
 import json
 import os
 import tempfile
+import zipfile
 from contextlib import contextmanager
 from typing import Any
 
@@ -143,3 +144,14 @@ def schedule_store_lock():
             fcntl.flock(fd, fcntl.LOCK_UN)
         finally:
             os.close(fd)
+
+
+def plain_error(e: BaseException, default: str, what: str = "file") -> str:
+    """A reader-friendly sentence for an exception (the raw Python text is never shown)."""
+    if isinstance(e, (json.JSONDecodeError, UnicodeDecodeError)):
+        return "This file isn't a valid %s (it is not complete JSON)." % what
+    if isinstance(e, zipfile.BadZipFile):
+        return "This file isn't a valid %s (it can't be opened as a zip)." % what
+    if isinstance(e, (OSError, KeyError, TypeError, AttributeError, IndexError, RecursionError, MemoryError)):
+        return default
+    return str(e) or default

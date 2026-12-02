@@ -149,3 +149,11 @@ def test_caches_removal_leaves_chats_and_never_touches_real_home(env, capsys):
     assert not (root / "debug.log").exists() and not (root / "run" / "x").exists()
     for spec in storage.cache_specs():
         assert str(home) in spec[1] or str(tmp) in spec[1], "cache path outside the test folders: " + spec[1]
+
+
+def test_sizes_are_real_file_sizes_not_blocks(tmp_path):
+    from kdeaichat import storage
+    (tmp_path / "m.json").write_text("x" * 10)
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "n.json").write_text("y" * 5)
+    assert storage._Meter().size(str(tmp_path)) == 15

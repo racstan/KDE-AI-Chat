@@ -62,14 +62,19 @@ def parse(expr: str) -> Dict[str, object]:
     fields = expr.split()
     if len(fields) != 5:
         raise ValueError("a cron rule needs 5 fields: minute hour day month weekday")
+    # In field order, so the first bad field is the one reported.
+    minutes = parse_field(fields[0], 0, 59)
+    hours = parse_field(fields[1], 0, 23)
+    doms = parse_field(fields[2], 1, 31)
+    months = parse_field(fields[3], 1, 12, _MONTHS)
     dow = parse_field(fields[4], 0, 7, _DOWS)
     if 7 in dow:
         dow = (dow - {7}) | {0}
     parsed = {
-        "minutes": parse_field(fields[0], 0, 59),
-        "hours": parse_field(fields[1], 0, 23),
-        "doms": parse_field(fields[2], 1, 31),
-        "months": parse_field(fields[3], 1, 12, _MONTHS),
+        "minutes": minutes,
+        "hours": hours,
+        "doms": doms,
+        "months": months,
         "dows": dow,
         "domStar": fields[2].startswith("*"),
         "dowStar": fields[4].startswith("*"),
