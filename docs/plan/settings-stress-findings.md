@@ -164,3 +164,42 @@ of code in 381 files.
    main.xml only for migration, the old schedule daemon migration, the KaiChat wallet folder).
 7. **One error card.** Replace raw/internal messages ("JSON.parse: Parse error", Python decode
    messages, "Cannot send message with …") with one plain sentence plus "Show details".
+
+## Offscreen stress tests (helper, `tests/qml/tst_stress_*.qml`, `tests/test_stress_*.py`)
+
+Each bug below is a test marked expectFail/skip/strict xfail, so fixing it flips the test. Numbers
+continue the list above.
+
+- **29 medium (Spending)** — a budget above 1e12 silently **deletes** that provider's existing budget
+  (setBudget stores it, serializeBudgets drops it). Also: `0x10` saved as $16; "1,000" read as $1;
+  an unreadable budget is erased with no message; `__proto__` key throws in the QML engine.
+- **30 medium (Memory)** — delete two memories quickly, then Undo: only the last comes back, the first
+  is lost (`lastDeleted` holds one). Also a saved budget 1..199 shows 200 but saves unchanged;
+  `memory_add` with `created=1e999` raises OverflowError.
+- **31 medium (Storage/backup)** — `backup_restore` crashes (TypeError) on a schedule whose id is a list,
+  after chats and memories were already restored, and sends no reply. Also accepts messages `[1,2,3]`;
+  writes attachments through a planted symlinked `attachments/` folder.
+- **32 medium (Chat)** — a saved "earlier messages" limit above 99 is clamped and written back on OK
+  without the user touching it. Templates: duplicate names, empty text, 10,000-char names allowed;
+  `remove(-1)` deletes the last one; a null template entry throws on every row; "Reset this page"
+  misses "Ask before leaving an incognito chat".
+- **33 medium (Connection)** — `http://localhost` / `http://127.0.0.1` / `http://[::1]` without a port are
+  not treated as local, so a key is demanded for a local server; duplicate provider ids both kept;
+  custom `headers` (e.g. Authorization) are stored in plain config, not KWallet.
+- **34 medium (Tools)** — the SearXNG address is saved with no check (`javascript:`, `file://`, a bare
+  word); null replies throw TypeErrors (ConfigTools.qml:137, ToolsCheck.js:17).
+- **35 medium (Desktop)** — a KRunner word with quotes/backslash passes the page but the helper rewrites
+  it to "ai": page and saved setting disagree. Emptied quick-action name saves "Rewrite"; instruction box
+  takes 2,500 chars but saves 2,000.
+- **36 low (Personality)** — avatar path over 1,024 chars ignored silently; malformed `%` escape throws
+  URIError; trailing spaces saved.
+- **37 low (Voice)** — `validateHttpUrl` accepts U+202E and 10,000-char addresses.
+- **38 low (Appearance, Chat)** — at 420 px wide the pages are cut off on the right; saved text size
+  outside 50–200 shown clamped but not saved.
+- **39 low (Storage)** — "1000 KB" instead of "1 MB"; lone-surrogate path makes Open folder do nothing;
+  odd `storage_usage` answers throw TypeErrors.
+
+Held up: the schedules helper (88 tests), memory add/update/delete fuzz and corrupt stores, cfg_
+declarations vs main.xml, 101× rapid toggling of every Features switch.
+Not covered offscreen: the Connection and Schedules QML pages, watch_/task_/kdeconnect/import_chats
+helper commands.
