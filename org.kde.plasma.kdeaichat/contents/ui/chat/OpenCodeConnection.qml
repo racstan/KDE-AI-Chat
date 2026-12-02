@@ -20,6 +20,12 @@ QtObject {
     // function(callback): reads KWallet again (the helper may have stored a password).
     property var reloadKeys: null
 
+    // Settings -> Connection -> Version: "auto" looks at the server; "1" or "2" is
+    // what the user says it is, and wins over what the look finds.
+    property string forcedVersion: "auto"
+    // function(options, callback): looks at the server; a property so a test can pass a stub.
+    property var probe: OpenCodeProbe.probe
+
     property string kind: ""         // "v1" or "v2" once a server was found
     property string version: ""
     property string checkedUrl: ""
@@ -36,14 +42,36 @@ QtObject {
         return v2 ? OpenCodeProbe.authHeader(password()) : "";
     }
 
+    // The version the server really runs ("1", "2" or "") from a look's result.kind.
+    function actualVersion(kind) {
+        if (kind === "v1")
+            return "1";
+        return kind === "v2" || kind === "v2-auth" || kind === "v2-denied" ? "2" : "";
+    }
+
+    // True when a version was chosen and the server runs the other one.
+    function mismatch(result) {
+        var actual = result.actual !== undefined ? result.actual : connection.actualVersion(result.kind);
+        return connection.forcedVersion !== "auto" && actual !== "" && actual !== connection.forcedVersion;
+    }
+
     // Looks at the server (starts nothing). done(result): see OpenCodeProbe.probe.
+    // With a chosen version, result.kind says what the server found there is
+    // taken to be ("v1" or "v2" when one answers); result.actual is what it really is.
+    // The password is not sent to a server chosen to be OpenCode 1.
     function detect(baseUrl, done) {
-        OpenCodeProbe.probe({"xhrFactory": function() { return new XMLHttpRequest(); }, "baseUrl": baseUrl,
-                             "auth": OpenCodeProbe.authHeader(connection.password()), "timeout": 2000}, function(result) {
+        var forced = connection.forcedVersion;
+        var auth = forced === "1" ? "" : OpenCodeProbe.authHeader(connection.password());
+        connection.probe({"xhrFactory": function() { return new XMLHttpRequest(); }, "baseUrl": baseUrl,
+                             "auth": auth, "timeout": 2000}, function(result) {
             connection.checkedUrl = baseUrl;
+            var actual = connection.actualVersion(result.kind);
+            result.actual = actual;
+            if (actual !== "" && (forced === "1" || (forced === "2" && actual === "1")))
+                result.kind = "v" + forced;   // the choice wins over what the look found
             if (result.kind === "v1" || result.kind === "v2") {
                 connection.kind = result.kind;
-                connection.version = result.version;
+                connection.version = actual === forced || forced === "auto" ? result.version : "";
             } else if (result.kind === "v2-auth" || result.kind === "v2-denied") {
                 connection.kind = "v2";   // it is a 2.x server, only the password is missing or wrong
                 connection.version = "";
