@@ -65,6 +65,10 @@ Item {
                     fail("accepted " + JSON.stringify(u).substring(0, 60) + " -> " + String(r).substring(0, 60));
             });
         }
+        function test_url_with_bidi_control_character_is_refused() {
+            expectFail("", "BUG (cosmetic): Security.validateHttpUrl accepts an address containing U+202E (right-to-left override), which can make a link read backwards in the UI", TestCase.Continue);
+            compare(Sec.validateHttpUrl("http://\u202eevil.example/"), "");
+        }
         function test_url_length_is_limited() {
             expectFail("", "BUG: Security.validateHttpUrl accepts an address of 10000 characters (no length limit), so every URL field can hold and save a huge value", TestCase.Continue);
             compare(Sec.validateHttpUrl("http://" + "a".repeat(10000)), "");
