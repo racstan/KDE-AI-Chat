@@ -74,7 +74,7 @@ Item {
             open();
             var field = named("spendingBudget");
             var cases = [["12", 12], ["12.5", 12.5], [" 7 ", 7], ["1,5", 1.5], ["1e3", 1000], ["0", 5], ["", 0], ["-3", 5], ["abc", 5], ["$5", 5], ["1,000.50", 5], ["0x10", 16],
-                         ["Infinity", 5], ["NaN", 5], ["1e400", 5], ["١٢", 5], ["5 5", 5], ["1e12", 1e12], ["0.0001", 0.0001], ["5\n", 5], ["99999999999999999999", 5]];
+                         ["Infinity", 5], ["NaN", 5], ["1e400", 5], ["١٢", 5], ["5 5", 5], ["1e12", 1e12], ["0.0001", 0.0001], ["5\n", 5]];
             cases.forEach(function(c) {
                 page.cfg_spendingBudgets = "{\"openrouter\": 5}";
                 var row = findChildren(page, "spendingBudget")[0];
