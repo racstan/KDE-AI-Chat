@@ -11,7 +11,10 @@ import "../ProviderService.js" as ProviderService
 // i18n() comes from Plasma (KLocalizedContext), which qmllint cannot see.
 // qmllint disable unqualified
 
-Connections {
+// A QtObject, not a Connections: a Connections with plain functions made Plasma's
+// configuration see them as handlers of unknown keys (ghost entries such as
+// "apply" in the config) and logged "sync is not defined" (stress finding 8).
+QtObject {
     id: sync
 
     // main.qml (or a stand-in): sessions, effectiveConfig(), plasmoid, openCodeMode, piMode, ...
@@ -81,13 +84,15 @@ Connections {
             sync.apply(sync.chat.sessions[sync.chat.sessionIndexById(sync.chat.currentSessionId)]);
     }
 
-    target: sync.chat && sync.chat.plasmoid ? sync.chat.plasmoid.configuration : null
-    ignoreUnknownSignals: true
+    readonly property Connections _watch: Connections {
+        target: sync.chat && sync.chat.plasmoid ? sync.chat.plasmoid.configuration : null
+        ignoreUnknownSignals: true
 
-    function onUseOpenCodeChanged() { sync.applyOpenChat(); }
-    function onUsePiChanged() { sync.applyOpenChat(); }
-    function onUseAgUiChanged() { sync.applyOpenChat(); }
-    function onAgUiEnabledChanged() { sync.applyOpenChat(); }
-    function onPerChatModelSettingsChanged() { sync.applyOpenChat(); }
-    function onPerChatPriorityChanged() { sync.applyOpenChat(); }
+        function onUseOpenCodeChanged() { sync.applyOpenChat(); }
+        function onUsePiChanged() { sync.applyOpenChat(); }
+        function onUseAgUiChanged() { sync.applyOpenChat(); }
+        function onAgUiEnabledChanged() { sync.applyOpenChat(); }
+        function onPerChatModelSettingsChanged() { sync.applyOpenChat(); }
+        function onPerChatPriorityChanged() { sync.applyOpenChat(); }
+    }
 }

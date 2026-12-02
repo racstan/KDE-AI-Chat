@@ -61,8 +61,10 @@ ColumnLayout {
                     + (row.missingKey ? " · " + i18n("no API key") : "")
                     + (row.imageService && row.entry.accepted !== true ? " · " + i18n("switched off") : "")
                     + (row.unavailable !== "" ? " · " + i18n("model unavailable: %1", row.unavailable) : "")
-                color: row.unavailable !== "" ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.textColor
-                opacity: 0.7
+                // A missing model or model that's gone is a warning: sending would fail (stress finding 2).
+                readonly property bool warn: row.unavailable !== "" || !row.entry.model
+                color: warn ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.textColor
+                opacity: warn ? 1 : 0.7
                 font: Kirigami.Theme.smallFont
                 elide: Text.ElideRight
                 Layout.fillWidth: true

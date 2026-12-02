@@ -108,6 +108,9 @@ def test_endpoint_404_refused_timeout_bad_url_and_key(env, server):
     assert diag_agents.check_endpoint({"id": "a", "name": "A", "url": s.url + "/v1"})["code"] == "local-needs-key"
     refused = diag_agents.check_endpoint({"id": "lm", "name": "LM Studio", "url": f"http://127.0.0.1:{closed_port()}/v1"})
     assert (refused["status"], refused["code"]) == ("error", "local-refused")
+    # Only Ollama gets the "ollama serve" hint (stress finding 16).
+    ollama = diag_agents.check_endpoint({"id": "ollama", "name": "Ollama", "url": f"http://127.0.0.1:{closed_port()}/v1"})
+    assert ollama["code"] == "local-refused-ollama"
     # A server that accepts the connection but never answers.
     silent = socket.socket()
     silent.bind(("127.0.0.1", 0))

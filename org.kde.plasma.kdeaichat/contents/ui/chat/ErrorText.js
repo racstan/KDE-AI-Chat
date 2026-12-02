@@ -82,9 +82,14 @@ function describe(raw, providerName_) {
 
     var provider = /(?:message|chat) with (.+?)\. missing/i.exec(msg);
     var providerName = provider ? provider[1] : "";
-    if (/missing:.*api key/i.test(msg))
+    // Only the list after "Missing:" counts: the sentence after it also mentions "API key".
+    var missingList = (/missing:\s*([^.]*)/i.exec(msg) || ["", ""])[1].toLowerCase();
+    if (/api key/.test(missingList))
         return providerName ? _result("missing-key", I18N_NOOP("There's no API key for %1 yet. Add one in Settings, then try again."), [providerName], msg, true)
             : _result("missing-key", I18N_NOOP("There's no API key for this provider yet. Add one in Settings, then try again."), [], msg, true);
+    if (missingList && !/provider|base url/.test(missingList) && /model/.test(missingList))
+        return providerName ? _result("setup", I18N_NOOP("No model is chosen for %1 yet. Pick one in Settings → Connection, then try again."), [providerName], msg, true)
+            : _result("setup", I18N_NOOP("No model is chosen for this provider yet. Pick one in Settings → Connection, then try again."), [], msg, true);
     if (/^cannot send|missing:|isn't set up any more|configure:/.test(low))
         return _result("setup", I18N_NOOP("This chat isn't set up yet. Finish the provider and model settings, then try again."), [], msg, true);
 

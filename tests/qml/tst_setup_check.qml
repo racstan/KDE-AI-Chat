@@ -44,7 +44,7 @@ Item {
         id: fakeHelper
         property var calls: []
         property var reply: ({"checks": [
-            {"id": "endpoint:ollama", "area": "connection", "status": "error", "code": "local-refused", "args": ["Ollama (local)", "http://localhost:11434/v1"]},
+            {"id": "endpoint:ollama", "area": "connection", "status": "error", "code": "local-refused-ollama", "args": ["Ollama (local)", "http://localhost:11434/v1"]},
             {"id": "attach-pdf", "area": "attachments", "status": "ok", "code": "pdf-ok", "args": []},
             {"id": "attach-docx", "area": "attachments", "status": "warn", "code": "docx-basic", "args": []},
             {"id": "stt-engine", "area": "voice", "status": "warn", "code": "stt-remote-url", "args": []},
@@ -124,7 +124,7 @@ Item {
                             "2 schedules are missing their timer, so they won't run."]);
             more.clicked();
             var fixes = texts(check, "setupCheckFix");
-            verify(fixes.indexOf("Start Ollama (local), or correct the address. For Ollama, the command is: ollama serve") >= 0, fixes);
+            verify(fixes.indexOf("Start Ollama (the command is: ollama serve), or correct the address.") >= 0, fixes);
             verify(fixes.indexOf("Add the key in Settings → Connection; it is kept in KWallet.") >= 0, fixes);
             compare(findChild(check, "setupCheckSummary").text, "3 problems, 2 warnings");
             screenshot(root, "setup-check");

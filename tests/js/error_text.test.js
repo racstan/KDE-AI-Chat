@@ -21,6 +21,7 @@ const cases = [
     ["Request to https://api.x/v1/chat failed (HTTP 403): forbidden", "auth", true],
     ["⚠️ Cannot send message with OpenRouter. Missing: API key. Please open Widget Settings", "missing-key", true],
     ["⚠️ Cannot send message with Ollama. Missing: base URL, model. Please open Widget Settings", "setup", true],
+    ["⚠️ Cannot send message with Local. Missing: model. Please open Widget Settings (Configure KDE AI Chat) to set your API key or model.", "setup", true],
     ["⚠️ The provider \"x\" isn't set up any more. Add it in Widget Settings", "setup", true],
     ["Request to https://openrouter.ai/api/v1 failed (HTTP 402): Insufficient credits", "credit", false],
     ["Request to https://x failed (HTTP 429): You exceeded your current quota, check billing", "credit", false],
@@ -50,6 +51,8 @@ assert.ok(E.describe("Pi isn't installed (no `pi` command found).").text.startsW
 assert.ok(E.describe("⚠️ Cannot send message with OpenRouter. Missing: API key.").text.includes("OpenRouter"));
 // The original message stays available as detail (without the warning sign), unless it adds nothing.
 assert.strictEqual(E.describe("⚠️ Cannot send message with Ollama. Missing: model.").detail.charAt(0), "C");
+// The boilerplate after the list mentions "API key": a missing model is not reported as a missing key.
+assert.ok(/No model is chosen for Local/.test(E.describe("⚠️ Cannot send message with Local. Missing: model. Please open Widget Settings (Configure KDE AI Chat) to set your API key or model.").text));
 assert.strictEqual(E.describe("Something odd happened").detail, "");
 assert.strictEqual(E.describe("").text, "Something went wrong.");
 assert.strictEqual(E.describe(undefined).kind, "other");

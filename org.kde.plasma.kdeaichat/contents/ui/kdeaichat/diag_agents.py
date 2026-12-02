@@ -102,7 +102,9 @@ def check_endpoint(endpoint: Dict[str, Any], timeout: float = TIMEOUT) -> Dict[s
     if outcome == "http":
         return row(check_id, "connection", "warn", "local-http", name, url, status)
     if outcome == "refused":
-        return row(check_id, "connection", "error", "local-refused", name, url)
+        # The "ollama serve" hint only for Ollama: its id or its usual port.
+        ollama = "ollama" in str(endpoint.get("id") or "").lower() or ":11434" in url
+        return row(check_id, "connection", "error", "local-refused-ollama" if ollama else "local-refused", name, url)
     if outcome == "timeout":
         return row(check_id, "connection", "error", "local-timeout", name, url)
     if outcome == "no-host":

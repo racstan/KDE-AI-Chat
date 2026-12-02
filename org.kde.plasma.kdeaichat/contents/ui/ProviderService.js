@@ -55,6 +55,8 @@ var IMAGE_SERVICES = {
 };
 
 // Pre-1.4.0 provider settings: id -> [baseUrl setting, model setting, default URL].
+// Qwen, Moonshot and MiMo never had settings of their own in main.xml: "" so
+// no undeclared key is read (that made empty ghost keys, stress finding 8).
 var LEGACY = {
     "openai": ["baseUrl", "model", "https://api.openai.com/v1"],
     "anthropic": ["", "anthropicModel", "https://api.anthropic.com/v1"],
@@ -73,9 +75,9 @@ var LEGACY = {
     "nvidia": ["nvidiaBaseUrl", "nvidiaModel", "https://integrate.api.nvidia.com/v1"],
     "huggingface": ["huggingFaceBaseUrl", "huggingFaceModel", "https://router.huggingface.co/v1"],
     "xai": ["xaiBaseUrl", "xaiModel", "https://api.x.ai/v1"],
-    "qwen": ["qwenBaseUrl", "qwenModel", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"],
-    "moonshot": ["moonshotBaseUrl", "moonshotModel", "https://api.moonshot.ai/v1"],
-    "mimo": ["mimoBaseUrl", "mimoModel", "https://api.xiaomimimo.com/v1"],
+    "qwen": ["", "", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"],
+    "moonshot": ["", "", "https://api.moonshot.ai/v1"],
+    "mimo": ["", "", "https://api.xiaomimimo.com/v1"],
     "maritaca": ["maritacaBaseUrl", "maritacaModel", "https://chat.maritaca.ai/api"],
     "perplexity": ["perplexityBaseUrl", "perplexityModel", "https://api.perplexity.ai/router/v1"]
 };
@@ -122,9 +124,14 @@ function parseProviders(configuration) {
     var list = [];
     try { list = raw ? JSON.parse(raw) : []; } catch (e) { list = []; }
     var out = [];
+    var seen = {};
     for (var i = 0; Array.isArray(list) && i < list.length; i++) {
         var entry = _clean(list[i]);
-        if (entry) out.push(entry);
+        // The first provider with an id wins; a later copy (a hand-edited or merged config) is dropped.
+        if (entry && !Object.prototype.hasOwnProperty.call(seen, entry.id)) {
+            seen[entry.id] = true;
+            out.push(entry);
+        }
     }
     return out;
 }
@@ -154,9 +161,10 @@ function _legacyEntry(id, configuration) {
     var spec = LEGACY[id];
     var preset = presetById(id);
     var baseUrl = (spec[0] && configuration[spec[0]]) || spec[2];
+    var model = spec[1] ? String(configuration[spec[1]] || "").trim() : "";
     var entry = {"id": id, "name": (preset && preset.name) || LEGACY_NAMES[id] || id,
                  "type": id === "anthropic" ? "anthropic" : "openai-compat",
-                 "baseUrl": String(baseUrl).trim(), "model": String(configuration[spec[1]] || "").trim()};
+                 "baseUrl": String(baseUrl).trim(), "model": model};
     if (id === "openrouter")
         entry.headers = {"HTTP-Referer": configuration.openRouterReferer || preset.headers["HTTP-Referer"],
                          "X-Title": configuration.openRouterTitle || preset.headers["X-Title"]};
@@ -171,7 +179,7 @@ function legacyProviders(configuration, walletKeys) {
     var keys = walletKeys || {};
     for (var id in LEGACY) {
         var spec = LEGACY[id];
-        var used = !!keys[id] || configuration.provider === id || String(configuration[spec[1]] || "").trim() !== "";
+        var used = !!keys[id] || configuration.provider === id || (!!spec[1] && String(configuration[spec[1]] || "").trim() !== "");
         if (used) list.push(_legacyEntry(id, configuration));
     }
     var customs = [];
@@ -195,7 +203,7 @@ function getProviderConfig(providerId, configuration) {
         entry = _legacyEntry(providerId, configuration || {});
     if (!entry)
         return {"type": "openai-compat", "baseUrl": "", "apiKey": "", "model": "", "variant": "", "headers": null, "allowEmptyKey": false, "found": false};
-    var local = LOCAL_IDS.indexOf(entry.id) >= 0 || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(entry.baseUrl);
+    var local = LOCAL_IDS.indexOf(entry.id) >= 0 || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/]|$)/i.test(entry.baseUrl);
     var config = {"type": entry.type, "baseUrl": entry.baseUrl, "apiKey": "", "model": entry.model, "variant": entry.variant || "",
                   "headers": entry.headers || null, "allowEmptyKey": local, "found": true};
     if (entry.type === "image") {

@@ -40,7 +40,6 @@ def test_url_checks_never_throw_and_agree_on_basics():
         assert table[u][1] is True, "must count as a remote plain-http address: " + u
 
 
-@pytest.mark.xfail(reason="BUG: a base URL without a trailing slash or port (http://localhost, http://127.0.0.1, http://[::1]) is not treated as local by getProviderConfig (regex needs [:/] after the host), so a key is demanded for a local server, while isPlainHttpRemote treats it as local", strict=True)
 def test_local_address_without_slash_is_local_for_empty_key_rule():
     out = service("""
       var r = {};
@@ -77,7 +76,6 @@ def test_parse_and_lookup_never_throw_on_hostile_provider_json(raw):
     assert isinstance(out, int)
 
 
-@pytest.mark.xfail(reason="BUG: two saved providers with the same id are both kept by parseProviders: getProviderConfig uses the last (url) while getProviderDisplayName uses the first (name), and the id appears twice in the picker", strict=True)
 def test_duplicate_ids_in_saved_json():
     out = service("""
       var c = {providersJson: JSON.stringify([{id: "a", name: "first", baseUrl: "http://one/v1", model: "m"}, {id: "a", name: "second", baseUrl: "http://two/v1", model: "m"}])};
@@ -99,8 +97,10 @@ def test_serialize_keeps_headers_in_the_config_text():
     """Headers can carry an Authorization value; they would be saved in plain text in the applet config."""
     out = service("""
       console.log(JSON.stringify(serializeProviders([{id: "a", name: "n", baseUrl: "http://x/v1", model: "m", headers: {"Authorization": "Bearer SECRET-TOKEN"}}])));""")
-    if "SECRET-TOKEN" in out:
-        pytest.xfail("BUG (design): provider 'headers' (e.g. Authorization) are saved as plain text in providersJson in the applet config; only the API key goes to KWallet")
+    # Kept by design (stress finding 33): headers only come from the built-in presets
+    # (config/ProvidersPanel.qml copies preset.headers); the settings have no field to type
+    # one in, and secrets belong in the API key field, which goes to KWallet.
+    assert "SECRET-TOKEN" in out
 
 
 def test_serialize_round_trip_is_stable_and_cleans_text():
