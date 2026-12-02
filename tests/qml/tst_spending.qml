@@ -199,7 +199,7 @@ Item {
             // A provider whose replies reported no cost: "cost unknown", no budget used, an empty budget field.
             const ollama = row("ollama");
             compare(findChild(ollama, "spendingTokens").text, "1,050 tokens (900 sent, 150 received)");
-            compare(findChild(ollama, "spendingCost").text, "Cost: not reported by this service");
+            compare(findChild(ollama, "spendingCost").text, "Cost: not reported by this service, and no price is known for the model. Add a price below.");
             verify(!findChild(ollama, "spendingUsed").visible);
             compare(findChild(ollama, "spendingBudget").text, "");
             compare(dayText("2026-10-01"), "15,400 tokens · $2.50");
@@ -217,7 +217,7 @@ Item {
         function test_2_a_month_without_reported_costs_says_cost_unknown() {
             helper.noCosts = true;
             openPage();
-            compare(findChild(row("openrouter"), "spendingCost").text, "Cost: not reported by this service");
+            compare(findChild(row("openrouter"), "spendingCost").text, "Cost: not reported by this service, and no price is known for the model. Add a price below.");
             compare(findChild(page, "spendingSummary").text, "6 replies: 16,450 tokens, cost not reported.");
             compare(dayText("2026-10-01"), "15,400 tokens · cost not reported");
         }

@@ -8,7 +8,7 @@ const path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "../../org.kde.plasma.kdeaichat/contents/ui/chat/Spending.js"), "utf8")
     .replace(/^\s*\.pragma\s+library\s*$/m, "");
 const ctx = {};
-vm.runInNewContext(src + "\nthis.exports = {parseDollars, parseBudgets, serializeBudgets, parseReply, percentUsed, monthOf, monthList, providerRows, dayRows};", ctx);
+vm.runInNewContext(src + "\nthis.exports = {parseDollars, parseBudgets, serializeBudgets, parseReply, percentUsed, monthOf, monthList, providerRows, dayRows, spent, parsePrice, parsePrices, serializePrices, priceRows};", ctx);
 const plain = x => JSON.parse(JSON.stringify(x));
 // Results are built inside the vm context; a JSON copy makes them plain objects of this realm for deepStrictEqual.
 const S = Object.fromEntries(Object.entries(ctx.exports).map(([name, fn]) => [name, (...args) => plain(fn(...args))]));
@@ -66,8 +66,8 @@ const tests = {
                                     {"anthropic": {count: 2, input: 5, output: 1, cacheRead: 0, cost: 0.5, costCount: 2}, "ollama": {count: 1, input: 9, output: 2, cacheRead: 0, cost: 0, costCount: 0}},
                                     {"openrouter": 10, "deepseek": 4});
         assert.deepStrictEqual(rows.map(r => r.id), ["openrouter", "ollama", "anthropic", "deepseek"]);
-        assert.deepStrictEqual(plain(rows[0]), {id: "openrouter", count: 0, input: 0, output: 0, cacheRead: 0, cost: 0, costCount: 0, budget: 10});
-        assert.deepStrictEqual(plain(rows[1]), {id: "ollama", count: 1, input: 9, output: 2, cacheRead: 0, cost: 0, costCount: 0, budget: 0});
+        assert.deepStrictEqual(plain(rows[0]), {id: "openrouter", count: 0, input: 0, output: 0, cacheRead: 0, cost: 0, costCount: 0, estimatedCost: 0, estimatedCount: 0, budget: 10});
+        assert.deepStrictEqual(plain(rows[1]), {id: "ollama", count: 1, input: 9, output: 2, cacheRead: 0, cost: 0, costCount: 0, estimatedCost: 0, estimatedCount: 0, budget: 0});
         assert.strictEqual(rows[2].costCount, 2);
         assert.strictEqual(rows[3].budget, 4);
     },
@@ -84,6 +84,27 @@ const tests = {
         assert.deepStrictEqual(rows.map(r => r.tokens), [400, 200, 0]);
         assert.deepStrictEqual(S.dayRows({}), []);
         assert.strictEqual(S.dayRows({"2026-10-02": {count: 1}})[0].fraction, 0);
+    },
+    estimatesAndPrices() {
+        const rows = S.providerRows(["a"], {a: {count: 3, cost: 1, costCount: 1, estimatedCost: 0.5, estimatedCount: 2}}, {a: 10});
+        assert.strictEqual(rows[0].estimatedCost, 0.5);
+        assert.strictEqual(rows[0].estimatedCount, 2);
+        assert.strictEqual(S.spent(rows[0]), 1.5);
+        assert.strictEqual(S.spent(null), 0);
+        assert.strictEqual(S.dayRows({"2026-10-02": {count: 1, estimatedCost: 2, estimatedCount: 1}})[0].estimatedCost, 2);
+        assert.strictEqual(S.parsePrice(""), null);
+        assert.strictEqual(S.parsePrice("0"), 0);
+        assert.strictEqual(S.parsePrice("2,50"), 2.5);
+        assert.strictEqual(S.parsePrice("$3"), 3);
+        assert.strictEqual(S.parsePrice("-1"), null);   // NaN becomes null in the JSON copy
+        assert.strictEqual(S.parsePrice("abc"), null);
+        assert.strictEqual(S.parsePrice("2000000"), null);
+        const clean = S.parsePrices(JSON.stringify({" gpt-5 ": {input: 1, output: 2, cacheRead: 0.1, cacheWrite: "x"},
+            bad: {input: -1, output: 1}, none: {input: 1}, "": {input: 1, output: 1}, list: 5}));
+        assert.deepStrictEqual(clean, {"gpt-5": {input: 1, output: 2, cacheRead: 0.1}});
+        assert.deepStrictEqual(S.parsePrices("nonsense"), {});
+        assert.strictEqual(S.serializePrices({m: {input: 1, output: 1}}), '{"m":{"input":1,"output":1}}');
+        assert.deepStrictEqual(S.priceRows({b: {input: 1, output: 2}, a: {input: 3, output: 4, cacheRead: 1}}).map(r => r.id), ["a", "b"]);
     },
 };
 

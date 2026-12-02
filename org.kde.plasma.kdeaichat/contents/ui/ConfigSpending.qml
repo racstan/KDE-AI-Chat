@@ -1,7 +1,8 @@
 // Settings -> Spending: what this month's replies cost, from the usage log (kdeaichat/usage.py, only read here,
 // through the helper's usage_months and usage_month), a monthly budget per provider and the share of a budget
-// at which an alert shows. The budgets and the alert share are settings (cfg_spendingBudgets, cfg_spendingAlertPercent);
-// the log never is. `helperRunner` is a property so a test can pass a fake.
+// at which an alert shows. The budgets, the alert share and the user's own prices are settings (cfg_spendingBudgets,
+// cfg_spendingAlertPercent, cfg_spendingPricesJson); the log never is. Replies that reported no cost get an estimate
+// from the price list (config/SpendingPrices.qml, kdeaichat/prices.py), added up separately. `helperRunner` is a property so a test can pass a fake.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -25,6 +26,8 @@ KCM.SimpleKCM {
     // Saved by Plasma: the budgets as a JSON object (provider id -> dollars), and the alert share in percent.
     property string cfg_spendingBudgets: "{}"
     property int cfg_spendingAlertPercent: 80
+    // The user's own prices per model (JSON), edited in config/SpendingPrices.qml.
+    property string cfg_spendingPricesJson: "{}"
 
     // plasmoid is provided by Plasma at runtime (the provider list); absent in a page on its own.
     readonly property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null
@@ -100,16 +103,19 @@ KCM.SimpleKCM {
     function summaryText() {
         if (page.usage === null)
             return "";
-        let count = 0, tokens = 0, cost = 0, costCount = 0;
+        let count = 0, tokens = 0, cost = 0, costCount = 0, estimated = 0;
         for (let i = 0; i < page.rows.length; i++) {
             count += page.rows[i].count;
             tokens += page.rows[i].input + page.rows[i].output;
-            cost += page.rows[i].cost;
+            cost += Spending.spent(page.rows[i]);
             costCount += page.rows[i].costCount;
+            estimated += page.rows[i].estimatedCount;
         }
         if (count === 0)
             return i18n("Nothing used this month.");
-        const money = costCount > 0 ? Stats.formatCost(cost) : i18n("cost not reported");
+        let money = costCount + estimated > 0 ? Stats.formatCost(cost) : i18n("cost not reported");
+        if (estimated > 0)
+            money = costCount > 0 ? i18n("%1, partly estimated", money) : i18n("%1, estimated", money);
         return i18np("%1 reply: %2 tokens, %3.", "%1 replies: %2 tokens, %3.", count, Stats.formatCount(tokens), money);
     }
 
@@ -124,7 +130,7 @@ KCM.SimpleKCM {
         page.month = value;
         page.loading = true;
         page.errorText = "";
-        page.helperRunner.run("usage_month", {"month": value}, function(stdout, exitCode) {
+        page.helperRunner.run("usage_month", {"month": value, "prices": Spending.parsePrices(page.cfg_spendingPricesJson)}, function(stdout, exitCode) {
             if (page.month !== value)
                 return;  // another month was picked meanwhile
             page.loading = false;
@@ -183,7 +189,7 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             opacity: 0.75
-            text: i18n("Tokens and cost of the replies, as each service reported them; nothing is estimated. Direct, OpenCode and Pi chats are counted. AG-UI chats are not.")
+            text: i18n("Tokens and cost of the replies. A cost the service reported is used as it is; for a reply without one, the cost is estimated from the price list when the model has a price, and marked as an estimate. Direct, OpenCode and Pi chats are counted. AG-UI chats are not.")
         }
 
         RowLayout {
@@ -299,6 +305,22 @@ KCM.SimpleKCM {
 
         Config.SettingHelp {
             text: i18n("An alert shows when a provider's month reaches this share of its budget, and again when it reaches the full budget. Each alert shows once per provider, month and level, in the chat's status line and as a desktop notification if reply notifications are on. Sending is never stopped.")
+        }
+
+        Kirigami.Separator {
+            Layout.fillWidth: true
+        }
+
+        Config.SpendingPrices {
+            objectName: "spendingPrices"
+            Layout.fillWidth: true
+            helperRunner: page.helperRunner
+            pricesJson: page.cfg_spendingPricesJson
+            onPricesEdited: function(json) {
+                page.cfg_spendingPricesJson = json;
+                page.loadMonth(page.month);
+            }
+            onPricesUpdated: page.loadMonth(page.month)
         }
 
         Kirigami.Separator {

@@ -38,7 +38,8 @@ QtObject {
                      "input": Number(u.input) || 0, "output": Number(u.output) || 0, "cacheRead": Number(u.cacheRead) || 0,
                      "cost": typeof u.cost === "number" && isFinite(u.cost) && u.cost >= 0 ? u.cost : null};
         spending.runHelper("usage_add", {"entry": entry, "budgets": Spending.parseBudgets(config.spendingBudgets),
-                                         "alertPercent": config.spendingAlertPercent}, function(stdout, exitCode) {
+                                         "alertPercent": config.spendingAlertPercent,
+                                         "prices": Spending.parsePrices(config.spendingPricesJson)}, function(stdout, exitCode) {
             if (exitCode !== 0)
                 return;  // the log is best effort; the reply is already shown
             var reply = Spending.parseReply(stdout);
