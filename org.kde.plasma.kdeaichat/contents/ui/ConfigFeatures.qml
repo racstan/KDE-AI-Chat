@@ -47,6 +47,7 @@ KCM.SimpleKCM {
     property bool cfg_contextRingEnabled: true
     property bool cfg_agentToolsEnabled: false
     property bool cfg_fallbackModelsEnabled: false
+    property bool cfg_visualsEnabled: true
 
     // The saved settings (tests pass their own).
     property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null

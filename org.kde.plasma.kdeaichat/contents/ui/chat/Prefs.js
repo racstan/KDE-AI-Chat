@@ -55,7 +55,8 @@ var featureDefaults = {
     "spendingEnabled": false,
     "contextRingEnabled": true,
     "agentToolsEnabled": false,
-    "fallbackModelsEnabled": false
+    "fallbackModelsEnabled": false,
+    "visualsEnabled": true
 };
 
 // The five quick actions (Settings › Desktop integration › Actions; config/QuickActions.js): JSON, in order

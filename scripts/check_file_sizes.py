@@ -24,7 +24,7 @@ EXTENSIONS = (".qml", ".js", ".py")
 
 def source_files():
     for directory, dirs, files in os.walk(PACKAGE):
-        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        dirs[:] = [d for d in dirs if d not in ("__pycache__", "mermaid")]  # mermaid: the bundled library (visuals/mermaid), not our source
         for name in sorted(files):
             if name.endswith(EXTENSIONS):
                 yield os.path.relpath(os.path.join(directory, name), ROOT)

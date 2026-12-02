@@ -7,6 +7,7 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import "MessageBlocks.js" as MessageBlocks
 import "ImageExtract.js" as ImageExtract
+import "ChartSpec.js" as ChartSpec
 
 Column {
     id: body
@@ -28,7 +29,29 @@ Column {
 
     spacing: Kirigami.Units.smallSpacing
 
-    readonly property var blocks: streaming ? [] : (isError ? [{"type": "text", "text": body.text}] : MessageBlocks.split(body.text))
+    // Settings › Features › Charts and diagrams: off means chart and mermaid blocks stay normal code blocks.
+    readonly property bool visualsOn: !!body.chat && !!body.chat.plasmoid && body.chat.plasmoid.configuration.visualsEnabled !== false
+
+    // The blocks of a finished reply. A `chart` block with a valid spec gets {visual: "chart", spec}, a `mermaid`
+    // block {visual: "mermaid"} (drawn by MermaidBlock.qml); an invalid chart stays code.
+    function annotate(list) {
+        if (!body.visualsOn)
+            return list;
+        return list.map(function(block) {
+            if (block.type !== "code")
+                return block;
+            if (block.language === "mermaid")
+                return Object.assign({"visual": "mermaid"}, block);
+            if (block.language === "chart") {
+                var parsed = ChartSpec.parse(block.text);
+                if (parsed.ok)
+                    return Object.assign({"visual": "chart", "spec": parsed.spec}, block);
+            }
+            return block;
+        });
+    }
+
+    readonly property var blocks: streaming ? [] : (isError ? [{"type": "text", "text": body.text}] : annotate(MessageBlocks.split(body.text)))
 
     StreamingText {
         visible: body.streaming
@@ -44,7 +67,7 @@ Column {
         delegate: Loader {
             required property var modelData
             width: body.textWidth
-            sourceComponent: modelData.type === "code" ? codeComponent : textComponent
+            sourceComponent: modelData.visual === "chart" ? chartComponent : (modelData.visual === "mermaid" ? mermaidComponent : (modelData.type === "code" ? codeComponent : textComponent))
 
             Component {
                 id: textComponent
@@ -55,6 +78,25 @@ Column {
                     // Markdown images and HTML are never rendered (Qt would fetch them by itself):
                     // a placeholder shows, and MessageImages.qml offers to load the picture.
                     text: ImageExtract.safeMarkdown(modelData.text)
+                    onSelectionMade: (text) => body.selectionMade(text)
+                }
+            }
+
+            Component {
+                id: chartComponent
+                ChartBlock {
+                    chat: body.chat
+                    spec: modelData.spec
+                    code: modelData.text
+                    onSelectionMade: (text) => body.selectionMade(text)
+                }
+            }
+
+            Component {
+                id: mermaidComponent
+                MermaidBlock {
+                    chat: body.chat
+                    code: modelData.text
                     onSelectionMade: (text) => body.selectionMade(text)
                 }
             }

@@ -135,6 +135,11 @@ var features = [
         "id": "fallbackModels", "key": "fallbackModelsEnabled", "group": "chat", "page": "Connection", "heavy": false, "default": false,
         "title": I18N_NOOP("Fallback models"),
         "explanation": I18N_NOOP("When a direct chat's model can't answer (down, too slow, out of credit), the next model of your list on the Connection page answers instead, and the reply says which one did.")
+    },
+    {
+        "id": "visuals", "key": "visualsEnabled", "group": "chat", "page": "Chat", "heavy": false, "default": true,
+        "title": I18N_NOOP("Charts and diagrams"),
+        "explanation": I18N_NOOP("Shows charts and Mermaid diagrams that a reply contains as pictures, with a button to open them larger. Charts are drawn by the widget; diagrams are drawn by a short-lived helper program on this computer from a copy of Mermaid that comes with the widget. Nothing is loaded from the internet. Turn off to see them as plain code.")
     }
 ];
 

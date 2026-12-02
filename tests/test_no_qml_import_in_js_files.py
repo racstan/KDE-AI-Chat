@@ -60,6 +60,7 @@ WATCHED_FILES = (
     "chat/ContextUse.js",
     "chat/Fallback.js",
     "chat/ToolRules.js",
+    "chat/ChartSpec.js",
     "chat/ChatExport.js",
     "chat/Projects.js",
     "chat/MemoryRecall.js",
