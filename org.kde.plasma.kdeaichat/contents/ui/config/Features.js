@@ -17,7 +17,8 @@
 // Fields: `group` is one of `groups`; `page` is the name of the settings page with the options;
 // `heavy` marks a feature that is heavy or sends something to the AI or a server (off unless the user
 // turns it on); `default` must equal main.xml; `directOnly` marks a feature that works in direct chats only
-// (OpenCode and Pi chats get tools, skills and the like from OpenCode or Pi themselves, as extensions there).
+// (OpenCode and Pi chats get tools, skills and the like from OpenCode or Pi themselves, as extensions there);
+// `beta` marks a new feature that has not been tried enough with real services yet: its title says "(beta)".
 
 // Marks text for translation (xgettext -kI18N_NOOP); the QML shows it through i18n().
 function I18N_NOOP(text) {
@@ -38,12 +39,12 @@ var features = [
         "explanation": I18N_NOOP("The AI is reminded of the notes you asked it to keep when they fit what you ask. Turn off to chat without them; the notes are kept.")
     },
     {
-        "id": "clickableAnswers", "directOnly": true, "key": "clickableAnswersEnabled", "group": "chat", "page": "Chat", "heavy": false, "default": false,
+        "id": "clickableAnswers", "beta": true, "directOnly": true, "key": "clickableAnswersEnabled", "group": "chat", "page": "Chat", "heavy": false, "default": false,
         "title": I18N_NOOP("Clickable answers"),
         "explanation": I18N_NOOP("When the AI offers choices they show as buttons under its reply, and results with sources show as cards that open in your browser when you click them. This adds two small tools (“suggest_replies” and “show_cards”) to requests in direct mode. Turn off to get plain replies only.")
     },
     {
-        "id": "sideChats", "directOnly": true, "key": "sideChatsEnabled", "group": "chat", "page": "Chat", "heavy": false, "default": false,
+        "id": "sideChats", "beta": true, "directOnly": true, "key": "sideChatsEnabled", "group": "chat", "page": "Chat", "heavy": false, "default": false,
         "title": I18N_NOOP("Side chats"),
         "explanation": I18N_NOOP("Adds a “Side chat” button to messages in direct mode: ask a side question about the chat up to that message without changing the chat itself, then add an answer to your next message or drop the side chat. Side chats have no tools. Turn off to hide them; the ones you made are kept.")
     },
@@ -53,12 +54,12 @@ var features = [
         "explanation": I18N_NOOP("Lets the AI open a web address and read the page with the “fetch_url” tool. Each page asks you first. Addresses on your own computer or network are refused.")
     },
     {
-        "id": "watches", "key": "watchesEnabled", "group": "tools", "page": "Schedules", "heavy": true, "default": false,
+        "id": "watches", "beta": true, "key": "watchesEnabled", "group": "tools", "page": "Schedules", "heavy": true, "default": false,
         "title": I18N_NOOP("Watch web pages"),
         "explanation": I18N_NOOP("Checks web pages in the background, also when the widget is closed, and tells you when a page changes, a price drops below your number or a text appears, for example “in stock”. Only plain page fetches are made: nothing is sent to an AI, and addresses on your own computer or network are refused. Add and manage watches in Settings › Schedules › Watches.")
     },
     {
-        "id": "backgroundTasks", "key": "backgroundTasksEnabled", "group": "tools", "page": "Tools", "heavy": true, "default": false,
+        "id": "backgroundTasks", "beta": true, "key": "backgroundTasksEnabled", "group": "tools", "page": "Tools", "heavy": true, "default": false,
         "title": I18N_NOOP("Background tasks"),
         "explanation": I18N_NOOP("Hand a longer job to its own task with “Run as background task” or /task: it keeps running after you close the chat and its result comes back to the chat with a notification. A task can send many requests to your AI provider and may need your approval for tools. Turning this off stops running tasks; their notes are kept.")
     },
@@ -108,17 +109,17 @@ var features = [
         "explanation": I18N_NOOP("Adds a keyboard shortcut (%1) and a camera button next to the message box that take a picture of the current window with Spectacle and attach it to your message. Nothing is sent until you send it; the picture stays on this computer until then. The shortcut is removed when you turn this off.")
     },
     {
-        "id": "kdeConnect", "key": "kdeConnectEnabled", "group": "desktop", "page": "Desktop integration", "heavy": false, "default": false,
+        "id": "kdeConnect", "beta": true, "key": "kdeConnectEnabled", "group": "desktop", "page": "Desktop integration", "heavy": false, "default": false,
         "title": I18N_NOOP("KDE Connect: send to phone, ask from phone"),
         "explanation": I18N_NOOP("Adds “Send to phone” under each message: its text goes to a paired phone through KDE Connect. You can also ask from the phone: copy text there and run the “Ask KDE AI Chat” command, and it opens in a new chat here (you press Send). Needs KDE Connect and a paired phone. Set up asking from the phone on the Desktop integration page; the command is removed from the phone’s list when you turn this off.")
     },
     {
-        "id": "agUi", "key": "agUiEnabled", "group": "chat", "page": "Connection", "heavy": true, "default": false,
+        "id": "agUi", "beta": true, "key": "agUiEnabled", "group": "chat", "page": "Connection", "heavy": true, "default": false,
         "title": I18N_NOOP("AG-UI agents"),
         "explanation": I18N_NOOP("Adds a way to chat with an agent that speaks the AG-UI protocol (for example one built with LangGraph, Mastra, CrewAI or the Claude Agent SDK). Your messages, pictures and attached files go to the address you set on the Connection page. Turning this off stops all requests to it; existing AG-UI chats are kept.")
     },
     {
-        "id": "acp", "key": "acpEnabled", "group": "chat", "page": "Connection", "heavy": true, "default": false,
+        "id": "acp", "beta": true, "key": "acpEnabled", "group": "chat", "page": "Connection", "heavy": true, "default": false,
         "title": I18N_NOOP("ACP agents"),
         "explanation": I18N_NOOP("Adds a chat mode for coding agents that speak the Agent Client Protocol, such as OpenCode, Gemini CLI, Goose or Codex: the widget runs the agent's command on this computer, in the chat's folder, and shows its replies, tools and permission requests. A browser lists the agent's earlier sessions to continue them. Turn off to stop offering the mode; ACP chats you have are kept but send nothing.")
     },
@@ -128,7 +129,7 @@ var features = [
         "explanation": I18N_NOOP("A small dot on the panel icon shows when the AI is writing, needs your approval, has finished a reply you have not seen, or failed, so you can close the chat and still know when to come back. The tooltip says what is going on.")
     },
     {
-        "id": "notificationReply", "key": "notificationReplyEnabled", "group": "chat", "page": "Appearance", "heavy": false, "default": true,
+        "id": "notificationReply", "beta": true, "key": "notificationReplyEnabled", "group": "chat", "page": "Appearance", "heavy": false, "default": true,
         "title": I18N_NOOP("Reply from a notification"),
         "explanation": I18N_NOOP("The notification for a finished reply gets a reply box: type your answer there and it is sent into that chat without opening the widget. Not offered in incognito chats. Turn off to keep the notification to “Open chat”.")
     },
@@ -180,6 +181,13 @@ function inGroup(groupId) {
 // The groups that have at least one feature.
 function usedGroups() {
     return groups.filter(function(g) { return inGroup(g.id).length > 0; });
+}
+
+// A feature's title, translated, with "(beta)" for a beta one. `tr` is i18n.
+var BETA_TITLE = I18N_NOOP("%1 (beta)");
+
+function title(feature, tr) {
+    return feature.beta ? tr(BETA_TITLE, tr(feature.title)) : tr(feature.title);
 }
 
 // The features that work in direct chats only.

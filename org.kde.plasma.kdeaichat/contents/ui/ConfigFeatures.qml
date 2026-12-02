@@ -199,7 +199,7 @@ KCM.SimpleKCM {
 
                         QQC2.Switch {
                             objectName: "featureSwitch-" + row.modelData.id
-                            text: i18n(row.modelData.title)
+                            text: Features.title(row.modelData, i18n)
                             checked: page["cfg_" + row.modelData.key] === true
                             onToggled: {
                                 page["cfg_" + row.modelData.key] = checked;

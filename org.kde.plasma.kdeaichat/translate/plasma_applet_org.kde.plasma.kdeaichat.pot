@@ -33,12 +33,12 @@ msgstr ""
 msgid "Spending"
 msgstr ""
 
-#: contents/config/config.qml:24 contents/ui/config/Features.js:28
+#: contents/config/config.qml:24 contents/ui/config/Features.js:29
 #, kde-format
 msgid "Chat"
 msgstr ""
 
-#: contents/config/config.qml:29 contents/ui/config/Features.js:29
+#: contents/config/config.qml:29 contents/ui/config/Features.js:30
 #: contents/ui/ConfigTools.qml:106
 #, kde-format
 msgid "Tools"
@@ -50,7 +50,7 @@ msgid "Personality"
 msgstr ""
 
 #: contents/config/config.qml:39 contents/ui/chat/ChatMemoryInfo.qml:55
-#: contents/ui/config/Features.js:37
+#: contents/ui/config/Features.js:38
 #, kde-format
 msgid "Memory"
 msgstr ""
@@ -60,7 +60,7 @@ msgstr ""
 msgid "Schedules"
 msgstr ""
 
-#: contents/config/config.qml:49 contents/ui/config/Features.js:30
+#: contents/config/config.qml:49 contents/ui/config/Features.js:31
 #: contents/ui/voice/TtsEngines.js:45 contents/ui/voice/TtsEngines.js:59
 #, kde-format
 msgid "Voice"
@@ -2329,7 +2329,7 @@ msgid "Read selection aloud"
 msgstr ""
 
 #: contents/ui/chat/MessageActions.qml:168 contents/ui/chat/MessageText.qml:89
-#: contents/ui/chat/Notifier.qml:61 contents/ui/config/Features.js:77
+#: contents/ui/chat/Notifier.qml:61 contents/ui/config/Features.js:78
 #: contents/ui/ConfigVoice.qml:183
 #, kde-format
 msgid "Read aloud"
@@ -3869,7 +3869,7 @@ msgstr ""
 msgid "Log"
 msgstr ""
 
-#: contents/ui/chat/TaskList.qml:57 contents/ui/config/Features.js:62
+#: contents/ui/chat/TaskList.qml:57 contents/ui/config/Features.js:63
 #, kde-format
 msgid "Background tasks"
 msgstr ""
@@ -4394,7 +4394,7 @@ msgid ""
 msgstr ""
 
 #: contents/ui/config/AgentToolsOptions.qml:23
-#: contents/ui/config/Features.js:67
+#: contents/ui/config/Features.js:68
 #, kde-format
 msgid "Agent tools"
 msgstr ""
@@ -5473,12 +5473,12 @@ msgstr ""
 msgid "Could not set this up. Try again."
 msgstr ""
 
-#: contents/ui/ConfigDesktop.qml:76 contents/ui/config/Features.js:97
+#: contents/ui/ConfigDesktop.qml:76 contents/ui/config/Features.js:98
 #, kde-format
 msgid "Ask about selected text"
 msgstr ""
 
-#: contents/ui/ConfigDesktop.qml:78 contents/ui/config/Features.js:107
+#: contents/ui/ConfigDesktop.qml:78 contents/ui/config/Features.js:108
 #, kde-format
 msgid "Ask about my screen"
 msgstr ""
@@ -5666,7 +5666,7 @@ msgid ""
 "message box so you can check or change it first."
 msgstr ""
 
-#: contents/ui/config/FallbackModels.qml:67 contents/ui/config/Features.js:147
+#: contents/ui/config/FallbackModels.qml:67 contents/ui/config/Features.js:148
 #, kde-format
 msgid "Fallback models"
 msgstr ""
@@ -5715,24 +5715,24 @@ msgid ""
 "model answered. A rejected key or a setup problem is shown as usual."
 msgstr ""
 
-#: contents/ui/config/Features.js:31
+#: contents/ui/config/Features.js:32
 #, kde-format
 msgid "Desktop"
 msgstr ""
 
-#: contents/ui/config/Features.js:38
+#: contents/ui/config/Features.js:39
 #, kde-format
 msgid ""
 "The AI is reminded of the notes you asked it to keep when they fit what you "
 "ask. Turn off to chat without them; the notes are kept."
 msgstr ""
 
-#: contents/ui/config/Features.js:42
+#: contents/ui/config/Features.js:43
 #, kde-format
 msgid "Clickable answers"
 msgstr ""
 
-#: contents/ui/config/Features.js:43
+#: contents/ui/config/Features.js:44
 #, kde-format
 msgid ""
 "When the AI offers choices they show as buttons under its reply, and results "
@@ -5741,12 +5741,12 @@ msgid ""
 "in direct mode. Turn off to get plain replies only."
 msgstr ""
 
-#: contents/ui/config/Features.js:47
+#: contents/ui/config/Features.js:48
 #, kde-format
 msgid "Side chats"
 msgstr ""
 
-#: contents/ui/config/Features.js:48
+#: contents/ui/config/Features.js:49
 #, kde-format
 msgid ""
 "Adds a “Side chat” button to messages in direct mode: ask a side question "
@@ -5755,12 +5755,12 @@ msgid ""
 "tools. Turn off to hide them; the ones you made are kept."
 msgstr ""
 
-#: contents/ui/config/Features.js:52
+#: contents/ui/config/Features.js:53
 #, kde-format
 msgid "Read web pages"
 msgstr ""
 
-#: contents/ui/config/Features.js:53
+#: contents/ui/config/Features.js:54
 #, kde-format
 msgid ""
 "Lets the AI open a web address and read the page with the “fetch_url” tool. "
@@ -5768,12 +5768,12 @@ msgid ""
 "refused."
 msgstr ""
 
-#: contents/ui/config/Features.js:57 contents/ui/config/WatchesSection.qml:85
+#: contents/ui/config/Features.js:58 contents/ui/config/WatchesSection.qml:85
 #, kde-format
 msgid "Watch web pages"
 msgstr ""
 
-#: contents/ui/config/Features.js:58
+#: contents/ui/config/Features.js:59
 #, kde-format
 msgid ""
 "Checks web pages in the background, also when the widget is closed, and "
@@ -5783,7 +5783,7 @@ msgid ""
 "Add and manage watches in Settings › Schedules › Watches."
 msgstr ""
 
-#: contents/ui/config/Features.js:63
+#: contents/ui/config/Features.js:64
 #, kde-format
 msgid ""
 "Hand a longer job to its own task with “Run as background task” or /task: it "
@@ -5793,7 +5793,7 @@ msgid ""
 "their notes are kept."
 msgstr ""
 
-#: contents/ui/config/Features.js:68
+#: contents/ui/config/Features.js:69
 #, kde-format
 msgid ""
 "A direct chat with a workspace folder can let the AI list, read and search "
@@ -5802,12 +5802,12 @@ msgid ""
 "remove these tools from every chat."
 msgstr ""
 
-#: contents/ui/config/Features.js:72 contents/ui/config/SkillsSettings.qml:64
+#: contents/ui/config/Features.js:73 contents/ui/config/SkillsSettings.qml:64
 #, kde-format
 msgid "Skills"
 msgstr ""
 
-#: contents/ui/config/Features.js:73
+#: contents/ui/config/Features.js:74
 #, kde-format
 msgid ""
 "A direct chat can use skills: folders with a SKILL.md that tell the AI how "
@@ -5817,19 +5817,19 @@ msgid ""
 "Settings › Tools. Turn off to chat without them."
 msgstr ""
 
-#: contents/ui/config/Features.js:78
+#: contents/ui/config/Features.js:79
 #, kde-format
 msgid ""
 "Adds a speaker button under each reply that reads it out loud. Choose the "
 "voice on the Voice page."
 msgstr ""
 
-#: contents/ui/config/Features.js:82 contents/ui/ConfigVoice.qml:301
+#: contents/ui/config/Features.js:83 contents/ui/ConfigVoice.qml:301
 #, kde-format
 msgid "Dictation"
 msgstr ""
 
-#: contents/ui/config/Features.js:83
+#: contents/ui/config/Features.js:84
 #, kde-format
 msgid ""
 "Adds a microphone button: speak instead of typing and your words are written "
@@ -5837,12 +5837,12 @@ msgid ""
 "you pick a server on the Voice page."
 msgstr ""
 
-#: contents/ui/config/Features.js:87
+#: contents/ui/config/Features.js:88
 #, kde-format
 msgid "Ask from KRunner"
 msgstr ""
 
-#: contents/ui/config/Features.js:88
+#: contents/ui/config/Features.js:89
 #, kde-format
 msgid ""
 "Adds KDE AI Chat to KRunner (open it with %1): type a word and a question, "
@@ -5851,12 +5851,12 @@ msgid ""
 "off."
 msgstr ""
 
-#: contents/ui/config/Features.js:92
+#: contents/ui/config/Features.js:93
 #, kde-format
 msgid "Ask about a file in Dolphin"
 msgstr ""
 
-#: contents/ui/config/Features.js:93
+#: contents/ui/config/Features.js:94
 #, kde-format
 msgid ""
 "Adds “Ask KDE AI Chat about this file” to Dolphin’s right-click menu for "
@@ -5865,7 +5865,7 @@ msgid ""
 "removed when you turn this off."
 msgstr ""
 
-#: contents/ui/config/Features.js:98
+#: contents/ui/config/Features.js:99
 #, kde-format
 msgid ""
 "Adds a keyboard shortcut (%1) that works in any app: select some text, press "
@@ -5873,12 +5873,12 @@ msgid ""
 "sent until you send it. The shortcut is removed when you turn this off."
 msgstr ""
 
-#: contents/ui/config/Features.js:102
+#: contents/ui/config/Features.js:103
 #, kde-format
 msgid "Quick actions on selected text"
 msgstr ""
 
-#: contents/ui/config/Features.js:103
+#: contents/ui/config/Features.js:104
 #, kde-format
 msgid ""
 "Select text in any app and press %1 to %2 to rewrite it, fix its grammar, "
@@ -5888,7 +5888,7 @@ msgid ""
 "removed when you turn this off."
 msgstr ""
 
-#: contents/ui/config/Features.js:108
+#: contents/ui/config/Features.js:109
 #, kde-format
 msgid ""
 "Adds a keyboard shortcut (%1) and a camera button next to the message box "
@@ -5897,12 +5897,12 @@ msgid ""
 "computer until then. The shortcut is removed when you turn this off."
 msgstr ""
 
-#: contents/ui/config/Features.js:112
+#: contents/ui/config/Features.js:113
 #, kde-format
 msgid "KDE Connect: send to phone, ask from phone"
 msgstr ""
 
-#: contents/ui/config/Features.js:113
+#: contents/ui/config/Features.js:114
 #, kde-format
 msgid ""
 "Adds “Send to phone” under each message: its text goes to a paired phone "
@@ -5913,12 +5913,12 @@ msgid ""
 "phone’s list when you turn this off."
 msgstr ""
 
-#: contents/ui/config/Features.js:117
+#: contents/ui/config/Features.js:118
 #, kde-format
 msgid "AG-UI agents"
 msgstr ""
 
-#: contents/ui/config/Features.js:118
+#: contents/ui/config/Features.js:119
 #, kde-format
 msgid ""
 "Adds a way to chat with an agent that speaks the AG-UI protocol (for example "
@@ -5928,12 +5928,12 @@ msgid ""
 "chats are kept."
 msgstr ""
 
-#: contents/ui/config/Features.js:122
+#: contents/ui/config/Features.js:123
 #, kde-format
 msgid "ACP agents"
 msgstr ""
 
-#: contents/ui/config/Features.js:123
+#: contents/ui/config/Features.js:124
 #, kde-format
 msgid ""
 "Adds a chat mode for coding agents that speak the Agent Client Protocol, "
@@ -5944,12 +5944,12 @@ msgid ""
 "kept but send nothing."
 msgstr ""
 
-#: contents/ui/config/Features.js:127
+#: contents/ui/config/Features.js:128
 #, kde-format
 msgid "Panel icon status"
 msgstr ""
 
-#: contents/ui/config/Features.js:128
+#: contents/ui/config/Features.js:129
 #, kde-format
 msgid ""
 "A small dot on the panel icon shows when the AI is writing, needs your "
@@ -5958,12 +5958,12 @@ msgid ""
 "going on."
 msgstr ""
 
-#: contents/ui/config/Features.js:132
+#: contents/ui/config/Features.js:133
 #, kde-format
 msgid "Reply from a notification"
 msgstr ""
 
-#: contents/ui/config/Features.js:133
+#: contents/ui/config/Features.js:134
 #, kde-format
 msgid ""
 "The notification for a finished reply gets a reply box: type your answer "
@@ -5971,12 +5971,12 @@ msgid ""
 "in incognito chats. Turn off to keep the notification to “Open chat”."
 msgstr ""
 
-#: contents/ui/config/Features.js:137
+#: contents/ui/config/Features.js:138
 #, kde-format
 msgid "Spending and budgets"
 msgstr ""
 
-#: contents/ui/config/Features.js:138
+#: contents/ui/config/Features.js:139
 #, kde-format
 msgid ""
 "Keeps a log on this computer of the tokens and cost each reply reports "
@@ -5985,12 +5985,12 @@ msgid ""
 "logged is kept."
 msgstr ""
 
-#: contents/ui/config/Features.js:142
+#: contents/ui/config/Features.js:143
 #, kde-format
 msgid "Context use"
 msgstr ""
 
-#: contents/ui/config/Features.js:143
+#: contents/ui/config/Features.js:144
 #, kde-format
 msgid ""
 "A small circle by the message box shows how much of the model's context the "
@@ -5998,7 +5998,7 @@ msgid ""
 "list is asked once in a while to learn the model's size."
 msgstr ""
 
-#: contents/ui/config/Features.js:148
+#: contents/ui/config/Features.js:149
 #, kde-format
 msgid ""
 "When a direct chat's model can't answer (down, too slow, out of credit), the "
@@ -6006,12 +6006,12 @@ msgid ""
 "reply says which one did."
 msgstr ""
 
-#: contents/ui/config/Features.js:152
+#: contents/ui/config/Features.js:153
 #, kde-format
 msgid "Charts and diagrams"
 msgstr ""
 
-#: contents/ui/config/Features.js:153
+#: contents/ui/config/Features.js:154
 #, kde-format
 msgid ""
 "Shows charts and Mermaid diagrams that a reply contains as pictures, with a "
@@ -6019,6 +6019,12 @@ msgid ""
 "drawn by a short-lived helper program on this computer from a copy of "
 "Mermaid that comes with the widget. Nothing is loaded from the internet. "
 "Turn off to see them as plain code."
+msgstr ""
+
+#. i18n.
+#: contents/ui/config/Features.js:187
+#, kde-format
+msgid "%1 (beta)"
 msgstr ""
 
 #: contents/ui/ConfigFeatures.qml:149
@@ -6806,7 +6812,7 @@ msgstr ""
 
 #: contents/ui/config/ModeChooser.qml:49
 #, kde-format
-msgid "Through an AG-UI agent"
+msgid "Through an AG-UI agent (beta)"
 msgstr ""
 
 #: contents/ui/config/ModeChooser.qml:55
@@ -6819,7 +6825,7 @@ msgstr ""
 
 #: contents/ui/config/ModeChooser.qml:60
 #, kde-format
-msgid "Through an ACP agent"
+msgid "Through an ACP agent (beta)"
 msgstr ""
 
 #: contents/ui/config/ModeChooser.qml:66

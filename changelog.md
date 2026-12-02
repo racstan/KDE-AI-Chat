@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **New features that haven't been tried enough with real services say “(beta)”** in Settings › Features: AG-UI agents, ACP agents, background tasks, watch web pages, KDE Connect, side chats, clickable answers and reply from a notification. The AG-UI and ACP choices under Settings › Connection › Send messages say it too.
+
 ## [1.5.0] - 2026-12-02
 
 ### Added

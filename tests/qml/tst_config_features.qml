@@ -82,7 +82,7 @@ Item {
                 var f = all[i];
                 var sw = findChild(page, "featureSwitch-" + f.id);
                 verify(sw, f.id + " has no switch");
-                compare(sw.text, f.title);
+                compare(sw.text, f.beta ? f.title + " (beta)" : f.title);
                 compare(findChild(page, "featureHelp-" + f.id).text, Features.fill(f.explanation, Features.keyIds(f).map(function(id) { return helper.liveKeys[id] ? helper.liveKeys[id].keys : desktopDefaults[id]; })));
                 compare(findChild(page, "featurePage-" + f.id).text, "More options: Settings › " + f.page);
                 compare(sw.checked, f.default, f.id + " starts at its default");
@@ -164,6 +164,13 @@ Item {
             var note = findChild(page, "featuresModesNote").text;
             verify(note.indexOf("OpenCode or Pi") >= 0 && note.indexOf("extensions") >= 0, note);
             verify(note.indexOf("without asking") >= 0, "says OpenCode and Pi decide what asks first");
+            // New features not yet tried enough with real services say "(beta)".
+            ["agUi", "acp", "backgroundTasks", "watches", "kdeConnect", "sideChats", "clickableAnswers", "notificationReply"].forEach(function(id) {
+                verify(findChild(page, "featureSwitch-" + id).text.indexOf(" (beta)") > 0, id);
+            });
+            ["memory", "skills", "agentTools", "fallbackModels", "webFetch"].forEach(function(id) {
+                verify(findChild(page, "featureSwitch-" + id).text.indexOf("(beta)") < 0, id);
+            });
             screenshot(page, "config-features-direct-only");
         }
     }

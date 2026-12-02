@@ -46,7 +46,7 @@ Kirigami.FormLayout {
     QQC2.RadioButton {
         objectName: "agUiChoice"
         visible: chooser.agUiEnabled
-        text: i18n("Through an AG-UI agent")
+        text: i18n("Through an AG-UI agent (beta)")
         checked: chooser.mode === "agui"
         onToggled: if (checked) chooser.chosen("agui")
     }
@@ -57,7 +57,7 @@ Kirigami.FormLayout {
     QQC2.RadioButton {
         objectName: "acpChoice"
         visible: chooser.acpEnabled
-        text: i18n("Through an ACP agent")
+        text: i18n("Through an ACP agent (beta)")
         checked: chooser.mode === "acp"
         onToggled: if (checked) chooser.chosen("acp")
     }
