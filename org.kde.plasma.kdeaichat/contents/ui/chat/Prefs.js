@@ -36,6 +36,7 @@ var defaults = {
 // their explanations). Their defaults are also in main.xml.
 var featureDefaults = {
     "memoryEnabled": true,
+    "clickableAnswersEnabled": true,
     "webFetchEnabled": false,
     "voiceTtsEnabled": false,
     "sttEnabled": false,

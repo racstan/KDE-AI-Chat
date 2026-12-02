@@ -31,7 +31,7 @@ function cleanSchema(schema) {
     return out;
 }
 
-// options: {askUser: bool, tools: [{name, description, inputSchema}]} (tools from the tool bridge,
+// options: {askUser: bool, clickable: bool (suggest_replies and show_cards, backends/ClickableAnswers.js), tools: [{name, description, inputSchema}]} (tools from the tool bridge,
 // listed after ask_user). [] when no tool is offered.
 function toolDefinitions(type, options) {
     var defs = [];
@@ -51,9 +51,33 @@ function toolDefinitions(type, options) {
             "required": ["question"]
         });
     }
+    if (options && options.clickable) {
+        add("suggest_replies", "Show 2 to 5 short replies the user might send next as buttons under your answer. "
+            + "Use it when you offer choices. It does not wait: end your reply right after calling it.", {
+            "type": "object",
+            "properties": {"options": {"type": "array", "items": {"type": "string"}, "description": "2 to 5 short replies."}},
+            "required": ["options"]
+        });
+        add("show_cards", "Show results with sources (up to 8) as small cards under your answer: a title, an optional link "
+            + "and an optional short snippet. It does not wait: end your reply right after calling it.", {
+            "type": "object",
+            "properties": {"cards": {"type": "array", "description": "Up to 8 cards.", "items": {
+                "type": "object",
+                "properties": {
+                    "title": {"type": "string"},
+                    "url": {"type": "string", "description": "An http or https address. Optional."},
+                    "snippet": {"type": "string", "description": "A sentence or two. Optional."}
+                },
+                "required": ["title"]
+            }}},
+            "required": ["cards"]
+        });
+    }
     var extra = options && Array.isArray(options.tools) ? options.tools : [];
     var seen = {};
     seen[ASK_USER] = true;
+    seen["suggest_replies"] = true;
+    seen["show_cards"] = true;
     for (var i = 0; i < extra.length; i++) {
         var tool = extra[i] || {};
         var name = String(tool.name || "");

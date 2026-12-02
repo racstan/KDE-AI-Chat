@@ -273,10 +273,7 @@ Item {
                     active: row.role === "assistant" && ((row.message.images || []).length > 0 || String(row.message.content || "").indexOf("![") >= 0)
                     visible: active
                     Layout.fillWidth: true
-                    sourceComponent: MessageImages {
-                        chat: row.chat
-                        message: row.message
-                    }
+                    sourceComponent: MessageImages { chat: row.chat; message: row.message }
                 }
 
                 Loader {
@@ -294,9 +291,7 @@ Item {
                     active: row.role === "permission_request"
                     visible: active
                     Layout.fillWidth: true
-                    sourceComponent: PermissionDetail {
-                        message: row.message
-                    }
+                    sourceComponent: PermissionDetail { message: row.message }
                 }
 
                 Loader {
@@ -327,10 +322,15 @@ Item {
                     active: row.role === "question_request"
                     visible: active
                     Layout.fillWidth: true
-                    sourceComponent: QuestionCard {
-                        chat: row.chat
-                        message: row.message
-                    }
+                    sourceComponent: QuestionCard { chat: row.chat; message: row.message }
+                }
+
+                Loader {
+                    active: row.role === "assistant" && ((row.message.choices || []).length > 0 || (row.message.cards || []).length > 0)
+                        && row.chat.plasmoid.configuration.clickableAnswersEnabled !== false
+                    visible: active
+                    Layout.fillWidth: true
+                    sourceComponent: AnswerChoices { chat: row.chat; message: row.message; messageIndex: row.index }
                 }
 
                 Loader {

@@ -27,6 +27,7 @@ KCM.SimpleKCM {
 
     // One line for every entry of Features.js (a page can only save the keys it declares).
     property bool cfg_memoryEnabled: true
+    property bool cfg_clickableAnswersEnabled: true
     property bool cfg_webFetchEnabled: false
     property bool cfg_voiceTtsEnabled: false
     property bool cfg_sttEnabled: false

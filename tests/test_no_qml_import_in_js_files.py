@@ -42,6 +42,7 @@ WATCHED_FILES = (
     "backends/DirectStream.js",
     "backends/DirectCache.js",
     "backends/DirectTools.js",
+    "backends/ClickableAnswers.js",
     "backends/OpenCodeBackend.js",
     "backends/OpenCodeAgents.js",
     "backends/OpenCodeCatalog.js",

@@ -248,6 +248,7 @@ Item {
             chat.errors = [];
             chat.sent = 0;
             chat.plasmoid.configuration.allowAskUser = true;
+            chat.plasmoid.configuration.clickableAnswersEnabled = false;
             chat.plasmoid.configuration.toolServers = "{\"files\": {\"command\": \"x\"}}";
             chat.plasmoid.configuration.webSearchProvider = "none";
             chat.plasmoid.configuration.searxngUrl = "";
