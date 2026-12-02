@@ -62,6 +62,11 @@ var features = [
         "explanation": I18N_NOOP("Hand a longer job to its own task with “Run as background task” or /task: it keeps running after you close the chat and its result comes back to the chat with a notification. A task can send many requests to your AI provider and may need your approval for tools. Turning this off stops running tasks; their notes are kept.")
     },
     {
+        "id": "agentTools", "key": "agentToolsEnabled", "group": "tools", "page": "Tools", "heavy": false, "default": false,
+        "title": I18N_NOOP("Agent tools"),
+        "explanation": I18N_NOOP("A direct chat with a workspace folder can let the AI list, read and search the files in that folder, and, if you allow it on Settings › Tools, change files and run commands there, each only after you say yes. Turn off to remove these tools from every chat.")
+    },
+    {
         "id": "readAloud", "key": "voiceTtsEnabled", "group": "voice", "page": "Voice", "heavy": true, "default": false,
         "title": I18N_NOOP("Read aloud"),
         "explanation": I18N_NOOP("Adds a speaker button under each reply that reads it out loud. Choose the voice on the Voice page.")

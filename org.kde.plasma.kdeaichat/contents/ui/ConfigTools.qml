@@ -1,11 +1,6 @@
-// Settings › Tools: what the AI may use in a direct chat besides its own knowledge: the tools of the
-// user's MCP servers, a web search and reading web pages. Every call asks the user first (Allow /
-// Always allow / Reject) in the chat; scheduled runs get no tools.
-//
-// The servers are JSON text in the common "mcpServers" format. "Check servers" starts the tool bridge
-// (kdeaichat/tool_bridge_server.py, through the helper) with the values on this page, saved or not, and
-// lists what each server offers. The Brave / Tavily key goes to KWallet through the helper and is never
-// read back: this page only knows whether one is saved.
+// Settings › Tools: what the AI may use in a direct chat: MCP servers ("mcpServers" JSON), web search,
+// reading web pages and agent tools (config/AgentToolsOptions.qml). Every call asks first. "Check servers"
+// starts the tool bridge with this page's values. The Brave / Tavily key goes to KWallet, never read back.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -29,6 +24,8 @@ KCM.SimpleKCM {
     // The web page switch is in Settings › Features; here it is only read.
     property bool webFetchOn: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration.webFetchEnabled === true : false
     property string cfg_toolsAlwaysAllowed: "[]"
+    property bool cfg_agentToolsWrite: false
+    property bool cfg_agentToolsRun: false
 
     // Runs the helper's commands; tests pass a fake with run(command, payload, onDone).
     property var helperRunner: defaultRunner
@@ -395,5 +392,7 @@ KCM.SimpleKCM {
                 text: i18n("Tools you chose “Always allow” for run without asking. This button makes every tool ask again.")
             }
         }
+
+        Config.AgentToolsOptions { page: page; Layout.fillWidth: true }
     }
 }

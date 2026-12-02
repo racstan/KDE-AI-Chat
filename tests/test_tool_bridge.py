@@ -376,3 +376,19 @@ def test_remote_server_that_is_down(start):
     bridge = start()
     body = bridge.tools({"remote": {"url": "http://127.0.0.1:9/mcp"}})
     assert body["errors"][0]["server"] == "remote" and "reach" in body["errors"][0]["message"]
+
+
+def test_agent_tools_run_in_the_workspace_sent_with_the_call(start, tmp_path):
+    bridge = start()
+    body = bridge.tools({})
+    assert {t["name"] for t in body["agentTools"]} >= {"read_file", "write_file", "run_command"}
+    folder = tmp_path / "ws"
+    folder.mkdir()
+    (folder / "a.txt").write_text("inside")
+    ws = {"path": str(folder), "write": False, "run": False}
+    status, reply = bridge.post("/call", {"name": "read_file", "arguments": {"path": "a.txt"}, "workspace": ws})
+    assert status == 200 and reply == {"output": "inside", "isError": False}
+    status, reply = bridge.post("/call", {"name": "write_file", "arguments": {"path": "b.txt", "content": "x"}, "workspace": ws})
+    assert reply["isError"] is True and not (folder / "b.txt").exists()
+    # Without a workspace, the same name is looked up among the servers' tools.
+    assert bridge.call("read_file")["status"] == 404

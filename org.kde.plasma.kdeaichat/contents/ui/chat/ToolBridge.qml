@@ -26,6 +26,8 @@ QtObject {
     // What the last successful load found: [{name, server, description, inputSchema}] and [{server, message}].
     property var tools: []
     property var errors: []
+    // The agent tools for a direct chat's workspace folder (kdeaichat/workspace_tools.py): [{name, kind, ...}].
+    property var agentTools: []
     // {baseUrl, token} of the running bridge, once known.
     property var connection: null
 
@@ -40,10 +42,39 @@ QtObject {
                 "fetch": cfg.webFetchEnabled === true};
     }
 
-    // Tools are offered when there are servers, a search provider or page reading.
-    function isEnabled() {
+    // Tools are offered when there are servers, a search provider or page reading, or the chat (sessionId)
+    // has a workspace folder while Settings › Features › Agent tools is on.
+    function isEnabled(sessionId) {
         var c = _config();
-        return c.servers !== "" || (c.search !== "none" && c.search !== "") || c.fetch;
+        return c.servers !== "" || (c.search !== "none" && c.search !== "") || c.fetch || bridge.workspaceFor(sessionId) !== null;
+    }
+
+    // What the agent tools may do in a chat: {path, write, run}, or null (feature off, or no workspace folder).
+    function workspaceFor(sessionId) {
+        var cfg = chat.plasmoid.configuration;
+        if (cfg.agentToolsEnabled !== true || !sessionId)
+            return null;
+        var path = chat.projects ? chat.projects.workspaceFor(sessionId).path
+                                 : String(chat.getSessionProperty(sessionId, "openCodeWorkspaceCwd", "") || "").trim();
+        return path ? {"path": String(path), "write": cfg.agentToolsWrite === true, "run": cfg.agentToolsRun === true} : null;
+    }
+
+    // "read", "write" or "run" for an agent tool, "" for any other.
+    function kindOf(name) {
+        var hit = bridge.agentTools.filter(function(t) { return t.name === name; })[0];
+        return hit ? String(hit.kind || "") : "";
+    }
+
+    // The tools a chat's request offers: the agent tools it may use (they win over a server tool of the same
+    // name), then the servers' and web tools.
+    function toolsFor(sessionId) {
+        var ws = bridge.workspaceFor(sessionId);
+        if (!ws)
+            return bridge.tools;
+        var own = bridge.agentTools.filter(function(t) { return t.kind === "read" || (t.kind === "write" && ws.write) || (t.kind === "run" && ws.run); });
+        var names = own.map(function(t) { return t.name; });
+        return own.map(function(t) { return {"name": t.name, "server": "workspace", "description": t.description, "inputSchema": t.inputSchema}; })
+            .concat(bridge.tools.filter(function(t) { return names.indexOf(t.name) < 0; }));
     }
 
     // {servers, errors}: the servers object from the settings text. Bad JSON gives no servers and an error.
@@ -122,6 +153,7 @@ QtObject {
         _post("/tools", built.body, bridge.toolsTimeoutMs, function(res) {
             if (res.status === 200 && res.data && Array.isArray(res.data.tools)) {
                 bridge.tools = res.data.tools;
+                bridge.agentTools = Array.isArray(res.data.agentTools) ? res.data.agentTools : [];
                 bridge.errors = built.errors.concat(Array.isArray(res.data.errors) ? res.data.errors : []);
                 bridge._loadedKey = key;
                 done({"ok": true, "status": 200, "message": ""});
@@ -134,8 +166,8 @@ QtObject {
 
     // Loads (or reloads) the tool list; callback(ok). Waits for a load already running. ok is false when
     // the bridge failed; `errors` then says why. Nothing starts when no tools are configured.
-    function load(callback) {
-        if (!isEnabled()) {
+    function load(callback, sessionId) {
+        if (!isEnabled(sessionId)) {
             bridge.tools = [];
             bridge.errors = [];
             bridge._loadedKey = "";
@@ -196,8 +228,12 @@ QtObject {
         return bridge.errors.map(function(e) { return (e.server ? e.server + ": " : "") + e.message; }).join("; ");
     }
 
-    function _callOnce(name, args, done) {
-        _post("/call", {"name": name, "arguments": args || {}}, bridge.callTimeoutMs, done);
+    function _callOnce(name, args, done, workspace) {
+        var body = {"name": name, "arguments": args || {}};
+        if (workspace)
+            body.workspace = workspace;
+        // run_command may take up to 300 seconds (workspace_tools.py).
+        _post("/call", body, workspace && bridge.kindOf(name) === "run" ? 330000 : bridge.callTimeoutMs, done);
     }
 
     function _output(res) {
@@ -206,8 +242,8 @@ QtObject {
         return null;
     }
 
-    // Runs a tool the user approved: callback(output, isError).
-    function call(name, args, callback) {
+    // Runs a tool the user approved: callback(output, isError). workspace: for an agent tool, workspaceFor(chat).
+    function call(name, args, callback, workspace) {
         function give(text, isError) { callback(text, isError); }
         function failure(res) {
             var detail = res.data && res.data.error ? String(res.data.error) : "";
@@ -242,7 +278,7 @@ QtObject {
                         attempt(true);
                     });
                 });
-            });
+            }, workspace);
         }
         attempt(false);
     }

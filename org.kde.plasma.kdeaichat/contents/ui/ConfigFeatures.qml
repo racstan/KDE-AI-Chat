@@ -45,6 +45,7 @@ KCM.SimpleKCM {
     property bool cfg_agUiEnabled: false
     property bool cfg_spendingEnabled: false
     property bool cfg_contextRingEnabled: true
+    property bool cfg_agentToolsEnabled: false
     property bool cfg_fallbackModelsEnabled: false
 
     // The saved settings (tests pass their own).

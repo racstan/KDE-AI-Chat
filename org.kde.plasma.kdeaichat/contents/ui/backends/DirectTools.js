@@ -12,6 +12,8 @@
 
 var ASK_USER = "ask_user";
 var MAX_ROUNDS = 8;
+// With agent tools (a workspace folder, Settings › Features › Agent tools) a task takes more rounds.
+var MAX_WORKSPACE_ROUNDS = 30;
 var NO_RESULT = "No result: the request was stopped before the tool finished.";
 
 var ASK_USER_DESCRIPTION = "Ask the user a question and wait for the answer. Use it when you need a decision or a missing detail "

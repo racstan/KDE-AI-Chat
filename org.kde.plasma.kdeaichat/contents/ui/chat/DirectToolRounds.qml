@@ -44,7 +44,7 @@ QtObject {
     // A round of tool calls from the model: ctx is the request (DirectRequest.sendRound), ev the "tool_calls" event.
     function run(ctx, ev) {
         ctx.round++;
-        if (ctx.round > DirectTools.MAX_ROUNDS) {
+        if (ctx.round > (ctx.maxRounds || DirectTools.MAX_ROUNDS)) {
             chat.applyBackendEvent({"type": "text_delta", "delta": (chat.currentStreamText !== "" ? "\n\n" : "") + i18n("Stopped: the AI asked for too many tools in a row.")}, ctx.model);
             request.finishRequest(ctx);
             return;
@@ -95,7 +95,7 @@ QtObject {
             return;
         }
         if (call.name !== DirectTools.ASK_USER) {
-            if (rounds._isBridgeTool(call.name))
+            if (rounds._isBridgeTool(ctx, call.name))
                 rounds._useBridgeTool(ctx, call, bubbleId, done);
             else
                 done("Unknown tool: " + call.name + ". Available: " + rounds._availableTools().join(", ") + ".", true);
@@ -163,8 +163,8 @@ QtObject {
 
     // --- Tools of the tool bridge (MCP servers, web_search, fetch_url) -----------
 
-    function _isBridgeTool(name) {
-        var list = rounds.bridge ? rounds.bridge.tools : [];
+    function _isBridgeTool(ctx, name) {
+        var list = rounds.bridge ? rounds.bridge.toolsFor(ctx.sessionId) : [];
         for (var i = 0; i < list.length; i++)
             if (list[i].name === name)
                 return true;
@@ -197,23 +197,30 @@ QtObject {
             chat.plasmoid.configuration.toolsAlwaysAllowed = JSON.stringify(list.concat([name]));
     }
 
-    function _runTool(call, done) {
-        rounds.bridge.call(call.name, call.args, done);
+    // An agent tool (workspace_tools.py) runs in the chat's workspace folder; others go to the servers.
+    function _runTool(sessionId, call, done) {
+        var agent = rounds.bridge.kindOf(call.name) !== "";
+        rounds.bridge.call(call.name, call.args, done, agent ? rounds.bridge.workspaceFor(sessionId) : undefined);
     }
 
-    // A tool the user allowed always runs at once; any other shows a permission card and waits.
+    // A tool the user allowed always runs at once; any other shows a permission card and waits. Agent tools
+    // that read run at once; those that change files or run commands ask every time.
     function _useBridgeTool(ctx, call, bubbleId, done) {
-        if (rounds._alwaysAllowed().indexOf(call.name) >= 0) {
-            rounds._runTool(call, done);
+        var kind = rounds.bridge.kindOf(call.name);
+        var askEveryTime = kind === "write" || kind === "run";
+        if (kind === "read" || (!askEveryTime && rounds._alwaysAllowed().indexOf(call.name) >= 0)) {
+            rounds._runTool(ctx.sessionId, call, done);
             return;
         }
         // The card is its own message below the reply, like a question.
         chat.resetProviderStreamingState();
         var described = DirectTools.describeCall(call.name, call.args);
         var permissionId = "direct-" + Date.now() + "-" + call.id;
-        rounds.pending = {"kind": "permission", "permissionId": permissionId, "bubbleId": bubbleId, "callId": call.id, "call": call, "done": done};
+        rounds.pending = {"kind": "permission", "permissionId": permissionId, "bubbleId": bubbleId, "callId": call.id, "call": call, "done": done,
+                          "sessionId": ctx.sessionId, "askEveryTime": askEveryTime};
         // A short call is one line, so the notification can show it whole and offer Allow / Deny.
-        chat.applyBackendEvent({"type": "permission_request", "id": permissionId, "permission": described.tool, "patterns": [described.short || described.arguments]},
+        chat.applyBackendEvent({"type": "permission_request", "id": permissionId, "permission": described.tool, "patterns": [described.short || described.arguments],
+                                "askEveryTime": askEveryTime},
                                ctx.model, {"harness": "direct", "name": ctx.model});
     }
 
@@ -231,9 +238,9 @@ QtObject {
             p.done("The user rejected this tool call.", true);
             return;
         }
-        if (always === true)
+        if (always === true && !p.askEveryTime)
             rounds._allowAlways(p.call.name);
-        rounds._runTool(p.call, p.done);
+        rounds._runTool(p.sessionId, p.call, p.done);
     }
 
     function _finishPermission(permissionId, status) {

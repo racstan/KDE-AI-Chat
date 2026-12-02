@@ -369,6 +369,8 @@ jobs:
                       "org.kde.plasma.kdeaichat/contents/ui/kdeaichat/private_payload.py",
                       "org.kde.plasma.kdeaichat/contents/ui/kdeaichat/usage.py",
                       "org.kde.plasma.kdeaichat/contents/ui/kdeaichat/prices.py",
+                      "org.kde.plasma.kdeaichat/contents/ui/kdeaichat/workspace_tools.py",
+                      "org.kde.plasma.kdeaichat/contents/ui/config/AgentToolsOptions.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/voice/stt-test.wav",
                       "org.kde.plasma.kdeaichat/contents/ui/voice/SttBackend.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/voice/SttConfig.js",

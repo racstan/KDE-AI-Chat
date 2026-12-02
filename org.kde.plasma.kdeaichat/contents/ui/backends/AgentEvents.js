@@ -84,7 +84,8 @@ function permissionMessage(event, extra, now) {
     msg.tool = event.permission;
     msg.arguments = event.patterns;
     // Pi's and AG-UI's dialogs are yes/no; OpenCode can also remember the answer.
-    msg.canAlways = msg.harness !== "pi" && msg.harness !== "agui";
+    // Agent tools that change files or run commands (direct chats) ask every time.
+    msg.canAlways = msg.harness !== "pi" && msg.harness !== "agui" && event.askEveryTime !== true;
     msg.content = msg.model + " asks for permission: **" + event.permission + "**" + (detail ? "\n\n```\n" + detail + "\n```" : "");
     return msg;
 }

@@ -191,7 +191,7 @@ QtObject {
     // Waits for the bridge's tool list when tools are set up. A bridge that fails never blocks the chat:
     // the request goes without its tools, and one notice names what failed.
     function sendDirectRequest(cfg, sessionId, generation, variantSend, tried) {
-        if (!direct.toolBridge.isEnabled()) {
+        if (!direct.toolBridge.isEnabled(sessionId)) {
             direct.sendWithTools(cfg, sessionId, generation, variantSend, [], tried);
             return;
         }
@@ -202,8 +202,8 @@ QtObject {
             if (!ok || (fresh && direct.toolBridge.errors.length > 0))
                 chat.applyBackendEvent({"type": "notice", "level": "warn", "message":
                     i18n("Some tools are not available: %1", direct.toolBridge.errorSummary())}, cfg.model || "");
-            direct.sendWithTools(cfg, sessionId, generation, variantSend, ok ? direct.toolBridge.tools : [], tried);
-        });
+            direct.sendWithTools(cfg, sessionId, generation, variantSend, ok ? direct.toolBridge.toolsFor(sessionId) : [], tried);
+        }, sessionId);
     }
 
     // The model's context size from the provider's /models list (cached per provider, ProviderVariants.js),
@@ -236,7 +236,9 @@ QtObject {
         direct.sendRound({"cfg": cfg, "sessionId": sessionId, "generation": generation, "variantSend": variantSend,
                           "apiType": apiType, "model": cfg.model || "", "system": parts.system, "messages": parts.messages,
                           "plain": parts.plain, "tools": tools, "round": 0, "roundText": "", "sepPending": false,
-                          "tried": tried || [], "shown": false, "fallingBack": false});
+                          "tried": tried || [], "shown": false, "fallingBack": false,
+                          // Working in a workspace folder takes more rounds than looking something up.
+                          "maxRounds": direct.toolBridge.workspaceFor(sessionId) ? DirectTools.MAX_WORKSPACE_ROUNDS : DirectTools.MAX_ROUNDS});
     }
 
     // Sends one request of a reply: the first, or the next after the tools the model called.

@@ -54,6 +54,7 @@ var featureDefaults = {
     "agUiEnabled": false,
     "spendingEnabled": false,
     "contextRingEnabled": true,
+    "agentToolsEnabled": false,
     "fallbackModelsEnabled": false
 };
 

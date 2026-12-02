@@ -38,6 +38,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import schedule_wallet  # noqa: E402
 import web_tools  # noqa: E402
+import workspace_tools  # noqa: E402
 from mcp_clients import HttpClient, McpError, StdioClient, format_result  # noqa: E402
 from mcp_config import parse_servers  # noqa: E402
 from pi_files import private_write  # noqa: E402
@@ -186,7 +187,7 @@ def apply_config(body):
         with lock:
             registry.clear()
             registry.update(new_registry)
-    return {"tools": tools, "errors": errors}
+    return {"tools": tools, "errors": errors, "agentTools": workspace_tools.definitions()}
 
 
 def _cap(text):
@@ -215,7 +216,10 @@ def _ensure_alive(entry, name):
         entry.client, entry.tools = connect(name, entry.spec)
 
 
-def call_tool(name, arguments):
+def call_tool(name, arguments, workspace=None):
+    if workspace is not None:  # an agent tool of a direct chat's workspace folder (workspace_tools.py)
+        text, is_error = workspace_tools.call(name, arguments, workspace)
+        return 200, {"output": _cap(text), "isError": is_error}
     with lock:
         target = registry.get(name)
         entry = entries.get(target[0]) if target else None
@@ -291,7 +295,9 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/tools":
                 return self._reply(200, apply_config(payload))
             arguments = payload.get("arguments")
-            return self._reply(*call_tool(payload.get("name"), arguments if isinstance(arguments, dict) else {}))
+            workspace = payload.get("workspace")
+            return self._reply(*call_tool(payload.get("name"), arguments if isinstance(arguments, dict) else {},
+                                          workspace if isinstance(workspace, dict) else None))
         except Exception as exc:  # noqa: BLE001
             log("request failed: " + type(exc).__name__)
             return self._reply(500, {"error": "internal error", "output": "The tool bridge failed.", "isError": True})
