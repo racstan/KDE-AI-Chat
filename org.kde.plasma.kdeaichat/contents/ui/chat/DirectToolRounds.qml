@@ -1,4 +1,4 @@
-// Direct mode: what happens when the model asks for tools (ask_user and the bridge tools of
+// Direct mode: what happens when the model asks for tools (ask_user, suggest_replies, show_cards and the bridge tools of
 // chat/ToolBridge.qml, each after the user allows it on a permission card). Shows each call as a
 // tool card on the reply, runs it (ask_user shows a question card and waits for
 // the answer), keeps the calls with the reply so the chat can be sent again, and
@@ -7,6 +7,7 @@
 import QtQuick
 import "../backends/AgentEvents.js" as AgentEvents
 import "../backends/DirectTools.js" as DirectTools
+import "../backends/ClickableAnswers.js" as ClickableAnswers
 
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
@@ -89,6 +90,10 @@ QtObject {
     }
 
     function _execute(ctx, call, bubbleId, done) {
+        if (ClickableAnswers.isClickableTool(call.name) && chat.plasmoid.configuration.clickableAnswersEnabled !== false) {
+            rounds._showAnswers(call, bubbleId, done);
+            return;
+        }
         if (call.name !== DirectTools.ASK_USER) {
             if (rounds._isBridgeTool(call.name))
                 rounds._useBridgeTool(ctx, call, bubbleId, done);
@@ -110,6 +115,21 @@ QtObject {
             "options": q.options.map(function(label) { return {"label": label, "description": ""}; })}]},
             ctx.model, {"harness": "direct", "name": ctx.model});
         // DEV_AUTO_ANSWER (scripts/dev-run.sh replaces this line in its staged copy only)
+    }
+
+    // suggest_replies and show_cards do not wait: what is shown is kept on the reply (choices / cards),
+    // and the model gets its result at once.
+    function _showAnswers(call, bubbleId, done) {
+        var result = ClickableAnswers.resultFor(call.name, call.args);
+        if (result.ok) {
+            chat.updateMessageAt(rounds._indexOfId(bubbleId), function(msg) {
+                if (result.choices)
+                    msg.choices = result.choices;
+                else
+                    msg.cards = (msg.cards || []).concat(result.cards).slice(0, ClickableAnswers.MAX_CARDS);
+            });
+        }
+        done(result.output, result.isError);
     }
 
     // An answer from the question card or the notification: one string, or one array of labels per question.
@@ -154,6 +174,8 @@ QtObject {
     // Names for the "Unknown tool" error.
     function _availableTools() {
         var names = chat.plasmoid.configuration.allowAskUser !== false ? [DirectTools.ASK_USER] : [];
+        if (chat.plasmoid.configuration.clickableAnswersEnabled !== false)
+            names.push(ClickableAnswers.SUGGEST_REPLIES, ClickableAnswers.SHOW_CARDS);
         var list = rounds.bridge ? rounds.bridge.tools : [];
         for (var i = 0; i < list.length && names.length < 30; i++)
             names.push(list[i].name);

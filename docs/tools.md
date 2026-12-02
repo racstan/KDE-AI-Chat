@@ -55,6 +55,15 @@ Turn on **Read web pages** in **Settings → Features**; it is off until you do,
 
 `fetch_url` downloads one page and gives the AI its readable text (at most about 50,000 characters). It only connects to public addresses: links to your computer or your home network, or redirects that lead there, are refused.
 
+## Clickable answers
+
+Two small tools are offered in direct chats next to the question tool (Settings → Features → Clickable answers, on by default; off means they are not offered and nothing new shows):
+
+- **suggest_replies** shows 2 to 5 short replies as buttons under the AI's reply. A click sends that text as your next message. The buttons only work while no request is running and the reply is still the last message.
+- **show_cards** shows up to 8 results as cards (title, the address's host, a short snippet). A click opens the address in your browser, for `http` and `https` addresses only; nothing is loaded from the web by itself, and all text is shown as plain text.
+
+Neither tool waits for you or asks for permission: the AI gets its result at once and ends its reply. What was shown is saved with the reply, so it is still there when you reopen the chat. OpenCode, Pi and AG-UI chats are not affected.
+
 ## How it works
 
 The tools run in a small helper process on your computer (`tool_bridge_server.py`). It listens only on `127.0.0.1`, answers only the widget (a random token, stored in a file only you can read), and exits after ten minutes without use. Its log is `~/.local/share/kdeaichat/tool-bridge.log`.

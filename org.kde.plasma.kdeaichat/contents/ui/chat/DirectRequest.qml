@@ -198,7 +198,7 @@ QtObject {
 
     function sendWithTools(cfg, sessionId, generation, variantSend, bridgeTools) {
         var apiType = cfg.type === "anthropic" ? "anthropic" : "openai";
-        var tools = DirectTools.toolDefinitions(apiType, {"askUser": chat.plasmoid.configuration.allowAskUser !== false, "tools": bridgeTools});
+        var tools = DirectTools.toolDefinitions(apiType, {"askUser": chat.plasmoid.configuration.allowAskUser !== false, "clickable": chat.plasmoid.configuration.clickableAnswersEnabled !== false, "tools": bridgeTools});
         var withTools = tools.length > 0 && !DirectBackend.rejectsTools({"baseUrl": cfg.baseUrl, "model": cfg.model || ""});
         var parts = direct.buildDirectRequestParts(sessionId, apiType, withTools);
         // Who answers this reply, for the spending log (ReplyEvents.qml copies it along with the usage).

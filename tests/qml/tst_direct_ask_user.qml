@@ -194,6 +194,7 @@ Item {
             chat.errors = [];
             chat.sent = 0;
             chat.plasmoid.configuration.allowAskUser = true;
+            chat.plasmoid.configuration.clickableAnswersEnabled = false;   // tst_clickable_answers.qml covers the two other tools
             notice.needed = [];
             direct.toolRounds.pending = null;
         }

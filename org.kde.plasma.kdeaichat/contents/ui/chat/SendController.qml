@@ -91,6 +91,15 @@ QtObject {
         chat.saveCurrentSessionState(true);
     }
 
+    // A suggested reply (chat/AnswerChoices.qml) sent as your next message; not while a request runs.
+    function sendQuickReply(text) {
+        var reply = String(text || "").trim();
+        if (chat.loading || reply === "")
+            return;
+        sender.appendUserMessage(reply, "user", [], []);
+        sender.sendMessageByIndex(chat.messages.length - 1);
+    }
+
     function validateCurrentSendTarget() {
         if (chat.openCodeMode)
             return sender.validateOpenCodeConfig(chat.currentSessionId);

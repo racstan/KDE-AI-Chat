@@ -298,13 +298,13 @@ PlasmoidItem {
     function saveSessionRename(sessionId) { sessionTitles.saveSessionRename(sessionId); }
     function nameChatFromFirstMessage(text) { sessionTitles.nameChatFromFirstMessage(text); }
     function maybeGenerateChatTitle() { sessionTitles.maybeGenerateChatTitle(); }
-
     // Sending and the queue (chat/SendController.qml).
     function requestIsCurrent(sessionId, generation) { return sender.requestIsCurrent(sessionId, generation); }
     function invalidateActiveRequest(processQueue) { sender.invalidateActiveRequest(processQueue); }
     function beginRequest(sessionId) { return sender.beginRequest(sessionId); }
     function pushErrorMessage(text) { sender.pushErrorMessage(text); }
     function sendMessage() { sender.sendMessage(); }
+    function sendQuickReply(text) { sender.sendQuickReply(text); }
     function sendImageCommand(prompt) { return sender.sendImageCommand(prompt); }
     function sendMessageByIndex(index) { sender.sendMessageByIndex(index); }
     function processNextQueuedMessage() { sender.processNextQueuedMessage(); }

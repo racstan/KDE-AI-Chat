@@ -37,6 +37,11 @@ var features = [
         "explanation": I18N_NOOP("The AI is reminded of the notes you asked it to keep when they fit what you ask. Turn off to chat without them; the notes are kept.")
     },
     {
+        "id": "clickableAnswers", "key": "clickableAnswersEnabled", "group": "chat", "page": "Chat", "heavy": false, "default": true,
+        "title": I18N_NOOP("Clickable answers"),
+        "explanation": I18N_NOOP("When the AI offers choices they show as buttons under its reply, and results with sources show as cards that open in your browser when you click them. This adds two small tools (“suggest_replies” and “show_cards”) to requests in direct mode. Turn off to get plain replies only.")
+    },
+    {
         "id": "webFetch", "key": "webFetchEnabled", "group": "tools", "page": "Tools", "heavy": true, "default": false,
         "title": I18N_NOOP("Read web pages"),
         "explanation": I18N_NOOP("Lets the AI open a web address and read the page with the “fetch_url” tool. Each page asks you first. Addresses on your own computer or network are refused.")
