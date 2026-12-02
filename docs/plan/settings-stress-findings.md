@@ -5,8 +5,8 @@ Kept as they are, on purpose: 5 (Enter in a number box presses OK: KDE's own beh
 provider headers in plain config (only built-in presets set headers; secrets go in the API key field,
 which is in KWallet). 14 (memory per Settings open) was measured: the growth is Plasma's Settings window
 (the same with a near-empty page) and levels off; the widget now stops the bursts that made many hidden
-windows (chat/SettingsOpen.js). Not reproduced, so not changed: the "uneven line spacing" note in 25.
-Finding 10's "Valid JSON: 3 servers" count for unusable entries is also still open (low).
+windows (chat/SettingsOpen.js). 25 (uneven line spacing) was the "→" glyph, which Noto Sans lacks:
+all widget text now uses "›".
 
 How it was tested: the real sandboxed widget (`scripts/dev-run.sh`, sandbox config, dev wallet folder
 `KDEAIChat-dev`) running under XWayland inside a nested Xephyr display on the small monitor (DP-3),
