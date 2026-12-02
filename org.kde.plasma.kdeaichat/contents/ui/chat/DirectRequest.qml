@@ -32,6 +32,8 @@ QtObject {
     // The tools of the user's MCP servers and the web tools (chat/ToolBridge.qml).
     readonly property var toolBridge: ToolBridge { chat: direct.chat; xhrFactory: direct.toolXhrFactory }
     readonly property var toolRounds: DirectToolRounds { chat: direct.chat; request: direct; bridge: direct.toolBridge }
+    // The next model of the user's fallback list when this one can't answer (chat/DirectFallback.qml).
+    readonly property var fallback: DirectFallback { chat: direct.chat; request: direct }
 
     function getProviderConfig(provider, sessionId) {
         var providerId = provider || chat.getEffectiveProvider(sessionId || chat.currentSessionId);
@@ -176,20 +178,21 @@ QtObject {
     }
 
     // Sends a direct API request and applies its events to the chat.
-    function doDirectRequest(cfg, sessionId, generation) {
+    // `tried`: the models (Fallback.key) already asked for this reply, when a fallback model answers.
+    function doDirectRequest(cfg, sessionId, generation, tried) {
         chat.loading = true;
         // The chat's variant (reasoning level), if it has one and the model still offers it.
         direct.directVariantRef.resolve(sessionId, cfg, function(variantSend) {
             if (chat.requestIsCurrent(sessionId, generation))
-                direct.sendDirectRequest(cfg, sessionId, generation, variantSend);
+                direct.sendDirectRequest(cfg, sessionId, generation, variantSend, tried);
         });
     }
 
     // Waits for the bridge's tool list when tools are set up. A bridge that fails never blocks the chat:
     // the request goes without its tools, and one notice names what failed.
-    function sendDirectRequest(cfg, sessionId, generation, variantSend) {
+    function sendDirectRequest(cfg, sessionId, generation, variantSend, tried) {
         if (!direct.toolBridge.isEnabled()) {
-            direct.sendWithTools(cfg, sessionId, generation, variantSend, []);
+            direct.sendWithTools(cfg, sessionId, generation, variantSend, [], tried);
             return;
         }
         direct.toolBridge.load(function(ok, fresh) {
@@ -199,7 +202,7 @@ QtObject {
             if (!ok || (fresh && direct.toolBridge.errors.length > 0))
                 chat.applyBackendEvent({"type": "notice", "level": "warn", "message":
                     i18n("Some tools are not available: %1", direct.toolBridge.errorSummary())}, cfg.model || "");
-            direct.sendWithTools(cfg, sessionId, generation, variantSend, ok ? direct.toolBridge.tools : []);
+            direct.sendWithTools(cfg, sessionId, generation, variantSend, ok ? direct.toolBridge.tools : [], tried);
         });
     }
 
@@ -221,7 +224,7 @@ QtObject {
             ProviderVariants.forModel(cfg, cfg.apiKey, model, ProviderCheck.listModels, apply, {"xhrFactory": direct.xhrFactory || HttpDeadline.create});
     }
 
-    function sendWithTools(cfg, sessionId, generation, variantSend, bridgeTools) {
+    function sendWithTools(cfg, sessionId, generation, variantSend, bridgeTools, tried) {
         var apiType = cfg.type === "anthropic" ? "anthropic" : "openai";
         var tools = DirectTools.toolDefinitions(apiType, {"askUser": chat.plasmoid.configuration.allowAskUser !== false, "clickable": chat.plasmoid.configuration.clickableAnswersEnabled !== false, "tools": bridgeTools});
         var withTools = tools.length > 0 && !DirectBackend.rejectsTools({"baseUrl": cfg.baseUrl, "model": cfg.model || ""});
@@ -232,7 +235,8 @@ QtObject {
         chat.loading = true;
         direct.sendRound({"cfg": cfg, "sessionId": sessionId, "generation": generation, "variantSend": variantSend,
                           "apiType": apiType, "model": cfg.model || "", "system": parts.system, "messages": parts.messages,
-                          "plain": parts.plain, "tools": tools, "round": 0, "roundText": "", "sepPending": false});
+                          "plain": parts.plain, "tools": tools, "round": 0, "roundText": "", "sepPending": false,
+                          "tried": tried || [], "shown": false, "fallingBack": false});
     }
 
     // Sends one request of a reply: the first, or the next after the tools the model called.
@@ -243,8 +247,10 @@ QtObject {
         chat.loading = true;
         var options = direct.wireOptions(ctx, collector);
         options.onEvent = function(event) {
-            if (!chat.requestIsCurrent(ctx.sessionId, ctx.generation))
+            if (!chat.requestIsCurrent(ctx.sessionId, ctx.generation) || direct.fallback.take(ctx, event))
                 return;
+            if (event.type !== "start" && event.type !== "error" && event.type !== "done")
+                ctx.shown = true;  // part of the reply is on screen: no other model takes over now
             if (event.type === "tool_calls") {
                 toolCalls = event;
                 return;

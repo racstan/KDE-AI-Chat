@@ -29,6 +29,7 @@ Item {
             property string customProvidersJson: "[]"
             property bool useOpenCode: false
             property bool usePi: false
+            property bool fallbackModelsEnabled: false
         }
     }
     function i18n(text) {
@@ -86,7 +87,7 @@ Item {
             "cfg_openCodeUrl": "http://127.0.0.1:9/v1", "cfg_openCodeProvider": "anthropic", "cfg_openCodeModel": "claude-sonnet",
             "cfg_openCodeVariant": "", "cfg_openCodeVersion": "auto",
             "cfg_piProvider": "ollama", "cfg_piModel": "qwen3:8b", "cfg_piThinking": "",
-            "cfg_requestTimeout": 60, "cfg_disableStreaming": false})
+            "cfg_requestTimeout": 60, "cfg_disableStreaming": false, "cfg_fallbackModelsJson": "[]"})
 
         function open(overrides) {
             var component = Qt.createComponent(Qt.resolvedUrl("../../org.kde.plasma.kdeaichat/contents/ui/ConfigConnection.qml"));
@@ -248,6 +249,26 @@ Item {
             compare(panel.defaultProvider, "openrouter");
             tryVerify(function() { return page.wallet.status === "ready"; });
             shot("direct");
+        }
+
+        function test_fallback_models_section_follows_the_feature_switch() {
+            open({"cfg_fallbackModelsJson": "[]"});
+            compare(section("fallbackSection").visible, false, "off in Settings › Features");
+            root.plasmoid.configuration.fallbackModelsEnabled = true;
+            verify(section("fallbackSection").visible);
+            mouseClick(findChild(page, "fallbackAdd"));
+            compare(JSON.parse(page.cfg_fallbackModelsJson).length, 1, "a new row with the provider's model is saved");
+            compare(JSON.parse(page.cfg_fallbackModelsJson)[0].provider, "openrouter");
+            var model = findChildren(page, "fallbackModel")[0];
+            model.text = "openai/gpt-5-mini";
+            model.editingFinished();
+            compare(JSON.parse(page.cfg_fallbackModelsJson)[0].model, "openai/gpt-5-mini");
+            mouseClick(findChild(page, "fallbackAdd"));
+            compare(findChildren(page, "fallbackRow").length, 2);
+            shot("fallback");
+            mouseClick(findChildren(page, "fallbackRemove")[0]);
+            compare(JSON.parse(page.cfg_fallbackModelsJson).length, 1);
+            root.plasmoid.configuration.fallbackModelsEnabled = false;
         }
 
         function test_opencode_mode_shows_the_server_section_only() {

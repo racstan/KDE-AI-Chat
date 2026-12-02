@@ -40,6 +40,7 @@ KCM.SimpleKCM {
     // 0 means no time limit.
     property alias cfg_requestTimeout: requests.timeout
     property alias cfg_disableStreaming: requests.disableStreaming
+    property alias cfg_fallbackModelsJson: fallbackForm.json
 
     readonly property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null
     // Settings › Features has the switch; this page only reads it (the saved value).
@@ -85,7 +86,7 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             mode: page.mode
             agUiEnabled: page.agUiEnabled
-            twinFormLayouts: [openCode, pi, agUi, requests]
+            twinFormLayouts: [openCode, pi, agUi, requests, fallbackForm]
             onChosen: function(next) { page.setMode(next); }
         }
 
@@ -134,6 +135,14 @@ KCM.SimpleKCM {
             objectName: "requestsSection"
             Layout.fillWidth: true
             visible: page.mode === "direct"
+        }
+
+        Config.FallbackModels {
+            id: fallbackForm
+            objectName: "fallbackSection"
+            Layout.fillWidth: true
+            configuration: page.configuration
+            visible: page.mode === "direct" && !!page.configuration && page.configuration.fallbackModelsEnabled === true
         }
 
         Config.OpenCodeSettings {

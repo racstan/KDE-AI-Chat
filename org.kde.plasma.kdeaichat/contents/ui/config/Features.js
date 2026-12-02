@@ -125,6 +125,11 @@ var features = [
         "id": "contextRing", "key": "contextRingEnabled", "group": "chat", "page": "Chat", "heavy": false, "default": true,
         "title": I18N_NOOP("Context use"),
         "explanation": I18N_NOOP("A small circle by the message box shows how much of the model's context the chat fills, from the numbers the service reports. In direct chats the model list is asked once in a while to learn the model's size.")
+    },
+    {
+        "id": "fallbackModels", "key": "fallbackModelsEnabled", "group": "chat", "page": "Connection", "heavy": false, "default": false,
+        "title": I18N_NOOP("Fallback models"),
+        "explanation": I18N_NOOP("When a direct chat's model can't answer (down, too slow, out of credit), the next model of your list on the Connection page answers instead, and the reply says which one did.")
     }
 ];
 
