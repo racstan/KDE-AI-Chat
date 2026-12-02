@@ -59,6 +59,7 @@ WATCHED_FILES = (
     "backends/HttpDeadline.js",
     "chat/ContextUse.js",
     "chat/Fallback.js",
+    "chat/ToolRules.js",
     "chat/ChatExport.js",
     "chat/Projects.js",
     "chat/MemoryRecall.js",

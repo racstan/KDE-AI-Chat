@@ -8,6 +8,7 @@ import QtQuick
 import "../backends/AgentEvents.js" as AgentEvents
 import "../backends/DirectTools.js" as DirectTools
 import "../backends/ClickableAnswers.js" as ClickableAnswers
+import "ToolRules.js" as ToolRules
 
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
@@ -182,19 +183,22 @@ QtObject {
         return names;
     }
 
-    function _alwaysAllowed() {
-        try {
-            var list = JSON.parse(String(chat.plasmoid.configuration.toolsAlwaysAllowed || "[]"));
-            return Array.isArray(list) ? list : [];
-        } catch (e) {
-            return [];
-        }
+    // Settings › Tools › Tool permissions (chat/ToolRules.js).
+    function _rules() {
+        var cfg = chat.plasmoid.configuration;
+        return ToolRules.parse(cfg.toolsAlwaysAllowed, cfg.toolRulesJson);
     }
 
-    function _allowAlways(name) {
-        var list = rounds._alwaysAllowed();
-        if (list.indexOf(name) < 0)
-            chat.plasmoid.configuration.toolsAlwaysAllowed = JSON.stringify(list.concat([name]));
+    function _projectOf(sessionId) {
+        var p = chat.projects ? chat.projects.ofChat(sessionId) : null;
+        return p ? String(p.id || "") : "";
+    }
+
+    // "Always allow" on a card: for the chat's project when it has one, else for all chats.
+    function _allowAlways(sessionId, name) {
+        var saved = ToolRules.serialize(ToolRules.set(rounds._rules(), rounds._projectOf(sessionId), name, "allow"));
+        chat.plasmoid.configuration.toolsAlwaysAllowed = saved.allowedJson;
+        chat.plasmoid.configuration.toolRulesJson = saved.rulesJson;
     }
 
     // An agent tool (workspace_tools.py) runs in the chat's workspace folder; others go to the servers.
@@ -208,7 +212,12 @@ QtObject {
     function _useBridgeTool(ctx, call, bubbleId, done) {
         var kind = rounds.bridge.kindOf(call.name);
         var askEveryTime = kind === "write" || kind === "run";
-        if (kind === "read" || (!askEveryTime && rounds._alwaysAllowed().indexOf(call.name) >= 0)) {
+        var verdict = ToolRules.decide(rounds._rules(), rounds._projectOf(ctx.sessionId), call.name, askEveryTime);
+        if (verdict === "deny") {
+            done("This tool is turned off in Settings › Tools › Tool permissions. Continue without it.", true);
+            return;
+        }
+        if (verdict === "allow" || kind === "read") {
             rounds._runTool(ctx.sessionId, call, done);
             return;
         }
@@ -239,7 +248,7 @@ QtObject {
             return;
         }
         if (always === true && !p.askEveryTime)
-            rounds._allowAlways(p.call.name);
+            rounds._allowAlways(p.sessionId, p.call.name);
         rounds._runTool(p.sessionId, p.call, p.done);
     }
 

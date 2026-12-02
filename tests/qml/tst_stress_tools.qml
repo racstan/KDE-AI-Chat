@@ -219,21 +219,34 @@ Item {
             field.text = "javascript:alert(1)";
             verify(findChild(page, "searxError") !== null && findChild(page, "searxError").visible);
         }
+        // The tools of the rule list (config/ToolRulesEditor.qml), as shown.
+        function ruleTools() {
+            var out = [];
+            (function walk(item) {
+                if (item.objectName === "ruleRow" && item.visible) out.push(item.children[0].text);
+                for (var i = 0; i < (item.children || []).length; i++) walk(item.children[i]);
+            })(page);
+            return out;
+        }
         function test_allowed_list_with_odd_json() {
-            var cases = {"[]": "None: every tool asks first.", "": "None", "{bad": "None", "null": "None", "{}": "None", "\"x\"": "None", "[\"a\",\"b\"]": "a, b",
-                         "[1,null,{\"a\":1}]": "None", "[\"<b>x</b>\"]": "<b>x</b>"};
+            var cases = {"[]": [], "": [], "{bad": [], "null": [], "{}": [], "\"x\"": [], "[\"a\",\"b\"]": ["a in all chats", "b in all chats"],
+                         "[1,null,{\"a\":1}]": [], "[\"<b>x</b>\"]": ["<b>x</b> in all chats"]};
             for (var j in cases) {
                 open({"cfg_toolsAlwaysAllowed": j});
-                var t = named("allowedList").text;
-                verify(t.indexOf(cases[j]) === 0, JSON.stringify(j) + " -> " + t);
-                compare(named("askAgainButton").enabled, t.indexOf("None") !== 0, j);
+                wait(20);
+                compare(ruleTools(), cases[j], j);
+                compare(named("noRules").visible, cases[j].length === 0, j);
+                compare(named("askAgainButton").enabled, cases[j].length > 0, j);
                 page.destroy(); page = null; wait(20);
             }
         }
-        function test_allowed_list_non_string_entries_show_object_object() {
-            open({"cfg_toolsAlwaysAllowed": "[null,{\"a\":1}]"});
-            var label = named("allowedList");
-            verify(label.text.indexOf("[object Object]") < 0, label.text);
+        function test_rule_json_garbage_shows_no_rules() {
+            ["{bad", "[]", "null", "{\"deny\": 5, \"projects\": [1]}", "{\"projects\": {\"p\": {\"allow\": [null, {}]}}}"].forEach(function(j) {
+                open({"cfg_toolRulesJson": j});
+                wait(20);
+                compare(ruleTools(), [], j);
+                page.destroy(); page = null; wait(20);
+            });
         }
         function test_ask_again_clears() {
             open({"cfg_toolsAlwaysAllowed": "[\"a\",\"b\"]"});

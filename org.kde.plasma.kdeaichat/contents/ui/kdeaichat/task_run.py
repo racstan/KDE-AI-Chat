@@ -6,11 +6,10 @@ or stopped) with the final answer, hands the finished task to the delivery (task
 one) and starts the next waiting task. The task state is written by whoever ends the task first: a stop by the
 user (task_control.stop) is never overwritten by a late "done".
 """
-import json
 import time
 from typing import Any, Callable, Dict, Optional
 
-from kdeaichat import applet_config, schedule_chat, schedule_wallet, task_agents, task_control, task_deliver, task_direct, task_store
+from kdeaichat import applet_config, schedule_chat, schedule_wallet, task_agents, task_control, task_deliver, task_direct, task_store, tool_rules
 from kdeaichat import schedule_context as ctx
 from kdeaichat.schedule_direct import RunError
 from kdeaichat.schedule_wallet import WalletUnavailable
@@ -44,15 +43,25 @@ def _direct(task: Dict[str, Any], config: Dict[str, Any], chat: Dict[str, Any], 
         bridge.load()      # nothing is started when no tool is configured
     system = task_direct.system_text(ctx.system_prompt(config, chat, project, direct=True), task_store.notes_for_context(task["id"]))
     return task_direct.run(task, cfg=cfg, key=key, model=model, system=system, max_tokens=ctx.max_tokens(chat), bridge=bridge,
-                           always_allowed=always_allowed(config), limits=limits)
+                           always_allowed=always_allowed(config, project), limits=limits, denied=denied(config, project))
 
 
-def always_allowed(config: Dict[str, Any]) -> list:
-    try:
-        names = json.loads(str(config.get("toolsAlwaysAllowed") or "[]"))
-    except ValueError:
-        return []
-    return [n for n in names if isinstance(n, str)] if isinstance(names, list) else []
+def _verdicts(config: Dict[str, Any], project: Optional[Dict[str, Any]], verdict: str) -> list:
+    """The tools whose rule (Settings › Tools › Tool permissions) is verdict in the task's project."""
+    rules = tool_rules.parse(config)
+    pid = str((project or {}).get("id") or "")
+    names = set(rules["allow"]) | set(rules["deny"])
+    for scope in rules["projects"].values():
+        names |= set(scope["allow"]) | set(scope["deny"])
+    return sorted(n for n in names if tool_rules.decide(rules, pid, n) == verdict)
+
+
+def always_allowed(config: Dict[str, Any], project: Optional[Dict[str, Any]] = None) -> list:
+    return _verdicts(config, project, "allow")
+
+
+def denied(config: Dict[str, Any], project: Optional[Dict[str, Any]] = None) -> list:
+    return _verdicts(config, project, "deny")
 
 
 RUNNERS: Dict[str, Callable[..., Outcome]] = dict(task_agents.RUNNERS, direct=_direct)

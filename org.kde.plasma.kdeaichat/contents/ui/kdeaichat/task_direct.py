@@ -13,7 +13,7 @@ count against the time limit. Provider and bridge are passed in, so tests need n
 import json
 import time
 import urllib.request
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from kdeaichat import schedule_direct, schedule_notify, task_approval, task_store
 from kdeaichat.schedule_direct import RunError
@@ -161,7 +161,7 @@ def system_text(base: str, notes: Dict[str, Any]) -> str:
 
 
 def run(task: Dict[str, Any], *, cfg: Dict[str, Any], key: str, model: str, system: str, max_tokens: int,
-        bridge: Any, always_allowed: List[str], limits: Dict[str, Any], post: Callable[..., Dict[str, Any]] = schedule_direct.post,
+        bridge: Any, always_allowed: List[str], limits: Dict[str, Any], denied: Sequence[str] = (), post: Callable[..., Dict[str, Any]] = schedule_direct.post,
         clock: Callable[[], float] = time.time, sleep: Callable[[float], None] = time.sleep,
         is_stopped: Optional[Callable[[], bool]] = None, widget_running: Callable[[], bool] = schedule_notify.plasma_running) -> Dict[str, Any]:
     """Runs the loop; returns {"status": "done" | "stopped" | "failed", "text", "reason"} and keeps the task's counters."""
@@ -224,6 +224,10 @@ def run(task: Dict[str, Any], *, cfg: Dict[str, Any], key: str, model: str, syst
                 continue
             if name not in {t["name"] for t in bridge.tools}:
                 results.append((call, "Unknown tool: " + name[:100], True))
+                continue
+            if name in denied:
+                task_store.log(tid, "denied", tool=name)
+                results.append((call, "This tool is turned off in Settings › Tools › Tool permissions. Continue without it.", True))
                 continue
             if name not in always_allowed:
                 waited_from = clock()

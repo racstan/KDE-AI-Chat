@@ -253,14 +253,53 @@ Item {
             compare(named("webFetchNote").visible, false);
         }
 
-        function test_ask_again_clears_the_always_allowed_list() {
-            open({"cfg_toolsAlwaysAllowed": "[\"files__read\", \"web_search\"]"});
-            compare(named("allowedList").text, "files__read, web_search");
+        function all(name) {
+            var found = [];
+            (function walk(item) {
+                if (item.objectName === name && item.visible) found.push(item);
+                for (var i = 0; i < (item.children || []).length; i++) walk(item.children[i]);
+            })(page);
+            return found;
+        }
+
+        function test_rules_list_the_old_always_allowed_and_reset_clears_them() {
+            open({"cfg_toolsAlwaysAllowed": "[\"files__read\", \"web_search\"]", "cfg_toolRulesJson": "{\"projects\": {\"p1\": {\"deny\": [\"web_search\"]}}}"});
+            named("toolRulesEditor").projectNames = {"p1": "Garden"};
+            tryCompare(all("ruleRow"), "length", 3);
+            compare(named("noRules").visible, false);
+            wait(100);
+            screenshot(page, "config-tools-rules");
             verify(named("askAgainButton").enabled);
-            mouseClick(named("askAgainButton"));
+            named("askAgainButton").clicked();
             compare(page.cfg_toolsAlwaysAllowed, "[]");
-            compare(named("allowedList").text, "None: every tool asks first.");
+            compare(JSON.parse(page.cfg_toolRulesJson), {"deny": [], "projects": {}});
+            compare(all("ruleRow").length, 0);
+            compare(named("noRules").visible, true);
             verify(!named("askAgainButton").enabled);
+        }
+
+        function test_add_change_and_remove_a_rule() {
+            open();
+            var editor = named("toolRulesEditor");
+            editor.projectNames = {"p1": "Garden"};
+            verify(!named("ruleAdd").enabled);
+            named("ruleTool").text = "web_search";
+            named("ruleScope").currentIndex = 1;      // project Garden
+            named("ruleNewVerdict").currentIndex = 1; // Never
+            named("ruleAdd").clicked();
+            compare(JSON.parse(page.cfg_toolRulesJson).projects, {"p1": {"allow": [], "deny": ["web_search"]}});
+            compare(named("ruleTool").text, "");
+            editor.setRule("p1", "web_search", "allow");
+            compare(JSON.parse(page.cfg_toolRulesJson).projects.p1.allow, ["web_search"]);
+            named("ruleTool").text = "fetch_url";
+            named("ruleScope").currentIndex = 0;
+            named("ruleNewVerdict").currentIndex = 0;
+            named("ruleAdd").clicked();
+            compare(page.cfg_toolsAlwaysAllowed, "[\"fetch_url\"]");
+            tryCompare(all("ruleRow"), "length", 2);
+            all("ruleRemove")[0].clicked();
+            compare(page.cfg_toolsAlwaysAllowed, "[]");
+            compare(editor.scopeName("gone"), "a deleted project");
         }
     }
 }

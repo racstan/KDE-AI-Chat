@@ -93,6 +93,16 @@ def test_allowed_tool_runs_without_asking(on):
     assert post.seen[0]["tools"] and post.seen[0]["timeout"] <= 300
 
 
+def test_a_tool_set_to_never_is_not_run_and_not_asked_for(on):
+    task = new_task()
+    post = Script(openai_reply("", [("fetch_url", {"url": "u"})]), openai_reply("Without it."))
+    bridge = FakeBridge()
+    out = go(task, post, bridge=bridge, allowed=["fetch_url"], denied=["fetch_url"])
+    assert out["text"] == "Without it." and bridge.calls == []
+    assert "turned off" in post.seen[1]["messages"][2]["content"]
+    assert task_approval.read_pending(task["id"]) is None
+
+
 def test_anthropic_round_trip(on):
     task = new_task()
     post = Script(anthropic_reply("Let me look.", [("fetch_url", {"url": "u"})]), anthropic_reply("Done here."))

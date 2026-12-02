@@ -445,6 +445,11 @@
     <entry name="toolsAlwaysAllowed" type="String">
       <default>[]</default>
     </entry>
+    <!-- Settings -> Tools -> Tool permissions beyond toolsAlwaysAllowed (chat/ToolRules.js):
+         {"deny": [names], "projects": {projectId: {"allow": [names], "deny": [names]}}}. -->
+    <entry name="toolRulesJson" type="String">
+      <default>{}</default>
+    </entry>
     <!-- Ask before leaving an incognito chat that has messages (chat/Incognito.qml); "Don't ask again" turns it off. -->
     <entry name="incognitoAskBeforeLeaving" type="Bool">
       <default>true</default>

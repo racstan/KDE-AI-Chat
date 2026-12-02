@@ -166,6 +166,7 @@ Item {
         function attachmentsReadyToSend() { return true; }
         function cleanupTemporaryAttachment(p) {}
         function nameChatFromFirstMessage(t) {}
+        property var projects: null
         property bool openCodeMode: false
         property bool piMode: false
         function applySessionSource(s) {}
@@ -254,6 +255,8 @@ Item {
             chat.plasmoid.configuration.searxngUrl = "";
             chat.plasmoid.configuration.webFetchEnabled = false;
             chat.plasmoid.configuration.toolsAlwaysAllowed = "[]";
+            chat.plasmoid.configuration.toolRulesJson = "{}";
+            chat.projects = null;
             direct.toolBridge.connection = null;
             direct.toolBridge._loadedKey = "";
             direct.toolBridge.tools = [];
@@ -566,6 +569,33 @@ Item {
             var spec = notifier.inputSpec("s1", "Files", root.permissionMessage);
             compare(spec.actions.length, 1);
             verify(spec.actions[0].open === true);
+        }
+
+        function test_a_tool_set_to_never_is_not_run_and_not_asked_for() {
+            chat.plasmoid.configuration.toolRulesJson = "{\"deny\": [\"files__read\"]}";
+            callAndWait();
+            tryVerify(function() { return root.xhrs.length === 2; });
+            compare(callsTo("/call").length, 0);
+            compare(roles().indexOf("permission_request"), -1);
+            verify(JSON.stringify(root.xhrs[1].sent.messages).indexOf("turned off in Settings") >= 0);
+        }
+
+        function test_always_allow_in_a_project_chat_is_kept_for_that_project() {
+            chat.projects = {"ofChat": function(id) { return {"id": "p1", "name": "Garden"}; }, "instructionsBlock": function() { return ""; },
+                             "instructionsFor": function() { return ""; }, "workspaceFor": function() { return {"path": "", "from": ""}; }};
+            callAndWait();
+            chat.respondToPermission(root.permissionMessage.permissionId, true, true);
+            compare(callsTo("/call").length, 1);
+            compare(chat.plasmoid.configuration.toolsAlwaysAllowed, "[]");
+            compare(JSON.parse(chat.plasmoid.configuration.toolRulesJson).projects, {"p1": {"allow": ["files__read"], "deny": []}});
+            // A project rule wins over "Never" for all chats.
+            chat.plasmoid.configuration.toolRulesJson = "{\"deny\": [\"files__read\"], \"projects\": {\"p1\": {\"allow\": [\"files__read\"]}}}";
+            root.xhrs = [];
+            root.bridgeCalls = [];
+            chat.loading = false;
+            direct.toolRounds.pending = null;
+            callAndWait();
+            compare(callsTo("/call").length, 1);
         }
     }
 }

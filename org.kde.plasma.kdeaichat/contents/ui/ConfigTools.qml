@@ -1,5 +1,5 @@
 // Settings › Tools: what the AI may use in a direct chat: MCP servers ("mcpServers" JSON), web search,
-// reading web pages and agent tools (config/AgentToolsOptions.qml). Every call asks first. "Check servers"
+// reading web pages and agent tools (config/AgentToolsOptions.qml). Every call asks first unless a rule (config/ToolRulesEditor.qml) says otherwise. "Check servers"
 // starts the tool bridge with this page's values. The Brave / Tavily key goes to KWallet, never read back.
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -24,6 +24,7 @@ KCM.SimpleKCM {
     // The web page switch is in Settings › Features; here it is only read.
     property bool webFetchOn: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration.webFetchEnabled === true : false
     property string cfg_toolsAlwaysAllowed: "[]"
+    property string cfg_toolRulesJson: "{}"
     property bool cfg_agentToolsWrite: false
     property bool cfg_agentToolsRun: false
 
@@ -49,14 +50,6 @@ KCM.SimpleKCM {
     ]
     readonly property bool needsKey: page.cfg_webSearchProvider === "brave" || page.cfg_webSearchProvider === "tavily"
     readonly property var parsedServers: parse(serversArea.text)
-    readonly property var allowedTools: {
-        try {
-            var list = JSON.parse(page.cfg_toolsAlwaysAllowed || "[]");
-            return ToolsCheck.strings(list);
-        } catch (e) {
-            return [];
-        }
-    }
 
     function searchIndex(value) {
         for (var i = 0; i < page.searchChoices.length; i++)
@@ -143,10 +136,6 @@ KCM.SimpleKCM {
         });
     }
 
-    function askAgain() {
-        page.cfg_toolsAlwaysAllowed = "[]";
-    }
-
     Component.onCompleted: refreshKeys()
 
     Store.HelperRunner {
@@ -177,7 +166,7 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             opacity: 0.75
-            text: i18n("Tools let the AI do things for you, like reading a file through an MCP server or searching the web. They work in direct chats only (not OpenCode or Pi), and every single use asks you first: Allow, Always allow or Reject. Scheduled runs get no tools.")
+            text: i18n("Tools let the AI do things for you, like reading a file through an MCP server or searching the web. They work in direct chats only (not OpenCode or Pi), and every single use asks you first: Allow, Always allow or Reject, unless a rule under Tool permissions says otherwise. Scheduled runs get no tools.")
         }
 
         Kirigami.FormLayout {
@@ -364,35 +353,9 @@ KCM.SimpleKCM {
                 visible: !page.webFetchOn
                 text: i18n("Reading web pages is off. Turn it on in Settings › Features.")
             }
-
-            Kirigami.Separator {
-                Kirigami.FormData.isSection: true
-                Kirigami.FormData.label: i18n("Always allowed")
-            }
-
-            QQC2.Label {
-                objectName: "allowedList"
-                Kirigami.FormData.label: i18n("Tools:")
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                textFormat: Text.PlainText
-                text: page.allowedTools.length === 0 ? i18n("None: every tool asks first.") : page.allowedTools.join(", ")
-            }
-
-            QQC2.Button {
-                objectName: "askAgainButton"
-                Kirigami.FormData.label: i18n("Reset:")
-                text: i18n("Ask again for all tools")
-                icon.name: "edit-clear-history"
-                enabled: page.allowedTools.length > 0
-                onClicked: page.askAgain()
-            }
-
-            Config.SettingHelp {
-                text: i18n("Tools you chose “Always allow” for run without asking. This button makes every tool ask again.")
-            }
         }
 
+        Config.ToolRulesEditor { page: page; Layout.fillWidth: true }
         Config.AgentToolsOptions { page: page; Layout.fillWidth: true }
     }
 }
