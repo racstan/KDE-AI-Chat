@@ -57,3 +57,18 @@ function searxProblem(address, validate) {
 function strings(list) {
     return (Array.isArray(list) ? list : []).filter(function(x) { return typeof x === "string"; });
 }
+
+// The server names whose entry can't be used: not an object, or neither a "command" text nor an
+// http(s) "url" (stress finding 10: the JSON check used to count them as servers).
+function unusable(servers) {
+    var out = [];
+    Object.keys(servers || {}).forEach(function(name) {
+        var entry = servers[name];
+        var ok = !!entry && typeof entry === "object" && !Array.isArray(entry)
+            && ((typeof entry.command === "string" && entry.command.trim() !== "")
+                || (typeof entry.url === "string" && /^https?:\/\/\S+$/i.test(entry.url.trim())));
+        if (!ok)
+            out.push(name);
+    });
+    return out;
+}

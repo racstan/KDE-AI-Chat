@@ -73,9 +73,9 @@ Item {
             open();
             var area = named("serversArea"), st = named("serversStatus");
             var cases = {"": "Valid. No servers.", "   \n ": "Valid. No servers.", "{}": "Valid. No servers.", "[]": "it must be an object", "null": "it must be an object",
-                         "5": "it must be an object", "\"x\"": "it must be an object", "{": "Not valid JSON", "{'a':1}": "Not valid JSON", "{\"a\":{}}": "Valid JSON: 1 server.",
-                         "{\"a\":{},\"a\":{}}": "Valid JSON: 1 server.", "{\"mcpServers\":{\"a\":{},\"b\":{}}}": "Valid JSON: 2 servers.", "{\"mcpServers\":5}": "Valid JSON: 1 server.",
-                         "{\"mcpServers\":null}": "Valid JSON: 1 server.", "\u0000": "Not valid JSON", "{\"__proto__\":{\"x\":1}}": "Valid JSON"};
+                         "5": "it must be an object", "\"x\"": "it must be an object", "{": "Not valid JSON", "{'a':1}": "Not valid JSON", "{\"a\":{}}": "can't be used: a.",
+                         "{\"a\":{},\"a\":{}}": "can't be used: a.", "{\"mcpServers\":{\"a\":{},\"b\":{}}}": "can't be used: a, b.", "{\"ok\":{\"command\":\"x\"},\"f\":{\"url\":\"ftp://x\"}}": "can't be used: f.", "{\"mcpServers\":5}": "can't be used: mcpServers.",
+                         "{\"mcpServers\":null}": "can't be used: mcpServers.", "\u0000": "Not valid JSON", "{\"__proto__\":{\"x\":1}}": "Valid JSON"};
             for (var text in cases) {
                 area.text = text;
                 verify(st.text.indexOf(cases[text]) >= 0, JSON.stringify(text) + " -> " + st.text);

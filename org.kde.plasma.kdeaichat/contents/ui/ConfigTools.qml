@@ -80,7 +80,7 @@ KCM.SimpleKCM {
                 return {"ok": false, "count": 0, "message": i18n("it must be an object like { \"name\": { ... } }")};
             if (value.mcpServers && typeof value.mcpServers === "object")
                 value = value.mcpServers;
-            return {"ok": true, "count": Object.keys(value).length, "message": ""};
+            return {"ok": true, "count": Object.keys(value).length, "message": "", "unusable": ToolsCheck.unusable(value)};
         } catch (e) {
             return {"ok": false, "count": 0, "message": ToolsCheck.jsonProblem(e.message, {
                 "where": function(line, column) { return i18n("something is wrong near line %1, column %2 (a missing comma, quote or bracket?)", line, column); },
@@ -220,8 +220,9 @@ KCM.SimpleKCM {
                 wrapMode: Text.Wrap
                 text: !page.parsedServers.ok ? i18n("Not valid JSON: %1", page.parsedServers.message)
                     : page.parsedServers.count === 0 ? i18n("Valid. No servers.")
+                    : (page.parsedServers.unusable || []).length > 0 ? i18n("Valid JSON, but these servers can't be used: %1. Each needs a \"command\" or an http(s) \"url\".", page.parsedServers.unusable.join(", "))
                     : i18np("Valid JSON: %1 server.", "Valid JSON: %1 servers.", page.parsedServers.count)
-                color: page.parsedServers.ok ? Kirigami.Theme.textColor : Kirigami.Theme.negativeTextColor
+                color: !page.parsedServers.ok ? Kirigami.Theme.negativeTextColor : (page.parsedServers.unusable || []).length > 0 ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.textColor
             }
 
             RowLayout {
