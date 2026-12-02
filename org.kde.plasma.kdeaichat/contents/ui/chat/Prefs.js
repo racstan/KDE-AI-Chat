@@ -45,6 +45,7 @@ var featureDefaults = {
     "selectionShortcutEnabled": false,
     "quickActionsEnabled": false,
     "screenshotEnabled": false,
+    "kdeConnectEnabled": false,
     "panelStatusEnabled": true,
     "notificationReplyEnabled": true,
     "watchesEnabled": false,

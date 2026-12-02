@@ -1,7 +1,7 @@
 // The buttons under a message: edit (apply/cancel while editing), read
 // aloud, regenerate (with longer/shorter) or, on your own message, resend,
 // copy, quote (a chip above the message box, Composer.qml), remember (save
-// it, or the selected part, as a memory: RememberPopup.qml) and delete.
+// it, or the selected part, as a memory: RememberPopup.qml), send to phone (KDE Connect, while that feature is on) and delete.
 //
 // They show while the message is hovered (`hovered`, from its delegate) or
 // has keyboard focus, and never while it streams. They stay in the layout
@@ -91,7 +91,7 @@ RowLayout {
     // the first frame instead of all while the chat opens.
     property var builder: null
     property int built: builder ? 0 : buttonCount
-    readonly property int buttonCount: 10
+    readonly property int buttonCount: 11
 
     // Builds the next button; false once all are built.
     function buildStep() {
@@ -308,6 +308,20 @@ RowLayout {
                 "sessionId": actions.chat.currentSessionId,
                 "initialText": actions.selectedText.trim() ? actions.selectedText : actions.message.content || ""
             }) as RememberPopup).open()
+        }
+    }
+
+    // Share this message's text to a paired phone with KDE Connect (chat/KdeConnect.qml); only while that feature is on.
+    Optional {
+        order: 10
+        shown: !!actions.chat && !!actions.chat.kdeConnect && actions.chat.kdeConnect.available === true
+               && (actions.role === "user" || actions.isReply) && !actions.imageOnly && !actions.editing
+        sourceComponent: Action {
+            objectName: "sendToPhoneButton"
+            enabled: !actions.streaming
+            icon.name: "smartphone"
+            text: i18n("Send to phone")
+            onClicked: actions.chat.kdeConnect.send(actions.message.content || "")
         }
     }
 

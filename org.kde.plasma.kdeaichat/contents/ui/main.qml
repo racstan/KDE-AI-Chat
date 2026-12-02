@@ -267,11 +267,11 @@ PlasmoidItem {
     Chat.AskInbox { chat: root; notifierRef: notifier; runHelper: storage.runHelper; ready: storage.chatStore.ready; config: root.plasmoid.configuration }
     Chat.Tasks { id: tasks; chat: root; statusRef: notifier.status }   // background tasks (chat/Tasks.qml)
     readonly property var tasksRef: tasks
-
+    Chat.KdeConnect { id: kdeConnectItem; chat: root }   // "Send to phone" (chat/KdeConnect.qml)
+    readonly property var kdeConnect: kdeConnectItem
     Chat.ImageStore { id: images; chat: root }   // images of replies, kept as files in the chat's folder
     readonly property var imageStore: images
     function nowTime(ts) { return TimeFormat.nowTime(ts); }
-
     // Chats (chat/Sessions.qml).
     function persistSessions(changedIds) { sessionManager.persistSessions(changedIds); }
     function sortSessionsByUpdated() { sessionManager.sortSessionsByUpdated(); }

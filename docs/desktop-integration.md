@@ -57,6 +57,14 @@ How it works and what it needs:
 - The shortcuts are the ones Plasma reads from five small files; change them in System Settings → Keyboard → Shortcuts, under "KDE AI Chat quick action 1" to "5". Switching the feature off removes the files, and the shortcuts with them.
 - **Replacing the selected text in place is not offered.** It would need a background program with the right to type into other apps (a root service such as `ydotool`), or a permission prompt each time on Wayland, and neither is worth it here. Press Ctrl+V to paste the result over your selection.
 
+## KDE Connect: send to phone, ask from phone
+
+Turn on **Settings → Features → KDE Connect**. You need [KDE Connect](https://kdeconnect.kde.org/) on this computer (`kdeconnect-cli`) and a paired phone. While the switch is off, or `kdeconnect-cli` is missing, none of this shows.
+
+**Send to phone.** Every message (yours and the AI's) gets a **Send to phone** button. Its text goes to your phone as shared text. With one phone available (paired and reachable) it is sent at once; with several you pick one; with none you are told "No phone is connected. Pair one in the KDE Connect app." The text is capped at 50 000 characters. It is sent over D-Bus to KDE Connect (`org.kde.kdeconnect.device.share.shareText`), not with `kdeconnect-cli --share-text`, because that tool takes the text as a command-line argument (readable by every local user in the process list) and cannot read it from standard input or a file; the widget's helper makes the call itself, so the text only travels in a private payload file and the session bus. Nothing is stored.
+
+**Ask from phone.** KDE Connect's *Run command* plugin lets the phone run a command on the computer. Copy text on the phone (turn on *Clipboard* sync for it in KDE Connect), then open **Run command** in the KDE Connect app and tap **Ask KDE AI Chat**. The command is `kdeaichat-ask --clipboard`: it puts the clipboard text in a **new chat's message box**. It never sends by itself and never reads the selection: you press Send on the computer. Settings → Desktop integration → **Ask from phone** shows the exact command (with a Copy button) and **Add to my phones**, which adds the command to the Run-command list of every paired device, in `~/.config/kdeconnect/<device id>/kdeconnect_runcommand/config` (key `commands`, a JSON object of `{"name", "command"}` entries). Only the entry named `kdeaichat-ask` is added or removed; your other commands are kept, and a list that cannot be read is left alone. Turning the feature off removes the entry from every phone (or press **Remove from my phones**). The phone may have to open Run command again to refresh its list. If your KDE Connect version stores commands differently, add the command by hand in KDE Connect's Run command settings.
+
 ## Safety rules for the ask inbox
 
 Other programs hand a question to the widget through a private "ask inbox": one private file per request in your runtime folder, which is gone at logout. So a question never sits on a command line that other users could read. The rules:
@@ -69,7 +77,7 @@ Other programs hand a question to the widget through a private "ask inbox": one 
 
 ## Command line
 
-`kdeaichat-ask [--new-chat] [--send] [--file PATH] "question"` (or `kdeaichat-ask --selection`, or `kdeaichat-ask --action N` for quick action N). It is in the widget's `contents/ui/scripts/` folder. Use `--stdin` to pass a private question without putting it on the command line.
+`kdeaichat-ask [--new-chat] [--send] [--file PATH] "question"` (or `kdeaichat-ask --selection`, `kdeaichat-ask --clipboard` (the clipboard text in a new chat, never sent), or `kdeaichat-ask --action N` for quick action N). It is in the widget's `contents/ui/scripts/` folder. Use `--stdin` to pass a private question without putting it on the command line.
 
 ## Before you remove the widget
 

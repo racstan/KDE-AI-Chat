@@ -52,6 +52,11 @@ def read_selection(primary_only: bool = False) -> Tuple[str, Optional[str]]:
     return (text, "clipboard") if text else ("", None)
 
 
+def read_clipboard() -> str:
+    """The clipboard text only (never the primary selection), or "" when it is empty or no tool exists."""
+    return _read(False)
+
+
 def quote(text: str) -> str:
     """The text as a "> " block, followed by a blank line where the user types the question."""
     lines = text.strip("\n").replace("\r\n", "\n").split("\n")

@@ -34,6 +34,8 @@ QtObject {
     property bool loading: false
     property int playingMessageIndex: -1
     property var voiceManagerRef: null
+    // chat/KdeConnect.qml ("Send to phone"), or a test's stand-in.
+    property var kdeConnect: null
     property bool sttEnabled: false
     property bool voiceTtsEnabled: false
     property var calls: []
