@@ -303,6 +303,10 @@
     <entry name="clickableAnswersEnabled" type="Bool">
       <default>true</default>
     </entry>
+    <!-- Side chats (Settings → Features): open a side chat from a message of a direct chat. -->
+    <entry name="sideChatsEnabled" type="Bool">
+      <default>true</default>
+    </entry>
     <!-- Characters of memories sent with a message; 0 = no limit. -->
     <entry name="memoryBudget" type="Int">
       <default>2000</default>

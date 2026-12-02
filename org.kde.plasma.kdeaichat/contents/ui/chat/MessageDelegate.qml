@@ -332,6 +332,7 @@ Item {
                     Layout.fillWidth: true
                     sourceComponent: AnswerChoices { chat: row.chat; message: row.message; messageIndex: row.index }
                 }
+                Loader { active: !!row.chat.sideChats && row.chat.sideChats.countFor(row.message.id) > 0; visible: active; Layout.alignment: row.mine ? Qt.AlignRight : Qt.AlignLeft; sourceComponent: SideChatLink { chat: row.chat; message: row.message } }
 
                 Loader {
                     active: row.chat.openCodeMode && (row.message.contextItems || []).length > 0

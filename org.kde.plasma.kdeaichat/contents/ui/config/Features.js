@@ -42,6 +42,11 @@ var features = [
         "explanation": I18N_NOOP("When the AI offers choices they show as buttons under its reply, and results with sources show as cards that open in your browser when you click them. This adds two small tools (“suggest_replies” and “show_cards”) to requests in direct mode. Turn off to get plain replies only.")
     },
     {
+        "id": "sideChats", "key": "sideChatsEnabled", "group": "chat", "page": "Chat", "heavy": false, "default": true,
+        "title": I18N_NOOP("Side chats"),
+        "explanation": I18N_NOOP("Adds a “Side chat” button to messages in direct mode: ask a side question about the chat up to that message without changing the chat itself, then add an answer to your next message or drop the side chat. Side chats have no tools. Turn off to hide them; the ones you made are kept.")
+    },
+    {
         "id": "webFetch", "key": "webFetchEnabled", "group": "tools", "page": "Tools", "heavy": true, "default": false,
         "title": I18N_NOOP("Read web pages"),
         "explanation": I18N_NOOP("Lets the AI open a web address and read the page with the “fetch_url” tool. Each page asks you first. Addresses on your own computer or network are refused.")

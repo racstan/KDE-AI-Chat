@@ -37,6 +37,7 @@ var defaults = {
 var featureDefaults = {
     "memoryEnabled": true,
     "clickableAnswersEnabled": true,
+    "sideChatsEnabled": true,
     "webFetchEnabled": false,
     "voiceTtsEnabled": false,
     "sttEnabled": false,

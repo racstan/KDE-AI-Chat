@@ -209,6 +209,13 @@ Chat.AccentArea {
         z: 1002
     }
 
+    // Side chats: a side question about a message, over the chat (chat/SideChats.qml).
+    Chat.SideChatPanel {
+        anchors.fill: parent
+        chat: root // qmllint disable unqualified
+        z: 1002
+    }
+
     Chat.ExportDialog {
         id: exportDialog
         chat: root

@@ -24,6 +24,7 @@ QtObject {
         chat.editingDraft = "";
         chat.clearCurrentOpenCodeSessionIfNeeded();
         chat.saveCurrentSessionState(true);
+        if (chat.sideChats) chat.sideChats.prune();  // the side chats of this message go with it
     }
 
     // Messages waiting in the queue after `index`: they survive a rewrite and go out after the new reply.
@@ -55,6 +56,7 @@ QtObject {
         chat.editingDraft = "";
         chat.clearCurrentOpenCodeSessionIfNeeded();
         chat.saveCurrentSessionState(true);
+        if (chat.sideChats) chat.sideChats.prune();
         // Re-run from edited user prompt so assistant response reflects the new text.
         if (role === "user") {
             chat.userScrolledUp = false;

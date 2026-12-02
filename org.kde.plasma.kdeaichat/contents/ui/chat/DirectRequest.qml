@@ -118,7 +118,11 @@ QtObject {
     // tools go back as tool calls and results; otherwise as text. `plain` is the conversation
     // as text, for a model that refuses tools (null when nothing used tools).
     function buildDirectRequestParts(sessionId, apiType, withTools) {
-        var source = direct.sessionMessages(sessionId);
+        return direct.buildPartsFrom(sessionId, direct.sessionMessages(sessionId), apiType, withTools);
+    }
+
+    // The same for a given list of messages (chat/SideChats.qml sends the chat up to a message and its own messages).
+    function buildPartsFrom(sessionId, source, apiType, withTools) {
         var conversation = [];
         for (var i = 0; i < source.length; i++) {
             if (source[i].role === "user" || source[i].role === "assistant")
@@ -215,7 +219,34 @@ QtObject {
         var toolCalls = null;
         ctx.roundText = "";
         chat.loading = true;
-        chat.activeXhr = DirectBackend.send({
+        var options = direct.wireOptions(ctx, collector);
+        options.onEvent = function(event) {
+            if (!chat.requestIsCurrent(ctx.sessionId, ctx.generation))
+                return;
+            if (event.type === "tool_calls") {
+                toolCalls = event;
+                return;
+            }
+            if (event.type === "done" && event.reason === "complete" && toolCalls) {
+                direct.toolRounds.run(ctx, toolCalls);
+                return;
+            }
+            if (event.type === "text_delta") {
+                ctx.roundText += event.delta;
+                // A reply that goes on after a tool call continues on a new paragraph.
+                if (ctx.sepPending) {
+                    ctx.sepPending = false;
+                    event = {"type": "text_delta", "delta": "\n\n" + event.delta};
+                }
+            }
+            chat.applyBackendEvent(event, ctx.model);
+        };
+        chat.activeXhr = DirectBackend.send(options);
+    }
+
+    // The options of DirectBackend.send for the request `ctx` describes (all but onEvent): shared with the side chats.
+    function wireOptions(ctx, collector) {
+        return {
             "type": ctx.apiType,
             "baseUrl": ctx.cfg.baseUrl,
             "apiKey": ctx.cfg.apiKey,
@@ -233,29 +264,8 @@ QtObject {
             "stream": chat.plasmoid.configuration.disableStreaming !== true,
             "timeoutMs": chat.plasmoid.configuration.requestTimeout > 0 ? chat.plasmoid.configuration.requestTimeout * 1000 : 0,
             "xhrFactory": direct.xhrFactory || function() { return new XMLHttpRequest(); },
-            "thinkFactory": DirectStream.createThinkSplitter,
-            "onEvent": function(event) {
-                if (!chat.requestIsCurrent(ctx.sessionId, ctx.generation))
-                    return;
-                if (event.type === "tool_calls") {
-                    toolCalls = event;
-                    return;
-                }
-                if (event.type === "done" && event.reason === "complete" && toolCalls) {
-                    direct.toolRounds.run(ctx, toolCalls);
-                    return;
-                }
-                if (event.type === "text_delta") {
-                    ctx.roundText += event.delta;
-                    // A reply that goes on after a tool call continues on a new paragraph.
-                    if (ctx.sepPending) {
-                        ctx.sepPending = false;
-                        event = {"type": "text_delta", "delta": "\n\n" + event.delta};
-                    }
-                }
-                chat.applyBackendEvent(event, ctx.model);
-            }
-        });
+            "thinkFactory": DirectStream.createThinkSplitter
+        };
     }
 
     // Ends the reply without asking the model again.
