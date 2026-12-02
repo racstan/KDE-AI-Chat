@@ -158,7 +158,7 @@ Item {
             wait(300);
             compare(page.offIds.length, 0, "the list shows every memory on after Turn on all");
         }
-        function test_delete_two_then_undo_restores_only_the_last() {
+        function test_delete_two_then_undo_restores_both() {
             seedMany(3);
             open();
             var rows = findChildren(page, "memoryDeleteButton");
@@ -166,10 +166,9 @@ Item {
             page.removeMemory(first);
             page.removeMemory(second);
             tryVerify(() => helper.memories.length === 1, 2000);
+            compare(named("memoryDeletedMessage").text, "2 memories deleted.");
             page.undoDelete();
-            tryVerify(() => helper.memories.length === 2, 2000);
-            expectFail("", "BUG: deleting two memories quickly then pressing Undo brings back only the last one; the first deleted memory is gone with no way back", TestCase.Continue);
-            compare(helper.memories.length, 3);
+            tryVerify(() => helper.memories.length === 3, 2000);
         }
         function test_edit_to_empty_or_too_long_cannot_be_saved() {
             seedMany(1);
@@ -230,7 +229,6 @@ Item {
             page.cfg_memoryBudget = 50;
             var spin = named("memoryBudgetSpin");
             compare(spin.value, 200, "shown clamped");
-            expectFail("", "BUG: a saved memory budget below 200 (1..199) is shown as 200 in the spin box but stays 50 in the saved setting", TestCase.Continue);
             compare(page.cfg_memoryBudget, spin.value);
         }
         function test_memory_off_note_and_controls_disabled() {

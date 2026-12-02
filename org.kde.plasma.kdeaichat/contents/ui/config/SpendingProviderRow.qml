@@ -21,6 +21,9 @@ RowLayout {
     // The monthly budget in dollars; 0 = none.
     property real budget: 0
 
+    // The last text that couldn't be read as a budget, said under the row instead of dropping it silently.
+    property string refused: ""
+
     signal budgetChosen(string chosenId, real dollars)
 
     function budgetText(value) {
@@ -88,6 +91,15 @@ RowLayout {
             font: Kirigami.Theme.smallFont
             opacity: 0.8
         }
+        QQC2.Label {
+            objectName: "spendingBudgetError"
+            visible: line.refused !== ""
+            Layout.fillWidth: true
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            color: Kirigami.Theme.negativeTextColor
+            text: i18n("\"%1\" isn't a budget. Type an amount in dollars, such as 25 or 1,000.50.", line.refused)
+        }
     }
 
     QQC2.TextField {
@@ -99,11 +111,12 @@ RowLayout {
         Accessible.name: i18n("Monthly budget for %1, in dollars", line.providerName)
 
         onEditingFinished: {
-            const typed = text.trim().replace(",", ".");
-            const dollars = typed === "" ? 0 : Number(typed);
-            if (typed === "" || (isFinite(dollars) && dollars > 0))
+            const dollars = Spending.parseDollars(text);
+            line.refused = isNaN(dollars) ? text.trim() : "";
+            if (!isNaN(dollars))
                 line.budgetChosen(line.providerId, dollars);
             field.text = line.budgetText(line.budget);
         }
+        onTextEdited: line.refused = ""
     }
 }

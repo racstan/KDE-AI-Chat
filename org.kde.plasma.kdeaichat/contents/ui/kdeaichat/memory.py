@@ -119,7 +119,7 @@ def _scope_fields(raw: Dict[str, Any]) -> Dict[str, str]:
 def _created(value: Any) -> int:
     try:
         number = int(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):  # 1e999 is infinity
         number = 0
     return number if 0 < number < 10 ** 14 else int(time.time() * 1000)
 

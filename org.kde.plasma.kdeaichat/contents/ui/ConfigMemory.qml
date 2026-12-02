@@ -41,8 +41,8 @@ KCM.SimpleKCM {
 
     property string query: ""
     property string filter: "any"
-    // The memory deleted last, for Undo.
-    property var lastDeleted: null
+    // The memories deleted since the Undo note showed (all of them come back with Undo; stress finding 30).
+    property var lastDeleted: []
 
     readonly property var shown: MemoryList.visible(store.list, query, filter, function(m) { return page.scopeText(m); })
     readonly property var offIds: MemoryList.disabledIds(store.list)
@@ -68,7 +68,7 @@ KCM.SimpleKCM {
     }
 
     function removeMemory(m) {
-        lastDeleted = m;
+        lastDeleted = lastDeleted.concat([m]);
         undoTimer.restart();
         store.remove(m.id, null);
     }
@@ -77,14 +77,20 @@ KCM.SimpleKCM {
     Timer {
         id: undoTimer
         interval: 15000
-        onTriggered: page.lastDeleted = null
+        onTriggered: page.lastDeleted = []
     }
 
     function undoDelete() {
-        var m = lastDeleted;
-        lastDeleted = null;
-        if (m)
-            store.restore([m], null);
+        var list = lastDeleted;
+        lastDeleted = [];
+        if (list.length > 0)
+            store.restore(list, null);
+    }
+
+    // A budget saved outside the box's range is saved as the box shows it (0 or less = no limit).
+    onCfg_memoryBudgetChanged: {
+        if (cfg_memoryBudget > 0 && (cfg_memoryBudget < 200 || cfg_memoryBudget > 1000000))
+            cfg_memoryBudget = Math.min(1000000, Math.max(200, cfg_memoryBudget));
     }
 
     function turnAllOn() {
@@ -193,9 +199,9 @@ KCM.SimpleKCM {
         Kirigami.InlineMessage {
             objectName: "memoryDeletedMessage"
             Layout.fillWidth: true
-            visible: page.lastDeleted !== null
+            visible: page.lastDeleted.length > 0
             type: Kirigami.MessageType.Positive
-            text: i18n("Memory deleted.")
+            text: i18np("Memory deleted.", "%1 memories deleted.", page.lastDeleted.length)
             actions: [
                 Kirigami.Action {
                     text: i18n("Undo")
@@ -221,7 +227,8 @@ KCM.SimpleKCM {
                 id: addField
                 objectName: "memoryAddField"
                 Layout.fillWidth: true
-                placeholderText: i18n("Add a memory for all chats…")
+                // While Memory is off a note can still be added; it says it waits (stress finding 13).
+                placeholderText: page.memoryOn ? i18n("Add a memory for all chats…") : i18n("Add a memory (used once Memory is on)…")
                 maximumLength: 4000
                 // Enter is used here even when nothing is done, so it never presses the dialog's OK (stress finding 12).
                 Keys.onPressed: function(event) { if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { accepted(); event.accepted = true; } }

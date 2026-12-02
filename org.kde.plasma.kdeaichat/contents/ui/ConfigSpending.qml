@@ -162,6 +162,8 @@ KCM.SimpleKCM {
     }
 
     Component.onCompleted: {
+        // An alert share saved outside 1..100 is saved as the box shows it.
+        page.cfg_spendingAlertPercent = Math.min(100, Math.max(1, page.cfg_spendingAlertPercent));
         page.extraIds = Object.keys(page.budgets);  // providers with a budget keep their row
         page.loadMonth(Spending.monthOf(new Date()));
         page.refreshMonths();

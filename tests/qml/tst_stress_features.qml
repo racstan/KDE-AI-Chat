@@ -293,7 +293,6 @@ Item {
             mouseClick(sw("memory"));
             compare(Draft.get("memoryEnabled", "x"), false);
             page.destroy(); page = null; wait(50);
-            expectFail("", "BUG: Draft keeps non-desktop keys (memoryEnabled...) after the page is destroyed; forget() only clears desktopKeys", TestCase.Continue);
             compare(Draft.get("memoryEnabled", "x"), "x", "a closed dialog leaves no draft behind");
         }
     }

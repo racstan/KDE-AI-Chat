@@ -24,6 +24,18 @@ ColumnLayout {
         }
     }
     property int editingIndex: -1
+    // The rows: the usable entries ({index, name, prompt}) of `templates`; other entries are kept as they
+    // are but not shown (a null or a number in the saved list; stress finding 32).
+    readonly property var rows: {
+        var out = [];
+        for (var i = 0; i < templates.length; i++) {
+            var t = templates[i];
+            if (t && typeof t === "object" && !Array.isArray(t))
+                out.push({"index": i, "name": String(t.name || ""), "prompt": typeof t.prompt === "string" ? t.prompt : ""});
+        }
+        return out;
+    }
+    readonly property int maxNameLength: 64
 
     spacing: Kirigami.Units.smallSpacing
 
@@ -35,10 +47,26 @@ ColumnLayout {
         json = JSON.stringify(list);
     }
 
+    // Why a template can't be saved as typed, or "" when it can.
+    function problem(index, name, prompt) {
+        var clean = cleanName(name);
+        if (!clean)
+            return i18n("Give the template a name.");
+        if (clean.length > maxNameLength)
+            return i18n("The name is too long: at most %1 characters.", maxNameLength);
+        if (String(prompt || "").trim() === "")
+            return i18n("Type the text that /%1 puts in the message box.", clean);
+        for (var i = 0; i < rows.length; i++) {
+            if (rows[i].name === clean && rows[i].index !== index)
+                return i18n("There is already a template called /%1.", clean);
+        }
+        return "";
+    }
+
     function save(index, name, prompt) {
         var list = templates.slice();
         var entry = {"name": cleanName(name), "prompt": String(prompt || "").trim()};
-        if (!entry.name)
+        if (problem(index, name, prompt) !== "")
             return;
         if (index >= 0 && index < list.length)
             list[index] = entry;
@@ -49,6 +77,8 @@ ColumnLayout {
     }
 
     function remove(index) {
+        if (index < 0 || index >= templates.length)
+            return;
         var list = templates.slice();
         list.splice(index, 1);
         store(list);
@@ -56,22 +86,25 @@ ColumnLayout {
     }
 
     Repeater {
-        model: editor.templates
+        model: editor.rows
 
         delegate: RowLayout {
             id: row
             required property var modelData
-            required property int index
             Layout.fillWidth: true
-            visible: editor.editingIndex !== index
+            visible: editor.editingIndex !== row.modelData.index
 
             QQC2.Label {
-                text: "/" + (row.modelData.name || "")
+                text: "/" + row.modelData.name
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 10
                 font.family: "monospace"
             }
             QQC2.Label {
                 Layout.fillWidth: true
-                text: row.modelData.prompt || ""
+                text: row.modelData.prompt
+                textFormat: Text.PlainText
                 elide: Text.ElideRight
                 maximumLineCount: 1
                 opacity: 0.7
@@ -79,9 +112,9 @@ ColumnLayout {
             QQC2.ToolButton {
                 icon.name: "document-edit"
                 onClicked: {
-                    nameField.text = row.modelData.name || "";
-                    promptField.text = row.modelData.prompt || "";
-                    editor.editingIndex = row.index;
+                    nameField.text = row.modelData.name;
+                    promptField.text = row.modelData.prompt;
+                    editor.editingIndex = row.modelData.index;
                 }
                 QQC2.ToolTip.visible: hovered
                 QQC2.ToolTip.text: i18n("Edit")
@@ -89,7 +122,7 @@ ColumnLayout {
             }
             QQC2.ToolButton {
                 icon.name: "edit-delete"
-                onClicked: editor.remove(row.index)
+                onClicked: editor.remove(row.modelData.index)
                 QQC2.ToolTip.visible: hovered
                 QQC2.ToolTip.text: i18n("Remove")
                 Accessible.name: i18n("Remove /%1", row.modelData.name)
@@ -98,7 +131,7 @@ ColumnLayout {
     }
 
     QQC2.Label {
-        visible: editor.templates.length === 0 && editor.editingIndex < 0
+        visible: editor.rows.length === 0 && editor.editingIndex < 0
         text: i18n("No templates yet.")
         opacity: 0.7
     }
@@ -113,6 +146,7 @@ ColumnLayout {
             id: nameField
             Layout.preferredWidth: Kirigami.Units.gridUnit * 8
             placeholderText: i18n("Name, e.g. review")
+            maximumLength: editor.maxNameLength
             Accessible.name: i18n("Template name")
         }
         QQC2.TextField {
@@ -125,11 +159,21 @@ ColumnLayout {
             onAccepted: editor.save(editor.editingIndex, nameField.text, text)
         }
         Item { implicitWidth: 1 }
+        QQC2.Label {
+            objectName: "templateProblem"
+            Layout.fillWidth: true
+            visible: text !== "" && (nameField.text !== "" || promptField.text !== "")
+            text: editor.problem(editor.editingIndex, nameField.text, promptField.text)
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            color: Kirigami.Theme.neutralTextColor
+        }
+        Item { implicitWidth: 1 }
         RowLayout {
             QQC2.Button {
                 text: i18n("Save")
                 icon.name: "document-save"
-                enabled: editor.cleanName(nameField.text) !== ""
+                enabled: editor.problem(editor.editingIndex, nameField.text, promptField.text) === ""
                 onClicked: editor.save(editor.editingIndex, nameField.text, promptField.text)
             }
             QQC2.Button {

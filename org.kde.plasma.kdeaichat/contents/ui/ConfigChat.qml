@@ -25,7 +25,9 @@ KCM.SimpleKCM {
     // The chat shortcuts as saved (Settings → Appearance), for the texts that name a key.
     readonly property string chatShortcuts: typeof plasmoid !== "undefined" && plasmoid && plasmoid.configuration && typeof plasmoid.configuration.chatShortcuts === "string" ? plasmoid.configuration.chatShortcuts : ""
 
-    property alias cfg_contextMessageLimit: limitSpin.value
+    // Not an alias: a value saved outside the box's range (1000 from an old config) stays as it is
+    // until the box is changed (stress finding 32).
+    property int cfg_contextMessageLimit: -1
     property alias cfg_autoNameChats: autoNameCheck.checked
     property alias cfg_allowAskUser: askUserCheck.checked
     property alias cfg_incognitoAskBeforeLeaving: incognitoAskCheck.checked
@@ -72,6 +74,8 @@ KCM.SimpleKCM {
                 Kirigami.FormData.label: i18n("Earlier messages sent:")
                 from: -1
                 to: 99
+                value: Math.max(-1, Math.min(99, page.cfg_contextMessageLimit))
+                onValueModified: page.cfg_contextMessageLimit = value
                 editable: true
                 textFromValue: function(value) {
                     return value < 0 ? i18n("All (up to 100)") : String(value);
@@ -128,7 +132,7 @@ KCM.SimpleKCM {
                     id: workspaceField
                     objectName: "defaultWorkspaceField"
                     Layout.fillWidth: true
-                    Layout.minimumWidth: Kirigami.Units.gridUnit * 16
+                    Layout.minimumWidth: Kirigami.Units.gridUnit * 8
                     maximumLength: 4096
                     text: Paths.tilde(page.cfg_openCodeWorkspaceCwd, page.home)
                     onTextEdited: page.cfg_openCodeWorkspaceCwd = Paths.expand(text, page.home)
@@ -142,6 +146,17 @@ KCM.SimpleKCM {
                     QQC2.ToolTip.visible: hovered
                     QQC2.ToolTip.text: i18n("Choose a folder")
                 }
+            }
+
+            Config.FolderCheck {
+                id: workspaceCheck
+                path: page.cfg_openCodeWorkspaceCwd.trim()
+            }
+            Config.SettingHelp {
+                objectName: "workspaceMissing"
+                visible: workspaceCheck.path !== "" && workspaceCheck.known && !workspaceCheck.exists
+                text: i18n("There is no folder here. New chats would get a workspace that doesn't exist, so OpenCode and Pi couldn't start in it. Choose an existing folder.")
+                color: Kirigami.Theme.negativeTextColor
             }
 
             Config.SettingHelp {

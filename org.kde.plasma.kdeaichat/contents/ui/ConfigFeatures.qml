@@ -109,7 +109,8 @@ KCM.SimpleKCM {
     }
 
     // Cancel or close: what this page shared is dropped, the next dialog starts from the saved settings.
-    Component.onDestruction: Draft.forget(desktopKeys)
+    // Every switch's key, not only the desktop ones: a switch writes its key on click (stress test tst_stress_features).
+    Component.onDestruction: Draft.forget(desktopKeys.concat(Features.features.map(function(f) { return f.key; })))
 
     Component.onCompleted: {
         savedDesktop = desktopSnapshot();

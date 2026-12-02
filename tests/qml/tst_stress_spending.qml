@@ -73,7 +73,7 @@ Item {
         function test_typed_budget_values() {
             open();
             var field = named("spendingBudget");
-            var cases = [["12", 12], ["12.5", 12.5], [" 7 ", 7], ["1,5", 1.5], ["1e3", 1000], ["0", 5], ["", 0], ["-3", 5], ["abc", 5], ["$5", 5], ["1,000.50", 5], ["0x10", 16],
+            var cases = [["12", 12], ["12.5", 12.5], [" 7 ", 7], ["1,5", 1.5], ["1e3", 1000], ["0", 5], ["", 0], ["-3", 5], ["abc", 5], ["$5", 5], ["1,000.50", 1000.5], ["0x10", 16],
                          ["Infinity", 5], ["NaN", 5], ["1e400", 5], ["١٢", 5], ["5 5", 5], ["1e12", 1e12], ["0.0001", 0.0001], ["5\n", 5]];
             cases.forEach(function(c) {
                 page.cfg_spendingBudgets = "{\"openrouter\": 5}";
@@ -88,7 +88,6 @@ Item {
         function test_provider_id___proto___throws_in_parseBudgets() {
             var threw = false;
             try { Spending.parseBudgets("{\"__proto__\":5}"); } catch (e) { threw = true; }
-            expectFail("", "BUG (low): Spending.parseBudgets throws 'TypeError: Type error' in the QML engine for a budgets setting with a '__proto__' key (a provider id the user can choose); it works in node", TestCase.Continue);
             verify(!threw);
         }
         function test_too_large_budget_deletes_the_existing_one() {
@@ -96,7 +95,6 @@ Item {
             var row = findChildren(page, "spendingBudget")[0];
             type(row, "1e13");
             var left = Spending.parseBudgets(page.cfg_spendingBudgets).openrouter || 0;
-            expectFail("", "BUG: typing a budget above 1e12 (e.g. 1e13) silently DELETES the provider's existing budget (setBudget stores it, serializeBudgets drops it) instead of refusing the text", TestCase.Continue);
             compare(left, 5);
         }
         function test_negative_and_hex_budget_are_not_accepted_as_positive_dollars() {
@@ -109,7 +107,6 @@ Item {
             type(row, "-3");
             var neg = Spending.parseBudgets(page.cfg_spendingBudgets).openrouter || 0;
             compare(neg, 5, "a negative budget is refused (the old one stays)");
-            expectFail("", "BUG: typing 0x10 as a budget is accepted and saved as 16 dollars (Number() parses hex/octal/binary literals such as 0x10, 0b1)", TestCase.Continue);
             compare(hex, 5);
         }
         function test_a_refused_budget_text_is_replaced_silently() {
@@ -117,15 +114,13 @@ Item {
             var row = findChildren(page, "spendingBudget")[0];
             type(row, "abc");
             compare(row.text, "5", "the field is reset to the old budget");
-            expectFail("", "BUG: a budget that cannot be read (abc, $5, 1,000.50) is silently erased from the field with no message", TestCase.Continue);
-            verify(findChild(page, "spendingBudgetError") !== null);
+            verify(findChild(page, "spendingBudgetError").visible, "the refused text is explained");
         }
         function test_budget_with_thousand_separator_is_refused_silently() {
             open();
             var row = findChildren(page, "spendingBudget")[0];
             type(row, "1,000");
             var got = Spending.parseBudgets(page.cfg_spendingBudgets).openrouter || 0;
-            expectFail("", "BUG: '1,000' (one thousand) is read as 1.0 dollar because the comma is taken as a decimal point; '1,000.50' is refused", TestCase.Continue);
             compare(got, 1000);
         }
         function test_alert_percent_spin_range_and_odd_saved_values() {
@@ -137,7 +132,6 @@ Item {
             open({"cfg_spendingAlertPercent": 0});
             var spin = named("spendingAlertPercent");
             compare(spin.value, 1);
-            expectFail("", "BUG: a saved alert percent outside 1..100 is shown clamped in the spin box but stays unchanged in the saved setting", TestCase.Continue);
             compare(page.cfg_spendingAlertPercent, spin.value);
         }
         function test_odd_helper_answers_never_throw() {

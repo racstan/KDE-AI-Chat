@@ -18,7 +18,19 @@ QQC2.Label {
     readonly property bool isSettingHelp: true
 
     Layout.fillWidth: true
-    Layout.maximumWidth: Kirigami.Units.gridUnit * 28
+    // Never wider than the form it is in: Kirigami's FormLayout takes a linked (twin) form's
+    // widest text as a minimum width even in narrow mode, which cut pages off at ~420 px
+    // (stress findings 23/38).
+    property Item _form: null
+    Layout.maximumWidth: Math.min(Kirigami.Units.gridUnit * 28, _form && _form.width > 0 ? _form.width : Kirigami.Units.gridUnit * 28)
+    Component.onCompleted: {
+        for (var p = parent; p; p = p.parent) {
+            if ("wideMode" in p && "twinFormLayouts" in p) {
+                _form = p;
+                break;
+            }
+        }
+    }
     wrapMode: Text.Wrap
     textFormat: Text.PlainText
     font: Kirigami.Theme.smallFont

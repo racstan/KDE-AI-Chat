@@ -63,11 +63,11 @@ Item {
             var spin = page.contentItem ? null : null;
             var s = tc.findSpin();
             verify(s, "spin box");
-            s.value = 500;
+            s.value = 500; s.valueModified();
             compare(page.cfg_contextMessageLimit, 99, "above max clamps to 99");
-            s.value = -50;
+            s.value = -50; s.valueModified();
             compare(page.cfg_contextMessageLimit, -1, "below min clamps to -1");
-            s.value = 0;
+            s.value = 0; s.valueModified();
             compare(page.cfg_contextMessageLimit, 0);
             compare(s.textFromValue(0), "0");
             compare(s.valueFromText("abc"), -1, "junk means All");
@@ -95,11 +95,20 @@ Item {
         function test_limit_saved_out_of_range_is_not_silently_rewritten() {
             // Plasma could carry an out-of-range value from an older config; a page that clamps it changes the config on Apply.
             open({"cfg_contextMessageLimit": 1000});
-            expectFail("", "BUG: a saved limit above 99 (e.g. 1000 from an old config) is clamped to 99 by the SpinBox alias and saved back on OK without the user touching it", TestCase.Continue);
             compare(page.cfg_contextMessageLimit, 1000);
         }
 
         // ---- workspace field ----
+        function test_workspace_that_is_not_a_folder_is_flagged() {
+            // Stress finding 9: a file or a missing path is warned about; a real folder isn't.
+            [["/etc/passwd", true], ["/nonexistent/../../etc/passwd", true], ["/no/such/folder", true], ["/tmp", false], ["", false]].forEach(function(c) {
+                open({"cfg_openCodeWorkspaceCwd": c[0]});
+                tryVerify(function() { return named("workspaceMissing").visible === c[1]; }, 2000, c[0]);
+                wait(400);
+                compare(named("workspaceMissing").visible, c[1], c[0]);
+                page.destroy(); page = null; wait(20);
+            });
+        }
         function test_workspace_odd_values_round_trip_exactly() {
             open();
             var f = named("defaultWorkspaceField");
@@ -161,7 +170,6 @@ Item {
             e.save(-2, "dup", "one");
             e.save(-2, "dup", "two");
             var n = templates().filter(function(t) { return t.name === "dup"; }).length;
-            expectFail("", "BUG: two templates can have the same /name; only the first can ever be inserted, the second is dead and nothing tells the user", TestCase.Continue);
             compare(n, 1);
         }
         function test_templates_name_case_variants() {
@@ -172,13 +180,11 @@ Item {
             // informational: both kept
             compare(templates().length, 2);
         }
-        function test_templates_empty_prompt_is_saved() {
+        function test_templates_empty_prompt_is_refused() {
             open();
             editor().save(-2, "empty", "");
-            var t = templates();
-            compare(t.length, 1);
-            expectFail("", "BUG: a template with an empty text can be saved (Save only checks the name); /empty then inserts nothing", TestCase.Continue);
-            compare(t.length, 0);
+            editor().save(-2, "blank", "   ");
+            compare(templates().length, 0);
         }
         function test_templates_huge_prompt_and_unicode() {
             open();
@@ -189,14 +195,13 @@ Item {
             compare(t[0].prompt, big.trim());
             compare(t[0].name, "日本語😀");
             e.save(-2, "n".repeat(10000), "x");
-            compare(templates().length, 2);
+            compare(templates().length, 1, "a name over 64 characters is refused");
             wait(50);
             tc.screenshot(page, "stress-chat-huge-template");
         }
         function test_templates_name_length_has_no_limit() {
             open();
             editor().save(-2, "n".repeat(10000), "x");
-            expectFail("", "BUG: a template name can be 10000 chars long (no maximum); it would make the / menu unusable", TestCase.Continue);
             verify(templates().length === 0 || templates()[0].name.length <= 64);
         }
         function test_templates_add_remove_60() {
@@ -223,7 +228,6 @@ Item {
             var e = editor();
             e.save(-2, "a", "1"); e.save(-2, "b", "2");
             e.remove(-1);
-            expectFail("", "BUG: TemplatesEditor.remove(-1) splices from the end and deletes the LAST template (no index range check; only reachable via a stale row index)", TestCase.Continue);
             compare(templates().length, 2, "remove(-1) must not delete anything");
         }
         function test_templates_edit_replaces_in_place() {
@@ -246,13 +250,11 @@ Item {
             }
         }
         function test_templates_corrupt_entry_survives_a_later_add() {
-            skip("BUG: a null entry in promptTemplates ([null]) gives 'TypeError: Value is null' x4 per row in TemplatesEditor.qml lines 69,74,88,95 (rows read modelData.name without a null check); also a non-string prompt warns Unable to assign QVariantMap to QString at line 74");
             open({"cfg_promptTemplates": "[{\"name\":\"ok\",\"prompt\":\"p\"}, null, 5]"});
             editor().save(-2, "new", "x");
             compare(templates().length, 4, "unusable entries are kept as they are");
         }
         function test_templates_rows_tolerate_null_entries() {
-            skip("BUG: same as above: [null] / [1] entries print TypeErrors; the row should skip non-objects (see test_templates_corrupt_entry_survives_a_later_add)");
             open({"cfg_promptTemplates": "[null]"});
             wait(50);
         }
@@ -269,6 +271,8 @@ Item {
             nameField.text = "///";
             compare(save.enabled, false, "slashes only: save disabled");
             nameField.text = "x";
+            compare(save.enabled, false, "no text yet: save disabled");
+            find(page, function(i) { return i instanceof QQC2.TextField && i.placeholderText === "Text that replaces /name"; }).text = "p";
             compare(save.enabled, true);
             // Enter in the prompt field with an empty name does nothing
             nameField.text = "";
@@ -361,7 +365,6 @@ Item {
             compare(page.cfg_newChatOnOpen, false);
             compare(templates().length, 1);
             compare(named("defaultWorkspaceField").text, "");
-            expectFail("", "BUG: 'Reset this page' does not reset 'Ask before leaving an incognito chat' (missing from Prefs.chatPageDefaults)", TestCase.Continue);
             compare(page.cfg_incognitoAskBeforeLeaving, true);
         }
         function test_reset_twice_and_reset_while_editing_a_template() {
@@ -391,7 +394,6 @@ Item {
             wait(200);
             var w = widest(page, 420);
             tc.screenshot(page, "stress-chat-narrow-ordinary");
-            expectFail("", "BUG: at the narrow width (~420px) the Chat page content is wider than the page (help texts and the workspace field are cut off on the right)", TestCase.Continue);
             verify(w <= 421, "widest label/field right edge " + w);
         }
         function test_screens_wide_narrow() {

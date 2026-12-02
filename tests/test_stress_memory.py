@@ -179,7 +179,6 @@ def test_symlinked_store_is_not_followed(capsys, tmp_path):
     assert victim.read_text() == "precious"
 
 
-@pytest.mark.xfail(reason="BUG: memory_add with created=1e999 (JSON infinity) raises OverflowError instead of ValueError/ignoring it; _created() only catches TypeError/ValueError", strict=True)
 def test_created_infinity_is_ignored(capsys):
     result, err = run("memory_add", {"items": [{"text": "t", "created": float("inf")}]}, capsys)
     assert err is None

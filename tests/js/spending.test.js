@@ -8,12 +8,21 @@ const path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "../../org.kde.plasma.kdeaichat/contents/ui/chat/Spending.js"), "utf8")
     .replace(/^\s*\.pragma\s+library\s*$/m, "");
 const ctx = {};
-vm.runInNewContext(src + "\nthis.exports = {parseBudgets, serializeBudgets, parseReply, percentUsed, monthOf, monthList, providerRows, dayRows};", ctx);
+vm.runInNewContext(src + "\nthis.exports = {parseDollars, parseBudgets, serializeBudgets, parseReply, percentUsed, monthOf, monthList, providerRows, dayRows};", ctx);
 const plain = x => JSON.parse(JSON.stringify(x));
 // Results are built inside the vm context; a JSON copy makes them plain objects of this realm for deepStrictEqual.
 const S = Object.fromEntries(Object.entries(ctx.exports).map(([name, fn]) => [name, (...args) => plain(fn(...args))]));
 
 const tests = {
+    typedBudgets() {
+        // Stress finding 29: what a typed budget means; NaN (null after the JSON copy) = refused.
+        const cases = {"": 0, "12": 12, "12.50": 12.5, "12,5": 12.5, "1,000": 1000, "1,000.50": 1000.5, "$25": 25,
+                       "1e3": 1000, "0x10": null, "0b1": null, "-3": null, "0": null, "abc": null, "1e13": null,
+                       "Infinity": null, "1,00": 1, "__proto__": null};
+        for (const [typed, want] of Object.entries(cases))
+            assert.strictEqual(S.parseDollars(typed), want, typed);
+        assert.deepStrictEqual(S.parseBudgets('{"__proto__": 5, "a": 2}'), {"a": 2});
+    },
     budgets_keep_only_usable_positive_numbers() {
         assert.deepStrictEqual(plain(S.parseBudgets('{"openrouter": 10, "ollama": 0, "openai": -1, "anthropic": "5", "x": null, "": 3, "y": 2.5}')),
                                {openrouter: 10, y: 2.5});

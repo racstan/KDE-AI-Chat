@@ -55,7 +55,6 @@ def _page_cfg_keys(page):
     return set(re.findall(r"property\s+\w+\s+cfg_(\w+)", text))
 
 
-@pytest.mark.xfail(reason="BUG: Chat page 'Reset this page' skips incognitoAskBeforeLeaving (not in Prefs.chatPageDefaults)", strict=True)
 def test_chat_reset_covers_every_setting_of_the_page():
     keys = _page_cfg_keys("ConfigChat.qml") - {"promptTemplates"}
     keys -= {"sendKey", "autoScroll", "timeFormat", "confirmDeleteChat", "newChatOnOpen"}   # reset by the behaviour form

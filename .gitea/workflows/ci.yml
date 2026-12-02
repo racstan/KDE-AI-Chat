@@ -100,6 +100,7 @@ jobs:
                       "org.kde.plasma.kdeaichat/contents/ui/backends/ImageHttp.js",
                       "org.kde.plasma.kdeaichat/contents/ui/backends/AgentEvents.js",
                       "org.kde.plasma.kdeaichat/contents/ui/config/ProvidersPanel.qml",
+                      "org.kde.plasma.kdeaichat/contents/ui/config/FolderCheck.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/config/ProviderEditor.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/config/ProviderRow.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/config/ImageProvidersPanel.qml",

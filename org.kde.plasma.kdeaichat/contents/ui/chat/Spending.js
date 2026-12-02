@@ -20,10 +20,32 @@ function cleanBudgets(map) {
         return out;
     Object.keys(map).forEach(function(id) {
         var value = map[id];
-        if (id !== "" && typeof value === "number" && isFinite(value) && value > 0 && value <= MAX_BUDGET)
+        // "__proto__" can't be a key of a plain object (the QML engine throws on it).
+        if (id !== "" && id !== "__proto__" && typeof value === "number" && isFinite(value) && value > 0 && value <= MAX_BUDGET)
             out[id] = value;
     });
     return out;
+}
+
+// A budget as typed: dollars (0 = no budget, for an empty field), or NaN when it can't be read.
+// Takes 12, 12.50, 12,50 (decimal comma), 1,000 and 1,000.50 (thousands commas) and an optional $;
+// and 1e3; refuses hex and other forms Number() would take (0x10, 0b1, Infinity), negatives, zero and amounts
+// over MAX_BUDGET (stress finding 29).
+function parseDollars(text) {
+    var typed = String(text === undefined || text === null ? "" : text).trim().replace(/^\$\s*/, "");
+    if (typed === "")
+        return 0;
+    var plain;
+    if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(typed))
+        plain = typed.replace(/,/g, "");
+    else if (/^\d+([.,]\d+)?$/.test(typed) || /^[.,]\d+$/.test(typed))
+        plain = typed.replace(",", ".");
+    else if (/^\d+(\.\d+)?e\d{1,3}$/i.test(typed))
+        plain = typed;  // 1e3
+    else
+        return NaN;
+    var dollars = Number(plain);
+    return isFinite(dollars) && dollars > 0 && dollars <= MAX_BUDGET ? dollars : NaN;
 }
 
 function serializeBudgets(map) {
