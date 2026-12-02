@@ -27,6 +27,7 @@ KCM.SimpleKCM {
     property string cfg_toolRulesJson: "{}"
     property bool cfg_agentToolsWrite: false
     property bool cfg_agentToolsRun: false
+    property string cfg_skillsOnJson: "[]"
 
     // Runs the helper's commands; tests pass a fake with run(command, payload, onDone).
     property var helperRunner: defaultRunner
@@ -357,5 +358,6 @@ KCM.SimpleKCM {
 
         Config.ToolRulesEditor { page: page; Layout.fillWidth: true }
         Config.AgentToolsOptions { page: page; Layout.fillWidth: true }
+        Config.SkillsSettings { owner: page; Layout.fillWidth: true }
     }
 }

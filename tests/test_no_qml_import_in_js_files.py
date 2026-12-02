@@ -89,6 +89,7 @@ WATCHED_FILES = (
     "chat/SpokenText.js",
     "chat/TimeFormat.js",
     "chat/Prefs.js",
+    "chat/Skills.js",
     "chat/MessageContent.js",
     "chat/ReplyState.js",
     "components/ModelFilter.js",

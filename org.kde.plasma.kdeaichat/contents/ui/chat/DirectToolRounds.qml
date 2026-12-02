@@ -19,6 +19,7 @@ QtObject {
     property var request: null   // chat/DirectRequest.qml: sendRound(ctx), finishRequest(ctx)
 
     property var bridge: null    // chat/ToolBridge.qml: tools, call(name, args, callback)
+    property var skills: null    // chat/SkillLibrary.qml: load_skill
 
     // What the model is waiting on: a question {kind: "question", questionId, bubbleId, callId, done(output)}
     // or a permission {kind: "permission", permissionId, bubbleId, callId, call, done(output, isError)}.
@@ -95,6 +96,10 @@ QtObject {
             rounds._showAnswers(call, bubbleId, done);
             return;
         }
+        if (call.name === DirectTools.LOAD_SKILL && rounds.skills && rounds.skills.enabledFor(ctx.sessionId).length > 0) {
+            rounds._loadSkill(ctx, call, bubbleId, done);
+            return;
+        }
         if (call.name !== DirectTools.ASK_USER) {
             if (rounds._isBridgeTool(ctx, call.name))
                 rounds._useBridgeTool(ctx, call, bubbleId, done);
@@ -131,6 +136,17 @@ QtObject {
             });
         }
         done(result.output, result.isError);
+    }
+
+    // load_skill reads a SKILL.md the user switched on, so it needs no permission card. The card says which skill.
+    function _loadSkill(ctx, call, bubbleId, done) {
+        rounds.skills.load(ctx.sessionId, call.args, function(output, isError, title) {
+            if (title)
+                chat.updateMessageAt(rounds._indexOfId(bubbleId), function(msg) {
+                    AgentEvents.applyToReply(msg, {"type": "tool_update", "callId": call.id, "title": title});
+                });
+            done(output, isError);
+        });
     }
 
     // An answer from the question card or the notification: one string, or one array of labels per question.
@@ -177,6 +193,8 @@ QtObject {
         var names = chat.plasmoid.configuration.allowAskUser !== false ? [DirectTools.ASK_USER] : [];
         if (chat.plasmoid.configuration.clickableAnswersEnabled !== false)
             names.push(ClickableAnswers.SUGGEST_REPLIES, ClickableAnswers.SHOW_CARDS);
+        if (rounds.skills && rounds.skills.featureOn())
+            names.push(DirectTools.LOAD_SKILL);
         var list = rounds.bridge ? rounds.bridge.tools : [];
         for (var i = 0; i < list.length && names.length < 30; i++)
             names.push(list[i].name);

@@ -31,7 +31,9 @@ QtObject {
     property var toolXhrFactory: null
     // The tools of the user's MCP servers and the web tools (chat/ToolBridge.qml).
     readonly property var toolBridge: ToolBridge { chat: direct.chat; xhrFactory: direct.toolXhrFactory }
-    readonly property var toolRounds: DirectToolRounds { chat: direct.chat; request: direct; bridge: direct.toolBridge }
+    readonly property var toolRounds: DirectToolRounds { chat: direct.chat; request: direct; bridge: direct.toolBridge; skills: direct.skills }
+    // The skills a chat may load (chat/SkillLibrary.qml); the folder of the chat is found like the agent tools'.
+    readonly property var skills: SkillLibrary { chat: direct.chat; workspaceFor: function(id) { return direct.toolBridge.workspaceFor(id); } }
     // The next model of the user's fallback list when this one can't answer (chat/DirectFallback.qml).
     readonly property var fallback: DirectFallback { chat: direct.chat; request: direct }
 
@@ -191,6 +193,13 @@ QtObject {
     // Waits for the bridge's tool list when tools are set up. A bridge that fails never blocks the chat:
     // the request goes without its tools, and one notice names what failed.
     function sendDirectRequest(cfg, sessionId, generation, variantSend, tried) {
+        direct.skills.prepare(sessionId, function() {
+            if (chat.requestIsCurrent(sessionId, generation))
+                direct.sendWithBridge(cfg, sessionId, generation, variantSend, tried);
+        });
+    }
+
+    function sendWithBridge(cfg, sessionId, generation, variantSend, tried) {
         if (!direct.toolBridge.isEnabled(sessionId)) {
             direct.sendWithTools(cfg, sessionId, generation, variantSend, [], tried);
             return;
@@ -226,9 +235,14 @@ QtObject {
 
     function sendWithTools(cfg, sessionId, generation, variantSend, bridgeTools, tried) {
         var apiType = cfg.type === "anthropic" ? "anthropic" : "openai";
-        var tools = DirectTools.toolDefinitions(apiType, {"askUser": chat.plasmoid.configuration.allowAskUser !== false, "clickable": chat.plasmoid.configuration.clickableAnswersEnabled !== false, "tools": bridgeTools});
+        var tools = DirectTools.toolDefinitions(apiType, {"askUser": chat.plasmoid.configuration.allowAskUser !== false, "clickable": chat.plasmoid.configuration.clickableAnswersEnabled !== false,
+                                                          "skills": direct.skills.enabledFor(sessionId).length > 0, "tools": bridgeTools});
         var withTools = tools.length > 0 && !DirectBackend.rejectsTools({"baseUrl": cfg.baseUrl, "model": cfg.model || ""});
         var parts = direct.buildDirectRequestParts(sessionId, apiType, withTools);
+        // The skills block goes only with the tool that loads them.
+        var skillsBlock = withTools ? direct.skills.block(sessionId) : "";
+        if (skillsBlock)
+            parts.system = parts.system ? parts.system + "\n\n" + skillsBlock : skillsBlock;
         // Who answers this reply, for the spending log (ReplyEvents.qml copies it along with the usage).
         chat.currentStreamUsage = ({"provider": cfg.providerId || "", "model": cfg.model || "", "mode": "direct"});
         direct.lookUpContextSize(cfg);

@@ -47,6 +47,7 @@ KCM.SimpleKCM {
     property bool cfg_spendingEnabled: false
     property bool cfg_contextRingEnabled: true
     property bool cfg_agentToolsEnabled: false
+    property bool cfg_skillsEnabled: false
     property bool cfg_fallbackModelsEnabled: false
     property bool cfg_visualsEnabled: true
 
