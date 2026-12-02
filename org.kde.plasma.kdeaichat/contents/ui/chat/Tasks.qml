@@ -98,8 +98,9 @@ Item {
             done({"ok": false, "error": i18n("Background tasks are turned off in Settings › Features.")});
             return;
         }
-        if (chat.effectiveConfig(chatId).mode === "agui") {
-            done({"ok": false, "error": i18n("Background tasks aren't available in AG-UI chats.")});
+        var taskMode = chat.effectiveConfig(chatId).mode;
+        if (taskMode === "agui" || taskMode === "acp") {
+            done({"ok": false, "error": taskMode === "acp" ? i18n("Background tasks aren't available in ACP chats.") : i18n("Background tasks aren't available in AG-UI chats.")});
             return;
         }
         if (String(chatId).indexOf("s-incognito-") === 0 || (chat.incognito && chat.incognito.active)) {

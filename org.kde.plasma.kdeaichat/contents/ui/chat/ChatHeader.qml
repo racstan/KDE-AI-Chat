@@ -36,6 +36,7 @@ RowLayout {
     signal exportRequested(string suggestedFile)
     signal scheduleRequested()
     signal tasksRequested()
+    signal acpSessionsRequested()
 
     function exportFileName() {
         var cleanTitle = (header.chat.currentSessionTitle || "New Chat").replace(/[\/\?<>\\:\*\|":\s]+/g, "_");
@@ -339,6 +340,14 @@ RowLayout {
                 text: header.chat.tasksRef && header.chat.tasksRef.counts.active > 0 ? i18n("Background tasks (%1 running)…", header.chat.tasksRef.counts.active) : i18n("Background tasks…")
                 icon.name: "view-task"
                 onTriggered: header.tasksRequested()
+            }
+            PC3.MenuItem {
+                objectName: "acpSessionsItem"
+                visible: !!header.chat.plasmoid && header.chat.plasmoid.configuration.acpEnabled === true
+                height: visible ? implicitHeight : 0
+                text: i18n("ACP agent sessions…")
+                icon.name: "view-list-details"
+                onTriggered: header.acpSessionsRequested()
             }
             PC3.MenuItem {
                 text: i18n("Export chat…")

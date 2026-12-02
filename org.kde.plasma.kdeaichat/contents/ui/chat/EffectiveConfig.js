@@ -40,7 +40,7 @@
 // stored as its id only (Variants.js); whether it is still offered by the model
 // is checked when the request is built, not here.
 
-var MODES = ["provider", "opencode", "pi", "agui"];
+var MODES = ["provider", "opencode", "pi", "agui", "acp"];
 
 function _s(value) {
     return value === undefined || value === null ? "" : String(value).trim();
@@ -54,6 +54,8 @@ function mainMode(main) {
         return "pi";
     if (main && main.useAgUi === true)
         return "agui";
+    if (main && main.useAcp === true)
+        return "acp";
     return "provider";
 }
 
@@ -71,7 +73,7 @@ function inferSource(chat) {
     var messages = chat && Array.isArray(chat.messages) ? chat.messages : [];
     for (var i = 0; i < messages.length; i++) {
         if (messages[i] && _s(messages[i].harnessChatId) !== "")
-            return messages[i].harness === "agui" ? "agui" : "pi";
+            return messages[i].harness === "agui" || messages[i].harness === "acp" ? messages[i].harness : "pi";
     }
     return "provider";
 }
@@ -81,11 +83,16 @@ function chatMode(chat) {
     return isMode(chat && chat.source) ? _s(chat.source) : inferSource(chat);
 }
 
-var MODE_NAMES = {"provider": "direct provider", "opencode": "OpenCode", "pi": "Pi", "agui": "AG-UI"};
+var MODE_NAMES = {"provider": "direct provider", "opencode": "OpenCode", "pi": "Pi", "agui": "AG-UI", "acp": "ACP"};
 
 // What an AG-UI agent is called in the chat: the name in Settings › Connection, else a plain default.
 function agUiName(config) {
     return config && _s(config.agUiName) !== "" ? _s(config.agUiName) : "AG-UI agent";
+}
+
+// What an ACP agent is called in the chat: the name in Settings › Connection, else a plain default.
+function acpName(config) {
+    return config && _s(config.acpName) !== "" ? _s(config.acpName) : "ACP agent";
 }
 
 // What to tell the user when a chat's mode can't be used right now. The chat
@@ -95,7 +102,7 @@ function unavailableText(mode, reason) {
     var detail = _s(reason);
     if (detail !== "" && !/[.!?]$/.test(detail))
         detail += ".";
-    return "This is " + (mode === "opencode" || mode === "agui" ? "an " : "a ") + name + " chat and it can't answer right now. " + (detail || "Its mode isn't available.")
+    return "This is " + (mode === "opencode" || mode === "agui" || mode === "acp" ? "an " : "a ") + name + " chat and it can't answer right now. " + (detail || "Its mode isn't available.")
         + " It stays in " + name + " mode (a chat never switches mode). Fix that and send again, or start a new chat in another mode.";
 }
 
@@ -195,7 +202,7 @@ function resolve(main, chat, opts, project) {
         var ocVariant = field(main.openCodeVariant, useChat ? chat.openCodeVariant : "");
         result.variant = ocVariant.value;
         fromChat = ocProvider.from === "chat" || ocModel.from === "chat" || ocAgent.from === "chat" || ocVariant.from === "chat";
-    } else if (mode === "agui") {
+    } else if (mode === "agui" || mode === "acp") {
         // The agent chooses its own model: there is nothing to pick here.
         result.provider = "";
         result.model = "";
@@ -222,6 +229,7 @@ function mainFromConfig(config, modelFor, variantFor) {
     // AG-UI counts only while its feature switch is on (Settings › Features).
     return {"useOpenCode": config.useOpenCode === true, "usePi": config.usePi === true,
             "useAgUi": config.useAgUi === true && config.agUiEnabled === true,
+            "useAcp": config.useAcp === true && config.acpEnabled === true,
             "provider": config.provider, "openCodeProvider": config.openCodeProvider,
             "openCodeModel": config.openCodeModel, "openCodeAgent": config.openCodeAgent,
             "openCodeVariant": config.openCodeVariant, "piProvider": config.piProvider, "piModel": config.piModel,
@@ -275,7 +283,7 @@ function variantText(eff, extra) {
 // standing in for a missing model}.
 function describe(eff, names, opts) {
     var o = opts || {};
-    var label = eff.mode === "opencode" ? "OpenCode" : (eff.mode === "pi" ? "Pi" : eff.mode === "agui" ? "AG-UI" : _s(o.directLabel));
+    var label = eff.mode === "opencode" ? "OpenCode" : (eff.mode === "pi" ? "Pi" : eff.mode === "agui" ? "AG-UI" : eff.mode === "acp" ? "ACP" : _s(o.directLabel));
     var parts = [];
     if (label)
         parts.push(label);

@@ -13,7 +13,7 @@
 var MAX_TOOL_TEXT = 4000;
 
 function harnessName(harness) {
-    return harness === "pi" ? "Pi" : harness === "agui" ? "AG-UI" : "OpenCode";
+    return harness === "pi" ? "Pi" : harness === "agui" ? "AG-UI" : harness === "acp" ? "ACP agent" : "OpenCode";
 }
 
 function _toolDetail(input) {
@@ -83,6 +83,9 @@ function permissionMessage(event, extra, now) {
     msg.id = "perm-" + event.id;
     msg.tool = event.permission;
     msg.arguments = event.patterns;
+    // An ACP agent's own answer options (backends/AcpEvents.js), so the answer can name one.
+    if (event.metadata && Array.isArray(event.metadata.options))
+        msg.acpOptions = event.metadata.options;
     // Pi's and AG-UI's dialogs are yes/no; OpenCode can also remember the answer.
     // Agent tools that change files or run commands (direct chats) ask every time.
     msg.canAlways = msg.harness !== "pi" && msg.harness !== "agui" && event.askEveryTime !== true;

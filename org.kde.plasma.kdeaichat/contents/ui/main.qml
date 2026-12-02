@@ -57,6 +57,7 @@ PlasmoidItem {
     property bool openCodeMode: false
     property bool piMode: false
     property bool agUiMode: false
+    property bool acpMode: false
     // Shown above the chat when its mode can't be used; the chat stays in that mode.
     property string modeNotice: ""
     property string openCodeAgent: plasmoid.configuration.openCodeAgent || ""
@@ -131,6 +132,7 @@ PlasmoidItem {
     Chat.OpenCodeMode { id: openCode; chat: root }
     Chat.PiMode { id: piAgent; chat: root }
     Chat.AgUiMode { id: agUiAgent; chat: root }
+    Chat.AcpMode { id: acpAgent; chat: root }
 
     Chat.DirectVariant { id: directVariant; chat: root }
 
@@ -234,20 +236,13 @@ PlasmoidItem {
         openCodeRef: openCode
         piAgentRef: piAgent
         agUiAgentRef: agUiAgent
+        acpAgentRef: acpAgent
         directToolsRef: directRequest.toolRounds
     }
 
-    Chat.DirectRequest {
-        id: directRequest
-        chat: root
-        directVariantRef: directVariant
-    }
+    Chat.DirectRequest { id: directRequest; chat: root; directVariantRef: directVariant }
 
-    Chat.ReplyEvents {
-        id: replyEvents
-        chat: root
-        notifierRef: notifier
-    }
+    Chat.ReplyEvents { id: replyEvents; chat: root; notifierRef: notifier }
 
     Chat.MessageEdits {
         id: messageEdits
@@ -255,6 +250,7 @@ PlasmoidItem {
         openCodeRef: openCode
         piAgentRef: piAgent
         agUiAgentRef: agUiAgent
+        acpAgentRef: acpAgent
         directToolsRef: directRequest.toolRounds
     }
 
@@ -266,6 +262,7 @@ PlasmoidItem {
     Chat.AskInbox { chat: root; notifierRef: notifier; runHelper: storage.runHelper; ready: storage.chatStore.ready; config: root.plasmoid.configuration }
     Chat.Tasks { id: tasks; chat: root; statusRef: notifier.status }   // background tasks (chat/Tasks.qml)
     readonly property var tasksRef: tasks
+    readonly property var acpAgentRef: acpAgent
     Chat.KdeConnect { id: kdeConnectItem; chat: root }   // "Send to phone" (chat/KdeConnect.qml)
     readonly property var kdeConnect: kdeConnectItem
     Chat.SideChats { id: sideChatsItem; chat: root; directRef: directRequest; spendingRef: replyEvents.spendingLog }   // side chats (chat/SideChats.qml)

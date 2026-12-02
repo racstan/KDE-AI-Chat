@@ -201,3 +201,13 @@ def check_pi() -> List[Dict[str, Any]]:
     else:
         rows.append(row("pi-bridge", "pi", "ok", "pi-bridge-starts"))
     return rows
+
+
+def check_acp(command: str) -> List[Dict[str, Any]]:
+    """ACP mode: the agent's program is installed (it is started only by Check on Settings › Connection)."""
+    from kdeaichat import acp_agent
+    try:
+        argv = acp_agent.parse_command(command)
+    except ValueError as e:
+        return [row("acp-program", "acp", "error", "acp-missing", str(e))]
+    return [row("acp-program", "acp", "ok", "acp-ok", argv[0])]

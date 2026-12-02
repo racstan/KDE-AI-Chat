@@ -27,6 +27,9 @@ KCM.SimpleKCM {
     property bool cfg_useOpenCode: false
     property bool cfg_usePi: false
     property bool cfg_useAgUi: false
+    property bool cfg_useAcp: false
+    property alias cfg_acpCommand: acp.command
+    property alias cfg_acpName: acp.agentName
     property alias cfg_agUiUrl: agUi.url
     property alias cfg_agUiName: agUi.agentName
     property alias cfg_openCodeUrl: openCode.url
@@ -45,7 +48,9 @@ KCM.SimpleKCM {
     readonly property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null
     // Settings › Features has the switch; this page only reads it (the saved value).
     readonly property bool agUiEnabled: !!configuration && configuration.agUiEnabled === true
-    readonly property string mode: cfg_useOpenCode ? "opencode" : (cfg_usePi ? "pi" : (cfg_useAgUi && agUiEnabled ? "agui" : "direct"))
+    readonly property bool acpEnabled: !!configuration && configuration.acpEnabled === true
+    readonly property string mode: cfg_useOpenCode ? "opencode" : (cfg_usePi ? "pi" : (cfg_useAgUi && agUiEnabled ? "agui"
+                                   : (cfg_useAcp && acpEnabled ? "acp" : "direct")))
     // The direct mode (API keys), OpenCode (a 2.x server's password) and AG-UI (the agent's key) use the wallet.
     // (A property so a test can pass a fake.)
     property Store.Wallet wallet: Store.Wallet {}
@@ -57,6 +62,7 @@ KCM.SimpleKCM {
         cfg_useOpenCode = next === "opencode";
         cfg_usePi = next === "pi";
         cfg_useAgUi = next === "agui";
+        cfg_useAcp = next === "acp";
     }
 
     function loadWalletForDirectMode() {
@@ -86,7 +92,8 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             mode: page.mode
             agUiEnabled: page.agUiEnabled
-            twinFormLayouts: [openCode, pi, agUi, requests, fallbackForm]
+            acpEnabled: page.acpEnabled
+            twinFormLayouts: [openCode, pi, agUi, acp, requests, fallbackForm]
             onChosen: function(next) { page.setMode(next); }
         }
 
@@ -170,6 +177,14 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             visible: page.mode === "agui"
             wallet: page.wallet
+        }
+
+        Config.AcpSettings {
+            id: acp
+            objectName: "acpSection"
+            Layout.fillWidth: true
+            visible: page.mode === "acp"
+            helper: page.helperRunner
         }
 
         Kirigami.Separator { Layout.fillWidth: true }

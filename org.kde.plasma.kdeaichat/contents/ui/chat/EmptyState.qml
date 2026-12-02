@@ -19,11 +19,11 @@ Item {
 
     property var chat: null
 
-    readonly property string mode: chat && chat.openCodeMode ? "opencode" : chat && chat.piMode ? "pi" : chat && chat.agUiMode ? "agui" : "provider"
-    readonly property string agentName: mode === "agui" && chat && chat.plasmoid ? EffectiveConfig.agUiName(chat.plasmoid.configuration) : ""
+    readonly property string mode: chat && chat.openCodeMode ? "opencode" : chat && chat.piMode ? "pi" : chat && chat.agUiMode ? "agui" : chat && chat.acpMode ? "acp" : "provider"
+    readonly property string agentName: !chat || !chat.plasmoid ? "" : mode === "agui" ? EffectiveConfig.agUiName(chat.plasmoid.configuration) : mode === "acp" ? EffectiveConfig.acpName(chat.plasmoid.configuration) : ""
     readonly property string providerId: mode === "provider" && chat ? chat.getEffectiveProvider(chat.currentSessionId) : ""
     readonly property var providerConfig: mode === "provider" && chat ? chat.getProviderConfig(providerId, chat.currentSessionId) : null
-    readonly property string providerName: mode === "opencode" ? "OpenCode" : mode === "pi" ? "Pi" : mode === "agui" ? agentName : chat ? chat.providerDisplayName(providerId) : ""
+    readonly property string providerName: mode === "opencode" ? "OpenCode" : mode === "pi" ? "Pi" : (mode === "agui" || mode === "acp") ? agentName : chat ? chat.providerDisplayName(providerId) : ""
     readonly property string modelName: providerConfig && providerConfig.model ? providerConfig.model : ""
     // Where the messages go: this computer, the local network, online, or an agent (Privacy.js).
     readonly property var privacy: Privacy.describe(mode, mode === "agui" && chat && chat.plasmoid ? String(chat.plasmoid.configuration.agUiUrl || "") : (providerConfig ? providerConfig.baseUrl : ""))

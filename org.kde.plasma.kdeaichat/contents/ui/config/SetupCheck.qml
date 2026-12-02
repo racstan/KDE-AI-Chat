@@ -23,8 +23,8 @@ ColumnLayout {
     property var configuration: null
     // store/Wallet.qml (status and keys); loaded first if it hasn't been yet.
     property var wallet: null
-    // direct | opencode | pi | agui; the settings page passes its unsaved choice.
-    property string mode: configuration ? (configuration.useOpenCode ? "opencode" : (configuration.usePi ? "pi" : (configuration.useAgUi === true && configuration.agUiEnabled === true ? "agui" : "direct"))) : "direct"
+    // direct | opencode | pi | agui | acp; the settings page passes its unsaved choice.
+    property string mode: configuration ? (configuration.useOpenCode ? "opencode" : (configuration.usePi ? "pi" : (configuration.useAgUi === true && configuration.agUiEnabled === true ? "agui" : (configuration.useAcp === true && configuration.acpEnabled === true ? "acp" : "direct")))) : "direct"
     property string openCodeUrl: configuration ? String(configuration.openCodeUrl || "") : ""
     property string agUiUrl: configuration ? String(configuration.agUiUrl || "") : ""
     // Anything with run(command, payload, onDone); tests pass a fake.

@@ -22,7 +22,7 @@ NoticeBanner {
     readonly property string key: (chat ? chat.currentSessionId : "") + ":" + newMode
 
     function modeName(mode) {
-        return mode === "opencode" ? "OpenCode" : mode === "pi" ? "Pi" : mode === "agui" ? "AG-UI" : i18n("Direct");
+        return mode === "opencode" ? "OpenCode" : mode === "pi" ? "Pi" : mode === "agui" ? "AG-UI" : mode === "acp" ? "ACP" : i18n("Direct");
     }
 
     objectName: "modeMismatchBanner"

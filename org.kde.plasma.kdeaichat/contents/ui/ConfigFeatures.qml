@@ -43,6 +43,7 @@ KCM.SimpleKCM {
     property bool cfg_watchesEnabled: false
     property bool cfg_backgroundTasksEnabled: false
     property bool cfg_agUiEnabled: false
+    property bool cfg_acpEnabled: false
     property bool cfg_spendingEnabled: false
     property bool cfg_contextRingEnabled: true
     property bool cfg_agentToolsEnabled: false

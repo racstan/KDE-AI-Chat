@@ -126,7 +126,7 @@ ColumnLayout {
             showHeading: false
             configuration: actions.chat.plasmoid ? actions.chat.plasmoid.configuration : null
             wallet: actions.chat.wallet || null
-            mode: actions.chat.openCodeMode ? "opencode" : (actions.chat.piMode ? "pi" : (actions.chat.agUiMode ? "agui" : "direct"))
+            mode: actions.chat.openCodeMode ? "opencode" : (actions.chat.piMode ? "pi" : (actions.chat.agUiMode ? "agui" : (actions.chat.acpMode ? "acp" : "direct")))
             Component.onCompleted: {
                 // Tests give the chat a fake helper; the widget uses the real one.
                 if (actions.chat.setupCheckHelper)

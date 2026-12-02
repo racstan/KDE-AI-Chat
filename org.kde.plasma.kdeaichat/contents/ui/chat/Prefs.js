@@ -52,6 +52,7 @@ var featureDefaults = {
     "watchesEnabled": false,
     "backgroundTasksEnabled": false,
     "agUiEnabled": false,
+    "acpEnabled": false,
     "spendingEnabled": false,
     "contextRingEnabled": true,
     "agentToolsEnabled": false,

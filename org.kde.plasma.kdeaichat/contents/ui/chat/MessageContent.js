@@ -75,7 +75,7 @@ function quoteContext(quotes) {
 // reads what it needs. Images are still sent inline. Direct mode has no file
 // tools, so it pastes the extracted text.
 function isAgentMode(mode) {
-    return mode === "pi" || mode === "opencode" || mode === "agui";
+    return mode === "pi" || mode === "opencode" || mode === "agui" || mode === "acp";
 }
 
 // Extracted text above this many characters gets a warning in direct mode.

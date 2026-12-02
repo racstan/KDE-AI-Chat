@@ -81,6 +81,8 @@ var MESSAGES = {
     "opencode-bad-url": [I18N_NOOP("The OpenCode server address isn't valid: %1"),
                          I18N_NOOP("Use an address like http://127.0.0.1:4096.")],
     // Pi
+    "acp-ok": [I18N_NOOP("The ACP agent's program is installed (%1)."), ""],
+    "acp-missing": [I18N_NOOP("The ACP agent can't start: %1"), I18N_NOOP("Install the agent, or pick another on Settings › Connection.")],
     "pi-ok": [I18N_NOOP("Pi is installed (%2)."), ""],
     "pi-ok-plain": [I18N_NOOP("Pi is installed."), ""],
     "pi-missing": [I18N_NOOP("Pi isn't installed: there is no pi program."),
@@ -225,6 +227,7 @@ function helperPayload(mode, cfg, entries, openCodeUrl) {
     var endpoints = mode === "direct" ? (entries || []).filter(function(e) { return e.local && _validUrl(e.baseUrl); })
         .map(function(e) { return {"id": e.id, "name": e.name, "url": e.baseUrl}; }) : [];
     return {"mode": mode, "openCodeUrl": String(openCodeUrl !== undefined ? openCodeUrl : (cfg && cfg.openCodeUrl) || ""),
+            "acpCommand": mode === "acp" && cfg ? String(cfg.acpCommand || "") : "",
             "endpoints": endpoints, "stt": _pick(cfg, STT_KEYS), "tts": _pick(cfg, TTS_KEYS)};
 }
 

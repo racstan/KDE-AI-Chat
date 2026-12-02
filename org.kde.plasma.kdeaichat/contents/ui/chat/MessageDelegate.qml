@@ -38,7 +38,7 @@ Item {
     property string selectedText: ""
     // Picked with Up/Down (ChatView.qml).
     readonly property bool selected: !!view && view.selectedIndex === index
-    readonly property string errorProvider: role === "error" && !chat.openCodeMode && !chat.piMode && !chat.agUiMode
+    readonly property string errorProvider: role === "error" && !chat.openCodeMode && !chat.piMode && !chat.agUiMode && !chat.acpMode
         ? chat.providerDisplayName(chat.getEffectiveProvider(chat.currentSessionId)) : ""
     // An error in plain language, with what can be done about it.
     readonly property var errorInfo: role === "error" ? ErrorText.describe(message.content, errorProvider) : ({})

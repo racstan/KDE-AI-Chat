@@ -3,7 +3,7 @@
 Payload (built by config/SetupChecks.js from the widget's settings; never a
 key or any other secret)::
 
-    {"mode": "direct"|"opencode"|"pi", "openCodeUrl": str,
+    {"mode": "direct"|"opencode"|"pi"|"acp", "openCodeUrl": str, "acpCommand": str,
      "endpoints": [{"id", "name", "url"}],     # local/self-hosted chat providers
      "stt": {sttEnabled, sttEngine, ...},       # the stt* settings
      "tts": {voiceTtsEnabled, voiceTtsEngine, ...},
@@ -34,6 +34,8 @@ def run_checks(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
         jobs.append(lambda: diag_agents.check_opencode(str(payload.get("openCodeUrl") or ""), timeout))
     elif mode == "pi":
         jobs.append(diag_agents.check_pi)
+    elif mode == "acp":
+        jobs.append(lambda: diag_agents.check_acp(str(payload.get("acpCommand") or "")))
     else:
         endpoints = [e for e in (payload.get("endpoints") or []) if isinstance(e, dict)][:MAX_ENDPOINTS]
         for endpoint in endpoints:

@@ -52,11 +52,15 @@ QtObject {
         sync.chat.openCodeMode = eff.mode === "opencode";
         sync.chat.piMode = eff.mode === "pi";
         sync.chat.agUiMode = eff.mode === "agui";
-        // An AG-UI chat while the feature is off stays as it is, with a note, and sends nothing.
+        sync.chat.acpMode = eff.mode === "acp";
+        // An AG-UI or ACP chat while its feature is off stays as it is, with a note, and sends nothing.
         var agUiOff = i18n("AG-UI agents are turned off in Settings › Features.");
+        var acpOff = i18n("ACP agents are turned off in Settings › Features.");
         if (eff.mode === "agui" && config.agUiEnabled !== true)
             sync.chat.modeNotice = agUiOff;
-        else if (sync.chat.modeNotice === agUiOff)
+        else if (eff.mode === "acp" && config.acpEnabled !== true)
+            sync.chat.modeNotice = acpOff;
+        else if (sync.chat.modeNotice === agUiOff || sync.chat.modeNotice === acpOff)
             sync.chat.modeNotice = "";
         sync.chat.openCodeAgent = eff.mode === "opencode" ? eff.agent : String(config.openCodeAgent || "");
         // The workspace is the chat's own, else its project's (chat/Projects.js);

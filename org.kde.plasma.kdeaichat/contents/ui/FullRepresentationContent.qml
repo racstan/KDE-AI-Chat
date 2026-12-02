@@ -116,6 +116,7 @@ Chat.AccentArea {
             }
             onScheduleRequested: scheduleOverlay.openForChat(root.currentSessionId) // qmllint disable unqualified
             onTasksRequested: taskList.openList() // qmllint disable unqualified
+            onAcpSessionsRequested: acpSessionList.openList() // qmllint disable unqualified
         }
 
         Chat.NoticeBanner {
@@ -206,6 +207,15 @@ Chat.AccentArea {
         anchors.fill: parent
         chat: root // qmllint disable unqualified
         tasks: root.tasksRef // qmllint disable unqualified
+        z: 1002
+    }
+
+    // "ACP agent sessions…": the ACP agent's earlier sessions, over the chat.
+    Chat.AcpSessionList {
+        id: acpSessionList
+        anchors.fill: parent
+        chat: root // qmllint disable unqualified
+        acp: root.acpAgentRef // qmllint disable unqualified
         z: 1002
     }
 

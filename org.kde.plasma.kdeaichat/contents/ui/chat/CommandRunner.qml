@@ -51,6 +51,7 @@ Item {
         "watches": watchesOn,
         "tasks": tasksOn,
         "agUi": chat.plasmoid.configuration.agUiEnabled === true,
+        "acp": chat.plasmoid.configuration.acpEnabled === true,
         "models": picker ? (picker.modelList || []).map(function(m) { return String(m); }) : []
     })
 
@@ -129,8 +130,8 @@ Item {
             show(i18n("/new takes no argument."));
             return true;
         }
-        if ((name === "model" || name === "variant") && chat.effectiveConfig(chat.currentSessionId).mode === "agui") {
-            show(i18n("An AG-UI agent chooses its own model."));
+        if ((name === "model" || name === "variant") && ["agui", "acp"].indexOf(chat.effectiveConfig(chat.currentSessionId).mode) >= 0) {
+            show(chat.acpMode ? i18n("An ACP agent chooses its own model (in its own settings).") : i18n("An AG-UI agent chooses its own model."));
             clearInput();
         } else if (name === "model" && arg === "") {
             clearInput();
@@ -161,14 +162,17 @@ Item {
 
     function runMode(arg) {
         var config = chat.plasmoid.configuration;
-        if (Commands.MODES.indexOf(arg) < 0 || (arg === "agui" && config.agUiEnabled !== true)) {
-            show(config.agUiEnabled === true ? i18n("Use /mode direct, /mode opencode, /mode pi or /mode agui.")
-                 : arg === "agui" ? i18n("AG-UI agents are turned off in Settings › Features.") : i18n("Use /mode direct, /mode opencode or /mode pi."));
+        var offered = Commands.MODES.filter(function(m) { return (m !== "agui" || config.agUiEnabled === true) && (m !== "acp" || config.acpEnabled === true); });
+        if (offered.indexOf(arg) < 0) {
+            show(arg === "agui" && Commands.MODES.indexOf(arg) >= 0 ? i18n("AG-UI agents are turned off in Settings › Features.")
+                 : arg === "acp" ? i18n("ACP agents are turned off in Settings › Features.")
+                 : i18n("Use one of: %1.", offered.map(function(m) { return "/mode " + m; }).join(", ")));
             return;
         }
         config.useOpenCode = arg === "opencode";
         config.usePi = arg === "pi";
         config.useAgUi = arg === "agui";
+        config.useAcp = arg === "acp";
         var open = chat.effectiveConfig(chat.currentSessionId).mode;
         show(i18n("New chats will use %1. This chat stays %2.", Commands.modeName(arg), Commands.modeName(open === "provider" ? "direct" : open)));
         clearInput();
@@ -216,8 +220,8 @@ Item {
         var parsed = Tasks.commandArg(arg);
         if (!tasksOn) {
             show(i18n("Background tasks are turned off. Turn them on in Settings › Features."));
-        } else if (chat.agUiMode) {
-            show(i18n("Background tasks aren't available in AG-UI chats."));
+        } else if (chat.agUiMode || chat.acpMode) {
+            show(chat.acpMode ? i18n("Background tasks aren't available in ACP chats.") : i18n("Background tasks aren't available in AG-UI chats."));
         } else if (chat.incognito && chat.incognito.active) {
             show(i18n("Incognito chats can't start background tasks."));
         } else if (!parsed.ok) {

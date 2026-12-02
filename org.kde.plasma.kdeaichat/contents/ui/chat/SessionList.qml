@@ -259,14 +259,14 @@ Rectangle {
                         Accessible.name: project ? i18n("In project %1", project.name) : ""
                     }
 
-                    // Agent chats are marked with a plain tag: OC for OpenCode, PI for Pi, AG for AG-UI.
+                    // Agent chats are marked with a plain tag: OC for OpenCode, PI for Pi, AG for AG-UI, ACP for ACP.
                     PC3.Label {
                         visible: text !== ""
-                        text: row.modelData.source === "opencode" ? "OC" : (row.modelData.source === "pi" ? "PI" : (row.modelData.source === "agui" ? "AG" : ""))
+                        text: row.modelData.source === "opencode" ? "OC" : (row.modelData.source === "pi" ? "PI" : (row.modelData.source === "agui" ? "AG" : (row.modelData.source === "acp" ? "ACP" : "")))
                         font.pixelSize: Kirigami.Theme.smallFont.pixelSize
                         font.bold: true
                         opacity: 0.7
-                        Accessible.name: row.modelData.source === "pi" ? i18n("Pi chat") : row.modelData.source === "agui" ? i18n("AG-UI chat") : i18n("OpenCode chat")
+                        Accessible.name: row.modelData.source === "pi" ? i18n("Pi chat") : row.modelData.source === "agui" ? i18n("AG-UI chat") : row.modelData.source === "acp" ? i18n("ACP chat") : i18n("OpenCode chat")
                     }
 
                     PC3.Label {

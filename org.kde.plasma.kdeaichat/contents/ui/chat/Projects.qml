@@ -195,7 +195,7 @@ QtObject {
             return;
         var change = {"projectId": String(projectId || "")};
         var messages = session.value === chat.currentSessionId ? chat.messages : session.messages;
-        var agentWithHistory = (session.source === "opencode" || session.source === "pi" || session.source === "agui")
+        var agentWithHistory = (session.source === "opencode" || session.source === "pi" || session.source === "agui" || session.source === "acp")
             && ((messages || []).length > 0 || (session.messagesUnloaded === true && session.messageCount > 0))
             && String(session.openCodeWorkspaceCwd || "").trim() === "";
         if (agentWithHistory && session.keepOwnFolder === undefined)

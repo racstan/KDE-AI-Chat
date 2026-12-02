@@ -24,7 +24,7 @@ QtObject {
     readonly property var _config: chat && chat.plasmoid ? chat.plasmoid.configuration : ({})
     // Whether side chats are offered in the open chat.
     readonly property bool available: !!chat && SideChats.offered(_config, {
-        "openCode": chat.openCodeMode === true, "pi": chat.piMode === true, "agUi": chat.agUiMode === true,
+        "openCode": chat.openCodeMode === true, "pi": chat.piMode === true, "agUi": chat.agUiMode === true || chat.acpMode === true,
         "incognito": !!chat.incognito && chat.incognito.active === true})
 
     // The panel is open: on the list of an anchor's side chats (current null) or on one side chat.

@@ -41,7 +41,7 @@ var FORMATS = [
     {"id": "json", "label": "JSON files (*.json)", "ext": "json"}
 ];
 
-var MODE_NAMES = {"provider": "Direct", "opencode": "OpenCode", "pi": "Pi", "agui": "AG-UI"};
+var MODE_NAMES = {"provider": "Direct", "opencode": "OpenCode", "pi": "Pi", "agui": "AG-UI", "acp": "ACP"};
 var MAX_INPUT = 200;
 var MAX_SUMMARY = 160;
 

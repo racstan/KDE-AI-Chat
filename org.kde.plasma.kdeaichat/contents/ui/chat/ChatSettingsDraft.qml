@@ -90,8 +90,8 @@ QtObject {
     // The settings page's "Let chats have their own model settings".
     readonly property bool perChat: _config ? _config.perChatModelSettings === true : false
     // The panel edits provider/model/agent only when chats may have their own and this one does.
-    // (An AG-UI agent chooses its own model: nothing to edit.)
-    readonly property bool modelEditable: perChat && ownModel && mode !== "agui"
+    // (AG-UI and ACP agents choose their own model: nothing to edit.)
+    readonly property bool modelEditable: perChat && ownModel && mode !== "agui" && mode !== "acp"
 
     function _session() {
         var list = rootRef ? (rootRef.sessions || []) : [];

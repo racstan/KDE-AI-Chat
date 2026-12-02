@@ -103,7 +103,7 @@ Item {
     // An OpenCode, Pi or AG-UI chat can run commands: text from other programs is never sent into it by itself, it
     // waits in the message box for the user to press Send.
     function agentChat() {
-        return inbox.chat.openCodeMode === true || inbox.chat.piMode === true || inbox.chat.agUiMode === true;
+        return inbox.chat.openCodeMode === true || inbox.chat.piMode === true || inbox.chat.agUiMode === true || inbox.chat.acpMode === true;
     }
 
     function apply(item) {
