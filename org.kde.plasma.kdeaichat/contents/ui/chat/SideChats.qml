@@ -174,7 +174,7 @@ QtObject {
             if (event.type === "text_delta") {
                 side.streamText += event.delta;
             } else if (event.type === "usage") {
-                var u = Object.assign({}, side.usage);
+                const u = Object.assign({}, side.usage);
                 ["input", "output", "cacheRead", "cacheWrite"].forEach(function(k) { if (event[k] !== undefined) u[k] = event[k]; });
                 if (event.cost !== undefined) u.cost = (u.cost || 0) + event.cost;
                 side.usage = u;

@@ -17,7 +17,7 @@ QtObject {
         var raw = files.store._read(files.store.fileNameForId(id), "sideChats");
         var list = [];
         try {
-            var parsed = raw ? JSON.parse(raw) : [];
+            const parsed = raw ? JSON.parse(raw) : [];
             list = Array.isArray(parsed) ? parsed : [];
         } catch (e) {
             files.store.lastError = "side chats of " + id + " unreadable: " + e;
