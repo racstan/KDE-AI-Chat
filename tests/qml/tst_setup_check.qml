@@ -125,7 +125,7 @@ Item {
             more.clicked();
             var fixes = texts(check, "setupCheckFix");
             verify(fixes.indexOf("Start Ollama (the command is: ollama serve), or correct the address.") >= 0, fixes);
-            verify(fixes.indexOf("Add the key in Settings → Connection; it is kept in KWallet.") >= 0, fixes);
+            verify(fixes.indexOf("Add the key in Settings › Connection; it is kept in KWallet.") >= 0, fixes);
             compare(findChild(check, "setupCheckSummary").text, "3 problems, 2 warnings");
             screenshot(root, "setup-check");
         }

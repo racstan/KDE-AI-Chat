@@ -1,4 +1,4 @@
-// Settings → Personality in the chat: your name and the AI's name and avatar
+// Settings › Personality in the chat: your name and the AI's name and avatar
 // in the message headers (nothing set = the old look), the block at the start
 // of a direct request only (not OpenCode, not Pi), and a chat's own switch
 // to turn it off in its Chat info settings.

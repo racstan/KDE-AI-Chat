@@ -1,4 +1,4 @@
-// Settings → Voice, dictation part, with a fake helper: the engine list holds
+// Settings › Voice, dictation part, with a fake helper: the engine list holds
 // Speech Note (the default) and the speech server only; an engine of an earlier
 // build (faster-whisper, Parakeet, whisper.cpp, custom command) shows as Speech
 // Note; Test sends the bundled recording with the page's choices to the speech

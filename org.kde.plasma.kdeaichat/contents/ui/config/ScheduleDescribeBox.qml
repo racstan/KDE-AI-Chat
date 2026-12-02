@@ -50,7 +50,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         opacity: 0.7
         font: Kirigami.Theme.smallFont
-        text: i18n("To describe it in words, choose a provider with a model in Settings → Connection. OpenCode and Pi are not used for this.")
+        text: i18n("To describe it in words, choose a provider with a model in Settings › Connection. OpenCode and Pi are not used for this.")
     }
 
     RowLayout {

@@ -1,7 +1,7 @@
 // Create or edit one schedule: a title, the editor (config/ScheduleEditor.qml)
 // and Save / Cancel. Saving goes through schedule_save, which validates the
 // schedule and writes its systemd timer; its error is shown here and nothing
-// closes until it succeeds. Used by Settings → Schedules and, for one chat,
+// closes until it succeeds. Used by Settings › Schedules and, for one chat,
 // by the chat's "Schedule a message…" (chat/ScheduleOverlay.qml). It has no
 // scrolling of its own: the host scrolls it.
 import QtQuick

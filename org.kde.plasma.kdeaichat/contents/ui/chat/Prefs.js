@@ -1,5 +1,5 @@
 .pragma library
-// The look, layout and behaviour customisations (Settings → Appearance and
+// The look, layout and behaviour customisations (Settings › Appearance and
 // Chat), with their defaults. Every default reproduces the widget as it was
 // before these options existed and follows the Plasma theme, so nothing
 // changes until the user picks something else. contents/config/main.xml has
@@ -32,7 +32,7 @@ var defaults = {
 };
 
 // The keys each settings page owns (for its "Reset this page").
-// The master switches of the optional features (Settings → Features, config/Features.js lists them with
+// The master switches of the optional features (Settings › Features, config/Features.js lists them with
 // their explanations). Their defaults are also in main.xml.
 var featureDefaults = {
     "memoryEnabled": true,
@@ -55,7 +55,7 @@ var featureDefaults = {
     "spendingEnabled": false
 };
 
-// The five quick actions (Settings → Desktop integration → Actions; config/QuickActions.js): JSON, in order
+// The five quick actions (Settings › Desktop integration › Actions; config/QuickActions.js): JSON, in order
 // Meta+Alt+1 … 5. Same text as main.xml (tests/test_prefs.py).
 var quickActionsDefaults = {
     "quickActionsJson": "[{\"name\":\"Rewrite\",\"instruction\":\"Rewrite the text so it is clearer. Keep the meaning and the language. Return only the rewritten text, with no preamble.\",\"mode\":\"copy\"},{\"name\":\"Fix grammar\",\"instruction\":\"Fix the spelling and grammar only. Change nothing else. Return only the corrected text, with no preamble.\",\"mode\":\"copy\"},{\"name\":\"Shorter\",\"instruction\":\"Make the text about half as long. Keep the meaning and the language. Return only the shorter text, with no preamble.\",\"mode\":\"copy\"},{\"name\":\"Explain\",\"instruction\":\"Explain what the text means in plain words. Keep it short. Return only the explanation, with no preamble.\",\"mode\":\"chat\"},{\"name\":\"Translate\",\"instruction\":\"Translate the text into English. If it is already English, translate it into the user's language instead. Return only the translation, with no preamble.\",\"mode\":\"copy\"}]"

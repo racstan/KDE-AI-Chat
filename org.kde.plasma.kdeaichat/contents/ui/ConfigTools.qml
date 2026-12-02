@@ -1,4 +1,4 @@
-// Settings → Tools: what the AI may use in a direct chat besides its own knowledge: the tools of the
+// Settings › Tools: what the AI may use in a direct chat besides its own knowledge: the tools of the
 // user's MCP servers, a web search and reading web pages. Every call asks the user first (Allow /
 // Always allow / Reject) in the chat; scheduled runs get no tools.
 //
@@ -26,7 +26,7 @@ KCM.SimpleKCM {
     property alias cfg_toolServers: serversArea.text
     property string cfg_webSearchProvider: "none"
     property alias cfg_searxngUrl: searxField.text
-    // The web page switch is in Settings → Features; here it is only read.
+    // The web page switch is in Settings › Features; here it is only read.
     property bool webFetchOn: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration.webFetchEnabled === true : false
     property string cfg_toolsAlwaysAllowed: "[]"
 
@@ -365,7 +365,7 @@ KCM.SimpleKCM {
                 Kirigami.FormData.label: i18n("Web pages:")
                 Layout.fillWidth: true
                 visible: !page.webFetchOn
-                text: i18n("Reading web pages is off. Turn it on in Settings → Features.")
+                text: i18n("Reading web pages is off. Turn it on in Settings › Features.")
             }
 
             Kirigami.Separator {

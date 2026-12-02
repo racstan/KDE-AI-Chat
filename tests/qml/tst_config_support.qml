@@ -1,4 +1,4 @@
-// Settings → About (ConfigSupport.qml): name, version, description, license,
+// Settings › About (ConfigSupport.qml): name, version, description, license,
 // author, source link and credits, and the "Buy Me a Coffee" and "Read the
 // terms" buttons (moved here from Appearance). Links open through the page's
 // openUrl, which the test replaces: no browser is started.

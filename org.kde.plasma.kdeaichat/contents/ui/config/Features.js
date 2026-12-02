@@ -1,6 +1,6 @@
 .pragma library
 
-// The optional features of the widget: what Settings → Features lists, one switch each.
+// The optional features of the widget: what Settings › Features lists, one switch each.
 //
 // To add a feature (project rule: every optional feature can be turned off, and when it is off its
 // buttons, shortcuts and background work are gone):
@@ -54,7 +54,7 @@ var features = [
     {
         "id": "watches", "key": "watchesEnabled", "group": "tools", "page": "Schedules", "heavy": true, "default": false,
         "title": I18N_NOOP("Watch web pages"),
-        "explanation": I18N_NOOP("Checks web pages in the background, also when the widget is closed, and tells you when a page changes, a price drops below your number or a text appears, for example “in stock”. Only plain page fetches are made: nothing is sent to an AI, and addresses on your own computer or network are refused. Add and manage watches in Settings → Schedules → Watches.")
+        "explanation": I18N_NOOP("Checks web pages in the background, also when the widget is closed, and tells you when a page changes, a price drops below your number or a text appears, for example “in stock”. Only plain page fetches are made: nothing is sent to an AI, and addresses on your own computer or network are refused. Add and manage watches in Settings › Schedules › Watches.")
     },
     {
         "id": "backgroundTasks", "key": "backgroundTasksEnabled", "group": "tools", "page": "Tools", "heavy": true, "default": false,

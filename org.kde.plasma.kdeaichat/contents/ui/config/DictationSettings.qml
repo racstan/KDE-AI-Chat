@@ -1,4 +1,4 @@
-// Settings → Voice, dictation part: the engine (Speech Note, the default, or
+// Settings › Voice, dictation part: the engine (Speech Note, the default, or
 // a speech server), that engine's options, the language of the speech
 // server, and a Test button that sends a bundled recording to the server (no
 // microphone).

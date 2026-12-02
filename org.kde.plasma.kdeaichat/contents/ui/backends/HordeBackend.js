@@ -90,9 +90,9 @@ function describeError(status, text, retryAfter) {
     if (status === 0)
         return {"code": "unreachable", "message": "AI Horde can't be reached. Check your internet connection and try again."};
     if (rc === "kudosupfront" || /kudos/.test(msg))
-        return {"code": "kudos", "message": "AI Horde needs kudos for this size. Pick a smaller picture or fewer steps in Settings → Connection, or add your own AI Horde key."};
+        return {"code": "kudos", "message": "AI Horde needs kudos for this size. Pick a smaller picture or fewer steps in Settings › Connection, or add your own AI Horde key."};
     if (status === 401 || rc === "invalidapikey")
-        return {"code": "key", "message": "AI Horde did not accept the API key. Check it in Settings → Connection."};
+        return {"code": "key", "message": "AI Horde did not accept the API key. Check it in Settings › Connection."};
     if (status === 429 || rc === "toomanyrequests" || rc === "timedout")
         return {"code": "busy", "retryAfter": wait, "message": "AI Horde is limiting requests right now" + (wait > 0 ? ": try again in " + wait + " s." : ". Try again in a minute.")};
     if (status === 503 || status === 502 || status === 504 || rc === "maintenancemode")
@@ -261,7 +261,7 @@ function generate(options) {
                 emit({"type": "progress", "phase": c.phase, "queuePosition": c.queuePosition, "waitTime": c.waitTime, "waiting": c.waiting,
                       "processing": c.processing, "finished": c.finished, "total": submit.params.n, "possible": c.possible});
                 if (!c.possible && clock() - state.startedAt > 30000) {
-                    fail({"code": "no_workers", "message": "AI Horde has no worker for this model right now. Pick another model in Settings → Connection."});
+                    fail({"code": "no_workers", "message": "AI Horde has no worker for this model right now. Pick another model in Settings › Connection."});
                     return;
                 }
                 schedule(wait);

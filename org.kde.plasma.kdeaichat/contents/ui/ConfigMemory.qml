@@ -1,4 +1,4 @@
-// Settings → Memory: memory on or off for every chat (memoryEnabled, a
+// Settings › Memory: memory on or off for every chat (memoryEnabled, a
 // plain setting saved on Apply), and the memories themselves: search, filter,
 // add, edit, pin, turn on or off, delete (with Undo).
 //
@@ -26,7 +26,7 @@ import "config/MemoryList.js" as MemoryList
 KCM.SimpleKCM {
     id: page
 
-    // The master switch is in Settings → Features; here it is only read.
+    // The master switch is in Settings › Features; here it is only read.
     property bool memoryOn: plasmoidObject ? plasmoidObject.configuration.memoryEnabled !== false : true
     // Characters of memories sent with a message; 0 = no limit.
     property int cfg_memoryBudget: 2000
@@ -133,7 +133,7 @@ KCM.SimpleKCM {
             objectName: "memoryOffNote"
             Layout.fillWidth: true
             visible: !page.memoryOn
-            text: i18n("Memory is off. Turn it on in Settings → Features. Your notes are kept.")
+            text: i18n("Memory is off. Turn it on in Settings › Features. Your notes are kept.")
         }
 
         Kirigami.FormLayout {

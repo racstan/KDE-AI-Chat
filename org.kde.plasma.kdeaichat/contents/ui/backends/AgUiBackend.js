@@ -37,7 +37,7 @@ function _randomId(prefix) {
 // What to tell the user for a failed request: kind is "key", "notfound", "notagui", "http" or "unreachable".
 function failureText(kind, status, url) {
     if (kind === "key")
-        return "The agent refused the key (HTTP " + status + "). Check the key in Settings → Connection.";
+        return "The agent refused the key (HTTP " + status + "). Check the key in Settings › Connection.";
     if (kind === "notfound")
         return "Nothing answers at this address.";
     if (kind === "notagui")

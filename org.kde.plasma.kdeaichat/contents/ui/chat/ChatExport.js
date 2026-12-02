@@ -9,7 +9,7 @@
 //   createdAt, exportedAt  ms since the epoch (0 / missing when unknown)
 //   mode                   "provider" | "opencode" | "pi" | "agui"
 //   provider, model        what the chat uses now (display strings)
-//   userName, aiName       Settings → Personality names ("" = You / Assistant)
+//   userName, aiName       Settings › Personality names ("" = You / Assistant)
 //   messages               the chat's message list (see below)
 // }
 // A message is {role: user|queued|assistant|error, content, time, at, model,

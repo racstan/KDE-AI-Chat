@@ -22,7 +22,7 @@ Item {
         ]
         property var sessions: [{value: "a", createdAt: 1761390000000}]
         property var written: []
-        // Settings → Personality names (empty = "You" / the model, as before).
+        // Settings › Personality names (empty = "You" / the model, as before).
         property var plasmoid: ({configuration: {userName: "", aiName: ""}})
         function sessionIndexById(id) { return id === "a" ? 0 : -1; }
         function effectiveConfig() { return {mode: "provider", provider: "openrouter", model: "openrouter/auto"}; }

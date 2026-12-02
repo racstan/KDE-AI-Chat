@@ -1,5 +1,5 @@
 // Reply from a notification: a finished reply's notification gets Plasma's inline reply box, and the
-// typed text is sent as a new message into THAT notification's chat (Settings → Features → Reply from
+// typed text is sent as a new message into THAT notification's chat (Settings › Features › Reply from
 // a notification, key notificationReplyEnabled). Never for incognito chats or errors.
 // The widget then shows that chat. The text is kept (put in the message box, not sent) when it can't go
 // out at once: another reply is being written, or the open chat is incognito. The box draft is kept.

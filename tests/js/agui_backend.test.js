@@ -200,8 +200,8 @@ const tests = {
     },
 
     http_failures() {
-        const cases = [[401, "text/plain", "The agent refused the key (HTTP 401). Check the key in Settings → Connection."],
-                       [403, "text/plain", "The agent refused the key (HTTP 403). Check the key in Settings → Connection."],
+        const cases = [[401, "text/plain", "The agent refused the key (HTTP 401). Check the key in Settings › Connection."],
+                       [403, "text/plain", "The agent refused the key (HTTP 403). Check the key in Settings › Connection."],
                        [404, "text/html", "Nothing answers at this address."],
                        [200, "text/html", "This address doesn't speak AG-UI."],
                        [500, "text/plain", "The agent answered with an error (HTTP 500)."],

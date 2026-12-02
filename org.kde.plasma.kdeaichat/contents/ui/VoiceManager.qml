@@ -1,5 +1,5 @@
 // Voice in the chat: dictation (voice/SttBackend.qml: the helper records and
-// transcribes with the engine chosen in Settings → Voice) and read aloud
+// transcribes with the engine chosen in Settings › Voice) and read aloud
 // (voice/ReadAloud.qml). Each has its own switch (sttEnabled,
 // voiceTtsEnabled), both off by default; while off nothing runs.
 //

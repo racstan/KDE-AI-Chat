@@ -167,7 +167,7 @@ assert.deepStrictEqual(pj.images[0], {path: "images/s-1-2/m-9-0.webp", file: "m-
 assert.ok(!JSON.stringify(json(pics)).includes("SHOULD-NOT-APPEAR"));
 assert.strictEqual(json(fixture).messages[0].images, undefined);
 
-// Names from Settings → Personality: used for the speakers and quotes; none set = as before.
+// Names from Settings › Personality: used for the speakers and quotes; none set = as before.
 const named = Object.assign(clone(fixture), {userName: "Rachit", aiName: "Nova\nX"});
 named.messages[0].quotes = [{role: "assistant", text: "Earlier answer"}];
 const nm = md(named);

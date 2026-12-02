@@ -76,7 +76,7 @@ P5Support.DataSource {
     // (kde-ai-tts.service, kde-ai-stt.service, kde-ai-stt.socket). All speech now goes
     // through Speech Note, so those units are stopped and removed once
     // (kdeaichat/voice_legacy.py) if a file of them is still there. Their venvs
-    // and models stay: Settings → Storage offers to delete them.
+    // and models stay: Settings › Storage offers to delete them.
     function stopLegacyTtsService() {
         var helper = chat.getHelperPath();
         if (!helper)

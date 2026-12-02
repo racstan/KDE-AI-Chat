@@ -34,7 +34,7 @@ RowLayout {
     signal agentChosen(string value)
 
     Layout.fillWidth: true
-    // Settings → Appearance can hide it; OpenCode chats keep it for the agent profile.
+    // Settings › Appearance can hide it; OpenCode chats keep it for the agent profile.
     visible: !bar.historyFull && (!bar.chat.prefs || bar.chat.prefs.showWorkspaceBar || bar.chat.openCodeMode)
     spacing: Kirigami.Units.smallSpacing
 

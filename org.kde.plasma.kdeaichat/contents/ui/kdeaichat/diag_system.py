@@ -1,7 +1,7 @@
 """Setup checks for the parts around the chat: attachments, voice and schedules.
 
 Rows as in diag_agents.row. Voice is only checked when its switch is on, and
-reuses what Settings → Voice already asks (stt_record.recorder_name,
+reuses what Settings › Voice already asks (stt_record.recorder_name,
 the Speech Note checks) instead of probing again. Schedules are read without migrating or syncing anything;
 the fix for missing timers is the existing ``schedules_sync``. Stdlib only.
 """

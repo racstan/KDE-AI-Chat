@@ -1,4 +1,4 @@
-// Read aloud with the engine chosen in Settings → Voice (voice/TtsEngines.js).
+// Read aloud with the engine chosen in Settings › Voice (voice/TtsEngines.js).
 // Used by VoiceManager.qml for the chat and by the settings page's test
 // button (engines: voice/TtsEngines.js; Speech Note, the default, speaks through
 // voice/SpeechNoteSpeech.qml). The engine is loaded on the first speak() and unloaded after two

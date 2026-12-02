@@ -1,4 +1,4 @@
-// Settings → Appearance, "Layout": the size the chat opens at, which side
+// Settings › Appearance, "Layout": the size the chat opens at, which side
 // the history sits on, the folder and project bar, and which buttons the
 // top of the chat shows. Every default is the layout the widget always had
 // (chat/Prefs.js); each option has its own reset button. The page owns the

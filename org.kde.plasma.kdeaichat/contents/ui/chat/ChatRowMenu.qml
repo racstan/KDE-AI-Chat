@@ -10,7 +10,7 @@ PC3.Menu {
     id: chatMenu
 
     property var chat: null
-    // Delete was chosen (the history asks first when Settings → Chat says so).
+    // Delete was chosen (the history asks first when Settings › Chat says so).
     signal deleteRequested(var session)
     property var session: ({})
     readonly property bool archived: session.archived === true

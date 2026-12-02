@@ -1,4 +1,4 @@
-// Settings → Memory (ConfigMemory.qml): the global switch is a setting
+// Settings › Memory (ConfigMemory.qml): the global switch is a setting
 // (cfg_memoryEnabled), the memories are not: every change goes to the helper
 // (a stand-in here). Search, filter, add, edit, pin, on/off, delete with
 // Undo, "Turn on all", and readable scopes.
@@ -76,7 +76,7 @@ Item {
             var labels = findChildren(page, "memoryText");
             for (var i = 0; i < labels.length; i++) {
                 if (labels[i].text === text)
-                    return labels[i].parent.parent.parent;   // label → column → row → MemoryRow
+                    return labels[i].parent.parent.parent;   // label › column › row › MemoryRow
             }
             return null;
         }
@@ -190,7 +190,7 @@ Item {
 
         function test_7_the_global_switch_is_in_features_and_memories_are_not_settings() {
             open(false);
-            verify(findChild(page, "memoryOffNote").visible, "a note points to Settings → Features");
+            verify(findChild(page, "memoryOffNote").visible, "a note points to Settings › Features");
             compare(findChild(page, "memoryEnabledSwitch"), null, "the switch is on the Features page only");
             // Nothing about the memories themselves is a cfg_ property, and the master key is not bound here.
             for (var key in page) {

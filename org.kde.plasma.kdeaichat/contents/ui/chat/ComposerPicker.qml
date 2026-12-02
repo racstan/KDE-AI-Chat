@@ -152,7 +152,7 @@ QQC2.Popup {
         var after = chat.effectiveConfig(sessionId);
         var got = kind === "model" ? after.model : kind === "agent" ? after.agent : after.variant;
         if (got !== value) {
-            note = i18n("Saved for this chat, but the main settings win over a chat's own (Settings → Chat), so it still uses %1.", got || i18n("the default"));
+            note = i18n("Saved for this chat, but the main settings win over a chat's own (Settings › Chat), so it still uses %1.", got || i18n("the default"));
             return;
         }
         close();
@@ -208,7 +208,7 @@ QQC2.Popup {
             visible: !picker.perChat
             Layout.fillWidth: true
             wrapMode: Text.Wrap
-            text: i18n("Every chat uses the main settings. To pick a model for just this chat, turn on “Let chats have their own model settings” in Settings → Chat.")
+            text: i18n("Every chat uses the main settings. To pick a model for just this chat, turn on “Let chats have their own model settings” in Settings › Chat.")
         }
 
         PC3.Button {

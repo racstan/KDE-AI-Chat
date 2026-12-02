@@ -1,7 +1,7 @@
 // Follows what the chats of the widget are doing for the panel icon's badge and tooltip
 // (chat/PanelBadge.qml, PanelIcon.qml). The state rules are in PanelStatus.js. Created by
 // chat/Notifier.qml, whose hooks the reply code already calls; does nothing while the
-// feature is off (Settings → Features → Panel icon status, key panelStatusEnabled).
+// feature is off (Settings › Features › Panel icon status, key panelStatusEnabled).
 import QtQuick
 import "PanelStatus.js" as Logic
 

@@ -101,10 +101,10 @@ Item {
             complete(entry);
     }
 
-    // The per-chat notice (Commands.suggest): Settings → Chat has the switch.
+    // The per-chat notice (Commands.suggest): Settings › Chat has the switch.
     function openSettings() {
         clearInput();
-        show(i18n("Every chat uses the main settings. To change it for just this chat, turn on “Let chats have their own model settings” in Settings → Chat."));
+        show(i18n("Every chat uses the main settings. To change it for just this chat, turn on “Let chats have their own model settings” in Settings › Chat."));
         if (typeof chat.openSettings === "function")
             chat.openSettings();
     }
@@ -163,7 +163,7 @@ Item {
         var config = chat.plasmoid.configuration;
         if (Commands.MODES.indexOf(arg) < 0 || (arg === "agui" && config.agUiEnabled !== true)) {
             show(config.agUiEnabled === true ? i18n("Use /mode direct, /mode opencode, /mode pi or /mode agui.")
-                 : arg === "agui" ? i18n("AG-UI agents are turned off in Settings → Features.") : i18n("Use /mode direct, /mode opencode or /mode pi."));
+                 : arg === "agui" ? i18n("AG-UI agents are turned off in Settings › Features.") : i18n("Use /mode direct, /mode opencode or /mode pi."));
             return;
         }
         config.useOpenCode = arg === "opencode";
@@ -188,7 +188,7 @@ Item {
             if (result.ok)
                 clearInput();
             else
-                show(result.code === "none" ? i18n("Add an image service first: Settings → Connection → Add provider → AI Horde or Pollinations.") : result.problem);
+                show(result.code === "none" ? i18n("Add an image service first: Settings › Connection › Add provider › AI Horde or Pollinations.") : result.problem);
         }
     }
 
@@ -215,7 +215,7 @@ Item {
     function runTask(arg) {
         var parsed = Tasks.commandArg(arg);
         if (!tasksOn) {
-            show(i18n("Background tasks are turned off. Turn them on in Settings → Features."));
+            show(i18n("Background tasks are turned off. Turn them on in Settings › Features."));
         } else if (chat.agUiMode) {
             show(i18n("Background tasks aren't available in AG-UI chats."));
         } else if (chat.incognito && chat.incognito.active) {
@@ -245,9 +245,9 @@ Item {
     function runWatch(arg) {
         var parsed = Commands.watchArg(arg);
         if (!watchesOn) {
-            show(i18n("Watching web pages is off. Turn it on in Settings → Features."));
+            show(i18n("Watching web pages is off. Turn it on in Settings › Features."));
         } else if (chat.incognito && chat.incognito.active) {
-            show(i18n("A watch is saved on this computer, so it can't be made from an incognito chat. Add it in Settings → Schedules."));
+            show(i18n("A watch is saved on this computer, so it can't be made from an incognito chat. Add it in Settings › Schedules."));
         } else if (!parsed.ok) {
             show(parsed.problem === "url" ? i18n("Write the page address first, like /watch https://example.com/page below 80.")
                : parsed.problem === "price" ? i18n("After “below” write the price, like /watch https://example.com/page below 80.")
@@ -261,7 +261,7 @@ Item {
                     return;
                 }
                 clearInput();
-                show(i18n("Open Settings → Schedules → Watches: the form is filled in. Nothing is watched until you save it."));
+                show(i18n("Open Settings › Schedules › Watches: the form is filled in. Nothing is watched until you save it."));
                 if (typeof chat.openSettings === "function")
                     chat.openSettings();
             });
@@ -275,7 +275,7 @@ Item {
         if (!chat.memory || !chat.memory.store) {
             show(i18n("Memories are not available."));
         } else if (!chat.memory.activeFor(id)) {
-            show(i18n("Memory is off for this chat. Turn it on in Chat info (or in Settings → Memory)."));
+            show(i18n("Memory is off for this chat. Turn it on in Chat info (or in Settings › Memory)."));
         } else if (chat.memory.applicableFor(id).length === 0) {
             show(i18n("You have no memories for this chat yet. Save one with /remember."));
         } else {
@@ -311,7 +311,7 @@ Item {
     function apply(kind, value) {
         clearInput();
         if (!picker.perChat) {
-            show(i18n("Every chat uses the main settings. To change it for just this chat, turn on “Let chats have their own model settings” in Settings → Chat."));
+            show(i18n("Every chat uses the main settings. To change it for just this chat, turn on “Let chats have their own model settings” in Settings › Chat."));
             return;
         }
         prepare(false);

@@ -60,7 +60,7 @@ Item {
     // Yours sit at the right and take at most 80% of the row, so the line
     // lengths stay readable; the others fill it.
     readonly property real bubbleWidth: mine ? Math.round((width - Kirigami.Units.smallSpacing * 2) * 0.8) : width - Kirigami.Units.smallSpacing * 2
-    // Settings → Appearance (chat/ChatPrefs.qml): the padding at the chosen
+    // Settings › Appearance (chat/ChatPrefs.qml): the padding at the chosen
     // density, and filled boxes ("bubbles") for the conversation's messages.
     readonly property var prefs: chat && chat.prefs ? chat.prefs : null
     readonly property real pad: prefs ? prefs.spaced(Kirigami.Units.largeSpacing) : Kirigami.Units.largeSpacing

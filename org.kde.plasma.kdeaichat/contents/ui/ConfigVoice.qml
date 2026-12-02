@@ -1,4 +1,4 @@
-// Settings → Voice: the options of two features, both off by default and switched in Settings → Features
+// Settings › Voice: the options of two features, both off by default and switched in Settings › Features
 // (config/Features.js; a note here says so while one is off). "Read aloud" adds a
 // read-aloud button to replies and picks the engine (voice/TtsEngines.js:
 // Speech Note, the system voice, or a speech server); "Dictation" adds the
@@ -27,11 +27,11 @@ import "voice/SttConfig.js" as SttConfig
 KCM.SimpleKCM {
     id: page
 
-    // The chat shortcuts as saved (Settings → Appearance), for the texts that name a key.
+    // The chat shortcuts as saved (Settings › Appearance), for the texts that name a key.
     readonly property string chatShortcuts: typeof plasmoid !== "undefined" && plasmoid && plasmoid.configuration && typeof plasmoid.configuration.chatShortcuts === "string" ? plasmoid.configuration.chatShortcuts : ""
 
     // Read aloud
-    // The two master switches live in Settings → Features (Features.js); here they are only read.
+    // The two master switches live in Settings › Features (Features.js); here they are only read.
     property bool voiceTtsOn: configuration ? configuration.voiceTtsEnabled === true : false
     property alias cfg_voiceTtsAuto: ttsAutoCheck.checked
     property string cfg_voiceTtsEngine: Engines.defaultEngine
@@ -163,14 +163,14 @@ KCM.SimpleKCM {
             objectName: "readAloudOffNote"
             Layout.fillWidth: true
             visible: !page.voiceTtsOn
-            text: i18n("Read aloud is off. Turn it on in Settings → Features.")
+            text: i18n("Read aloud is off. Turn it on in Settings › Features.")
         }
 
         Kirigami.InlineMessage {
             objectName: "dictationOffNote"
             Layout.fillWidth: true
             visible: !page.sttOn
-            text: i18n("Dictation is off. Turn it on in Settings → Features.")
+            text: i18n("Dictation is off. Turn it on in Settings › Features.")
         }
 
         Kirigami.FormLayout {

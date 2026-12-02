@@ -1,5 +1,5 @@
-// The keys the widget's desktop-wide shortcuts have right now, for the texts that name them (Settings → Features
-// and Desktop integration). Plasma owns these shortcuts (the user changes them in System Settings → Shortcuts), so
+// The keys the widget's desktop-wide shortcuts have right now, for the texts that name them (Settings › Features
+// and Desktop integration). Plasma owns these shortcuts (the user changes them in System Settings › Shortcuts), so
 // they are read with the helper's desktop_shortcuts command and never written. Until the helper has answered, or
 // if it cannot, the keys the shortcuts are installed with are shown.
 //

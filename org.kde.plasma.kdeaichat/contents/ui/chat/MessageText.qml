@@ -38,7 +38,7 @@ TextEdit {
     color: Kirigami.Theme.textColor
     selectedTextColor: Kirigami.Theme.highlightedTextColor
     selectionColor: Kirigami.Theme.highlightColor
-    // The theme's font, at the text size from Settings → Appearance.
+    // The theme's font, at the text size from Settings › Appearance.
     font: chat && chat.prefs ? chat.prefs.scaledFont(Kirigami.Theme.defaultFont) : Kirigami.Theme.defaultFont
 
     onLinkActivated: function(link) {

@@ -83,7 +83,7 @@ function chatMode(chat) {
 
 var MODE_NAMES = {"provider": "direct provider", "opencode": "OpenCode", "pi": "Pi", "agui": "AG-UI"};
 
-// What an AG-UI agent is called in the chat: the name in Settings → Connection, else a plain default.
+// What an AG-UI agent is called in the chat: the name in Settings › Connection, else a plain default.
 function agUiName(config) {
     return config && _s(config.agUiName) !== "" ? _s(config.agUiName) : "AG-UI agent";
 }
@@ -219,7 +219,7 @@ function resolve(main, chat, opts, project) {
 // modelFor / variantFor(providerId) give that provider's configured model / variant id (ProviderService).
 function mainFromConfig(config, modelFor, variantFor) {
     config = config || {};
-    // AG-UI counts only while its feature switch is on (Settings → Features).
+    // AG-UI counts only while its feature switch is on (Settings › Features).
     return {"useOpenCode": config.useOpenCode === true, "usePi": config.usePi === true,
             "useAgUi": config.useAgUi === true && config.agUiEnabled === true,
             "provider": config.provider, "openCodeProvider": config.openCodeProvider,

@@ -82,7 +82,7 @@ ColumnLayout {
         wrapMode: Text.Wrap
         font: Kirigami.Theme.smallFont
         color: Kirigami.Theme.neutralTextColor
-        text: i18n("Memory is turned off for every chat in Settings → Memory.")
+        text: i18n("Memory is turned off for every chat in Settings › Memory.")
     }
 
     PC3.Label {

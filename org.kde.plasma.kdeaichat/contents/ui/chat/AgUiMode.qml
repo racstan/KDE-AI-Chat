@@ -1,6 +1,6 @@
 // AG-UI mode: sends a chat's messages to an AG-UI agent straight from here
 // (backends/AgUiBackend.js, no helper process) and answers its approvals and
-// questions. `chat` is the widget root (main.qml). Needs Settings → Features →
+// questions. `chat` is the widget root (main.qml). Needs Settings › Features ›
 // AG-UI agents; while that is off nothing is sent at all.
 import QtQuick
 import "../backends/AgUiBackend.js" as AgUiBackend
@@ -30,9 +30,9 @@ QtObject {
     // "" when a message can be sent, else why not (shown as an error in the chat).
     function validate() {
         if (!mode.enabled)
-            return i18n("AG-UI agents are turned off in Settings → Features.");
+            return i18n("AG-UI agents are turned off in Settings › Features.");
         if (mode.address() === "")
-            return i18n("Set the address of the AG-UI agent in Settings → Connection.");
+            return i18n("Set the address of the AG-UI agent in Settings › Connection.");
         return "";
     }
 
@@ -56,7 +56,7 @@ QtObject {
         return items;
     }
 
-    // Settings → Personality (unless this chat turned it off) and the project's instructions.
+    // Settings › Personality (unless this chat turned it off) and the project's instructions.
     function instructions(sessionId) {
         return [chat.getSessionProperty(sessionId, "personalityOff", false) === true ? "" : Personality.block(chat.plasmoid.configuration),
                 chat.projects ? chat.projects.instructionsFor(sessionId) : ""].filter(function(t) { return t; }).join("\n\n");

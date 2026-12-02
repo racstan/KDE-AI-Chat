@@ -1,6 +1,6 @@
 // Who a message is from, in its header (chat/MessageDelegate.qml): your name
 // or "You" with your avatar, the AI's name with its avatar and the model in small type, or the
-// model alone when the AI has no name (Settings → Personality,
+// model alone when the AI has no name (Settings › Personality,
 // chat/Personality.js). Errors and agent requests have their own headings.
 import QtQuick
 import QtQuick.Layouts

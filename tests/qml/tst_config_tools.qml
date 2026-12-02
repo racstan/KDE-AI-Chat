@@ -1,4 +1,4 @@
-// Settings → Tools (ConfigTools.qml): the MCP servers text with live JSON feedback, Check servers
+// Settings › Tools (ConfigTools.qml): the MCP servers text with live JSON feedback, Check servers
 // (starts the tool bridge through the helper with the values on the page and lists each server), the
 // web search choice with its address and key, saving a key through the helper (never read back, the
 // field is cleared), reading web pages, and the always-allowed list. The helper and the bridge are
@@ -126,7 +126,7 @@ Item {
             compare(named("searchCombo").currentText, "None");
             verify(!named("searxField").visible);
             verify(!named("keyField").visible);
-            compare(named("webFetchNote").visible, true, "off until Settings → Features turns it on");
+            compare(named("webFetchNote").visible, true, "off until Settings › Features turns it on");
             compare(page.cfg_toolsAlwaysAllowed, "[]");
             for (var name in page)
                 if (name.indexOf("cfg_") === 0)
@@ -246,7 +246,7 @@ Item {
 
         function test_reading_web_pages_switch_lives_in_features() {
             open();
-            compare(named("webFetchNote").text, "Reading web pages is off. Turn it on in Settings → Features.");
+            compare(named("webFetchNote").text, "Reading web pages is off. Turn it on in Settings › Features.");
             compare(named("fetchCheck"), null, "no second switch here");
             verify(!("cfg_webFetchEnabled" in page), "the key is bound on the Features page only");
             page.webFetchOn = true;

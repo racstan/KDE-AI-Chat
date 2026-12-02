@@ -1,4 +1,4 @@
-// Settings → Connection (ConfigConnection.qml), loaded the way Plasma loads a
+// Settings › Connection (ConfigConnection.qml), loaded the way Plasma loads a
 // settings page: saved values passed as cfg_ initial properties, `plasmoid`
 // and i18n() from the surrounding context. KWallet is a fake, the helper
 // that lists Pi's models is a fake, and nothing here touches the real wallet

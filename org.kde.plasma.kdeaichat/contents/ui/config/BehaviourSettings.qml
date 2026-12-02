@@ -1,4 +1,4 @@
-// Settings → Chat, "Behaviour": which key sends, following new text, the
+// Settings › Chat, "Behaviour": which key sends, following new text, the
 // time format, asking before a chat is deleted and a new chat on every
 // opening. Every default is how the chat always behaved (chat/Prefs.js);
 // each option has its own reset button. The page owns the saved values

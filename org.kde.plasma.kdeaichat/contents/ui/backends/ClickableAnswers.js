@@ -1,6 +1,6 @@
 .pragma library
 
-// "Clickable answers" (Settings → Features): the two non-blocking direct-mode tools
+// "Clickable answers" (Settings › Features): the two non-blocking direct-mode tools
 // suggest_replies (buttons under the reply) and show_cards (cards with a link). What the
 // model sends is made safe here, then shown as plain text only. Plain JavaScript, so tests run it in node.
 

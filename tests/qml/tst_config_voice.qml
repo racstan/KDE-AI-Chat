@@ -1,4 +1,4 @@
-// Settings → Voice, read-aloud part, with Qt's mock speech engine standing in
+// Settings › Voice, read-aloud part, with Qt's mock speech engine standing in
 // for System voices and a fake helper: both switches off by default and
 // nothing else shown; the engine list holds Speech Note, the system voice and
 // the speech server only (never Kokoro, Flite, Piper, the natural voice or a
@@ -96,8 +96,8 @@ Item {
             open({});
             compare(named("readAloudSwitch"), null, "the switches are on the Features page only");
             compare(named("dictationSwitch"), null);
-            compare(named("readAloudOffNote").text, "Read aloud is off. Turn it on in Settings → Features.");
-            compare(named("dictationOffNote").text, "Dictation is off. Turn it on in Settings → Features.");
+            compare(named("readAloudOffNote").text, "Read aloud is off. Turn it on in Settings › Features.");
+            compare(named("dictationOffNote").text, "Dictation is off. Turn it on in Settings › Features.");
             verify(!named("ttsEngineCombo").visible, "no engine choice while read aloud is off");
             wait(600);
             compare(root.helperCalls.length, 0, "no probe while off");

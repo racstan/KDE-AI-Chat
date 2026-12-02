@@ -368,7 +368,7 @@ ColumnLayout {
                 form.edited();
             }
         }
-        // Settings → Personality; on its own switch, so it stays when the chat's instructions are off.
+        // Settings › Personality; on its own switch, so it stays when the chat's instructions are off.
         PC3.CheckBox {
             id: personalityCheck
             objectName: "personalityCheck"

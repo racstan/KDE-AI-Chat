@@ -230,7 +230,7 @@ Item {
             chat.focusInput();
     }
 
-    // Leaves the setup for Settings → Connection; it stays away until a provider works.
+    // Leaves the setup for Settings › Connection; it stays away until a provider works.
     function skip() {
         configuration.firstRunDismissed = true;
         revision += 1;

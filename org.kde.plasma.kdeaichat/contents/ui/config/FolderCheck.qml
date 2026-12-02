@@ -1,7 +1,7 @@
 // Whether `path` is a folder that exists, without the helper: the parent folder
 // is listed (folders only, hidden ones too) and the last part of the path must
 // be one of them. (A FolderListModel's own status can't tell: it is Ready for a
-// file too.) Used by Settings → Chat to warn about a default workspace that isn't
+// file too.) Used by Settings › Chat to warn about a default workspace that isn't
 // a folder (stress finding 9). `known` is false until the listing has answered
 // for the current path. A QtObject, not an Item, so it takes no row in a form.
 import QtQuick

@@ -23,7 +23,7 @@ Item {
     // than about a third of it (at least 15 grid units).
     readonly property real panelWidth: Math.round(Math.max(Kirigami.Units.gridUnit * 15, Math.min(Kirigami.Units.gridUnit * 20, width * 0.28)))
     readonly property bool sideHistory: width >= sideThreshold
-    // The side panel on the right instead (Settings → Appearance).
+    // The side panel on the right instead (Settings › Appearance).
     readonly property bool onRight: !!chat && !!chat.prefs && chat.prefs.historyOnRight
     readonly property bool historyOpen: chat.historyOnlyMode
     // The history replaces the chat (narrow popup).

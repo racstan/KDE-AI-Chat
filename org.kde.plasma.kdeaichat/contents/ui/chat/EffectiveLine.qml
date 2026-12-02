@@ -80,8 +80,8 @@ ColumnLayout {
         color: Kirigami.Theme.disabledTextColor
         font: Kirigami.Theme.smallFont
         text: line.effective.source === "project" ? ""
-            : !line.perChat ? i18n("Every chat uses the main settings. Turn on \"Let chats have their own model settings\" in Settings → Chat to change that for this chat.")
-            : line.mainWins ? i18n("Main settings win when they differ from a chat's own (Settings → Chat).")
+            : !line.perChat ? i18n("Every chat uses the main settings. Turn on \"Let chats have their own model settings\" in Settings › Chat to change that for this chat.")
+            : line.mainWins ? i18n("Main settings win when they differ from a chat's own (Settings › Chat).")
             : ""
     }
 

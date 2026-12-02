@@ -1,6 +1,6 @@
 // The schedules (schedules.v2.json) through the helper's v2 commands:
 // schedules_list, schedule_preview, schedule_save, schedule_delete and
-// schedule_history. Used by Settings → Schedules and by the chat's
+// schedule_history. Used by Settings › Schedules and by the chat's
 // "Schedule a message…" editor.
 // Saving writes systemd user timers (kdeaichat/schedule_units.py).
 import QtQuick

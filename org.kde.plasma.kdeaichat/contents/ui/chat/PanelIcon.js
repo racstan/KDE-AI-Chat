@@ -1,6 +1,6 @@
 .pragma library
 
-// The panel icon (chat/PanelIcon.qml, Settings → Appearance): a theme icon
+// The panel icon (chat/PanelIcon.qml, Settings › Appearance): a theme icon
 // or image file (customIcon), or an animation (panelIconMode "animated":
 // GIF, APNG or WebP; "video": a short muted looping video) from
 // panelIconFile. Plain JavaScript: tests/test_panel_icon.py runs it in node.

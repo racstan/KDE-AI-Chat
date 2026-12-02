@@ -1,4 +1,4 @@
-// Settings → Storage: where the widget keeps its data, how much space it uses
+// Settings › Storage: where the widget keeps its data, how much space it uses
 // and what uses it. Nothing here is a setting (no cfg_ property): sizes come
 // from the helper's storage_usage and Remove goes through storage_remove,
 // which only ever removes backups, caches and the old voice engines.
@@ -49,9 +49,9 @@ KCM.SimpleKCM {
         {"id": "pictures", "title": i18n("Pictures"),
          "text": i18n("Pictures the AI made for you, saved next to the chats they belong to. Deleting a chat deletes its pictures; they can't be removed from here.")},
         {"id": "memories", "title": i18n("Memories"),
-         "text": i18n("The notes you asked the assistant to remember. Manage them in Settings → Memory.")},
+         "text": i18n("The notes you asked the assistant to remember. Manage them in Settings › Memory.")},
         {"id": "schedules", "title": i18n("Schedules and their logs"),
-         "text": i18n("Your scheduled prompts and the record of when each one last ran. Manage them in Settings → Schedules.")},
+         "text": i18n("Your scheduled prompts and the record of when each one last ran. Manage them in Settings › Schedules.")},
         {"id": "backups", "title": i18n("Backups"),
          "text": i18n("Copies of your Plasma widget settings, made automatically before a clean-up. Safe to remove once you are happy with how the widget works; it never needs them to run.")},
         {"id": "caches", "title": i18n("Temporary files"),

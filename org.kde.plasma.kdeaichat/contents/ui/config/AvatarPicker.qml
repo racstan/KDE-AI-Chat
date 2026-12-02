@@ -1,4 +1,4 @@
-// An avatar choice (Settings → Personality, one for you and one for the AI):
+// An avatar choice (Settings › Personality, one for you and one for the AI):
 // a button showing the picture with a menu (a theme icon, an image file, an
 // animated image, a short video if QtMultimedia is installed, none) and a line
 // saying what is chosen or why a file was refused. `value` is a theme icon

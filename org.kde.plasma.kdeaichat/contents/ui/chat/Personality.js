@@ -1,6 +1,6 @@
 .pragma library
 
-// Settings → Personality: who you are and who the AI is. Builds the short
+// Settings › Personality: who you are and who the AI is. Builds the short
 // block that goes at the start of a direct-mode system prompt
 // (chat/DirectRequest.qml), and the names and avatar the chat view and the
 // export show. Only filled-in fields are used; with nothing set, block() is
@@ -17,7 +17,7 @@ var LIMITS = {
     "aiName": 40, "aiPersonalityCustom": 800, "aiAvatar": 1024, "userAvatar": 1024
 };
 
-// Preset ids → the line the model gets. "" (the default) sends nothing.
+// Preset ids › the line the model gets. "" (the default) sends nothing.
 var TONES = {
     "friendly": "friendly and warm",
     "professional": "professional and to the point",

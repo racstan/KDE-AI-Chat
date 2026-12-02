@@ -43,7 +43,7 @@ Item {
 
         anchors.fill: parent
         model: chatView.chat && !chatView.replacing ? chatView.chat.messageModel : null
-        // The gap between messages, at the density from Settings → Appearance.
+        // The gap between messages, at the density from Settings › Appearance.
         spacing: chatView.chat && chatView.chat.prefs ? chatView.chat.prefs.spaced(Kirigami.Units.largeSpacing) : Kirigami.Units.largeSpacing
         clip: true
         cacheBuffer: Kirigami.Units.gridUnit * 40
@@ -72,7 +72,7 @@ Item {
             positionViewAtIndex(i, ListView.Contain);
             forceActiveFocus();
         }
-        // Whether the key event is the shortcut `id` as set in Settings → Appearance (ShortcutList.js).
+        // Whether the key event is the shortcut `id` as set in Settings › Appearance (ShortcutList.js).
         function isKey(event, id) {
             var overrides = chatView.chat && chatView.chat.prefs ? chatView.chat.prefs.chatShortcuts : "";
             return ShortcutList.matches(event.key, event.modifiers, ShortcutList.keysFor(id, overrides));
@@ -199,7 +199,7 @@ Item {
             }
             positionViewAtEnd();
         }
-        // "Follow the answer" off (Settings → Chat): a reply being written
+        // "Follow the answer" off (Settings › Chat): a reply being written
         // doesn't move the view; "New messages" shows once it goes past the end.
         function holdsStill() {
             return !!chatView.chat && !!chatView.chat.prefs && !chatView.chat.prefs.autoScroll && chatView.chat.loading;

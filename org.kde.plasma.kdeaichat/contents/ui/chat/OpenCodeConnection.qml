@@ -95,9 +95,9 @@ QtObject {
     function describe(result, baseUrl) {
         var kind = result.kind;
         if (kind === "v2-auth")
-            return i18n("OpenCode 2 at %1 needs its password. Enter it in Settings → Connection → OpenCode (Server password); it is the OPENCODE_PASSWORD the server was started with.", baseUrl);
+            return i18n("OpenCode 2 at %1 needs its password. Enter it in Settings › Connection › OpenCode (Server password); it is the OPENCODE_PASSWORD the server was started with.", baseUrl);
         if (kind === "v2-denied")
-            return i18n("OpenCode 2 at %1 refused the saved password. Check Server password in Settings → Connection → OpenCode.", baseUrl);
+            return i18n("OpenCode 2 at %1 refused the saved password. Check Server password in Settings › Connection › OpenCode.", baseUrl);
         if (kind === "not-api")
             return i18n("Something answers at %1 with a web page, not OpenCode's API. If this is OpenCode 2, its API could not be read there: check the address, and that the widget is up to date.", baseUrl);
         if (kind === "http")

@@ -133,7 +133,7 @@ QtObject {
 
         var name = chat.providerDisplayName(providerId);
         if (cfg.found === false)
-            return i18n("The provider \"%1\" isn't set up any more. Add it in Widget Settings → General → Providers, or pick another provider in this chat's settings.", name);
+            return i18n("The provider \"%1\" isn't set up any more. Add it in Widget Settings › General › Providers, or pick another provider in this chat's settings.", name);
         // An image service makes pictures from the message: it needs no model or URL, only to be switched on.
         if (cfg.type === "image")
             return sender.imageJobsRef.validate(providerId, cfg);

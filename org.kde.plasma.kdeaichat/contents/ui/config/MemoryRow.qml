@@ -1,4 +1,4 @@
-// One memory in Settings → Memory (ConfigMemory.qml): on/off, its text
+// One memory in Settings › Memory (ConfigMemory.qml): on/off, its text
 // (edited in place), where it applies, pin and delete. The page does the
 // changes; this row only asks for them.
 pragma ComponentBehavior: Bound

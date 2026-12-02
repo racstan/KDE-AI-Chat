@@ -1,4 +1,4 @@
-// The five quick actions of Settings → Desktop integration → Actions: for each one a name, the instruction
+// The five quick actions of Settings › Desktop integration › Actions: for each one a name, the instruction
 // the AI gets and what happens with the result. `value` is the page's cfg_quickActionsJson (see
 // config/QuickActions.js). The fields are filled once (and again after "Reset to defaults" or when the saved
 // value arrives), not on every key press, so typing never loses its place. Plain columns, no form:

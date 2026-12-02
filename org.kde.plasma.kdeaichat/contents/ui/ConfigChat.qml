@@ -1,4 +1,4 @@
-// Settings → Chat: how much history is sent, chat names, questions, the
+// Settings › Chat: how much history is sent, chat names, questions, the
 // default workspace of new chats, per-chat model settings and prompt
 // templates, then how the chat behaves (config/BehaviourSettings.qml: the
 // send key, following new text, times, asking before deleting, a new chat on
@@ -22,7 +22,7 @@ import "chat/DisplayPath.js" as Paths
 KCM.SimpleKCM {
     id: page
 
-    // The chat shortcuts as saved (Settings → Appearance), for the texts that name a key.
+    // The chat shortcuts as saved (Settings › Appearance), for the texts that name a key.
     readonly property string chatShortcuts: typeof plasmoid !== "undefined" && plasmoid && plasmoid.configuration && typeof plasmoid.configuration.chatShortcuts === "string" ? plasmoid.configuration.chatShortcuts : ""
 
     // Not an alias: a value saved outside the box's range (1000 from an old config) stays as it is

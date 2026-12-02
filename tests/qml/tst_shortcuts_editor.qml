@@ -1,4 +1,4 @@
-// Settings → Appearance, the keyboard shortcuts editor (config/ShortcutsEditor.qml): one row each, a changed key
+// Settings › Appearance, the keyboard shortcuts editor (config/ShortcutsEditor.qml): one row each, a changed key
 // is saved as JSON and shows a Reset button, Reset puts the default back, and a key that two shortcuts share or
 // that the chat itself uses gets a warning.
 import QtQuick

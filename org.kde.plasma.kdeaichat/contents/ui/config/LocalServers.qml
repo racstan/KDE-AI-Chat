@@ -1,4 +1,4 @@
-// "Find local servers" (Settings → Connection): lists the AI programs that
+// "Find local servers" (Settings › Connection): lists the AI programs that
 // answer on this computer (Ollama, LM Studio, llama.cpp, LiteLLM, vLLM, Jan
 // and other OpenAI-compatible servers), each with a "Use" button that adds it
 // as a provider. The helper's local_servers_scan only asks 127.0.0.1 on six

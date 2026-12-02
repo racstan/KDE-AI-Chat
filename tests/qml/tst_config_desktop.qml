@@ -1,4 +1,4 @@
-// Settings → Desktop integration (ConfigDesktop.qml): the switches are on the Features page (a note says so
+// Settings › Desktop integration (ConfigDesktop.qml): the switches are on the Features page (a note says so
 // while one is off); OK/Apply asks the helper to install or remove (desktop_sync) with the switches as the
 // Features page has them (config/FeatureDraft.js); a bad prefix is replaced by "ai"; an error from the helper is shown. The helper is a stand-in.
 import QtQuick
@@ -74,7 +74,7 @@ Item {
         function test_1_all_off_by_default_with_a_note_each_and_nothing_installed_by_opening() {
             open();
             compare(findChild(page, "krunnerSwitch"), null, "the switches are on the Features page");
-            compare(findChild(page, "krunnerOffNote").text, "Asking from KRunner is off. Turn it on in Settings → Features.");
+            compare(findChild(page, "krunnerOffNote").text, "Asking from KRunner is off. Turn it on in Settings › Features.");
             compare(findChild(page, "dolphinOffNote").visible, true);
             compare(findChild(page, "selectionOffNote").visible, true);
             compare(findChild(page, "krunnerPrefix").enabled, false, "no prefix to set while KRunner is off");

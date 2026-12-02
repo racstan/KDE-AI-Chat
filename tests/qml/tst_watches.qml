@@ -1,4 +1,4 @@
-// Settings → Schedules → Watches (config/WatchesSection.qml and its form and rows), offscreen with a fake
+// Settings › Schedules › Watches (config/WatchesSection.qml and its form and rows), offscreen with a fake
 // helper: the section is hidden while the switch is off, lists the watches, adds, edits, pauses, checks
 // now and removes, and the values that /watch leaves for the form open it filled in without saving.
 import QtQuick

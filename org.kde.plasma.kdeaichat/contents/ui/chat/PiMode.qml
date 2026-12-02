@@ -121,7 +121,7 @@ QtObject {
             // The chat's working folder (shared with OpenCode mode, hence the key), else its project's.
             "directory": chat.projects ? chat.projects.workspaceFor(sessionId).path
                 : String(chat.getSessionProperty(sessionId, "openCodeWorkspaceCwd", chat.openCodeWorkspaceCwd) || "").trim(),
-            // Settings → Personality (unless this chat turned it off) and the project's
+            // Settings › Personality (unless this chat turned it off) and the project's
             // instructions, added to Pi's system prompt. Memories go with the message
             // instead (below): instructions that change restart Pi (pi_bridge_server.py).
             "instructions": [chat.getSessionProperty(sessionId, "personalityOff", false) === true ? "" : Personality.block(chat.plasmoid.configuration),

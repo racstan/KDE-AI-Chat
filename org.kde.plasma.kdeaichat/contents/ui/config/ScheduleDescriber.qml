@@ -1,5 +1,5 @@
 // "Describe when": one conversation with the main settings' provider and
-// model (Settings → Connection, direct mode; OpenCode and Pi are not used)
+// model (Settings › Connection, direct mode; OpenCode and Pi are not used)
 // that turns a sentence into rules. The request is the chat-title one-shot
 // request (chat/ChatTitle.js); the prompt and the parsing are in
 // ScheduleDescribe.js. When the model asks a question, answer() continues the
@@ -87,7 +87,7 @@ QtObject {
 
     function _send() {
         if (!available) {
-            _fail(i18n("Describing needs a provider with a model in Settings → Connection."));
+            _fail(i18n("Describing needs a provider with a model in Settings › Connection."));
             return;
         }
         var cfg = Object.assign({}, providerConfig);
@@ -99,7 +99,7 @@ QtObject {
                 wallet.load(function() { describer._send(); });
                 return;
             }
-            _fail(i18n("There is no API key for %1. Add it in Settings → Connection.", providerName));
+            _fail(i18n("There is no API key for %1. Add it in Settings › Connection.", providerName));
             return;
         }
         cfg.apiKey = key;

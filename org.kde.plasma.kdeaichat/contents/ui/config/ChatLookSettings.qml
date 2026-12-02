@@ -1,4 +1,4 @@
-// Settings → Appearance, "Chat look": the text size of the chat, the
+// Settings › Appearance, "Chat look": the text size of the chat, the
 // spacing, plain messages or bubbles, the colours of code and the accent
 // colour. Every default keeps the Plasma look (chat/Prefs.js); each option
 // has its own reset button. The page owns the saved values (cfg_*); this

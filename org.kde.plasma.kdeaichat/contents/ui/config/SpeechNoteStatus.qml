@@ -1,4 +1,4 @@
-// What Settings → Voice knows about Speech Note: installed or not, its models.
+// What Settings › Voice knows about Speech Note: installed or not, its models.
 // refresh() asks the helper's speechnote_status with start:true (the model
 // lists are empty unless Speech Note's service runs; it stops by itself
 // after a minute idle). Nothing is changed in Speech Note.

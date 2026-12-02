@@ -1,8 +1,8 @@
-"""What the old built-in voice engines left on disk, found for Settings → Storage (never created here).
+"""What the old built-in voice engines left on disk, found for Settings › Storage (never created here).
 
 The widget no longer installs speech models: all speech goes through Speech Note (a separate app), the
 system voice or a speech server. Users who tried the earlier engines still have their venvs and models,
-and Settings → Storage ("Old voice engines") offers to delete them. This module finds them:
+and Settings › Storage ("Old voice engines") offers to delete them. This module finds them:
 
 * the HuggingFace cache folders of faster-whisper models the widget downloaded itself, recorded in
   ``stt-downloads.json`` (only names on ``_REPOS``, so the file can't point anywhere else);

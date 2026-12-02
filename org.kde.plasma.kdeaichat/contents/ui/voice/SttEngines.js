@@ -1,6 +1,6 @@
 .pragma library
 
-// The dictation (speech-to-text) engines as Settings → Voice shows them:
+// The dictation (speech-to-text) engines as Settings › Voice shows them:
 // names, notes, and the options of the speech server (config/TtsOption.qml
 // draws them). Speech Note has its own panel (config/SpeechNotePanel.qml).
 // Plain JS (tested with node): no QML imports.

@@ -1,4 +1,4 @@
-// Settings → Voice with the Speech Note engine (the default for dictation and
+// Settings › Voice with the Speech Note engine (the default for dictation and
 // read aloud), with a fake helper: installed with models (the pickers list
 // "Speech Note's default" and each model, a choice is a setting), not
 // installed (links to Flathub and GitHub, one line on how to set up, Say Hello

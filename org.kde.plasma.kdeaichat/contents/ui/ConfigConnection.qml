@@ -1,4 +1,4 @@
-// Settings → Connection: how chats reach a model, and everything that way
+// Settings › Connection: how chats reach a model, and everything that way
 // needs, on one page. The choice at the top (a provider directly, OpenCode or
 // Pi or an AG-UI agent) decides which section is shown below it; the other modes' settings stay
 // saved. Each chat can override the model in its own chat settings.
@@ -7,7 +7,7 @@
 //     config), time limit, streaming.
 //   Through OpenCode: server address and controls, provider, model and variant.
 //   Through Pi: provider, model and thinking level.
-//   Through an AG-UI agent: address, key (KWallet), name, a test (only while Settings → Features has it on).
+//   Through an AG-UI agent: address, key (KWallet), name, a test (only while Settings › Features has it on).
 // A model's variant (reasoning level) has a picker only when the model has
 // variants; the direct providers' variants are chosen in the provider editor.
 import QtQuick
@@ -42,7 +42,7 @@ KCM.SimpleKCM {
     property alias cfg_disableStreaming: requests.disableStreaming
 
     readonly property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null
-    // Settings → Features has the switch; this page only reads it (the saved value).
+    // Settings › Features has the switch; this page only reads it (the saved value).
     readonly property bool agUiEnabled: !!configuration && configuration.agUiEnabled === true
     readonly property string mode: cfg_useOpenCode ? "opencode" : (cfg_usePi ? "pi" : (cfg_useAgUi && agUiEnabled ? "agui" : "direct"))
     // The direct mode (API keys), OpenCode (a 2.x server's password) and AG-UI (the agent's key) use the wallet.

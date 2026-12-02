@@ -26,7 +26,7 @@ RowLayout {
     // The history takes the whole view (a narrow popup), so chat actions are
     // hidden and the toggle reads "Back to chat". Set by FullRepresentationContent.
     property bool historyFull: chat ? chat.historyOnlyMode : false
-    // Which buttons show (Settings → Appearance, chat/ChatPrefs.qml); all by default.
+    // Which buttons show (Settings › Appearance, chat/ChatPrefs.qml); all by default.
     readonly property var prefs: chat && chat.prefs ? chat.prefs : null
     readonly property var incognito: chat ? chat.incognito || null : null
     readonly property bool inIncognito: !!incognito && incognito.active

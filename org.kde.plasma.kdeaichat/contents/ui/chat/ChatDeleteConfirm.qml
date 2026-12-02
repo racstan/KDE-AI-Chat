@@ -1,5 +1,5 @@
 // Asks before a chat is deleted, when "Ask before deleting a chat" is on
-// (Settings → Chat; chat/ChatPrefs.qml deleteChat opens it). Says what Undo
+// (Settings › Chat; chat/ChatPrefs.qml deleteChat opens it). Says what Undo
 // brings back. Destroys itself when closed.
 import QtQuick
 import QtQuick.Controls as QQC2

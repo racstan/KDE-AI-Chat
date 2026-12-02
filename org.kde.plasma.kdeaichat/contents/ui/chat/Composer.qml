@@ -7,7 +7,7 @@
 // Messages quoted with the Quote button show as chips above the box (QuoteChips.qml).
 //
 // Keys in the input: Enter sends, Shift+Enter adds a line (or, with "Send
-// with Ctrl+Enter" in Settings → Chat, Ctrl+Enter sends and Enter adds a line), "/" at the start
+// with Ctrl+Enter" in Settings › Chat, Ctrl+Enter sends and Enter adds a line), "/" at the start
 // lists the slash commands (Commands.js, run by CommandRunner.qml) and then the
 // prompt templates; Enter on a command runs it instead of sending. While the input is empty, Up/Down browse the
 // messages (ChatView.qml); PageUp/PageDown jump to the first/latest message,
@@ -103,7 +103,7 @@ ColumnLayout {
         msgInput.insert(msgInput.cursorPosition, text);
     }
 
-    // The browsing keys (Up/Down/PgUp/PgDown by default; Settings → Appearance) for browsing the messages; true if used.
+    // The browsing keys (Up/Down/PgUp/PgDown by default; Settings › Appearance) for browsing the messages; true if used.
     function browseKey(event) {
         var list = composer.chat.msgListViewRef;
         if (!list)
@@ -252,7 +252,7 @@ ColumnLayout {
                     focusTimer.start();
                 msgInput.text = composer.chat.chatInputText;
             }
-            // The text size from Settings → Appearance; the theme's font otherwise.
+            // The text size from Settings › Appearance; the theme's font otherwise.
             Binding on font {
                 when: !!composer.prefs && composer.prefs.fontFactor !== 1
                 value: composer.prefs ? composer.prefs.scaledFont(Kirigami.Theme.defaultFont) : Kirigami.Theme.defaultFont

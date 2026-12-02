@@ -1,4 +1,4 @@
-// Tests for config/MemoryList.js (Settings → Memory's list), run by tests/test_memory_list.py.
+// Tests for config/MemoryList.js (Settings › Memory's list), run by tests/test_memory_list.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

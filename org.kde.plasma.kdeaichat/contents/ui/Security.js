@@ -301,7 +301,7 @@ function base64Encode(str) {
 }
 
 /**
- * Check a read-aloud command template (Settings → Voice, "Custom command").
+ * Check a read-aloud command template (Settings › Voice, "Custom command").
  * The helper splits it like a shell would but runs it without a shell, so
  * `;`, `|` and `$()` are only literal arguments; this rejects what can't be
  * one command line: control characters, unbalanced quotes, more than 2000

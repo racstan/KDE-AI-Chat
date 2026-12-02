@@ -46,7 +46,7 @@ Rectangle {
     readonly property bool archivedView: projects.view === "archived"
     readonly property alias sidebar: projectsSidebar
     readonly property alias rowMenu: chatMenu
-    // Deletes a chat, or asks first if Settings → Chat says so (returns the question; chat/ChatPrefs.qml).
+    // Deletes a chat, or asks first if Settings › Chat says so (returns the question; chat/ChatPrefs.qml).
     function removeChat(s) { return chat.prefs ? chat.prefs.deleteChat(s.value, s.text, sessionList) : chat.deleteSession(s.value); }
     readonly property alias search: searchPanel
 

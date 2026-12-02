@@ -12,7 +12,7 @@ Kirigami.FormLayout {
     id: chooser
 
     property string mode: "direct"
-    // Settings → Features → AG-UI agents: the AG-UI choice is only offered while it is on.
+    // Settings › Features › AG-UI agents: the AG-UI choice is only offered while it is on.
     property bool agUiEnabled: false
     signal chosen(string mode)
 
@@ -55,7 +55,7 @@ Kirigami.FormLayout {
     SettingHelp {
         objectName: "agUiOffNote"
         visible: !chooser.agUiEnabled
-        text: i18n("AG-UI agents are turned off. Turn them on in Settings → Features to chat with one.")
+        text: i18n("AG-UI agents are turned off. Turn them on in Settings › Features to chat with one.")
     }
 
     Kirigami.Separator {

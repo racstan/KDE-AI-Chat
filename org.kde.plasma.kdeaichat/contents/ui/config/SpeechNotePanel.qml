@@ -1,4 +1,4 @@
-// Settings → Voice, Speech Note part (dictation: role "stt", read aloud: "tts"):
+// Settings › Voice, Speech Note part (dictation: role "stt", read aloud: "tts"):
 // whether Speech Note is installed (with links to get it and a one-line setup),
 // the model picker filled from Speech Note itself, and the credit line.
 // The model is the page's cfg_ property (sttSpeechNoteModel /

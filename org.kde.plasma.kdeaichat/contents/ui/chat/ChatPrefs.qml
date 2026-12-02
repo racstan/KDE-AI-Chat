@@ -41,7 +41,7 @@ QtObject {
 
     // Behaviour.
     readonly property string sendKey: get("sendKey")
-    // The chat shortcuts in use (Settings → Appearance): keys("newChat") is the user's choice or the default.
+    // The chat shortcuts in use (Settings › Appearance): keys("newChat") is the user's choice or the default.
     readonly property string chatShortcuts: get("chatShortcuts")
     function keys(id) { return ShortcutList.keysFor(id, prefs.chatShortcuts); }
     readonly property bool autoScroll: get("autoScroll")

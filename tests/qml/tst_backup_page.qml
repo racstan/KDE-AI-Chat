@@ -1,4 +1,4 @@
-// The Backup group of Settings → Storage (config/BackupSection.qml): Back up…,
+// The Backup group of Settings › Storage (config/BackupSection.qml): Back up…,
 // Restore… (with the "Also restore settings" choice) and Import… . The helper is
 // a stand-in; the file dialogs are replaced by the section's `pick` hook.
 import QtQuick

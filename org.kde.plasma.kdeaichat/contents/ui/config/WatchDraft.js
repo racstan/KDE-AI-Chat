@@ -1,6 +1,6 @@
 .pragma library
 
-// The form values of one web-page watch (Settings → Schedules → Watches) and what is sent to the helper
+// The form values of one web-page watch (Settings › Schedules › Watches) and what is sent to the helper
 // (kdeaichat/watch_store.py). Plain functions, so tests run them in node.
 
 // Minutes between checks: 15 minutes to a day. The label is shown through i18n() by the QML.

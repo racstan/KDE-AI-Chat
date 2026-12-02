@@ -1,4 +1,4 @@
-// Settings → Appearance, the one Icon setting: a theme icon or still image,
+// Settings › Appearance, the one Icon setting: a theme icon or still image,
 // an animated image (file check with the size limits, hover only) or a short
 // video (only when QtMultimedia is there), reset; the support and terms links
 // live on the About page. The helper is a fake: no file is read.

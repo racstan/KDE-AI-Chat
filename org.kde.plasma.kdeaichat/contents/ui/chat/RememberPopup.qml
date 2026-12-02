@@ -57,7 +57,7 @@ QQC2.Popup {
             wrapMode: Text.Wrap
             font: Kirigami.Theme.smallFont
             opacity: 0.75
-            text: i18n("Memories go with your messages when they are relevant. Change them in Settings → Memory.")
+            text: i18n("Memories go with your messages when they are relevant. Change them in Settings › Memory.")
         }
 
         PC3.ScrollView {
@@ -117,7 +117,7 @@ QQC2.Popup {
             wrapMode: Text.Wrap
             font: Kirigami.Theme.smallFont
             color: Kirigami.Theme.neutralTextColor
-            text: i18n("Memory is turned off in Settings → Memory, so it will be saved but not used yet.")
+            text: i18n("Memory is turned off in Settings › Memory, so it will be saved but not used yet.")
         }
 
         RowLayout {

@@ -1,4 +1,4 @@
-// The default provider is listed first in Settings → Providers and in the
+// The default provider is listed first in Settings › Providers and in the
 // per-chat provider picker, and changing the default re-sorts at once. The
 // saved order of providersJson is not touched.
 import QtQuick

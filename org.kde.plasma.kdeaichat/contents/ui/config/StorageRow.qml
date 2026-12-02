@@ -1,4 +1,4 @@
-// One line of Settings → Storage: what it is, how much space it uses, the
+// One line of Settings › Storage: what it is, how much space it uses, the
 // buttons (Open folder; Remove only when it is safe to remove) and a plain
 // explanation underneath.
 import QtQuick

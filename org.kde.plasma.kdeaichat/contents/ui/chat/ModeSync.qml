@@ -53,7 +53,7 @@ QtObject {
         sync.chat.piMode = eff.mode === "pi";
         sync.chat.agUiMode = eff.mode === "agui";
         // An AG-UI chat while the feature is off stays as it is, with a note, and sends nothing.
-        var agUiOff = i18n("AG-UI agents are turned off in Settings → Features.");
+        var agUiOff = i18n("AG-UI agents are turned off in Settings › Features.");
         if (eff.mode === "agui" && config.agUiEnabled !== true)
             sync.chat.modeNotice = agUiOff;
         else if (sync.chat.modeNotice === agUiOff)

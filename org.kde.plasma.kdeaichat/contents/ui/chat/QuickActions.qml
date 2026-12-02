@@ -1,4 +1,4 @@
-// Quick actions on selected text (Meta+Alt+1 … 5): runs one action of Settings → Desktop integration → Actions
+// Quick actions on selected text (Meta+Alt+1 … 5): runs one action of Settings › Desktop integration › Actions
 // on a text that kdeaichat-ask --action left in the ask inbox (chat/AskInbox.qml calls run()).
 //   - "copy" (the default for most actions): one non-streaming request to the provider and model the open chat
 //     uses in direct mode, with the instruction as the system prompt and the selected text as the only user

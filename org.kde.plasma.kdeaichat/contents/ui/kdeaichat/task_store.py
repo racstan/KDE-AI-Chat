@@ -126,7 +126,7 @@ def _clean_text(value: Any, limit: int) -> str:
 def create(raw: Dict[str, Any], now: Optional[float] = None) -> Dict[str, Any]:
     """A new queued task from user input; raises ValueError with a sentence to show."""
     if not read_config()["enabled"]:
-        raise ValueError("Background tasks are turned off in Settings → Features.")
+        raise ValueError("Background tasks are turned off in Settings › Features.")
     chat_id = _clean_text(raw.get("chatId"), 200)
     if chat_id.startswith("s-incognito-") or raw.get("incognito") is True:
         raise ValueError("Incognito chats can't start background tasks.")

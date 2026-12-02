@@ -2,7 +2,7 @@
 // processes. It lives as long as the widget (not the popup), keeps the list, and tells the panel icon when a
 // task needs the user or ended. While no task is active nothing runs here: no timer, no helper call. While one is
 // active, the list is read again every few seconds. Does nothing at all while the feature is off
-// (Settings → Features → Background tasks, key backgroundTasksEnabled).
+// (Settings › Features › Background tasks, key backgroundTasksEnabled).
 // `chat` is the widget root (main.qml); `statusRef` is the PanelStatus.
 import QtQuick
 import "Tasks.js" as Logic
@@ -95,7 +95,7 @@ Item {
     // Starts a task for `request` from the chat `chatId`; done({ok, error, task, folder}). An incognito chat can't.
     function create(request, chatId, done) {
         if (!featureOn) {
-            done({"ok": false, "error": i18n("Background tasks are turned off in Settings → Features.")});
+            done({"ok": false, "error": i18n("Background tasks are turned off in Settings › Features.")});
             return;
         }
         if (chat.effectiveConfig(chatId).mode === "agui") {

@@ -1,8 +1,8 @@
 .pragma library
 
-// Settings → Storage: plain-text helpers (sizes and file:// addresses).
+// Settings › Storage: plain-text helpers (sizes and file:// addresses).
 
-// 0 → "0 B", 1536 → "1.5 KB", 1.7e9 → "1.7 GB" (1000-based, like most file managers).
+// 0 › "0 B", 1536 › "1.5 KB", 1.7e9 › "1.7 GB" (1000-based, like most file managers).
 function size(bytes) {
     var n = Number(bytes);
     if (!isFinite(n) || n <= 0)

@@ -1,4 +1,4 @@
-// The "Backup" group of Settings → Storage: back up everything to one .zip,
+// The "Backup" group of Settings › Storage: back up everything to one .zip,
 // restore from one (only adds what is missing, schedules come back switched
 // off, settings only if asked) and import conversations from a ChatGPT or Claude
 // export. The work is done by the helper (kdeaichat/backup.py, import_chats.py);

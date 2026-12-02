@@ -1,4 +1,4 @@
-"""panel_icon_check: what Settings → Appearance needs to know about a file
+"""panel_icon_check: what Settings › Appearance needs to know about a file
 chosen as the animated panel icon, before it is used.
 
 Payload {path}. Reply {ok, exists, size, kind}: size in bytes, kind

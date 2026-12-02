@@ -1,4 +1,4 @@
-// Settings → Storage (ConfigStorage.qml): the data folder, sizes per item with
+// Settings › Storage (ConfigStorage.qml): the data folder, sizes per item with
 // a total, Open folder, Remove (backups, caches, old voice engines only, after
 // asking) and the Speech Note line. The helper is a stand-in.
 import QtQuick

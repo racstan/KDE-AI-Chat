@@ -1,6 +1,6 @@
 .pragma library
 
-// The five quick actions (Meta+Alt+1 … 5): what Settings → Desktop integration → Actions edits and what
+// The five quick actions (Meta+Alt+1 … 5): what Settings › Desktop integration › Actions edits and what
 // chat/QuickActions.qml runs. They are stored as one JSON text in the setting `quickActionsJson`:
 // [{"name", "instruction", "mode"}] five times, in the order of the shortcuts. `mode` is "copy" (the result
 // goes to the clipboard) or "chat" (a new chat shows the question and the answer).

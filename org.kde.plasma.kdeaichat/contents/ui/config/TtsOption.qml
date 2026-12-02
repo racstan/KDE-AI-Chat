@@ -1,4 +1,4 @@
-// One setting of a read-aloud engine on Settings → Voice, drawn from its
+// One setting of a read-aloud engine on Settings › Voice, drawn from its
 // type in voice/TtsEngines.js. The value lives in the page's cfg_<key>
 // property (`form.optionValue(key)` / `form.setOption(key, value)`), so it
 // is saved with OK/Apply like any setting; a "secret" goes to KWallet. Under

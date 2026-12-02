@@ -31,7 +31,7 @@ QtObject {
     readonly property string prefix: "s-incognito-"
     // The open chat is an incognito one.
     readonly property bool active: !!chat && isIncognito(chat.currentSessionId)
-    // Settings → Chat, "Ask before leaving one that has messages" (read when leaving).
+    // Settings › Chat, "Ask before leaving one that has messages" (read when leaving).
     function askBeforeLeaving() {
         return !chat || !chat.plasmoid || chat.plasmoid.configuration.incognitoAskBeforeLeaving !== false;
     }

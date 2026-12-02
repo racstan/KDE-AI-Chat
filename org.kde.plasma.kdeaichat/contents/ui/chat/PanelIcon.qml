@@ -1,5 +1,5 @@
 // The widget's panel icon (main.qml's compactRepresentation); a click opens
-// or closes the chat. It shows, from Settings → Appearance:
+// or closes the chat. It shows, from Settings › Appearance:
 //   - the normal icon: a theme icon or an image file (customIcon);
 //   - an animated image (GIF, APNG, WebP) with AnimatedImage;
 //   - a short muted looping video (chat/PanelVideo.qml, QtMultimedia, loaded

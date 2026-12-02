@@ -16,7 +16,7 @@ var KEEPALIVE_MS = 5000;
 
 // The helper's error codes, as short plain sentences.
 var ERRORS = {
-    "not_installed": I18N_NOOP("Speech Note is not installed — see Settings → Voice"),
+    "not_installed": I18N_NOOP("Speech Note is not installed — see Settings › Voice"),
     "service_failed_to_start": I18N_NOOP("Speech Note could not start"),
     "not_configured": I18N_NOOP("Speech Note has no speech model yet — add one in Speech Note"),
     "timeout": I18N_NOOP("Speech Note did not answer in time"),

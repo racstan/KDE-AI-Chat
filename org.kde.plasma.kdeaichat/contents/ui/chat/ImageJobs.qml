@@ -65,13 +65,13 @@ QtObject {
     function validate(providerId, cfg) {
         var name = serviceName(cfg);
         if (cfg.found === false)
-            return "The image service \"" + chat.providerDisplayName(providerId) + "\" isn't set up any more. Add it in Settings → Connection.";
+            return "The image service \"" + chat.providerDisplayName(providerId) + "\" isn't set up any more. Add it in Settings › Connection.";
         if (!cfg.accepted)
-            return name + " is switched off. Open Settings → Connection, edit it, read what it sends where, and switch it on.";
+            return name + " is switched off. Open Settings › Connection, edit it, read what it sends where, and switch it on.";
         if (cfg.service === "horde" && cfg.model && !Horde.isSafeModel({"name": cfg.model}))
-            return "AI Horde's model \"" + cfg.model + "\" is made for adult content, so the widget does not use it. Pick another model in Settings → Connection.";
+            return "AI Horde's model \"" + cfg.model + "\" is made for adult content, so the widget does not use it. Pick another model in Settings › Connection.";
         if (cfg.service === "pollinations" && !cfg.apiKey)
-            return "Pollinations needs your key for this. Add it in Settings → Connection.";
+            return "Pollinations needs your key for this. Add it in Settings › Connection.";
         return "";
     }
 
@@ -160,7 +160,7 @@ QtObject {
         var providerId = image.provider && ProviderService.getProviderConfig(image.provider, configuration).found !== false
             ? image.provider : ProviderService.defaultImageProvider(configuration);
         var cfg = providerId ? chat.getProviderConfig(providerId, chat.currentSessionId) : ({"found": false});
-        var problem = cfg.type === "image" ? jobs.validate(providerId, cfg) : "Add an image service in Settings → Connection first.";
+        var problem = cfg.type === "image" ? jobs.validate(providerId, cfg) : "Add an image service in Settings › Connection first.";
         if (problem !== "") {
             chat.pushErrorMessage(problem);
             return;

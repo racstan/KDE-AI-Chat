@@ -30,7 +30,7 @@ QQC2.Popup {
     // Command descriptions go through i18n() here (Commands.js is plain JS).
     function describe(entry) {
         if (entry.kind === "notice")
-            return i18n("Turn on “Let chats have their own model settings” in Settings → Chat. Enter opens the settings.");
+            return i18n("Turn on “Let chats have their own model settings” in Settings › Chat. Enter opens the settings.");
         if (entry.kind !== "command")
             return entry.description;
         return entry.name === "model" ? i18n("Change this chat's model")

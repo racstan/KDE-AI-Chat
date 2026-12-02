@@ -1,6 +1,6 @@
 .pragma library
 
-// The memory list of Settings → Memory (ConfigMemory.qml): which memories
+// The memory list of Settings › Memory (ConfigMemory.qml): which memories
 // show for a search and a filter, and in what order. Plain functions, so
 // tests run them in node.
 

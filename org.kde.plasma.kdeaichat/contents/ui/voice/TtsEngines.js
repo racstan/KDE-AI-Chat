@@ -1,7 +1,7 @@
 .pragma library
 
 // The read-aloud (text-to-speech) engines: what each one is called, how it
-// speaks and which settings it has. Settings → Voice (config/TtsOptions.qml)
+// speaks and which settings it has. Settings › Voice (config/TtsOptions.qml)
 // builds its form from `options`, and voice/ReadAloud.qml runs the engine,
 // so adding an engine means one entry here, its main.xml keys and (for a new
 // `kind`) a runner; the page itself doesn't change.

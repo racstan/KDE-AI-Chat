@@ -121,7 +121,7 @@ const tests = {
         assert.deepStrictEqual(plain(H.parseSubmit(202, '{"id":"abc","kudos":5.0}')), {ok: true, id: "abc", kudos: 5});
         const kudos = plain(H.parseSubmit(403, '{"message":"Due to heavy demand ... requires 31.59 kudos","rc":"KudosUpfront"}'));
         assert.strictEqual(kudos.code, "kudos");
-        assert.strictEqual(kudos.message, "AI Horde needs kudos for this size. Pick a smaller picture or fewer steps in Settings → Connection, or add your own AI Horde key.");
+        assert.strictEqual(kudos.message, "AI Horde needs kudos for this size. Pick a smaller picture or fewer steps in Settings › Connection, or add your own AI Horde key.");
         const busy = plain(H.parseSubmit(429, '{"message":"slow down","rc":"TooManyRequests"}', 30));
         assert.deepStrictEqual([busy.code, busy.retryAfter], ["busy", 30]);
         assert.ok(busy.message.includes("30 s"));

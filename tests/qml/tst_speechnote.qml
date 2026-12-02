@@ -208,7 +208,7 @@ Item {
         }
 
         function test_error_codes_become_plain_messages() {
-            var cases = {"not_installed": "Speech Note is not installed — see Settings → Voice",
+            var cases = {"not_installed": "Speech Note is not installed — see Settings › Voice",
                          "mic_error": "Speech Note could not use the microphone",
                          "not_configured": "Speech Note has no speech model yet — add one in Speech Note",
                          "service_failed_to_start": "Speech Note could not start"};

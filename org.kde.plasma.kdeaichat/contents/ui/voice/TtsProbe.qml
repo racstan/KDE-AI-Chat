@@ -1,5 +1,5 @@
 // Which read-aloud engines can run here, and the voices of the system voice, for
-// Settings → Voice. The system voice (a Qt engine) counts when its plugin loads
+// Settings › Voice. The system voice (a Qt engine) counts when its plugin loads
 // and has voices; Speech Note and a speech server are always offered (they're
 // whatever the user installed or points to).
 import QtQuick

@@ -358,7 +358,7 @@ msgid "An incognito chat uses no memories and adds none."
 msgstr ""
 
 #: contents/ui/chat/ChatMemoryInfo.qml:85
-msgid "Memory is turned off for every chat in Settings → Memory."
+msgid "Memory is turned off for every chat in Settings › Memory."
 msgstr ""
 
 #: contents/ui/chat/ChatMemoryInfo.qml:96
@@ -733,7 +733,7 @@ msgstr ""
 #: contents/ui/chat/CommandRunner.qml:93 contents/ui/chat/CommandRunner.qml:233
 msgid ""
 "Every chat uses the main settings. To change it for just this chat, turn on "
-"“Let chats have their own model settings” in Settings → Chat."
+"“Let chats have their own model settings” in Settings › Chat."
 msgstr ""
 
 #: contents/ui/chat/CommandRunner.qml:115
@@ -766,7 +766,7 @@ msgstr ""
 
 #: contents/ui/chat/CommandRunner.qml:168
 msgid ""
-"Add an image service first: Settings → Connection → Add provider → AI Horde "
+"Add an image service first: Settings › Connection › Add provider › AI Horde "
 "or Pollinations."
 msgstr ""
 
@@ -791,7 +791,7 @@ msgstr ""
 
 #: contents/ui/chat/CommandRunner.qml:197
 msgid ""
-"Memory is off for this chat. Turn it on in Chat info (or in Settings → "
+"Memory is off for this chat. Turn it on in Chat info (or in Settings › "
 "Memory)."
 msgstr ""
 
@@ -838,7 +838,7 @@ msgstr ""
 
 #: contents/ui/chat/ComposerPicker.qml:155
 msgid ""
-"Saved for this chat, but the main settings win over a chat's own (Settings → "
+"Saved for this chat, but the main settings win over a chat's own (Settings › "
 "Chat), so it still uses %1."
 msgstr ""
 
@@ -849,7 +849,7 @@ msgstr ""
 #: contents/ui/chat/ComposerPicker.qml:211
 msgid ""
 "Every chat uses the main settings. To pick a model for just this chat, turn "
-"on “Let chats have their own model settings” in Settings → Chat."
+"on “Let chats have their own model settings” in Settings › Chat."
 msgstr ""
 
 #: contents/ui/chat/ComposerPicker.qml:218 contents/ui/chat/ErrorActions.qml:57
@@ -1036,11 +1036,11 @@ msgstr ""
 #: contents/ui/chat/EffectiveLine.qml:83
 msgid ""
 "Every chat uses the main settings. Turn on \"Let chats have their own model "
-"settings\" in Settings → Chat to change that for this chat."
+"settings\" in Settings › Chat to change that for this chat."
 msgstr ""
 
 #: contents/ui/chat/EffectiveLine.qml:84
-msgid "Main settings win when they differ from a chat's own (Settings → Chat)."
+msgid "Main settings win when they differ from a chat's own (Settings › Chat)."
 msgstr ""
 
 #: contents/ui/chat/EmptyState.qml:43
@@ -1188,26 +1188,26 @@ msgstr ""
 #: contents/ui/chat/ErrorText.js:128
 msgid ""
 "This model has been retired and isn't available on your %1 account any more. "
-"Pick another model in Settings → Connection, or in this chat's settings."
+"Pick another model in Settings › Connection, or in this chat's settings."
 msgstr ""
 
 #: contents/ui/chat/ErrorText.js:130
 msgid ""
 "This model has been retired and isn't available on your account any more. "
-"Pick another model in Settings → Connection, or in this chat's settings."
+"Pick another model in Settings › Connection, or in this chat's settings."
 msgstr ""
 
 #: contents/ui/chat/ErrorText.js:132
 msgid ""
 "This model isn't available on your %1 account (it may be retired or not "
-"enabled). Pick another model in Settings → Connection, or in this chat's "
+"enabled). Pick another model in Settings › Connection, or in this chat's "
 "settings."
 msgstr ""
 
 #: contents/ui/chat/ErrorText.js:133
 msgid ""
 "This model isn't available on your account (it may be retired or not "
-"enabled). Pick another model in Settings → Connection, or in this chat's "
+"enabled). Pick another model in Settings › Connection, or in this chat's "
 "settings."
 msgstr ""
 
@@ -2092,7 +2092,7 @@ msgstr ""
 #: contents/ui/chat/RememberPopup.qml:60
 msgid ""
 "Memories go with your messages when they are relevant. Change them in "
-"Settings → Memory."
+"Settings › Memory."
 msgstr ""
 
 #: contents/ui/chat/RememberPopup.qml:76
@@ -2117,7 +2117,7 @@ msgstr ""
 
 #: contents/ui/chat/RememberPopup.qml:120
 msgid ""
-"Memory is turned off in Settings → Memory, so it will be saved but not used "
+"Memory is turned off in Settings › Memory, so it will be saved but not used "
 "yet."
 msgstr ""
 
@@ -2159,8 +2159,8 @@ msgstr ""
 
 #: contents/ui/chat/SendController.qml:122
 msgid ""
-"The provider \"%1\" isn't set up any more. Add it in Widget Settings → "
-"General → Providers, or pick another provider in this chat's settings."
+"The provider \"%1\" isn't set up any more. Add it in Widget Settings › "
+"General › Providers, or pick another provider in this chat's settings."
 msgstr ""
 
 #: contents/ui/chat/SendController.qml:128
@@ -2545,7 +2545,7 @@ msgstr ""
 
 #: contents/ui/chat/TemplateSuggestions.qml:33
 msgid ""
-"Turn on “Let chats have their own model settings” in Settings → Chat. Enter "
+"Turn on “Let chats have their own model settings” in Settings › Chat. Enter "
 "opens the settings."
 msgstr ""
 
@@ -4786,7 +4786,7 @@ msgstr ""
 
 #: contents/ui/config/ScheduleDescribeBox.qml:51
 msgid ""
-"To describe it in words, choose a provider with a model in Settings → "
+"To describe it in words, choose a provider with a model in Settings › "
 "Connection. OpenCode and Pi are not used for this."
 msgstr ""
 
@@ -4807,11 +4807,11 @@ msgid "Filled in: %1. Check the rules and the next runs below, then save."
 msgstr ""
 
 #: contents/ui/config/ScheduleDescriber.qml:90
-msgid "Describing needs a provider with a model in Settings → Connection."
+msgid "Describing needs a provider with a model in Settings › Connection."
 msgstr ""
 
 #: contents/ui/config/ScheduleDescriber.qml:102
-msgid "There is no API key for %1. Add it in Settings → Connection."
+msgid "There is no API key for %1. Add it in Settings › Connection."
 msgstr ""
 
 #: contents/ui/config/ScheduleDescriber.qml:114
@@ -5408,7 +5408,7 @@ msgid "KWallet is turned off, so API keys can't be read."
 msgstr ""
 
 #: contents/ui/config/SetupChecks.js:24
-msgid "Turn it on in System Settings → KDE Wallet."
+msgid "Turn it on in System Settings › KDE Wallet."
 msgstr ""
 
 #: contents/ui/config/SetupChecks.js:25
@@ -5441,7 +5441,7 @@ msgid "No provider is set up."
 msgstr ""
 
 #: contents/ui/config/SetupChecks.js:30
-msgid "Add one under Settings → Connection."
+msgid "Add one under Settings › Connection."
 msgstr ""
 
 #: contents/ui/config/SetupChecks.js:31
@@ -5453,7 +5453,7 @@ msgid "%1 has no API key."
 msgstr ""
 
 #: contents/ui/config/SetupChecks.js:32
-msgid "Add the key in Settings → Connection; it is kept in KWallet."
+msgid "Add the key in Settings › Connection; it is kept in KWallet."
 msgstr ""
 
 #: contents/ui/config/SetupChecks.js:33
@@ -5668,7 +5668,7 @@ msgid "A dictation setting isn't valid: %1"
 msgstr ""
 
 #: contents/ui/config/SetupChecks.js:83
-msgid "Correct it in Settings → Voice."
+msgid "Correct it in Settings › Voice."
 msgstr ""
 
 #: contents/ui/config/SetupChecks.js:84
@@ -5688,7 +5688,7 @@ msgid "Dictation has no speech server address."
 msgstr ""
 
 #: contents/ui/config/SetupChecks.js:87 contents/ui/config/SetupChecks.js:101
-msgid "Enter it in Settings → Voice."
+msgid "Enter it in Settings › Voice."
 msgstr ""
 
 #: contents/ui/config/SetupChecks.js:88
@@ -5701,7 +5701,7 @@ msgstr ""
 
 #: contents/ui/config/SetupChecks.js:91
 msgid ""
-"Install Speech Note (see Settings → Voice), then download a speech model in "
+"Install Speech Note (see Settings › Voice), then download a speech model in "
 "it."
 msgstr ""
 
@@ -5713,7 +5713,7 @@ msgstr ""
 
 #: contents/ui/config/SetupChecks.js:93
 msgid ""
-"Install Speech Note (see Settings → Voice), then download a voice in it."
+"Install Speech Note (see Settings › Voice), then download a voice in it."
 msgstr ""
 
 #: contents/ui/config/SetupChecks.js:94
@@ -5779,7 +5779,7 @@ msgid "The schedule file can't be read."
 msgstr ""
 
 #: contents/ui/config/SetupChecks.js:108
-msgid "Open Settings → Schedules to see what's wrong."
+msgid "Open Settings › Schedules to see what's wrong."
 msgstr ""
 
 #: contents/ui/config/SetupChecks.js:109
@@ -5936,7 +5936,7 @@ msgstr ""
 
 #: contents/ui/ConfigStorage.qml:47
 msgid ""
-"The notes you asked the assistant to remember. Manage them in Settings → "
+"The notes you asked the assistant to remember. Manage them in Settings › "
 "Memory."
 msgstr ""
 
@@ -5947,7 +5947,7 @@ msgstr ""
 #: contents/ui/ConfigStorage.qml:49
 msgid ""
 "Your scheduled prompts and the record of when each one last ran. Manage them "
-"in Settings → Schedules."
+"in Settings › Schedules."
 msgstr ""
 
 #: contents/ui/ConfigStorage.qml:50
@@ -6357,7 +6357,7 @@ msgstr ""
 #: contents/ui/store/Wallet.qml:80
 msgid ""
 "KWallet is turned off, so API keys can't be stored or read. Turn it on in "
-"System Settings → KDE Wallet."
+"System Settings › KDE Wallet."
 msgstr ""
 
 #: contents/ui/store/Wallet.qml:81
@@ -6395,7 +6395,7 @@ msgid "Listening — speak now"
 msgstr ""
 
 #: contents/ui/voice/SpeechNote.js:19
-msgid "Speech Note is not installed — see Settings → Voice"
+msgid "Speech Note is not installed — see Settings › Voice"
 msgstr ""
 
 #: contents/ui/voice/SpeechNote.js:20

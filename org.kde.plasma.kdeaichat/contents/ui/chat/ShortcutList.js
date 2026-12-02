@@ -1,7 +1,7 @@
 .pragma library
 
 // Every keyboard shortcut of the chat popup, in one place: ChatShortcuts.qml
-// binds them and Settings → Appearance lists them. `id` is what
+// binds them and Settings › Appearance lists them. `id` is what
 // ChatShortcuts.qml looks the keys up by; `text` is a plain English label
 // that the callers pass through i18n() (see ConfigAppearance.qml).
 // "/" (templates) is a key of the input itself (Composer.qml); the browsing

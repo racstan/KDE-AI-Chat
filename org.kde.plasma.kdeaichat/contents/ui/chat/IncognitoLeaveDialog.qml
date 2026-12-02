@@ -1,6 +1,6 @@
 // Asks before leaving an incognito chat that has messages (chat/Incognito.qml
 // opens it through leaveRequested): its messages are gone once you leave.
-// "Don't ask again" turns the question off (Settings → Chat turns it back on).
+// "Don't ask again" turns the question off (Settings › Chat turns it back on).
 // Put it once in the popup; while it exists it is the incognito chat's confirmer.
 import QtQuick
 import QtQuick.Controls as QQC2

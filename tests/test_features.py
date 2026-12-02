@@ -1,4 +1,4 @@
-"""Settings → Features: the registry (config/Features.js) and the page built from it.
+"""Settings › Features: the registry (config/Features.js) and the page built from it.
 
 Every entry must be a real setting (key in main.xml, default equal to main.xml and to Prefs.js), have a title and
 an explanation, and belong to a known group and to a settings page that exists. The Features page must bind
@@ -96,7 +96,7 @@ def test_the_page_is_listed_and_every_old_page_has_its_off_note():
         source = _read(os.path.join(UI, name))
         for note in notes:
             assert note in source, name + " lacks " + note
-        assert "Settings → Features" in source
+        assert "Settings › Features" in source
 
 
 def test_a_draft_does_not_outlive_its_dialog():

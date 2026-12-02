@@ -18,7 +18,7 @@ ColumnLayout {
     objectName: "quoteBlock"
 
     property var chat: null
-    // Speaker names from Settings → Personality (Personality.js); empty = You / Assistant.
+    // Speaker names from Settings › Personality (Personality.js); empty = You / Assistant.
     readonly property var _cfg: chat && chat.plasmoid ? chat.plasmoid.configuration : ({})
     readonly property string userName: Personality.userLabel(_cfg) || i18n("You")
     readonly property string aiName: Personality.aiLabel(_cfg) || i18n("Assistant")

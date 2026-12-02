@@ -1,4 +1,4 @@
-// Settings → Features: one switch, with a plain explanation, for every optional feature.
+// Settings › Features: one switch, with a plain explanation, for every optional feature.
 //
 // The list is config/Features.js (add a feature there, see its header). This page is the only place
 // that binds the master switches: the settings pages of the features keep the detailed options and
@@ -222,7 +222,7 @@ KCM.SimpleKCM {
                             wrapMode: Text.Wrap
                             font: Kirigami.Theme.smallFont
                             opacity: 0.7
-                            text: i18n("More options: Settings → %1", i18n(row.modelData.page))
+                            text: i18n("More options: Settings › %1", i18n(row.modelData.page))
                         }
                     }
                 }

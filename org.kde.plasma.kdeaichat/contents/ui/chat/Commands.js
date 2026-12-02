@@ -24,7 +24,7 @@
 //                               not only the ones that match it
 //   /task <what to do>          runs the job as a background task (Tasks list), only while the feature is on
 //   /watch <url> [changed | below <price> [text before it] | appears <text>]
-//                               fills the form for a web page watch (Settings → Schedules → Watches);
+//                               fills the form for a web page watch (Settings › Schedules › Watches);
 //                               never adds one by itself. Listed only while "Watch web pages" is on.
 
 var MODES = ["direct", "opencode", "pi", "agui"];

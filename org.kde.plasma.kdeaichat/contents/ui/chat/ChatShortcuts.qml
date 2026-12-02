@@ -1,7 +1,7 @@
 // Keyboard shortcuts for the chat popup, and the Undo notice that floats
 // above the composer (so it shows whichever page is open).
 //
-// The list (default keys and labels) is in ShortcutList.js; Settings → Appearance
+// The list (default keys and labels) is in ShortcutList.js; Settings › Appearance
 // changes the keys (the chatShortcuts setting). Popup only (Qt.WindowShortcut). None of them is a
 // text-editing key, so the input keeps Ctrl+C/V/X/Z/A and Ctrl+arrows.
 //
@@ -42,7 +42,7 @@ Item {
     // Ctrl+Shift+F: the popup opens the history and focuses its search field.
     signal searchRequested()
 
-    // The keys in use for a shortcut (Settings → Appearance); reads the setting, so a change applies at once.
+    // The keys in use for a shortcut (Settings › Appearance); reads the setting, so a change applies at once.
     readonly property string overrides: !!chat && !!chat.prefs ? chat.prefs.chatShortcuts : ""
     function keys(id) { return ShortcutList.keysFor(id, shortcuts.overrides); }
 

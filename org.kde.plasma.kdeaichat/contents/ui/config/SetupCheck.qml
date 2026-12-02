@@ -4,7 +4,7 @@
 // only looks: nothing is installed or started. The one fix it can run is
 // the existing schedules_sync ("Recreate timers").
 //
-// Used in Settings → Connection and, with `problemsOnly`, under an error in
+// Used in Settings › Connection and, with `problemsOnly`, under an error in
 // the chat (chat/ErrorActions.qml).
 import QtQuick
 import QtQuick.Controls as QQC2

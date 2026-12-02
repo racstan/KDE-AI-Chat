@@ -1,4 +1,4 @@
-// Settings → Appearance: the widget's name, its icon and panel
+// Settings › Appearance: the widget's name, its icon and panel
 // animation (config/IconSettings.qml), the chat's look
 // (config/ChatLookSettings.qml) and layout (config/LayoutSettings.qml), which desktop notifications to
 // show, the sound played when a reply finishes, the keyboard shortcuts.

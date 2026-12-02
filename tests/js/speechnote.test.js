@@ -24,7 +24,7 @@ const tests = {
         for (const code of ["not_installed", "service_failed_to_start", "not_configured", "timeout", "busy", "bus_error",
                             "bad_request", "mic_error", "engine_error"])
             assert.ok(N.ERRORS[code], code);
-        assert.strictEqual(N.errorText("not_installed"), "Speech Note is not installed — see Settings → Voice");
+        assert.strictEqual(N.errorText("not_installed"), "Speech Note is not installed — see Settings › Voice");
         assert.strictEqual(N.errorText("mic_error"), "Speech Note could not use the microphone");
         assert.strictEqual(N.errorText("not_configured"), "Speech Note has no speech model yet — add one in Speech Note");
         assert.strictEqual(N.errorText("nonsense"), "Speech Note failed");

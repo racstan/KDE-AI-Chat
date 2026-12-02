@@ -83,8 +83,8 @@ function describeError(status, text, retryAfter, service) {
     }
     if (status === 401 || status === 403)
         return {"code": "key", "message": service === "legacy"
-            ? "Pollinations no longer gives free images without a key. Add your own Pollinations key in Settings → Connection."
-            : "Pollinations did not accept the key. Check it in Settings → Connection."};
+            ? "Pollinations no longer gives free images without a key. Add your own Pollinations key in Settings › Connection."
+            : "Pollinations did not accept the key. Check it in Settings › Connection."};
     if (status === 404 || status === 410)
         return {"code": "gone", "message": "Pollinations does not answer at this address any more (the older free service may have stopped)."};
     if (status >= 500)
@@ -199,7 +199,7 @@ function generate(options) {
     if (String(options.prompt || "").length > MAX_PROMPT_CHARS) {
         fail({"code": "prompt_too_long", "message": "Pollinations takes prompts of up to " + MAX_PROMPT_CHARS + " characters. Make it shorter."});
     } else if (!legacy && !options.apiKey) {
-        fail({"code": "key", "message": "Pollinations needs your key for this. Add it in Settings → Connection."});
+        fail({"code": "key", "message": "Pollinations needs your key for this. Add it in Settings › Connection."});
     } else if (legacy && options.pacer) {
         countdown();
     } else {

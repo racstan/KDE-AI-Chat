@@ -1,4 +1,4 @@
-// An area whose items use a custom accent colour (Settings → Appearance)
+// An area whose items use a custom accent colour (Settings › Appearance)
 // for the chat's own highlights: selected text, the picked message, your
 // bubbles, the accent buttons of cards. With no accent (the default) the
 // Plasma theme is left alone and everything inside inherits it as before.

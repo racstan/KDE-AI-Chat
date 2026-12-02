@@ -1,5 +1,5 @@
-// The look, layout and behaviour options on Settings → Appearance and
-// Settings → Chat: they start at their defaults (chat/Prefs.js) with every
+// The look, layout and behaviour options on Settings › Appearance and
+// Settings › Chat: they start at their defaults (chat/Prefs.js) with every
 // reset button off; changing one turns its reset button on, and the button
 // puts it back; "Reset this page" puts the whole page back. Whole pages are
 // shot to build/qml-screens/prefs-settings-*.png (wide and narrow).

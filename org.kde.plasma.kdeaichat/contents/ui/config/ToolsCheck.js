@@ -1,6 +1,6 @@
 .pragma library
 
-// Settings → Tools, "Check servers": what the tool bridge answered, as one row per server.
+// Settings › Tools, "Check servers": what the tool bridge answered, as one row per server.
 
 // names: the servers on the page; tools: [{name, server}]; errors: [{server, message}];
 // text: {webName, toolsName, notWorking(message), count(n)} (translated by the page).

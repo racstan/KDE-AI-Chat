@@ -1,4 +1,4 @@
-// Settings → Connection, image services: config/ProvidersPanel.qml with
+// Settings › Connection, image services: config/ProvidersPanel.qml with
 // config/ImageProvidersPanel.qml, a fake configuration, a fake KWallet and fake
 // AI Horde / Pollinations model lists (no network). A service is off until the
 // user switches it on, says where prompts go, keeps AI Horde within the

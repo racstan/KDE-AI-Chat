@@ -1,4 +1,4 @@
-// Settings → Desktop integration: ask the widget from KRunner, from Dolphin and about selected text, and the
+// Settings › Desktop integration: ask the widget from KRunner, from Dolphin and about selected text, and the
 // five quick actions on selected text (Meta+Alt+1 … 5).
 //
 // They need small files outside the widget (a KRunner plugin, a Dolphin menu entry, shortcuts), so they are
@@ -113,7 +113,7 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             opacity: 0.75
-            text: i18n("Ask KDE AI Chat from other places on your desktop. These add small files outside the widget, so all are off until you turn them on in Settings → Features, and the files are removed again when you turn them off. The widget has to be on your panel or desktop to receive the question. Turn these off before you remove the widget, or the files stay behind.")
+            text: i18n("Ask KDE AI Chat from other places on your desktop. These add small files outside the widget, so all are off until you turn them on in Settings › Features, and the files are removed again when you turn them off. The widget has to be on your panel or desktop to receive the question. Turn these off before you remove the widget, or the files stay behind.")
         }
 
         Kirigami.InlineMessage {
@@ -132,7 +132,7 @@ KCM.SimpleKCM {
                 Kirigami.FormData.label: i18n("KRunner:")
                 Layout.fillWidth: true
                 visible: !page.krunnerOn
-                text: i18n("Asking from KRunner is off. Turn it on in Settings → Features.")
+                text: i18n("Asking from KRunner is off. Turn it on in Settings › Features.")
             }
 
             QQC2.TextField {
@@ -156,7 +156,7 @@ KCM.SimpleKCM {
                 Kirigami.FormData.label: i18n("Dolphin:")
                 Layout.fillWidth: true
                 visible: !page.dolphinOn
-                text: i18n("The Dolphin menu entry is off. Turn it on in Settings → Features.")
+                text: i18n("The Dolphin menu entry is off. Turn it on in Settings › Features.")
             }
 
             Kirigami.InlineMessage {
@@ -164,7 +164,7 @@ KCM.SimpleKCM {
                 Kirigami.FormData.label: i18n("Selected text:")
                 Layout.fillWidth: true
                 visible: !page.selectionOn
-                text: i18n("The selected-text shortcut is off. Turn it on in Settings → Features.")
+                text: i18n("The selected-text shortcut is off. Turn it on in Settings › Features.")
             }
         }
 
@@ -193,8 +193,8 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             opacity: 0.75
-            text: page.shortcutRows.length > 0 ? i18n("These keys work in any app. KDE keeps them, so they are changed in System Settings → Shortcuts; the keys shown here are the ones in use now.")
-                                               : i18n("The shortcuts of the features you turn on in Settings → Features are listed here, with their keys.")
+            text: page.shortcutRows.length > 0 ? i18n("These keys work in any app. KDE keeps them, so they are changed in System Settings › Shortcuts; the keys shown here are the ones in use now.")
+                                               : i18n("The shortcuts of the features you turn on in Settings › Features are listed here, with their keys.")
         }
 
         Repeater {
@@ -242,14 +242,14 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             opacity: 0.75
-            text: i18n("Select text in any app and press the key of an action (%1 to %2 now) to run it on the text. The selected text is sent to the AI provider you set up, and nothing else is kept. “Copy the result” puts the answer on the clipboard and tells you; paste it yourself with Ctrl+V. “Show in a new chat” opens the chat with the question and the answer. The keys can be changed in System Settings → Shortcuts.", liveKeys.keys("action1"), liveKeys.keys("action5"))
+            text: i18n("Select text in any app and press the key of an action (%1 to %2 now) to run it on the text. The selected text is sent to the AI provider you set up, and nothing else is kept. “Copy the result” puts the answer on the clipboard and tells you; paste it yourself with Ctrl+V. “Show in a new chat” opens the chat with the question and the answer. The keys can be changed in System Settings › Shortcuts.", liveKeys.keys("action1"), liveKeys.keys("action5"))
         }
 
         Kirigami.InlineMessage {
             objectName: "actionsOffNote"
             Layout.fillWidth: true
             visible: !page.actionsOn
-            text: i18n("Quick actions are off. Turn them on in Settings → Features.")
+            text: i18n("Quick actions are off. Turn them on in Settings › Features.")
         }
 
         Config.QuickActionsEditor {

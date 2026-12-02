@@ -1,4 +1,4 @@
-// Settings → Appearance, the widget's icon: ONE choice for what the panel
+// Settings › Appearance, the widget's icon: ONE choice for what the panel
 // shows. A theme icon or a still image (customIcon, mode "icon"), an animated
 // image (GIF, APNG, WebP: mode "animated") or a short video (mode "video",
 // only offered when QtMultimedia is installed) from `file`. The theme icon

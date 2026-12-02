@@ -1,4 +1,4 @@
-// Settings → Schedules: messages sent into a chat at set times, even with the
+// Settings › Schedules: messages sent into a chat at set times, even with the
 // widget closed (each schedule is a systemd user timer that runs the prompt in
 // the background). Each schedule has its own on/off switch, editor
 // (ScheduleDialog.qml) and history. There is no global switch. Everything here
@@ -27,7 +27,7 @@ KCM.SimpleKCM {
     // store/Wallet.qml, read only when "Describe when" needs a key; tests replace it.
     property var wallet: walletStore
 
-    // The switch is in Settings → Features; here it is only read (the Watches section shows a note while it is off).
+    // The switch is in Settings › Features; here it is only read (the Watches section shows a note while it is off).
     property bool watchesOn: configuration ? configuration.watchesEnabled === true : false
 
     // "list", "edit" or "history".

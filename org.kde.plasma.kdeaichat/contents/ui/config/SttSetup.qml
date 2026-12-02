@@ -1,4 +1,4 @@
-// Settings → Voice, dictation with a speech server: the Test button's work.
+// Settings › Voice, dictation with a speech server: the Test button's work.
 // It runs the helper's stt_test (kdeaichat/stt_commands.py), which sends the
 // recording that comes with the widget to the server with the page's unsaved
 // choices as the payload. Nothing is installed or downloaded.

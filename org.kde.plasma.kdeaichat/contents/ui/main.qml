@@ -18,7 +18,7 @@ import "chat" as Chat
 PlasmoidItem {
     id: root
 
-    // A KDE icon name or an image file path (Settings → Appearance); the panel
+    // A KDE icon name or an image file path (Settings › Appearance); the panel
     // shows it, or an animation, through chat/PanelIcon.qml.
     Plasmoid.icon: (plasmoid && plasmoid.configuration && plasmoid.configuration.customIcon) ? plasmoid.configuration.customIcon : "dialog-messages"
 
@@ -526,7 +526,7 @@ PlasmoidItem {
         return path.endsWith("/contents/ui/kde_ai_helper.py") ? path : "";
     }
 
-    // The panel icon, still or animated (Settings → Appearance).
+    // The panel icon, still or animated (Settings › Appearance).
     compactRepresentation: Chat.PanelIcon { chat: root; status: notifier.status }
 
     fullRepresentation: Item {

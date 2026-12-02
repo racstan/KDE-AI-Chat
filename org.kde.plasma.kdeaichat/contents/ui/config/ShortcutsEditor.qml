@@ -1,4 +1,4 @@
-// The chat's keyboard shortcuts, one row each (Settings → Appearance): the
+// The chat's keyboard shortcuts, one row each (Settings › Appearance): the
 // label, the key (click it, then press the new keys) and a Reset button that
 // shows only when the key is not the default. A shortcut that has the same
 // key as another, or takes a key the chat already uses, gets a warning.

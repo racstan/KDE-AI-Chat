@@ -1,5 +1,5 @@
-// Settings → Schedules → Watches: the list of web-page watches, the add / edit form, Check now, pause and
-// remove. The whole section is hidden while "Watch web pages" is off in Settings → Features (a one-line
+// Settings › Schedules › Watches: the list of web-page watches, the add / edit form, Check now, pause and
+// remove. The whole section is hidden while "Watch web pages" is off in Settings › Features (a one-line
 // note is shown; the saved watches are kept). `/watch <address> …` in the chat leaves its values in a draft
 // file (kdeaichat/watch_store.py); this section picks them up when it loads and puts them in the form, and
 // never saves them by itself.
@@ -91,7 +91,7 @@ ColumnLayout {
         visible: !section.featureOn
         wrapMode: Text.Wrap
         opacity: 0.7
-        text: i18n("Watching web pages is off. Turn it on in Settings → Features.")
+        text: i18n("Watching web pages is off. Turn it on in Settings › Features.")
     }
 
     ColumnLayout {

@@ -6,7 +6,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import "chat" as Chat
 
-// The accent colour from Settings → Appearance; none: the Plasma theme as is.
+// The accent colour from Settings › Appearance; none: the Plasma theme as is.
 Chat.AccentArea {
     id: repRoot
     anchors.fill: parent

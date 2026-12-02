@@ -1,5 +1,5 @@
 // Quick actions on selected text: the runner (chat/QuickActions.qml), the Actions editor
-// (config/QuickActionsEditor.qml) inside Settings → Desktop integration, the switch on Settings → Features and
+// (config/QuickActionsEditor.qml) inside Settings › Desktop integration, the switch on Settings › Features and
 // the ask-inbox path. The provider's answer, the helper, the notifier and the chat are stand-ins.
 import QtQuick
 import QtQuick.Controls as QQC2
@@ -239,7 +239,7 @@ Item {
             openPage("ConfigDesktop.qml", {"helperRunner": {"run": function(c, p, done) { done(JSON.stringify({"type": "desktop_status", "errors": []}), 0, ""); }}});
             var note = findChild(page, "actionsOffNote");
             compare(note.visible, true);
-            compare(note.text, "Quick actions are off. Turn them on in Settings → Features.");
+            compare(note.text, "Quick actions are off. Turn them on in Settings › Features.");
             var editor = findChild(page, "actionsEditor");
             compare(editor.active, false);
             compare(page.cfg_quickActionsJson, Actions.defaultsJson);
@@ -252,7 +252,7 @@ Item {
             var sw = findChild(page, "featureSwitch-quickActions");
             verify(sw !== null);
             compare(sw.checked, false);
-            compare(findChild(page, "featurePage-quickActions").text, "More options: Settings → Desktop integration");
+            compare(findChild(page, "featurePage-quickActions").text, "More options: Settings › Desktop integration");
             sw.toggle();
             sw.toggled();
             compare(page.cfg_quickActionsEnabled, true);

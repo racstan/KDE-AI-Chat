@@ -1,4 +1,4 @@
-// Settings → Features (ConfigFeatures.qml): built from config/Features.js, one switch and one explanation
+// Settings › Features (ConfigFeatures.qml): built from config/Features.js, one switch and one explanation
 // per feature; the switches write the page's cfg_ values; OK/Apply asks the helper to install or remove the
 // desktop files only when a desktop switch changed. The helper is a stand-in.
 import QtQuick
@@ -84,7 +84,7 @@ Item {
                 verify(sw, f.id + " has no switch");
                 compare(sw.text, f.title);
                 compare(findChild(page, "featureHelp-" + f.id).text, Features.fill(f.explanation, Features.keyIds(f).map(function(id) { return helper.liveKeys[id] ? helper.liveKeys[id].keys : desktopDefaults[id]; })));
-                compare(findChild(page, "featurePage-" + f.id).text, "More options: Settings → " + f.page);
+                compare(findChild(page, "featurePage-" + f.id).text, "More options: Settings › " + f.page);
                 compare(sw.checked, f.default, f.id + " starts at its default");
             }
             wait(200);

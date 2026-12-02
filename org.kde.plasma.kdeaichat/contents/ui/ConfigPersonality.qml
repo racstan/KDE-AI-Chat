@@ -1,4 +1,4 @@
-// Settings → Personality: about you (name, avatar, a few lines about you, the tone
+// Settings › Personality: about you (name, avatar, a few lines about you, the tone
 // and language you want, always/never notes), the AI (its name, personality
 // and avatar) and the extra instructions sent before every chat (the old
 // "System prompt" of the Chat page; same settings). The filled-in fields go

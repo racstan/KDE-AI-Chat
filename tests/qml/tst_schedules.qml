@@ -1,4 +1,4 @@
-// Settings → Schedules and the schedule editor, offscreen with a fake helper
+// Settings › Schedules and the schedule editor, offscreen with a fake helper
 // (no real command, no systemd) and a fake network for "Describe when".
 // Screenshots: build/qml-screens/schedules-*.png.
 import QtQuick

@@ -68,7 +68,7 @@ QtObject {
         return parts.join("\n\n");
     }
 
-    // Direct mode: the Personality block (Settings → Personality) first, then
+    // Direct mode: the Personality block (Settings › Personality) first, then
     // everything above. OpenCode and Pi add the same block themselves
     // (OpenCodeMode.qml, PiMode.qml). A chat can turn it off (personalityOff),
     // independently of its own instructions.

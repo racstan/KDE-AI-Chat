@@ -29,7 +29,7 @@ KCM.SimpleKCM {
     // plasmoid is provided by Plasma at runtime (the provider list); absent in a page on its own.
     readonly property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null
     readonly property var budgets: Spending.parseBudgets(page.cfg_spendingBudgets)
-    // Settings → Features → Spending and budgets (read only here: the Features page owns the key).
+    // Settings › Features › Spending and budgets (read only here: the Features page owns the key).
     readonly property bool spendingOn: page.configuration ? page.configuration.spendingEnabled !== false : true
 
     // The month on screen ("YYYY-MM"), the helper's answer for it (null until it arrives) and the logged months.
@@ -176,7 +176,7 @@ KCM.SimpleKCM {
             objectName: "spendingOffNote"
             Layout.fillWidth: true
             visible: !page.spendingOn
-            text: i18n("Spending and budgets is off: new replies are not logged and no budget alerts are shown. Turn it on in Settings → Features. What is logged is kept.")
+            text: i18n("Spending and budgets is off: new replies are not logged and no budget alerts are shown. Turn it on in Settings › Features. What is logged is kept.")
         }
 
         QQC2.Label {

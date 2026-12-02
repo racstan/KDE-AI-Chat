@@ -46,7 +46,7 @@ QtObject {
     property bool systemEnabled: true
     property string system: ""
     property int responseLength: 0
-    // Settings → Personality for this chat (direct mode; session property personalityOff).
+    // Settings › Personality for this chat (direct mode; session property personalityOff).
     property bool personalityOn: true
     property string piProvider: ""
     property string piModel: ""

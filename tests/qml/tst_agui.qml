@@ -172,7 +172,7 @@ Item {
             mouseClick(section("agUiCheck"));
             tryVerify(function() { return !ag.busy && ag.status !== ""; }, 3000);
             compare(ag.works, false);
-            compare(ag.status, "The agent refused the key (HTTP 401). Check the key in Settings → Connection.");
+            compare(ag.status, "The agent refused the key (HTTP 401). Check the key in Settings › Connection.");
             ag.url = "not a url";
             ag.check();
             compare(ag.status, "Enter the agent's address first. It starts with https:// or http://.");
@@ -180,10 +180,10 @@ Item {
 
         function test_sending_needs_the_feature_and_an_address() {
             root.plasmoid.configuration.agUiEnabled = false;
-            compare(agMode.validate(), "AG-UI agents are turned off in Settings → Features.");
+            compare(agMode.validate(), "AG-UI agents are turned off in Settings › Features.");
             root.plasmoid.configuration.agUiEnabled = true;
             root.plasmoid.configuration.agUiUrl = "";
-            compare(agMode.validate(), "Set the address of the AG-UI agent in Settings → Connection.");
+            compare(agMode.validate(), "Set the address of the AG-UI agent in Settings › Connection.");
             root.plasmoid.configuration.agUiUrl = "https://agent.example/run";
             compare(agMode.validate(), "");
             compare(agMode.address(), "https://agent.example/run");

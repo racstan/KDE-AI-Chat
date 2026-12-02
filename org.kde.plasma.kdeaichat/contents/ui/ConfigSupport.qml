@@ -1,4 +1,4 @@
-// Settings → Support: a link to support the developer, the terms of use and
+// Settings › Support: a link to support the developer, the terms of use and
 // the credits. The name, version, author, license, website and bug link are on
 // the About page Plasma adds to every widget's settings (from metadata.json),
 // so they are not repeated here. Nothing here is a setting (no cfg_ property);

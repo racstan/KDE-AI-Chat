@@ -30,7 +30,7 @@ Rectangle {
 
     signal selectionMade(string text)
 
-    // The code colours from Settings → Appearance (chat/Prefs.js codeThemes),
+    // The code colours from Settings › Appearance (chat/Prefs.js codeThemes),
     // or null: the Plasma colours.
     readonly property var theme: chat && chat.prefs ? chat.prefs.codeTheme : null
 

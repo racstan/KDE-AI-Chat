@@ -5,7 +5,7 @@ an always-on ``kde-ai-stt.service`` and, later, the socket-activated ``kde-ai-st
 service (dictation), plus a Kokoro worker. All speech now goes through Speech Note, so
 ``voice_startup`` (run once at widget start when one of those unit files exists) stops and disables
 the units, deletes their files and stops servers started by hand. The old venvs and models stay on
-disk: Settings → Storage deletes them after a confirmation (it calls ``cleanup_old_units`` and
+disk: Settings › Storage deletes them after a confirmation (it calls ``cleanup_old_units`` and
 ``stop_kokoro_worker`` again for the running parts).
 
 Idempotent and cheap: with no unit file and no such process it does nothing. The unit folder and

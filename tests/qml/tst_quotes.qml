@@ -98,7 +98,7 @@ Item {
             composer.input.text = "";
             view.list.clearSelection();
             mouseMove(root, 5, 5);
-            // A refocus left over from the last test (addQuote → focusInput)
+            // A refocus left over from the last test (addQuote › focusInput)
             // would clear a pick made with the arrows.
             tryVerify(function() { return !composer.refocusPending; }, 2000);
             wait(50);
