@@ -307,6 +307,8 @@ KCM.SimpleKCM {
                     echoMode: TextInput.Password
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 16
                     placeholderText: page.keyStatus[page.cfg_webSearchProvider] === true ? i18n("A key is saved") : i18n("Paste the key here")
+                    // Enter is used here even when nothing is done, so it never presses the dialog's OK (stress finding 12).
+                    Keys.onPressed: function(event) { if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { accepted(); event.accepted = true; } }
                     onAccepted: page.saveKey(false)
                 }
 

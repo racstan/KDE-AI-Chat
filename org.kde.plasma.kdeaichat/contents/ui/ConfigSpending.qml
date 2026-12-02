@@ -285,6 +285,7 @@ KCM.SimpleKCM {
                 font.bold: true
             }
             QQC2.SpinBox {
+                wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
                 objectName: "spendingAlertPercent"
                 Accessible.name: i18n("Alert at this share of a budget, in percent")
                 from: 1

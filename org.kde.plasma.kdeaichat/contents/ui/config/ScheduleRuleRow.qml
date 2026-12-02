@@ -113,6 +113,7 @@ QQC2.Frame {
             visible: ruleRow.rule.kind === "monthly"
             QQC2.Label { text: i18n("On day") }
             QQC2.SpinBox {
+                wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
                 Accessible.name: i18n("Day of the month")
                 objectName: "monthDay"
                 from: 1
@@ -183,6 +184,7 @@ QQC2.Frame {
             visible: spec !== null
             QQC2.Label { text: i18n("Repeat every") }
             QQC2.SpinBox {
+                wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
                 Accessible.name: i18n("Repeat every")
                 objectName: "everyN"
                 from: ruleRow.rule.kind === "minutes" ? 15 : 1
@@ -207,6 +209,7 @@ QQC2.Frame {
             }
             QQC2.Label { text: i18n("at minute") }
             QQC2.SpinBox {
+                wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
                 Accessible.name: i18n("At minute")
                 from: 0
                 to: 59
@@ -215,6 +218,7 @@ QQC2.Frame {
             }
             QQC2.Label { text: i18n("From hour") }
             QQC2.SpinBox {
+                wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
                 Accessible.name: i18n("From hour")
                 from: 0
                 to: 23
@@ -223,6 +227,7 @@ QQC2.Frame {
             }
             QQC2.Label { text: i18n("to hour") }
             QQC2.SpinBox {
+                wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
                 Accessible.name: i18n("To hour")
                 from: 0
                 to: 23

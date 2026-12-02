@@ -204,6 +204,7 @@ Kirigami.FormLayout {
         text: i18n("Without an account AI Horde makes one picture at a time, up to %1 pixels wide or high and %2 steps. More needs an account with kudos.", Horde.ANON_MAX_SIZE, Horde.ANON_MAX_STEPS)
     }
     QQC2.SpinBox {
+        wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
         Accessible.name: Kirigami.FormData.label
         objectName: "stepsBox"
         visible: editor.isHorde
@@ -218,6 +219,7 @@ Kirigami.FormLayout {
         text: i18n("How many times the picture is refined. More steps can look better but take longer.")
     }
     QQC2.SpinBox {
+        wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
         Accessible.name: Kirigami.FormData.label
         objectName: "countBox"
         visible: editor.isHorde && editor.hasKey

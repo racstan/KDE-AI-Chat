@@ -12,6 +12,7 @@ import "store" as Store
 import "chat/PromptTemplates.js" as PromptTemplates
 import "chat/MessageContent.js" as MessageContent
 import "chat/TimeFormat.js" as TimeFormat
+import "chat/SettingsOpen.js" as SettingsOpen
 import "chat" as Chat
 
 PlasmoidItem {
@@ -114,9 +115,7 @@ PlasmoidItem {
     signal messagesDropped(string sessionId, var messages)
     readonly property var promptTemplates: PromptTemplates.parse(plasmoid.configuration.promptTemplates)
 
-    function openSettings() {
-        Plasmoid.internalAction("configure").trigger();
-    }
+    function openSettings() { SettingsOpen.open(Plasmoid.internalAction("configure"), Plasmoid.id); }
 
     Store.Storage {
         id: storage

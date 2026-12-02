@@ -55,6 +55,7 @@ Kirigami.FormLayout {
             onToggled: options.fieldChanged("limitCount", checked ? 5 : null)
         }
         QQC2.SpinBox {
+            wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
             Accessible.name: i18n("Number of runs")
             objectName: "limitCount"
             enabled: limitCheck.checked
@@ -80,6 +81,7 @@ Kirigami.FormLayout {
         visible: options.catchUp.enabled === true
         QQC2.Label { text: i18n("only if missed within") }
         QQC2.SpinBox {
+            wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
             Accessible.name: i18n("Hours within which a missed run still runs")
             objectName: "catchUpHours"
             from: 1

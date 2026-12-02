@@ -57,6 +57,7 @@ Kirigami.FormLayout {
         }
 
         QQC2.SpinBox {
+            wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
             objectName: "popupWidthSpin"
             from: Prefs.minPopupWidth
             to: 4000
@@ -70,6 +71,7 @@ Kirigami.FormLayout {
             text: "×"
         }
         QQC2.SpinBox {
+            wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
             objectName: "popupHeightSpin"
             from: Prefs.minPopupHeight
             to: 4000

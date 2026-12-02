@@ -109,7 +109,7 @@ Chat.AccentArea {
             chat: root
             historyFull: body.historyFull
             appName: plasmoid.configuration.appDisplayName || "KDE AI Chat"
-            onSettingsRequested: Plasmoid.internalAction("configure").trigger()
+            onSettingsRequested: root.openSettings()
             onChatControlsRequested: chatSettingsDialog.toggleForSession(root.currentSessionId)
             onExportRequested: function(suggestedFile) {
                 exportDialog.openWith(suggestedFile);

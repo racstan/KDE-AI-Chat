@@ -27,6 +27,8 @@ ColumnLayout {
             Layout.fillWidth: true
             enabled: box.describer.available && box.describer.phase !== "busy"
             placeholderText: i18n("Describe when (e.g. weekdays at 9 and Sunday at noon)")
+            // Enter is used here even when nothing is done, so it never presses the dialog's OK (stress finding 12).
+            Keys.onPressed: function(event) { if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { accepted(); event.accepted = true; } }
             onAccepted: box.describer.start(text)
             onTextEdited: box.filledText = ""
         }
@@ -101,6 +103,8 @@ ColumnLayout {
                     objectName: "describeAnswer"
                     Layout.fillWidth: true
                     placeholderText: i18n("Or type your answer")
+                    // Enter is used here even when nothing is done, so it never presses the dialog's OK (stress finding 12).
+                    Keys.onPressed: function(event) { if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { accepted(); event.accepted = true; } }
                     onAccepted: {
                         box.describer.answer(text);
                         text = "";

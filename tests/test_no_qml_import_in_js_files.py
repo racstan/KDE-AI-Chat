@@ -89,6 +89,7 @@ WATCHED_FILES = (
     "config/SetupChecks.js",
     "config/LocalServers.js",
     "chat/ReadAloudAction.js",
+    "chat/SettingsOpen.js",
 )
 
 # Top-of-file patterns that are legal in a plain .js file.

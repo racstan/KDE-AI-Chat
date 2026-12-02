@@ -120,6 +120,8 @@ ColumnLayout {
             Layout.fillWidth: true
             placeholderText: i18n("Text that replaces /name")
             Accessible.name: i18n("Template text")
+            // Enter is used here even when nothing is done, so it never presses the dialog's OK (stress finding 12).
+            Keys.onPressed: function(event) { if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { accepted(); event.accepted = true; } }
             onAccepted: editor.save(editor.editingIndex, nameField.text, text)
         }
         Item { implicitWidth: 1 }

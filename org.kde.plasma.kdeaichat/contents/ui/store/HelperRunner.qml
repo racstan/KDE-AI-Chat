@@ -63,8 +63,10 @@ P5Support.DataSource {
             delete _callbacks[token];
             return;
         }
+        // "; exit $?" keeps python a child of /bin/sh (with its exit code) instead of exec'ing it: when Settings closes,
+        // its runner's shell is killed but a save that is running still finishes (stress finding 17).
         connectSource("python3 " + Sec.quoteForShell(helperPath) + " " + command + " "
-            + Sec.rawShellSnippetQuote(argument || encoded) + " " + token);
+            + Sec.rawShellSnippetQuote(argument || encoded) + " ; exit $? " + token);
     }
 
     onNewData: function(sourceName, data) {

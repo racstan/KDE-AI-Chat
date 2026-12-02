@@ -138,6 +138,7 @@ KCM.SimpleKCM {
                 enabled: page.memoryOn
 
                 QQC2.SpinBox {
+                    wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
                     Accessible.name: i18n("Send per message")
                     id: budgetSpin
                     objectName: "memoryBudgetSpin"
@@ -222,6 +223,8 @@ KCM.SimpleKCM {
                 Layout.fillWidth: true
                 placeholderText: i18n("Add a memory for all chats…")
                 maximumLength: 4000
+                // Enter is used here even when nothing is done, so it never presses the dialog's OK (stress finding 12).
+                Keys.onPressed: function(event) { if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { accepted(); event.accepted = true; } }
                 onAccepted: page.addMemory()
             }
             QQC2.Button {
@@ -240,6 +243,8 @@ KCM.SimpleKCM {
             Kirigami.SearchField {
                 Accessible.name: i18n("Search memories")
                 objectName: "memorySearch"
+                // Enter only searches; it never presses the dialog's OK (stress finding 12).
+                Keys.onPressed: function(event) { if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) event.accepted = true; }
                 Layout.fillWidth: true
                 onTextChanged: page.query = text
             }

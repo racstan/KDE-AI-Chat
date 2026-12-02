@@ -77,6 +77,7 @@ Kirigami.FormLayout {
         onReset: form.fontScale = Prefs.defaults.chatFontScale
 
         QQC2.SpinBox {
+            wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
             id: fontSpin
             objectName: "fontScaleSpin"
             from: Prefs.minFontScale

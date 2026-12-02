@@ -67,6 +67,7 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
 
             QQC2.SpinBox {
+                wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
                 id: limitSpin
                 Kirigami.FormData.label: i18n("Earlier messages sent:")
                 from: -1

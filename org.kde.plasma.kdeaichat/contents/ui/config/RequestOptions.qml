@@ -33,6 +33,7 @@ Kirigami.FormLayout {
             onToggled: options.timeout = checked ? Math.max(1, timeoutSpin.value) : 0
         }
         QQC2.SpinBox {
+            wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
             id: timeoutSpin
             enabled: timeoutCheck.checked
             from: 1

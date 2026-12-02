@@ -140,6 +140,7 @@ ColumnLayout {
         }
 
         QQC2.SpinBox {
+            wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
             Accessible.name: Kirigami.FormData.label
             id: keepReady
             objectName: "speechNoteKeepReady"
