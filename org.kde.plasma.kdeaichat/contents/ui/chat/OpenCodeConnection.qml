@@ -59,11 +59,37 @@ QtObject {
     // With a chosen version, result.kind says what the server found there is
     // taken to be ("v1" or "v2" when one answers); result.actual is what it really is.
     // The password is not sent to a server chosen to be OpenCode 1.
+    // Qt's XMLHttpRequest ignores `timeout`: a server that takes the connection but never answers
+    // would keep a look waiting forever. Each look gets a deadline; `_guard` ends the ones past it
+    // as "timeout", and a late answer is then dropped.
+    property int lookTimeoutMs: 6000
+    property var _pending: []   // [{deadline, finish}]
+    readonly property Timer _guard: Timer {
+        interval: 250
+        repeat: true
+        running: connection._pending.length > 0
+        onTriggered: {
+            var now = Date.now();
+            connection._pending.filter(function(p) { return p.deadline <= now; })
+                .forEach(function(p) { p.finish({"kind": "timeout"}); });
+        }
+    }
+
     function detect(baseUrl, done) {
         var forced = connection.forcedVersion;
         var auth = forced === "1" ? "" : OpenCodeProbe.authHeader(connection.password());
+        var entry = {"deadline": Date.now() + connection.lookTimeoutMs, "finished": false, "finish": null};
+        entry.finish = function(result) {
+            if (entry.finished)
+                return;   // already answered, or timed out
+            entry.finished = true;
+            connection._pending = connection._pending.filter(function(p) { return p !== entry; });
+            handle(result);
+        };
+        connection._pending = connection._pending.concat([entry]);
         connection.probe({"xhrFactory": function() { return new XMLHttpRequest(); }, "baseUrl": baseUrl,
-                             "auth": auth, "timeout": 2000}, function(result) {
+                             "auth": auth, "timeout": 2000}, function(result) { entry.finish(result); });
+        function handle(result) {
             connection.checkedUrl = baseUrl;
             var actual = connection.actualVersion(result.kind);
             result.actual = actual;
@@ -80,7 +106,7 @@ QtObject {
                 connection.version = "";
             }
             done(result);
-        });
+        }
     }
 
     // The version of the server at baseUrl, from the last look if it was this address.

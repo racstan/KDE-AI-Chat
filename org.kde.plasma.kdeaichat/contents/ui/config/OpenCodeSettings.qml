@@ -36,6 +36,11 @@ Kirigami.FormLayout {
     property string status: ""
     property string found: ""         // "Found OpenCode 2 (version 2.1.0)." after a check
     property bool busy: false
+    // Provider, Model and Variant are shown only from the server's own list: never a saved
+    // choice the server hasn't confirmed (none answering, the other version, still checking).
+    readonly property bool loaded: providers.length > 0
+    property int _check: 0           // the current check; answers to an older one are dropped
+    property var _providersXhr: null
     readonly property bool passwordSaved: !!wallet && !!(wallet.keys || {})["opencode-server"]
 
     property alias openCodeConnection: connection   // for tests (they pass a stub probe)
@@ -139,7 +144,11 @@ Kirigami.FormLayout {
         }
         status = i18n("Checking the OpenCode server…");
         found = "";
+        providers = [];
+        var check = ++_check;
         connection.detect(serverRoot(), function(result) {
+            if (check !== oc._check)
+                return;
             if (connection.mismatch(result)) {
                 oc.providers = [];
                 oc.status = result.actual === "2" ? i18n("This server runs OpenCode 2, but OpenCode 1 is chosen above.")
@@ -152,7 +161,7 @@ Kirigami.FormLayout {
                     oc.providers = [];
                     oc.status = oc.found + " " + connection.describe(result, serverRoot());
                 } else {
-                    oc.loadProviders();
+                    oc.loadProviders(check);
                 }
             } else {
                 oc.providers = [];
@@ -162,16 +171,29 @@ Kirigami.FormLayout {
         });
     }
 
-    function loadProviders() {
+    // Qt's XMLHttpRequest ignores `timeout`, so this Timer ends a provider list that never comes.
+    readonly property Timer _providersGuard: Timer {
+        interval: 15000
+        onTriggered: {
+            var xhr = oc._providersXhr;
+            oc._providersXhr = null; oc._check++; oc.providers = [];
+            if (xhr) xhr.abort();
+            oc.status = (oc.found ? oc.found + " " : "") + i18n("OpenCode answered but didn't send its providers in time. Try Check again.");
+        }
+    }
+
+    function loadProviders(check) {
         var api = connection.api || OpenCodeBackend.V1;
         var target = Sec.validateHttpUrl(api.url(serverRoot(), api.catalogPaths[0], ""));
         var xhr = new XMLHttpRequest();
         xhr.open("GET", target, true);
-        xhr.timeout = 15000;
         if (connection.auth()) xhr.setRequestHeader("Authorization", connection.auth());
+        _providersXhr = xhr;
+        _providersGuard.restart();
         xhr.onreadystatechange = function() {
-            if (xhr.readyState !== XMLHttpRequest.DONE)
+            if (xhr.readyState !== XMLHttpRequest.DONE || (check !== undefined && check !== oc._check))
                 return;
+            oc._providersGuard.stop(); oc._providersXhr = null;
             if (xhr.status >= 200 && xhr.status < 300) {
                 try {
                     oc.applyProviders(api.catalog(JSON.parse(xhr.responseText)));
@@ -263,7 +285,7 @@ Kirigami.FormLayout {
         valueRole: "value"
         model: [{"text": i18n("Automatic"), "value": "auto"}, {"text": i18n("OpenCode 1"), "value": "1"},
                 {"text": i18n("OpenCode 2"), "value": "2"}]
-        currentIndex: Math.max(0, indexOfValue(oc.version))
+        currentIndex: Math.max(0, ["auto", "1", "2"].indexOf(oc.version))  // not indexOfValue: -1 before the list is filled
         onActivated: {
             oc.version = currentValue;
             oc.refresh();
@@ -309,29 +331,44 @@ Kirigami.FormLayout {
         text: i18n("OpenCode 2 servers ask for a password: the OPENCODE_PASSWORD the server was started with. Type it here once; it is kept in KDE Wallet, never in a file. When this widget starts the server itself it makes and keeps one for you.")
     }
 
+    // Instead of the three choices while the server hasn't sent its list: what is saved, and why.
+    SettingHelp {
+        objectName: "openCodeSavedChoice"
+        Kirigami.FormData.label: i18n("Provider and model:")
+        visible: !oc.loaded
+        text: oc.provider || oc.model
+            ? i18n("Saved: %1. They show here, to check or change, once OpenCode answers.", [oc.provider, oc.model, oc.variant].filter(function(x) { return !!x; }).join(" › "))
+            : i18n("They show here once OpenCode answers.")
+    }
+
     QQC2.ComboBox {
+        objectName: "openCodeProvider"
         Accessible.name: Kirigami.FormData.label
         Kirigami.FormData.label: i18n("Provider:")
         Layout.fillWidth: true
-        enabled: oc.providers.length > 0
-        model: oc.providers.length > 0 ? oc.providers : (oc.provider ? [oc.provider] : [])
+        visible: oc.loaded
+        model: oc.providers
         currentIndex: Math.max(0, model.indexOf(oc.provider))
         onActivated: oc.choose(currentText, "")
     }
 
     SettingHelp {
+        visible: oc.loaded
         text: i18n("The AI service OpenCode uses. The list comes from OpenCode's own settings, where its keys are kept.")
     }
 
     Components.ModelPicker {
+        objectName: "openCodeModel"
         Kirigami.FormData.label: i18n("Model:")
         Layout.fillWidth: true
+        visible: oc.loaded
         model: oc.modelsByProvider[oc.provider] || []
         value: oc.model
         onPicked: function(id) { oc.variant = ""; oc.model = id; }
     }
 
     SettingHelp {
+        visible: oc.loaded
         text: i18n("The AI model new OpenCode chats use. Each chat can choose another one in its Chat info panel if per-chat model settings are on.")
     }
 
@@ -339,13 +376,14 @@ Kirigami.FormLayout {
         objectName: "variantPicker"
         Kirigami.FormData.label: i18n("Variant:")
         Layout.fillWidth: true
+        visible: oc.loaded && oc.variants.length > 0
         variants: oc.variants
         value: oc.variant
         onPicked: function(id) { oc.variant = id; }
     }
 
     SettingHelp {
-        visible: oc.variants.length > 0
+        visible: oc.loaded && oc.variants.length > 0
         text: i18n("How hard the model thinks before answering. More thinking helps with hard tasks, but is slower and costs more.")
     }
 

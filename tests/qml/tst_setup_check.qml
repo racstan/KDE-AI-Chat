@@ -118,7 +118,7 @@ Item {
             var shown = texts(check, "setupCheckText");
             compare(shown, ["KWallet is open, so API keys can be read.", "OpenRouter is set up.", "NVIDIA NIM has no API key.",
                             "Nothing answers at http://localhost:11434/v1, so Ollama (local) isn't running there.",
-                            "PDF files can be attached.",
+                            "PDF files you attach with the paperclip can be read: pdftotext is installed.",
                             "Word files are read with a simpler built-in reader: pandoc is missing.",
                             "Dictation has no speech server address.",
                             "2 schedules are missing their timer, so they won't run."]);
@@ -183,7 +183,7 @@ Item {
             tryVerify(function() { return loader.item && loader.item.checked; }, 3000);
             var shown = texts(loader.item, "setupCheckText");
             compare(shown[0], "NVIDIA NIM has no API key.");
-            verify(shown.indexOf("PDF files can be attached.") < 0, "only problems under an error");
+            verify(shown.indexOf("PDF files you attach with the paperclip can be read: pdftotext is installed.") < 0, "only problems under an error");
             wait(100);
             screenshot(root, "setup-check-error-card");
         }

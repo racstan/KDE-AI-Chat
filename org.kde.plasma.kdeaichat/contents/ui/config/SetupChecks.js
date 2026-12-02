@@ -90,10 +90,10 @@ var MESSAGES = {
     "pi-bridge-broken": [I18N_NOOP("The Pi bridge can't start: %1."),
                          I18N_NOOP("Reinstall the widget, or see pi-bridge.log in ~/.local/share/kdeaichat.")],
     // Attachments
-    "pdf-ok": [I18N_NOOP("PDF files can be attached."), ""],
+    "pdf-ok": [I18N_NOOP("PDF files you attach with the paperclip can be read: pdftotext is installed."), ""],
     "pdf-missing": [I18N_NOOP("PDF files can't be read: pdftotext is missing."),
                     I18N_NOOP("Install poppler-utils (Arch: poppler).")],
-    "docx-ok": [I18N_NOOP("Word files can be attached."), ""],
+    "docx-ok": [I18N_NOOP("Word files you attach with the paperclip can be read: pandoc is installed."), ""],
     "docx-basic": [I18N_NOOP("Word files are read with a simpler built-in reader: pandoc is missing."),
                    I18N_NOOP("Install pandoc for better results.")],
     // Dictation

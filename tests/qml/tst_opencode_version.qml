@@ -29,7 +29,7 @@ Item {
     Component { id: connectionComponent; Chat.OpenCodeConnection { probe: root.stubProbe; walletKeys: ({"opencode-server": "pw"}) } }
     Component { id: settingsComponent; Config.OpenCodeSettings { width: root.width; url: "http://127.0.0.1:1/v1"; openCodeConnection.probe: root.stubProbe } }
 
-    TestCase {
+    HarnessTestCase {
         name: "OpenCodeVersion"
         when: windowShown
 
@@ -37,6 +37,44 @@ Item {
             var result = null;
             connection.detect("http://127.0.0.1:1", function(r) { result = r; });
             return result;
+        }
+
+        // The user's report: OpenCode 2 chosen, but the server is OpenCode 1 (or nothing answers):
+        // the saved provider, model and variant must not look like real, checked choices.
+        function test_saved_choice_is_not_shown_as_real_without_the_server_list() {
+            root.answer = {"kind": "v1", "version": "1.18.31"};
+            var settings = createTemporaryObject(settingsComponent, root, {"version": "2", "provider": "opencode", "model": "beam-free", "variant": "high"});
+            settings.refresh();
+            verify(settings.status.indexOf("OpenCode 1") >= 0, settings.status);
+            compare(findChild(settings, "openCodeVersion").currentText, "OpenCode 2", "a saved version shows when the page opens");
+            compare(findChild(settings, "openCodeProvider").visible, false);
+            compare(findChild(settings, "openCodeModel").visible, false);
+            compare(findChild(settings, "variantPicker").visible, false);
+            var saved = findChild(settings, "openCodeSavedChoice");
+            verify(saved.visible);
+            compare(saved.text, "Saved: opencode › beam-free › high. They show here, to check or change, once OpenCode answers.");
+            compare(settings.model, "beam-free", "the saved choice is kept, not wiped");
+            screenshot(settings, "opencode-v2-chosen-v1-answers");
+            root.answer = {"kind": "down"};
+            settings.version = "auto";
+            settings.refresh();
+            compare(findChild(settings, "openCodeProvider").visible, false);
+            verify(findChild(settings, "openCodeSavedChoice").visible);
+            root.answer = {"kind": "v2", "version": "2.3.4"};
+        }
+
+        function test_a_look_that_never_answers_times_out() {
+            var connection = createTemporaryObject(connectionComponent, root, {"lookTimeoutMs": 300, "probe": function(options, callback) {}});
+            var result = null;
+            connection.detect("http://127.0.0.1:1", function(r) { result = r; });
+            tryVerify(function() { return result !== null; }, 2000, "the look ends by itself");
+            compare(result.kind, "timeout");
+            compare(connection.kind, "");
+            // Two looks at once each get their own answer.
+            var answers = [];
+            connection.detect("http://127.0.0.1:1", function(r) { answers.push(r.kind); });
+            connection.detect("http://127.0.0.1:1", function(r) { answers.push(r.kind); });
+            tryVerify(function() { return answers.length === 2; }, 2000);
         }
 
         function test_picker_defaults_to_automatic() {
