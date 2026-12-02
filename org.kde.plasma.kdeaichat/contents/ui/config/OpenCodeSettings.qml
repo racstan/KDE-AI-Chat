@@ -21,6 +21,7 @@ Kirigami.FormLayout {
     id: oc
 
     property string url: ""
+    property string version: "auto"  // "auto", "1" or "2": which OpenCode the server runs
     property string provider: ""
     property string model: ""
     property string variant: ""      // the variant's name ("" = none)
@@ -33,12 +34,16 @@ Kirigami.FormLayout {
     property var variantsByModel: ({})   // "provider/model" -> variant names
     readonly property var variants: Variants.fromOpenCodeNames(variantsByModel[provider + "/" + model])
     property string status: ""
+    property string found: ""         // "Found OpenCode 2 (version 2.1.0)." after a check
     property bool busy: false
     readonly property bool passwordSaved: !!wallet && !!(wallet.keys || {})["opencode-server"]
+
+    property alias openCodeConnection: connection   // for tests (they pass a stub probe)
 
     // Which OpenCode (1.x or 2.x) answers, and its password.
     Chat.OpenCodeConnection {
         id: connection
+        forcedVersion: oc.version
         walletKeys: oc.wallet ? oc.wallet.keys : ({})
         runHelper: function(command, payload, done) { oc.helper.run(command, payload, function(stdout) { done(stdout); }); }
         reloadKeys: function(done) { oc.wallet.load(function() { done(); }); }
@@ -116,7 +121,15 @@ Kirigami.FormLayout {
         }
         var chosen = ids.indexOf(provider) >= 0 ? provider : ids[0];
         choose(chosen, model || ((obj && obj["default"]) || {})[chosen] || "");
-        status = i18np("Connected. %1 provider available.", "Connected. %1 providers available.", ids.length);
+        status = (found ? found + " " : "") + i18np("Connected. %1 provider available.", "Connected. %1 providers available.", ids.length);
+    }
+
+    // "Found OpenCode 2 (version 2.1.0)." for a look that found a server, else "".
+    function foundText(result) {
+        if (result.actual !== "1" && result.actual !== "2")
+            return "";
+        return result.version ? i18n("Found OpenCode %1 (version %2).", result.actual, result.version)
+                              : i18n("Found OpenCode %1.", result.actual);
     }
 
     function refresh() {
@@ -125,11 +138,19 @@ Kirigami.FormLayout {
             return;
         }
         status = i18n("Checking the OpenCode server…");
+        found = "";
         connection.detect(serverRoot(), function(result) {
+            if (connection.mismatch(result)) {
+                oc.providers = [];
+                oc.status = result.actual === "2" ? i18n("This server runs OpenCode 2, but OpenCode 1 is chosen above.")
+                                                  : i18n("This server runs OpenCode 1, but OpenCode 2 is chosen above.");
+                return;
+            }
+            oc.found = oc.foundText(result);
             if (result.kind === "v1" || result.kind === "v2" || result.kind === "v2-auth" || result.kind === "v2-denied") {
                 if (result.kind === "v2-auth" || result.kind === "v2-denied") {
                     oc.providers = [];
-                    oc.status = connection.describe(result, serverRoot());
+                    oc.status = oc.found + " " + connection.describe(result, serverRoot());
                 } else {
                     oc.loadProviders();
                 }
@@ -232,8 +253,31 @@ Kirigami.FormLayout {
         text: i18n("OpenCode has to be running for these chats. Start runs it in the background; Check looks whether it answers.")
     }
 
+    QQC2.ComboBox {
+        id: versionBox
+        objectName: "openCodeVersion"
+        Accessible.name: Kirigami.FormData.label
+        Kirigami.FormData.label: i18n("Version:")
+        Layout.fillWidth: true
+        textRole: "text"
+        valueRole: "value"
+        model: [{"text": i18n("Automatic"), "value": "auto"}, {"text": i18n("OpenCode 1"), "value": "1"},
+                {"text": i18n("OpenCode 2"), "value": "2"}]
+        currentIndex: Math.max(0, indexOfValue(oc.version))
+        onActivated: {
+            oc.version = currentValue;
+            oc.refresh();
+        }
+    }
+
+    SettingHelp {
+        text: i18n("Automatic finds out which OpenCode the server runs. Pick one only if detection gets it wrong.")
+    }
+
     RowLayout {
+        objectName: "openCodePasswordRow"
         Kirigami.FormData.label: i18n("Server password:")
+        visible: oc.version !== "1"
         spacing: Kirigami.Units.smallSpacing
 
         QQC2.TextField {
@@ -260,6 +304,8 @@ Kirigami.FormLayout {
     }
 
     SettingHelp {
+        objectName: "openCodePasswordHelp"
+        visible: oc.version !== "1"
         text: i18n("OpenCode 2 servers ask for a password: the OPENCODE_PASSWORD the server was started with. Type it here once; it is kept in KDE Wallet, never in a file. When this widget starts the server itself it makes and keeps one for you.")
     }
 

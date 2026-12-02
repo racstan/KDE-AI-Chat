@@ -30,6 +30,7 @@ KCM.SimpleKCM {
     property alias cfg_agUiUrl: agUi.url
     property alias cfg_agUiName: agUi.agentName
     property alias cfg_openCodeUrl: openCode.url
+    property alias cfg_openCodeVersion: openCode.version
     property alias cfg_openCodeProvider: openCode.provider
     property alias cfg_openCodeModel: openCode.model
     property alias cfg_openCodeVariant: openCode.variant

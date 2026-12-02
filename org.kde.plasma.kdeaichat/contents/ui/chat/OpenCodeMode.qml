@@ -24,6 +24,7 @@ QtObject {
     property Component _timer: Component { Timer {} }
     // Which OpenCode (1.x or 2.x) answers, its password, starting a local one.
     property OpenCodeConnection connection: OpenCodeConnection {
+        forcedVersion: typeof plasmoid !== "undefined" && plasmoid ? String(plasmoid.configuration.openCodeVersion || "auto") : "auto"   // qmllint disable unqualified
         walletKeys: mode.chat ? mode.chat.walletApiKeys : ({})
         runHelper: function(command, payload, done) { mode.chat.store.runHelper(command, payload, done); }
         reloadKeys: function(done) { mode.chat.wallet.load(function() { done(); }); }
