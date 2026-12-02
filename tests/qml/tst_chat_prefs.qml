@@ -244,11 +244,11 @@ Item {
             screenshot(root, "prefs-header-minimal-narrow");
         }
 
-        function test_9_folder_bar_can_be_hidden_but_not_in_opencode() {
+        function test_9_folder_bar_can_be_hidden_in_every_mode() {
             configure({"showWorkspaceBar": false});
             verify(!bar.visible);
             chat.openCodeMode = true;
-            verify(bar.visible, "OpenCode chats keep the agent profile");
+            verify(!bar.visible, "OpenCode chats hide it too (the agent is in the chat settings)");
             chat.openCodeMode = false;
             configure({});
             verify(bar.visible);

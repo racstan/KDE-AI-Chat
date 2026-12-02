@@ -30,6 +30,7 @@ const cases = [
     ["Request to https://x/v1/chat timed out after 120 seconds.", "timeout", false],
     ["Could not reach https://api.openai.com/v1/chat/completions. Check the server URL and your network.", "network", true],
     ["Request to https://x failed (HTTP 404): The model `gpt-9` does not exist", "model", true],
+    ["Request to https://openrouter.ai/api/v1/chat/completions failed (HTTP 400): no-such/model-xyz is not a valid model ID", "model", true],
     ["Request to https://x failed (HTTP 503): upstream overloaded", "server", false],
     ["Request to https://x failed (HTTP 500): boom", "server", false],
     ["The model returned an empty response.", "empty", false],

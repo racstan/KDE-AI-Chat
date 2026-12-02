@@ -189,6 +189,24 @@ if [ "${DEV_MEDIA_TOUR:-0}" = "1" ]; then
         "${DEV_MEDIA_OUT:?}" "${DEV_MEDIA_FRAMES:?}" "${DEV_MEDIA_THEME:-light}" "${DEV_MEDIA_FLOWS:-0}" "${DEV_MEDIA_ONLY:-}"
 fi
 
+# DEV_DRIVE=/path/commands.txt: in the staged copy only, scripts/media/LiveDriver.qml runs each new line of that
+# file ("<n> <javascript>") inside the widget, for live step-by-step tests (scripts/dev-drive.sh sends them).
+if [ -n "${DEV_DRIVE:-}" ]; then
+    mkdir -p "$STAGE/$DEV_ID/contents/ui/media"
+    cp "$ROOT/scripts/media/LiveDriver.qml" "$STAGE/$DEV_ID/contents/ui/media/"
+    python3 - "$STAGE/$DEV_ID/contents/ui/FullRepresentationContent.qml" "$DEV_DRIVE" <<'PY'
+import json, sys
+path, commands = sys.argv[1:]
+src = open(path, encoding="utf-8").read()
+anchor = 'import "chat" as Chat\n'
+src = src.replace(anchor, anchor + 'import "media" as Media\n', 1)
+end = src.rstrip().rindex("}")
+hook = "    Media.LiveDriver { app: root; target: repRoot; plasmoidRef: plasmoid; commandFile: %s }\n" % json.dumps(commands)
+open(path, "w", encoding="utf-8").write(src[:end] + hook + src[end:])
+PY
+    export QML_XHR_ALLOW_FILE_READ=1
+fi
+
 kpackagetool6 --type Plasma/Applet --remove "$DEV_ID" >/dev/null 2>&1 || true
 kpackagetool6 --type Plasma/Applet --install "$STAGE/$DEV_ID" >/dev/null
 

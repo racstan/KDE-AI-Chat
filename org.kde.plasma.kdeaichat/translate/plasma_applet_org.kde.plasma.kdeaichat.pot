@@ -767,7 +767,7 @@ msgid "The project's folder: %1"
 msgstr ""
 
 #: contents/ui/chat/ChatOverridesForm.qml:310
-#: contents/ui/chat/WorkspaceBar.qml:95 contents/ui/ConfigChat.qml:141
+#: contents/ui/chat/WorkspaceBar.qml:96 contents/ui/ConfigChat.qml:141
 #, kde-format
 msgid "No workspace"
 msgstr ""
@@ -1368,104 +1368,104 @@ msgstr ""
 msgid "More chat settings…"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:216 contents/ui/chat/Composer.qml:217
+#: contents/ui/chat/Composer.qml:217 contents/ui/chat/Composer.qml:218
 #, kde-format
 msgid "Message"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:287 contents/ui/chat/Composer.qml:289
+#: contents/ui/chat/Composer.qml:288 contents/ui/chat/Composer.qml:290
 #, kde-format
 msgid "Stop recording"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:287
+#: contents/ui/chat/Composer.qml:288
 #, kde-format
 msgid "Record voice"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:289
+#: contents/ui/chat/Composer.qml:290
 #, kde-format
 msgid "Record voice (beta speech-to-text)"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:315
+#: contents/ui/chat/Composer.qml:316
 #, kde-format
 msgid "Attach files"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:317
+#: contents/ui/chat/Composer.qml:318
 #, kde-format
 msgid "Attach files (images, PDF, CSV, Word documents)"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:326
+#: contents/ui/chat/Composer.qml:327
 #, kde-format
 msgid "Paste from clipboard"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:328
+#: contents/ui/chat/Composer.qml:329
 #, kde-format
 msgid "Paste file or text from clipboard"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:345
+#: contents/ui/chat/Composer.qml:346
 #, kde-format
 msgid "Attach a screenshot of the current window"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:347
+#: contents/ui/chat/Composer.qml:348
 #, kde-format
 msgid ""
 "Close this chat for a moment and attach a picture of the window you were in. "
 "Nothing is sent until you send it."
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:359
+#: contents/ui/chat/Composer.qml:360
 #, kde-format
 msgid "Run as background task"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:361
+#: contents/ui/chat/Composer.qml:362
 #, kde-format
 msgid ""
 "Run this as a background task: it keeps working after you close the chat and "
 "the answer comes back here"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:374
+#: contents/ui/chat/Composer.qml:375
 #, kde-format
 msgid "Queue"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:374 contents/ui/chat/Notifier.qml:331
+#: contents/ui/chat/Composer.qml:375 contents/ui/chat/Notifier.qml:331
 #: contents/ui/chat/NotifierReply.qml:37 contents/ui/chat/SideChatPanel.qml:245
 #, kde-format
 msgid "Send"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:380
+#: contents/ui/chat/Composer.qml:381
 #, kde-format
 msgid "Send this after the current reply finishes"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:380
+#: contents/ui/chat/Composer.qml:381
 #, kde-format
 msgid "Send message"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:391 contents/ui/chat/ImageJobCard.qml:74
+#: contents/ui/chat/Composer.qml:392 contents/ui/chat/ImageJobCard.qml:74
 #: contents/ui/chat/SideChatPanel.qml:252
 #: contents/ui/config/OpenCodeSettings.qml:254 contents/ui/ConfigVoice.qml:269
 #, kde-format
 msgid "Stop"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:393
+#: contents/ui/chat/Composer.qml:394
 #, kde-format
 msgid "Stop the reply"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:395
+#: contents/ui/chat/Composer.qml:396
 #, kde-format
 msgid "Stop the reply (Esc)"
 msgstr ""
@@ -3441,7 +3441,7 @@ msgstr ""
 msgid "The model sent an empty reply."
 msgstr ""
 
-#: contents/ui/chat/SkillLibrary.qml:69
+#: contents/ui/chat/SkillLibrary.qml:76
 #, kde-format
 msgid "Loaded skill %1"
 msgstr ""
@@ -4210,54 +4210,54 @@ msgstr ""
 msgid "Open in another program"
 msgstr ""
 
-#: contents/ui/chat/WorkspaceBar.qml:64
+#: contents/ui/chat/WorkspaceBar.qml:65
 #, kde-format
 msgid "Select the chat's workspace folder"
 msgstr ""
 
-#: contents/ui/chat/WorkspaceBar.qml:77
+#: contents/ui/chat/WorkspaceBar.qml:78
 #, kde-format
 msgid "Workspace: %1"
 msgstr ""
 
-#: contents/ui/chat/WorkspaceBar.qml:77
+#: contents/ui/chat/WorkspaceBar.qml:78
 #, kde-format
 msgid "Choose a workspace folder"
 msgstr ""
 
-#: contents/ui/chat/WorkspaceBar.qml:121
+#: contents/ui/chat/WorkspaceBar.qml:122
 #, kde-format
 msgid "%1 (folder from the project)"
 msgstr ""
 
-#: contents/ui/chat/WorkspaceBar.qml:134
+#: contents/ui/chat/WorkspaceBar.qml:135
 #, kde-format
 msgid "Clear the workspace (No workspace)"
 msgstr ""
 
-#: contents/ui/chat/WorkspaceBar.qml:158
+#: contents/ui/chat/WorkspaceBar.qml:159
 #, kde-format
 msgid "(default)"
 msgstr ""
 
-#: contents/ui/chat/WorkspaceBar.qml:158
+#: contents/ui/chat/WorkspaceBar.qml:159
 #, kde-format
 msgid ""
 "Agent profile — uses model from opencode.json\n"
 "Currently: %1"
 msgstr ""
 
-#: contents/ui/chat/WorkspaceBar.qml:159
+#: contents/ui/chat/WorkspaceBar.qml:160
 #, kde-format
 msgid "Agent profile"
 msgstr ""
 
-#: contents/ui/chat/WorkspaceBar.qml:166
+#: contents/ui/chat/WorkspaceBar.qml:167
 #, kde-format
 msgid "Reload the agent list from OpenCode"
 msgstr ""
 
-#: contents/ui/chat/WorkspaceBar.qml:175
+#: contents/ui/chat/WorkspaceBar.qml:176
 #, kde-format
 msgid "Sync session history from OpenCode"
 msgstr ""
@@ -6442,15 +6442,17 @@ msgstr ""
 
 #: contents/ui/config/LayoutSettings.qml:117
 #, kde-format
-msgid "Show the folder and project bar above the chat"
+msgid "Show the folder controls in the chat window"
 msgstr ""
 
 #: contents/ui/config/LayoutSettings.qml:124
 #, kde-format
 msgid ""
-"The bar shows the chat's folder and project. Hide it if you don't use them; "
-"a chat's folder can still be set in its Chat info. OpenCode chats always "
-"show it, for the agent choice."
+"The row under the title with the chat's folder, project and, in OpenCode "
+"chats, the agent. Turn it off to let KDE AI Chat handle folders: new chats "
+"use the default workspace from Settings › Chat or their project's folder, "
+"and Pi chats work in their own folder. A chat's folder can still be changed "
+"in its chat settings."
 msgstr ""
 
 #: contents/ui/config/LayoutSettings.qml:128

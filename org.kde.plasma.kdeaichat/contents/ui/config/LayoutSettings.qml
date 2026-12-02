@@ -114,14 +114,14 @@ Kirigami.FormLayout {
 
         QQC2.CheckBox {
             objectName: "workspaceBarCheck"
-            text: i18n("Show the folder and project bar above the chat")
+            text: i18n("Show the folder controls in the chat window")
             checked: form.showWorkspaceBar
             onToggled: form.showWorkspaceBar = checked
         }
     }
 
     SettingHelp {
-        text: i18n("The bar shows the chat's folder and project. Hide it if you don't use them; a chat's folder can still be set in its Chat info. OpenCode chats always show it, for the agent choice.")
+        text: i18n("The row under the title with the chat's folder, project and, in OpenCode chats, the agent. Turn it off to let KDE AI Chat handle folders: new chats use the default workspace from Settings › Chat or their project's folder, and Pi chats work in their own folder. A chat's folder can still be changed in its chat settings.")
     }
 
     ResetRow {

@@ -196,6 +196,7 @@ ColumnLayout {
         }
 
         PC3.TextArea {
+            objectName: "composerInput"
             // Tab and Shift+Tab leave the box (they never type a tab).
             // Tab picks the highlighted template; otherwise Tab and Shift+Tab leave the box (they never type a tab).
             Keys.onTabPressed: function(event) {

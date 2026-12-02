@@ -34,8 +34,9 @@ RowLayout {
     signal agentChosen(string value)
 
     Layout.fillWidth: true
-    // Settings › Appearance can hide it; OpenCode chats keep it for the agent profile.
-    visible: !bar.historyFull && (!bar.chat.prefs || bar.chat.prefs.showWorkspaceBar || bar.chat.openCodeMode)
+    // Settings › Appearance can hide it in every mode: the folder then comes from the default folder or the
+    // chat's project (Pi chats use their own folder), and an OpenCode chat's agent in its chat settings.
+    visible: !bar.historyFull && (!bar.chat.prefs || bar.chat.prefs.showWorkspaceBar)
     spacing: Kirigami.Units.smallSpacing
 
     // Sets (or, with "", clears) the open chat's workspace.

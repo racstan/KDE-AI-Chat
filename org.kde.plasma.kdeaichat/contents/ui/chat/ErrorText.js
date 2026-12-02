@@ -125,7 +125,7 @@ function describe(raw, providerName_) {
     var unknown = /model_not_found/.test(low)
         || (/\bfunction\b/.test(low) && /not found/.test(low) && (status === 404 || status === 0))
         || ((status === 404 || status === 400 || status === 0) && /model/.test(low)
-            && /not found|does not exist|doesn't exist|not available|unknown|no such|invalid model|not supported/.test(low));
+            && /not found|does not exist|doesn't exist|not available|unknown|no such|invalid model|not a valid model|not supported/.test(low));
     if (retired || unknown) {
         var body = /\):\s*([\s\S]+)$/.exec(msg);
         var extra = body ? "\n\n" + body[1].trim() : "";

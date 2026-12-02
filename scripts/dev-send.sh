@@ -13,6 +13,7 @@
 # DEV_AUTO_ANSWER="Tea" answers the model's ask_user questions with that text (see dev-run.sh).
 # DEV_PROJECT="Answer in French." puts the chat in a project with those instructions.
 # DEV_CONFIG=$'userName=Ana\naiName=Nova' adds settings (one key=value per line) to the sandbox config.
+# DEV_INTERACTIVE=1 sends nothing and keeps the window open for [seconds]; with DEV_DRIVE, scripts/dev-drive.sh drives it.
 # DEV_WORKSPACE=/folder gives the chat that workspace folder (agent tools, workspace skills).
 # DEV_MEMORY="On Saturday I visit my sister." saves that memory (for all chats) through the helper first.
 # DEV_INCOGNITO=1 sends in a new incognito chat and checks afterwards that nothing of it is on disk.
@@ -116,7 +117,13 @@ if [ -n "${DEV_MEMORY:-}" ]; then
 fi
 
 wallet copy "$PROVIDER"
-DEV_KEEP=1 DEV_SEND_MESSAGE="$MESSAGE" "$ROOT/scripts/dev-run.sh" "$SECONDS_TO_RUN" | tail -1
+if [ "${DEV_INTERACTIVE:-0}" = "1" ]; then
+    # Nothing is sent: the window stays open for SECONDS_TO_RUN (an X11 window through XWayland, so `import -window`
+    # can shoot it); scripts/dev-drive.sh presses its buttons through the in-window driver (DEV_DRIVE).
+    DEV_KEEP=1 QT_QPA_PLATFORM=xcb "$ROOT/scripts/dev-run.sh" "$SECONDS_TO_RUN" | tail -1
+else
+    DEV_KEEP=1 DEV_SEND_MESSAGE="$MESSAGE" "$ROOT/scripts/dev-run.sh" "$SECONDS_TO_RUN" | tail -1
+fi
 
 python3 - "$SANDBOX" <<'PY'
 import glob, json, sys
