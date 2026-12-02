@@ -283,7 +283,6 @@ Item {
             screenshot(page, "stress-appearance-narrow");
             var key = named("shortcutKeys_newChat");
             var right = key.mapToItem(page, key.width, 0).x;
-            expectFail("", "LEFT FOR SettingHelp fix (main session): at the narrow width (~420px) the Appearance page is wider than the window: shortcut key buttons and help texts are cut off on the right", TestCase.Continue);
             verify(right <= 421, "shortcut key button right edge " + right);
         }
     }
