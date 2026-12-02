@@ -57,7 +57,7 @@ Turn on **Read web pages** in **Settings → Features**; it is off until you do,
 
 ## Clickable answers
 
-Two small tools are offered in direct chats next to the question tool (Settings → Features → Clickable answers, on by default; off means they are not offered and nothing new shows):
+Two small tools are offered in direct chats next to the question tool (Settings → Features → Clickable answers, off by default; off means they are not offered and nothing new shows):
 
 - **suggest_replies** shows 2 to 5 short replies as buttons under the AI's reply. A click sends that text as your next message. The buttons only work while no request is running and the reply is still the last message.
 - **show_cards** shows up to 8 results as cards (title, the address's host, a short snippet). A click opens the address in your browser, for `http` and `https` addresses only; nothing is loaded from the web by itself, and all text is shown as plain text.

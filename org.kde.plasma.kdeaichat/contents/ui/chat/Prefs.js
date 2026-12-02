@@ -36,8 +36,8 @@ var defaults = {
 // their explanations). Their defaults are also in main.xml.
 var featureDefaults = {
     "memoryEnabled": true,
-    "clickableAnswersEnabled": true,
-    "sideChatsEnabled": true,
+    "clickableAnswersEnabled": false,
+    "sideChatsEnabled": false,
     "webFetchEnabled": false,
     "voiceTtsEnabled": false,
     "sttEnabled": false,
@@ -52,7 +52,7 @@ var featureDefaults = {
     "watchesEnabled": false,
     "backgroundTasksEnabled": false,
     "agUiEnabled": false,
-    "spendingEnabled": true
+    "spendingEnabled": false
 };
 
 // The five quick actions (Settings → Desktop integration → Actions; config/QuickActions.js): JSON, in order

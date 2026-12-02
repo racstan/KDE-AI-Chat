@@ -301,11 +301,11 @@
     </entry>
     <!-- Clickable answers (Settings → Features): the suggest_replies and show_cards tools in direct mode. -->
     <entry name="clickableAnswersEnabled" type="Bool">
-      <default>true</default>
+      <default>false</default>
     </entry>
     <!-- Side chats (Settings → Features): open a side chat from a message of a direct chat. -->
     <entry name="sideChatsEnabled" type="Bool">
-      <default>true</default>
+      <default>false</default>
     </entry>
     <!-- Characters of memories sent with a message; 0 = no limit. -->
     <entry name="memoryBudget" type="Int">
@@ -500,7 +500,7 @@
     <entry name="notificationReplyEnabled" type="Bool"><default>true</default></entry>
     <entry name="backgroundTasksEnabled" type="Bool"><default>false</default></entry>
     <entry name="agUiEnabled" type="Bool"><default>false</default></entry>
-    <entry name="spendingEnabled" type="Bool"><default>true</default></entry>
+    <entry name="spendingEnabled" type="Bool"><default>false</default></entry>
     <entry name="quickActionsJson" type="String"><default>[{"name":"Rewrite","instruction":"Rewrite the text so it is clearer. Keep the meaning and the language. Return only the rewritten text, with no preamble.","mode":"copy"},{"name":"Fix grammar","instruction":"Fix the spelling and grammar only. Change nothing else. Return only the corrected text, with no preamble.","mode":"copy"},{"name":"Shorter","instruction":"Make the text about half as long. Keep the meaning and the language. Return only the shorter text, with no preamble.","mode":"copy"},{"name":"Explain","instruction":"Explain what the text means in plain words. Keep it short. Return only the explanation, with no preamble.","mode":"chat"},{"name":"Translate","instruction":"Translate the text into English. If it is already English, translate it into the user's language instead. Return only the translation, with no preamble.","mode":"copy"}]</default></entry>
     <entry name="requestTimeout" type="Int">
       <default>60</default>

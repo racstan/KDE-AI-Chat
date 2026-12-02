@@ -27,8 +27,8 @@ KCM.SimpleKCM {
 
     // One line for every entry of Features.js (a page can only save the keys it declares).
     property bool cfg_memoryEnabled: true
-    property bool cfg_clickableAnswersEnabled: true
-    property bool cfg_sideChatsEnabled: true
+    property bool cfg_clickableAnswersEnabled: false
+    property bool cfg_sideChatsEnabled: false
     property bool cfg_webFetchEnabled: false
     property bool cfg_voiceTtsEnabled: false
     property bool cfg_sttEnabled: false
@@ -43,7 +43,7 @@ KCM.SimpleKCM {
     property bool cfg_watchesEnabled: false
     property bool cfg_backgroundTasksEnabled: false
     property bool cfg_agUiEnabled: false
-    property bool cfg_spendingEnabled: true
+    property bool cfg_spendingEnabled: false
 
     // The saved settings (tests pass their own).
     property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null
