@@ -143,10 +143,11 @@ def test_start_a_2x_server_hands_it_a_password_through_the_environment_only(tmp_
     fake.write_text(f"""#!{sys.executable}
 import os, sys
 if "--version" in sys.argv:
-    print("2.0.0")
+    print("opencode v2.4.3")   # how 2.4 and later say it
     sys.exit(0)
 port = sys.argv[sys.argv.index("--port") + 1]
-os.environ.update(MOCK_OPENCODE_VERSION="2", MOCK_OPENCODE_PASSWORD=os.environ.get("OPENCODE_PASSWORD", ""))
+# OpenCode 2.0 reads only OPENCODE_SERVER_PASSWORD.
+os.environ.update(MOCK_OPENCODE_VERSION="2", MOCK_OPENCODE_PASSWORD=os.environ.get("OPENCODE_SERVER_PASSWORD", ""))
 os.execv({sys.executable!r}, [{sys.executable!r}, {MOCK!r}, port])
 """)
     fake.chmod(0o755)
@@ -207,3 +208,17 @@ def test_scheduled_run_says_what_is_wrong_with_the_server(chat_env, mock, web_pa
     assert "needs its password" in schedule_exec.run_prompt(dict(SCHEDULE), None, NOW)
     chat_env.config(openCodeUrl=web_page)
     assert "web page, not OpenCode's API" in schedule_exec.run_prompt(dict(SCHEDULE), None, NOW)
+
+
+def test_binary_major_reads_every_version_format(tmp_path):
+    for printed, major in (("2.0.28", 2), ("v1.14.0", 1), ("opencode v2.4.3", 2), ("opencode 3.0.0-beta", 3), ("", 0), ("unknown", 0)):
+        fake = tmp_path / "opencode"
+        fake.write_text(f"#!/bin/sh\necho '{printed}'\n")
+        fake.chmod(0o755)
+        assert opencode_probe.binary_major(str(fake)) == major, printed
+
+
+def test_server_env_sets_both_password_names():
+    env = opencode_probe.server_env("pw")
+    assert env["OPENCODE_SERVER_PASSWORD"] == "pw" and env["OPENCODE_PASSWORD"] == "pw"
+    assert opencode_probe.server_env("") is None

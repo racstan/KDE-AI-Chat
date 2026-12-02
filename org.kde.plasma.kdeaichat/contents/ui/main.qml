@@ -363,7 +363,7 @@ PlasmoidItem {
     function applySessionSource(session) { return modeSync.apply(session); }
 
     function openCodeBaseUrl() {
-        var raw = String(plasmoid.configuration.openCodeUrl || "http://127.0.0.1:4096/v1").trim();
+        var raw = String(plasmoid.configuration.openCodeUrl || "http://127.0.0.1:4096").trim();
         var valid = Sec.validateHttpUrl(raw);
         if (!valid) return "";
         return valid.replace(/\/v1\/?$/, "").replace(/\/$/, "");

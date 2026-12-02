@@ -231,7 +231,7 @@ Kirigami.FormLayout {
         Kirigami.FormData.label: i18n("Server address:")
         Layout.fillWidth: true
         text: oc.url
-        placeholderText: "http://127.0.0.1:4096/v1"
+        placeholderText: "http://127.0.0.1:4096"
         onTextEdited: oc.url = text
         onEditingFinished: oc.refresh()
     }

@@ -91,7 +91,7 @@ def cmd_opencode_server_start(payload: Dict[str, Any]) -> None:
         directory = os.path.expanduser("~")
     argv = [binary, "serve", "--port", str(port), "--hostname", "127.0.0.1"]
     password = _server_password(binary)
-    env = dict(os.environ, OPENCODE_PASSWORD=password) if password else None   # the environment, never the command line
+    env = opencode_probe.server_env(password)   # the environment, never the command line
     log_path = os.path.join(chats.data_root(), "opencode-server.log")
     os.makedirs(chats.data_root(), mode=0o700, exist_ok=True)
     with open(log_path, "ab") as log:

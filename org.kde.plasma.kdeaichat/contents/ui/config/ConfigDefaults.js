@@ -60,7 +60,7 @@ var DEFAULTS = {
     "notifyOnScheduled": true,
     "openCodeModel": "",
     "openCodeProvider": "",
-    "openCodeUrl": "http://127.0.0.1:4096/v1",
+    "openCodeUrl": "http://127.0.0.1:4096",
     "openCodeVariant": "",
     "openCodeVersion": "auto",
     "openCodeWorkspaceCwd": "",

@@ -114,7 +114,7 @@ def check_endpoint(endpoint: Dict[str, Any], timeout: float = TIMEOUT) -> Dict[s
 
 def opencode_base(raw: str) -> str:
     """The configured OpenCode URL without its /v1 (like main.qml's openCodeBaseUrl)."""
-    url = str(raw or "http://127.0.0.1:4096/v1").strip()
+    url = str(raw or "http://127.0.0.1:4096").strip()
     if url.endswith("/"):
         url = url[:-1]
     if url.endswith("/v1"):

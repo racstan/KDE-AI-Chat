@@ -231,7 +231,7 @@
       <default>false</default>
     </entry>
     <entry name="openCodeUrl" type="String">
-      <default>http://127.0.0.1:4096/v1</default>
+      <default>http://127.0.0.1:4096</default>
     </entry>
     <entry name="openCodeVersion" type="String">
       <default>auto</default>

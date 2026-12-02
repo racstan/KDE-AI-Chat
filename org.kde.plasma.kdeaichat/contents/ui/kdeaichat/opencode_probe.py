@@ -17,11 +17,13 @@ docs/plan/08-opencode-v2.md.
   unreachable anything else (host name, TLS, reset)
 
 2.x servers use HTTP Basic: user ``opencode``, password from the server's
-``OPENCODE_PASSWORD``. The password is kept in KWallet (entry ``opencode-server``)
+``OPENCODE_SERVER_PASSWORD`` (also ``OPENCODE_PASSWORD`` from 2.4). The password is kept in KWallet (entry ``opencode-server``)
 and only ever sent in the Authorization header, never on a command line.
 """
 import base64
 import json
+import os
+import re
 import secrets
 import socket
 import subprocess
@@ -122,8 +124,17 @@ def binary_major(binary: Optional[str]) -> int:
         result = subprocess.run([binary, "--version"], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=5)
     except (OSError, subprocess.SubprocessError):
         return 0
-    digits = (result.stdout or result.stderr or "").strip().lstrip("vV").split(".")[0]
-    return int(digits) if digits.isdigit() else 0
+    # "2.0.28", "v1.14.0" or (2.4 and later) "opencode v2.4.3".
+    match = re.search(r"(?<![\d.])v?(\d+)\.\d+", result.stdout or result.stderr or "")
+    return int(match.group(1)) if match else 0
+
+
+def server_env(password: str) -> Optional[Dict[str, str]]:
+    """The environment for `opencode serve` with this password (None: no password). 2.0 reads
+    OPENCODE_SERVER_PASSWORD, later versions both names; never on the command line."""
+    if not password:
+        return None
+    return dict(os.environ, OPENCODE_SERVER_PASSWORD=password, OPENCODE_PASSWORD=password)
 
 
 def message(result: Dict[str, Any], base: str) -> str:

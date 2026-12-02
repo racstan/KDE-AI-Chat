@@ -31,7 +31,7 @@ from kdeaichat.schedule_direct import RunError
 
 
 def base_url(config: Dict[str, Any]) -> str:
-    raw = str(config.get("openCodeUrl") or "http://127.0.0.1:4096/v1").strip()
+    raw = str(config.get("openCodeUrl") or "http://127.0.0.1:4096").strip()
     if not raw.lower().startswith(("http://", "https://")):
         raise RunError("OpenCode: the server URL in Settings is not an http(s) URL.")
     base = raw.rstrip("/")
@@ -83,7 +83,7 @@ class Server:
         port = _free_port()
         cwd = directory if directory and os.path.isdir(directory) else os.path.expanduser("~")
         self.password = opencode_probe.new_password() if opencode_probe.binary_major(binary) >= 2 else ""
-        env = dict(os.environ, OPENCODE_PASSWORD=self.password) if self.password else None   # never on the command line
+        env = opencode_probe.server_env(self.password)   # never on the command line
         self.process = subprocess.Popen([binary, "serve", "--port", str(port), "--hostname", "127.0.0.1"], cwd=cwd, env=env,
                                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                         start_new_session=True, close_fds=True)
