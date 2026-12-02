@@ -313,6 +313,7 @@ jobs:
                       "org.kde.plasma.kdeaichat/contents/ui/chat/HelperCommands.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/chat/ScheduleInbox.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/chat/TimeFormat.js",
+                      "org.kde.plasma.kdeaichat/contents/ui/chat/SettingsOpen.js",
                       "org.kde.plasma.kdeaichat/contents/ui/chat/MessageContent.js",
                       "org.kde.plasma.kdeaichat/contents/ui/chat/ReplyState.js",
                       "org.kde.plasma.kdeaichat/contents/ui/chat/PartialSave.qml",
