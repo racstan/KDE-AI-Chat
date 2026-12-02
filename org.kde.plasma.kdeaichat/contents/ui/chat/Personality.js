@@ -69,7 +69,7 @@ function isImagePath(value) {
     var v = String(value || "").trim();
     if (v.indexOf("file://") === 0)
         v = v.substring(7);
-    if (v.charAt(0) !== "/" || /[\u0000-\u001f]/.test(v) || v.split("/").indexOf("..") >= 0)
+    if (v.length > LIMITS.aiAvatar || v.charAt(0) !== "/" || /[\u0000-\u001f]/.test(v) || v.split("/").indexOf("..") >= 0)
         return false;
     return IMAGE_EXT.test(v);
 }

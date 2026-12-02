@@ -55,9 +55,22 @@ RowLayout {
         }
     }
 
+    // The file path of a picked URL ("" if it can't be read): spaces at the ends removed, % escapes decoded.
+    function pathOf(url) {
+        try {
+            return decodeURIComponent(String(url || "").replace(/^file:\/\//, "")).replace(/^[ \t]+|[ \t]+$/g, "");
+        } catch (e) {
+            return "";
+        }
+    }
+
     // Takes a picked file if it is an image file with a safe path.
     function setFile(url) {
-        var path = decodeURIComponent(String(url || "").replace(/^file:\/\//, ""));
+        var path = pathOf(url);
+        if (path.length > Personality.LIMITS.aiAvatar) {
+            error = i18n("That file path is too long.");
+            return;
+        }
         if (!Personality.isImagePath(path) || Sec.validateFilePath(path) === "") {
             error = i18n("Choose a PNG, JPEG, WebP, GIF, SVG or BMP image.");
             return;
@@ -69,7 +82,11 @@ RowLayout {
     // Takes a picked animated image or video (`kind`): checked by the helper
     // (size, kind) when there is one, then saved as the path.
     function setMedia(url, kind) {
-        var path = decodeURIComponent(String(url || "").replace(/^file:\/\//, ""));
+        var path = pathOf(url);
+        if (path.length > Personality.LIMITS.aiAvatar) {
+            error = i18n("That file path is too long.");
+            return;
+        }
         if (Sec.validateFilePath(path) === "" || path.charAt(0) !== "/" || Logic.fileKind(path) !== kind) {
             error = kind === "video" ? i18n("This file is not a video.") : i18n("This file is not an animated image.");
             return;

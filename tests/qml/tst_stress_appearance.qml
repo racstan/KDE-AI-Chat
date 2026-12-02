@@ -76,7 +76,6 @@ Item {
             open({"cfg_chatFontScale": 500});
             var spin = named("fontScaleSpin");
             compare(Prefs.fontScale ? Prefs.fontScale(500) : 2, 2, "the chat clamps on use");
-            expectFail("", "BUG: a saved text size outside 50..200 is shown clamped (200) by the SpinBox but cfg_chatFontScale stays 500 (display and saved value differ)", TestCase.Continue);
             compare(spin.value, page.cfg_chatFontScale);
         }
 
@@ -284,7 +283,7 @@ Item {
             screenshot(page, "stress-appearance-narrow");
             var key = named("shortcutKeys_newChat");
             var right = key.mapToItem(page, key.width, 0).x;
-            expectFail("", "BUG: at the narrow width (~420px) the Appearance page is wider than the window: shortcut key buttons and help texts are cut off on the right", TestCase.Continue);
+            expectFail("", "LEFT FOR SettingHelp fix (main session): at the narrow width (~420px) the Appearance page is wider than the window: shortcut key buttons and help texts are cut off on the right", TestCase.Continue);
             verify(right <= 421, "shortcut key button right edge " + right);
         }
     }

@@ -15,6 +15,7 @@ import "store" as Store
 import "config" as Config
 import "chat" as Chat
 import "config/ToolsCheck.js" as ToolsCheck
+import "Security.js" as Sec
 
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
@@ -54,7 +55,7 @@ KCM.SimpleKCM {
     readonly property var allowedTools: {
         try {
             var list = JSON.parse(page.cfg_toolsAlwaysAllowed || "[]");
-            return Array.isArray(list) ? list : [];
+            return ToolsCheck.strings(list);
         } catch (e) {
             return [];
         }
@@ -81,7 +82,9 @@ KCM.SimpleKCM {
                 value = value.mcpServers;
             return {"ok": true, "count": Object.keys(value).length, "message": ""};
         } catch (e) {
-            return {"ok": false, "count": 0, "message": String(e.message || e)};
+            return {"ok": false, "count": 0, "message": ToolsCheck.jsonProblem(e.message, {
+                "where": function(line, column) { return i18n("something is wrong near line %1, column %2 (a missing comma, quote or bracket?)", line, column); },
+                "plain": i18n("check for a missing comma, quote or bracket")})};
         }
     }
 
@@ -118,7 +121,7 @@ KCM.SimpleKCM {
     function refreshKeys() {
         helperRunner.run("tools_key_status", {}, function(stdout) {
             try {
-                var status = JSON.parse(String(stdout).trim().split("\n").pop());
+                var status = JSON.parse(String(stdout).trim().split("\n").pop()) || {};
                 page.keyStatus = {"brave": status.brave === true, "tavily": status.tavily === true};
             } catch (e) {}
         });
@@ -134,6 +137,8 @@ KCM.SimpleKCM {
         helperRunner.run("tools_key_set", {"name": name, "key": key}, function(stdout) {
             var result = {};
             try { result = JSON.parse(String(stdout).trim().split("\n").pop()); } catch (e) { result = {}; }
+            if (!result || typeof result !== "object")
+                result = {};
             page.keyMessageIsError = result.status !== "saved" && result.status !== "removed";
             page.keyMessage = result.status === "saved" ? i18n("The key is saved.") : result.status === "removed" ? i18n("The key is removed.")
                 : (result.message || i18n("The key could not be saved."));
@@ -289,6 +294,15 @@ KCM.SimpleKCM {
                 visible: page.cfg_webSearchProvider === "searxng"
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 20
                 placeholderText: "https://searx.example.org"
+            }
+
+            QQC2.Label {
+                objectName: "searxError"
+                visible: page.cfg_webSearchProvider === "searxng" && ToolsCheck.searxProblem(searxField.text, Sec.validateHttpUrl) !== ""
+                color: Kirigami.Theme.negativeTextColor
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+                text: i18n("This is not a web address. It has to start with http:// or https://.")
             }
 
             Config.SettingHelp {

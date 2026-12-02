@@ -75,10 +75,11 @@ Item {
             open({"cfg_aiPersonality": "custom"});
             var big = "x".repeat(10000);
             page.cfg_userAbout = big; page.cfg_userNotes = big; page.cfg_aiPersonalityCustom = big;
-            compare(page.cfg_userAbout.length, 10000);
+            compare(page.cfg_userAbout.length, 600, "the box stops at what is sent");
+            compare(page.cfg_userNotes.length, 800);
+            compare(page.cfg_aiPersonalityCustom.length, 800);
             var sent = Personality.block({"userAbout": big, "userNotes": big, "aiPersonality": "custom", "aiPersonalityCustom": big, "userName": "", "userTone": "", "userLanguage": "", "aiName": ""});
             verify(sent.length < 3000, "request block is " + sent.length + " chars");
-            expectFail("", "BUG: About you / Notes / custom personality boxes accept 10000 chars but only 600/800/800 are sent; nothing in the UI limits or counts, so the rest is silently dropped", TestCase.Continue);
             compare(page.cfg_userAbout.length <= 600, true);
         }
         function test_preset_combos_round_trip_and_unknown_values() {
@@ -133,18 +134,20 @@ Item {
                     fail("accepted " + bad[i].substring(0, 60) + " -> " + p.value.substring(0, 60));
             }
         }
-        function test_avatar_path_longer_than_1024_is_accepted_but_never_shown() {
+        function test_avatar_path_longer_than_1024_is_refused() {
             var path = "/tmp/" + "a".repeat(1100) + ".png";
-            compare(Personality.isImagePath(path), true, "the picker's check (setFile) accepts it");
-            expectFail("", "BUG: AvatarPicker.setFile accepts an image path over 1024 chars (only isImagePath is checked) but Personality.avatar() silently ignores it, so the avatar never shows and no error is given", TestCase.Continue);
-            verify(Personality.avatar({"aiAvatar": path}).kind !== "");
+            compare(Personality.isImagePath(path), false, "a path the avatar could never show is refused up front");
+            open();
+            var p = pickerOf("avatarButton");
+            p.setFile("file://" + path);
+            compare(p.value, "");
+            verify(p.error !== "");
         }
         function test_avatar_set_file_malformed_percent_escape() {
             open();
             var p = pickerOf("avatarButton");
             var threw = false;
             try { p.setFile("file:///tmp/100%zz.png"); } catch (e) { threw = true; }
-            expectFail("", "BUG: AvatarPicker.setFile/setMedia call decodeURIComponent on the URL without try/catch: a malformed % escape throws URIError", TestCase.Continue);
             verify(!threw);
         }
         function test_avatar_trailing_space_path() {
@@ -156,7 +159,6 @@ Item {
             var saved = p.value;
             p.value = "";
             wait(20);
-            expectFail("", "BUG: a path with trailing whitespace passes isImagePath (it trims) so AvatarPicker.setFile saves it untrimmed; the stored path then names a file that does not exist", TestCase.Continue);
             compare(saved === "" || saved === saved.trim(), true);
         }
         function test_avatar_set_media_with_helper_replies() {

@@ -101,7 +101,10 @@ function validateUrl(url) {
  */
 function validateHttpUrl(url) {
     let validated = validateUrl(url);
-    if (validated === "" || !/^(?:http|https):\/\//i.test(validated))
+    if (validated === "" || validated.length > 2048 || !/^(?:http|https):\/\//i.test(validated))
+        return "";
+    // Direction-changing characters can make an address read differently from what it is.
+    if (/[\u202a-\u202e\u2066-\u2069]/.test(validated))
         return "";
     return validated;
 }

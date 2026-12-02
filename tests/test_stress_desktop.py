@@ -126,7 +126,6 @@ def test_read_only_target_folder_reports_an_error_not_a_traceback(dirs, tmp_path
         os.chmod(os.environ["KDEAICHAT_KRUNNER_DIR"], 0o700)
 
 
-@pytest.mark.xfail(reason="BUG: the settings page (FeatureDraft.cleanPrefix) accepts a KRunner word with quotes or a backslash that the helper (clean_prefix) rewrites to 'ai'", strict=True)
 def test_js_and_python_prefix_rules_agree(dirs):
     """The page (FeatureDraft.cleanPrefix) and the helper (clean_prefix) must accept the same words, or the saved
     setting and the word KRunner really listens for differ."""

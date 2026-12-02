@@ -45,6 +45,9 @@ KCM.SimpleKCM {
 
     // Called by Plasma on OK/Apply, before it saves the cfg_ values.
     function saveConfig() {
+        // A word KRunner cannot use is not saved as typed: the box shows the word in use.
+        if (String(prefixField.text).trim() !== "")
+            prefixField.text = cleanPrefix;
         Draft.set("krunnerPrefix", cleanPrefix);
         var krunner = Draft.get("krunnerEnabled", page.krunnerOn) === true;
         helperRunner.run("desktop_sync", Draft.desktopPayload({"krunnerEnabled": page.krunnerOn, "dolphinMenuEnabled": page.dolphinOn,
@@ -83,7 +86,12 @@ KCM.SimpleKCM {
 
     onCleanPrefixChanged: Draft.set("krunnerPrefix", cleanPrefix)
 
-    Component.onCompleted: helperRunner.run("desktop_status", {}, function(stdout) { page.takeStatus(stdout); })
+    Component.onCompleted: {
+        // A saved word that cannot be used shows (and is saved as) the word in use.
+        if (String(prefixField.text).trim() !== "" && !prefixValid)
+            prefixField.text = cleanPrefix;
+        helperRunner.run("desktop_status", {}, function(stdout) { page.takeStatus(stdout); });
+    }
 
     Store.HelperRunner {
         id: defaultRunner

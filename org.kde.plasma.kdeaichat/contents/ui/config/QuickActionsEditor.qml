@@ -84,6 +84,13 @@ ColumnLayout {
                     maximumLength: Actions.MAX_NAME
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 10
                     onTextEdited: editor.change(row.index, "name", text)
+                    // An empty name is not kept: the field shows the name that is saved.
+                    onEditingFinished: {
+                        if (text.trim() === "") {
+                            editor.change(row.index, "name", "");
+                            text = Actions.parse(editor.value)[row.index].name;
+                        }
+                    }
                 }
 
                 QQC2.ComboBox {
@@ -106,7 +113,26 @@ ColumnLayout {
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 4
                 enabled: editor.active
                 wrapMode: TextEdit.Wrap
-                onTextChanged: if (activeFocus) editor.change(row.index, "instruction", text)
+                onTextChanged: {
+                    if (text.length > Actions.MAX_INSTRUCTION)
+                        text = text.substring(0, Actions.MAX_INSTRUCTION);
+                    else if (activeFocus)
+                        editor.change(row.index, "instruction", text);
+                }
+                // An empty instruction is not kept: the field shows the one that is saved.
+                onActiveFocusChanged: {
+                    if (!activeFocus && text.trim() === "") {
+                        editor.change(row.index, "instruction", "");
+                        text = Actions.parse(editor.value)[row.index].instruction;
+                    }
+                }
+            }
+
+            QQC2.Label {
+                Layout.alignment: Qt.AlignRight
+                text: i18n("%1 of %2 characters", instructionArea.text.length, Actions.MAX_INSTRUCTION)
+                font: Kirigami.Theme.smallFont
+                opacity: 0.7
             }
         }
     }

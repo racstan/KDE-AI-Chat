@@ -74,14 +74,12 @@ Item {
         function test_saved_raw_prefix_with_a_space_differs_from_the_word_in_use() {
             open({"cfg_krunnerPrefix": "two words"});
             compare(page.cleanPrefix, "ai");
-            compare(page.prefixValid, false);
-            expectFail("", "BUG: an invalid KRunner word ('two words') is saved as typed in cfg_krunnerPrefix while the helper uses 'ai'; the saved setting and the real word disagree (it is only warned about, not corrected on Apply)", TestCase.Continue);
-            compare(page.cfg_krunnerPrefix, page.cleanPrefix);
+            compare(page.cfg_krunnerPrefix, "ai", "the word in use is shown and saved, not the typed one");
         }
         function test_prefix_with_quote_is_called_valid_by_the_page_but_rewritten_by_the_helper() {
             open({"cfg_krunnerPrefix": "a\"b"});
-            expectFail("", "BUG: the page calls the word a\"b valid and sends it to desktop_sync, but the helper rewrites it to 'ai' (JS and Python word rules differ)", TestCase.Continue);
-            compare(page.prefixValid, false);
+            compare(page.cleanPrefix, "ai");
+            compare(page.cfg_krunnerPrefix, "ai");
         }
         function test_apply_sends_the_clean_word_and_all_five_switches() {
             open({"cfg_krunnerPrefix": "  hey  "});
@@ -163,20 +161,20 @@ Item {
         function test_editor_emptied_name_or_instruction_silently_reverts_in_the_saved_value() {
             open();
             var name = named("quickActionName-1");
+            name.forceActiveFocus();
             name.text = ""; name.textEdited();
+            name.editingFinished();
             var saved = Actions.parse(page.cfg_quickActionsJson)[0].name;
-            compare(name.text, "", "the field is empty");
-            expectFail("", "BUG: emptying an action's name leaves the field empty but the saved name is the default ('Rewrite'); the page shows one thing and saves another", TestCase.Continue);
-            compare(saved, "");
+            compare(name.text, saved, "the field shows what is saved");
+            compare(saved, "Rewrite");
         }
         function test_editor_instruction_over_2000_chars_is_cut_without_notice() {
             open();
             var inst = named("quickActionInstruction-1");
             inst.forceActiveFocus();
             inst.text = "w".repeat(2500);
-            compare(inst.text.length, 2500, "the box accepts it");
-            expectFail("", "BUG: the instruction box accepts 2500 characters but only 2000 are saved; no limit or counter shown", TestCase.Continue);
-            compare(Actions.parse(page.cfg_quickActionsJson)[0].instruction.length, 2500);
+            compare(inst.text.length, 2000, "the box stops at what is saved");
+            compare(Actions.parse(page.cfg_quickActionsJson)[0].instruction.length, 2000);
         }
         function test_editor_reset_restores_fields() {
             open();

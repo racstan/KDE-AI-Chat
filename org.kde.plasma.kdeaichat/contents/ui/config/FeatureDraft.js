@@ -32,10 +32,11 @@ function get(key, fallback) {
     return values.hasOwnProperty(key) ? values[key] : fallback;
 }
 
-// The word KRunner listens for: one word without spaces, at most 24 characters, else "ai".
+// The word KRunner listens for: one word without spaces, quotes or backslashes, at most 24
+// characters, else "ai". The same rule as clean_prefix in kdeaichat/desktop_integration.py.
 function cleanPrefix(text) {
     var word = String(text === undefined || text === null ? "" : text).trim();
-    return word.length > 0 && word.length <= 24 && !/\s/.test(word) ? word : "ai";
+    return word.length > 0 && Array.from(word).length <= 24 && !/[\s\x1c-\x1f\x85"'\\]/.test(word) ? word : "ai";
 }
 
 // What desktop_sync takes: the five switches and the KRunner word.
