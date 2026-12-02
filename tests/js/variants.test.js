@@ -259,7 +259,7 @@ const tests = {
         const out = JSON.stringify(plain(OC.parse(live)));
         assert.ok(out.indexOf(SECRET) < 0, "no key anywhere in the reduced result");
         assert.deepStrictEqual(plain(OC.parse(live)).variants, {"p/m1": ["low"]});
-        assert.deepStrictEqual(plain(OC.parse(null)), {providers: [], models: [], modelsByProvider: {}, variants: {}});
+        assert.deepStrictEqual(plain(OC.parse(null)), {providers: [], models: [], modelsByProvider: {}, variants: {}, contexts: {}});
         assert.deepStrictEqual(plain(OC.parse({providers: "x"})).providers, []);
     },
 

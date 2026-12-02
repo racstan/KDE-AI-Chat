@@ -15,6 +15,8 @@ QtObject {
     property var chat: null
     // {baseUrl, token} of the running bridge, once known.
     property var bridge: null
+    // Each model's context size in tokens ("provider/model"), from `pi --list-models` (applyDiscovery).
+    property var contextSizes: ({})
 
     // Timers for PiBackend's watchdog (QML has no setTimeout).
     readonly property var timers: ({
@@ -63,6 +65,7 @@ QtObject {
         var providers = [];
         var modelMap = {};
         var thinking = {};
+        var sizes = {};
         try {
             var rows = JSON.parse(stdout).providers || [];
             for (var i = 0; i < rows.length; i++) {
@@ -73,11 +76,17 @@ QtObject {
                 modelMap[id] = Array.isArray(row.models) ? row.models : [];
                 for (var t = 0; Array.isArray(row.thinking) && t < row.thinking.length; t++)
                     thinking[id + "/" + row.thinking[t]] = true;
+                for (var model in (row.contexts || {}))
+                    sizes[id + "/" + model] = Number(row.contexts[model]) || 0;
             }
         } catch (e) {}
         chat.piProviderCandidates = providers;
         chat.piProviderModelMap = modelMap;
         chat.piThinkingModels = thinking;
+        mode.contextSizes = sizes;
+        var usage = chat.currentStreamUsage || {};
+        if (usage.mode === "pi" && !usage.limit && sizes[usage.provider + "/" + usage.model])  // a reply under way
+            chat.currentStreamUsage = Object.assign({}, usage, {"limit": sizes[usage.provider + "/" + usage.model]});
         chat.piModelsFetching = false;
         var waiters = chat.piModelFetchWaiters || [];
         chat.piModelFetchWaiters = [];
@@ -167,7 +176,10 @@ QtObject {
         var source = chat.sessionMessages(sessionId);
         var body = mode.promptBody(sessionId, source[source.length - 1] || {});
         // Who answers this reply, for the spending log: the provider and model the request carries (ReplyEvents.qml).
-        chat.currentStreamUsage = Object.assign({}, chat.currentStreamUsage, {"provider": body.provider || "", "model": body.model || "", "mode": "pi"});
+        chat.currentStreamUsage = Object.assign({}, chat.currentStreamUsage, {"provider": body.provider || "", "model": body.model || "", "mode": "pi",
+                                                                               "limit": mode.contextSizes[(body.provider || "") + "/" + (body.model || "")] || 0});
+        if (Object.keys(mode.contextSizes).length === 0 && !chat.piModelsFetching)
+            chat.fetchPiModels(null);  // the model's context size, for the circle by the message box
         var label = body.model ? "Pi · " + body.model : "Pi";
         var retrying = false;
         var progressed = false;

@@ -92,7 +92,7 @@ const tests = {
                                {type: "permission_request", id: "per_1", permission: "edit", patterns: ["hello.txt"], metadata: {}});
         assert.deepStrictEqual(out.find(e => e.type === "permission_resolved"), {type: "permission_resolved", id: "per_1", reply: "once"});
         assert.deepStrictEqual(out.filter(e => e.type === "file_changed"), [{type: "file_changed", path: "/work/hello.txt"}]);
-        assert.deepStrictEqual(out.find(e => e.type === "usage"), {type: "usage", input: 900, output: 12, reasoning: 5, cost: 0.001});
+        assert.deepStrictEqual(out.find(e => e.type === "usage"), {type: "usage", input: 900, output: 12, reasoning: 5, cost: 0.001, contextUsed: 917});
         assert.deepStrictEqual(out.filter(e => e.type === "done"), [{type: "done", reason: "complete"}]);
     },
 
@@ -103,8 +103,8 @@ const tests = {
         const out = run([ev("message.updated", {info: {id: "msg_a", role: "assistant"}}),
                          step("p_1", {}), step("p_2", {cost: 0.25, tokens: {input: 50, output: 5, cache: {read: 40, write: 0}}})]);
         const usage = out.filter(e => e.type === "usage");
-        assert.deepStrictEqual(usage, [{type: "usage", input: 50, output: 5, reasoning: 0},
-                                       {type: "usage", input: 50, output: 5, reasoning: 0, cost: 0.25, cacheRead: 40}]);
+        assert.deepStrictEqual(usage, [{type: "usage", input: 50, output: 5, reasoning: 0, contextUsed: 55},
+                                       {type: "usage", input: 50, output: 5, reasoning: 0, cost: 0.25, cacheRead: 40, contextUsed: 95}]);
     },
 
     idle_before_work_is_ignored() {

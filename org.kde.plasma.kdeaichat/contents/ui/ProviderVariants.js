@@ -30,10 +30,46 @@ function clear() {
     _shown = {};
 }
 
-// Remembers a listModels result (from any caller) for later lookups.
+// Remembers a listModels result (from any caller) for later lookups: the variants and each model's
+// context size.
 function remember(cfg, result) {
-    if (result && result.ok)
-        _lists[_root(cfg)] = {"at": Date.now(), "models": result.variants || {}};
+    if (!result || !result.ok)
+        return;
+    var sizes = {};
+    (result.items || []).forEach(function(item) {
+        var size = contextSizeOf(item.raw);
+        if (size > 0) sizes[item.id] = size;
+    });
+    _lists[_root(cfg)] = {"at": Date.now(), "models": result.variants || {}, "contexts": sizes};
+}
+
+// A model's context size in tokens from its entry in a /models list, under the names providers use:
+// OpenRouter, Together, DeepInfra context_length; Groq context_window; Mistral, LM Studio max_context_length;
+// vLLM and NVIDIA NIM max_model_len; Gemini inputTokenLimit; Anthropic max_input_tokens. 0 when not given.
+var CONTEXT_FIELDS = ["context_length", "context_window", "max_context_length", "max_model_len", "inputTokenLimit",
+                      "max_input_tokens", "contextWindow", "context_size", "max_context_tokens"];
+function contextSizeOf(raw) {
+    if (!raw || typeof raw !== "object")
+        return 0;
+    var places = [raw, raw.top_provider || {}, raw.limits || {}, raw.limit || {}];
+    for (var p = 0; p < places.length; p++) {
+        var fields = p === 3 ? ["context"] : CONTEXT_FIELDS;
+        for (var i = 0; i < fields.length; i++) {
+            var n = Number(places[p][fields[i]]);
+            if (isFinite(n) && n >= 256 && n <= 100000000)
+                return Math.floor(n);
+        }
+    }
+    return 0;
+}
+
+// The context size of a model from the provider's cached /models list: a number of tokens, 0 when the
+// list doesn't say, or -1 when the provider hasn't been listed yet.
+function contextSize(cfg, model) {
+    var list = _fresh(_lists[_root(cfg)]);
+    if (!list)
+        return -1;
+    return (list.contexts || {})[String(model || "")] || 0;
 }
 
 function _isLoopback(url) {

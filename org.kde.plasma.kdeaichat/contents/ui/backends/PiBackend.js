@@ -106,6 +106,7 @@ function createEventMapper(emit) {
                     var usageEvent = {"type": "usage", "input": usage.input || 0, "output": usage.output || 0};
                     if (usage.cost && typeof usage.cost.total === "number") usageEvent.cost = usage.cost.total;
                     if (typeof usage.cacheRead === "number") usageEvent.cacheRead = usage.cacheRead;
+                    usageEvent.contextUsed = (usage.input || 0) + (usage.output || 0) + (usage.cacheRead || 0) + (usage.cacheWrite || 0);
                     emit(usageEvent);
                 }
                 if (message.stopReason === "error")

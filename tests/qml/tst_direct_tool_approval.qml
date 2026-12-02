@@ -104,7 +104,7 @@ Item {
     // The widget root, as far as these modules use it.
     QtObject {
         id: chat
-        property var plasmoid: QtObject { property var configuration: ({"contextMessageLimit": -1, "enableSystemPrompt": false, "disableStreaming": false, "requestTimeout": 0}) }
+        property var plasmoid: QtObject { property var configuration: ({"contextRingEnabled": false, "contextMessageLimit": -1, "enableSystemPrompt": false, "disableStreaming": false, "requestTimeout": 0}) }
         property var sessions: [{"value": "s1", "messages": []}]
         property string currentSessionId: "s1"
         property string currentSessionTitle: "Files"

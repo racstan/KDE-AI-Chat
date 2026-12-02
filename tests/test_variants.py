@@ -32,11 +32,19 @@ def test_pi_models_marks_the_thinking_models():
     assert providers[0]["models"] == ["gpt-5.4", "gpt-4o-mini"]
     assert providers[0]["thinking"] == ["gpt-5.4"]
     assert providers[1]["thinking"] == ["qwen3:8b"]
+    # The context column, for the circle by the message box (chat/PiMode.qml).
+    assert providers[0]["contexts"] == {"gpt-5.4": 272000, "gpt-4o-mini": 128000}
+    assert providers[1]["contexts"] == {"qwen3:8b": 40000, "llama3.2": 128000}
+
+
+def test_pi_models_context_sizes():
+    sizes = [pi_models._tokens(t) for t in ["272K", "1M", "1.5M", "8192", "32k", "-", "abc", "0", "200", "1e5"]]
+    assert sizes == [272000, 1000000, 1500000, 8192, 32000, 0, 0, 0, 0, 0]
 
 
 def test_pi_models_without_a_thinking_column_marks_none():
     providers = pi_models.parse_models("provider model context\nx m1 1K\n")
-    assert providers == [{"id": "x", "models": ["m1"], "thinking": []}]
+    assert providers == [{"id": "x", "models": ["m1"], "thinking": [], "contexts": {"m1": 1000}}]
     assert pi_models.parse_models("") == []
 
 

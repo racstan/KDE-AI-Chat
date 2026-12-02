@@ -6,6 +6,7 @@ import QtQuick
 import "../backends/AgentEvents.js" as AgentEvents
 import "Activity.js" as Activity
 import "TimeFormat.js" as TimeFormat
+import "ContextUse.js" as ContextUse
 
 QtObject {
     id: replies
@@ -148,8 +149,11 @@ QtObject {
             if (event.cacheRead !== undefined) usage.cacheRead = event.cacheRead;
             if (event.cacheWrite !== undefined) usage.cacheWrite = event.cacheWrite;
             if (event.cost !== undefined) usage.cost = (usage.cost || 0) + event.cost;
-            if (event.cacheRead !== undefined) usage.cacheRead = event.cacheRead;
+            if (event.contextUsed !== undefined) usage.contextUsed = event.contextUsed;
             chat.currentStreamUsage = usage;
+        } else if (event.type === "context") {
+            // A service's own count of the context in use and the model's context size (Pi).
+            chat.currentStreamUsage = Object.assign({}, chat.currentStreamUsage, {"contextUsed": event.used, "limit": event.limit || chat.currentStreamUsage.limit || 0});
         } else if (event.type === "error") {
             replies.resetProviderStreamingState();
             chat.pushErrorMessage(event.message);
@@ -171,6 +175,9 @@ QtObject {
                     reply.tokens.cache = {"read": chat.currentStreamUsage.cacheRead || 0, "write": chat.currentStreamUsage.cacheWrite || 0};
                 if (chat.currentStreamUsage.cost)
                     reply.cost = chat.currentStreamUsage.cost;
+                var context = ContextUse.fromUsage(chat.currentStreamUsage);  // for the circle by the message box
+                if (context)
+                    reply.context = context;
                 msgs[chat.currentStreamIndex] = reply;
                 chat.messages = msgs;
                 replies.spendingLog.recordReply(chat.currentStreamUsage, chat.currentSessionId);

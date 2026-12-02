@@ -14,6 +14,8 @@ import "MessageContent.js" as MessageContent
 import "ImageExtract.js" as ImageExtract
 import "Personality.js" as Personality
 import "../backends/HttpDeadline.js" as HttpDeadline
+import "../ProviderCheck.js" as ProviderCheck
+import "../ProviderVariants.js" as ProviderVariants
 
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
@@ -201,6 +203,24 @@ QtObject {
         });
     }
 
+    // The model's context size from the provider's /models list (cached per provider, ProviderVariants.js),
+    // put on the reply's usage for the circle by the message box (ReplyEvents.qml stores it on the reply).
+    function lookUpContextSize(cfg) {
+        if (chat.plasmoid.configuration.contextRingEnabled === false || cfg.type === "image")
+            return;
+        var model = cfg.model || "";
+        function apply() {
+            var size = ProviderVariants.contextSize(cfg, model);
+            var usage = chat.currentStreamUsage || {};
+            if (size > 0 && usage.mode === "direct" && usage.model === model && usage.provider === (cfg.providerId || ""))
+                chat.currentStreamUsage = Object.assign({}, usage, {"limit": size});
+        }
+        if (ProviderVariants.contextSize(cfg, model) >= 0)
+            apply();
+        else
+            ProviderVariants.forModel(cfg, cfg.apiKey, model, ProviderCheck.listModels, apply, {"xhrFactory": direct.xhrFactory || HttpDeadline.create});
+    }
+
     function sendWithTools(cfg, sessionId, generation, variantSend, bridgeTools) {
         var apiType = cfg.type === "anthropic" ? "anthropic" : "openai";
         var tools = DirectTools.toolDefinitions(apiType, {"askUser": chat.plasmoid.configuration.allowAskUser !== false, "clickable": chat.plasmoid.configuration.clickableAnswersEnabled !== false, "tools": bridgeTools});
@@ -208,6 +228,7 @@ QtObject {
         var parts = direct.buildDirectRequestParts(sessionId, apiType, withTools);
         // Who answers this reply, for the spending log (ReplyEvents.qml copies it along with the usage).
         chat.currentStreamUsage = ({"provider": cfg.providerId || "", "model": cfg.model || "", "mode": "direct"});
+        direct.lookUpContextSize(cfg);
         chat.loading = true;
         direct.sendRound({"cfg": cfg, "sessionId": sessionId, "generation": generation, "variantSend": variantSend,
                           "apiType": apiType, "model": cfg.model || "", "system": parts.system, "messages": parts.messages,

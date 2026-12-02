@@ -85,6 +85,8 @@ function createEventMapper(sessionId, emit) {
                               "reasoning": part.tokens.reasoning || 0};
             if (typeof part.cost === "number") usageEvent.cost = part.cost;
             if (part.tokens.cache && typeof part.tokens.cache.read === "number") usageEvent.cacheRead = part.tokens.cache.read;
+            var cache = part.tokens.cache || {};
+            usageEvent.contextUsed = usageEvent.input + usageEvent.output + usageEvent.reasoning + (cache.read || 0) + (cache.write || 0);
             emit(usageEvent);
         } else if (part.type === "patch") {
             for (var i = 0; i < (part.files || []).length; i++)

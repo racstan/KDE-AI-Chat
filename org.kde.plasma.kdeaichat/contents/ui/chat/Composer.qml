@@ -362,6 +362,10 @@ ColumnLayout {
             onClicked: runner.startTask(msgInput.text.trim())
         }
 
+        ContextRing {
+            chat: composer.chat
+        }
+
         // The accent-filled button in the Plasma theme's colours (#15).
         PrimaryButton {
             id: sendButton

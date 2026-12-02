@@ -22,6 +22,8 @@ QtObject {
     property var chat: null
     property int _agentsRequest: 0
     property var _agentWaiters: []
+    // Each model's context size in tokens ("provider/model"), from the server's catalog.
+    property var contextSizes: ({})
     property Component _timer: Component { Timer {} }
     // Which OpenCode (1.x or 2.x) answers, its password, starting a local one.
     property OpenCodeConnection connection: OpenCodeConnection {
@@ -33,15 +35,13 @@ QtObject {
 
     // The reply mapper for the server's version.
     function mapperFactory(sessionId, emit) {
-        var v2 = mode.connection.v2;
-        return v2 ? OpenCodeV2Events.createEventMapper(sessionId, emit, OpenCodeEvents.createEventMapper) : OpenCodeEvents.createEventMapper(sessionId, emit);
+        return mode.connection.v2 ? OpenCodeV2Events.createEventMapper(sessionId, emit, OpenCodeEvents.createEventMapper) : OpenCodeEvents.createEventMapper(sessionId, emit);
     }
 
     // Runs fn after ms (the backend's reconnect delay).
     function later(fn, ms) {
-        var timer = mode._timer.createObject(mode, {"interval": ms});
+        var timer = mode._timer.createObject(mode, {"interval": ms, "running": true});
         timer.triggered.connect(function() { timer.destroy(); fn(); });
-        timer.start();
     }
 
     function _openSession() { return chat.sessions[chat.sessionIndexById(chat.currentSessionId)] || null; }
@@ -175,12 +175,12 @@ QtObject {
                 if (xhr.readyState !== XMLHttpRequest.DONE) return;
                 if (xhr.status >= 200 && xhr.status < 300) {
                     try {
-                        if (xhr.responseText.length > 2000000)
-                            throw new Error("provider response is too large");
+                        if (xhr.responseText.length > 2000000) throw new Error("provider response is too large");
                         const catalog = OpenCodeCatalog.parse(api.catalog(JSON.parse(xhr.responseText)));
                         chat.openCodeProvidersList = catalog.providers;
                         chat.openCodeModelsList = catalog.models;
                         chat.openCodeVariants = catalog.variants;
+                        mode.contextSizes = catalog.contexts;
                         finish(catalog.providers.length > 0);
                         return;
                     } catch (e) {}
@@ -208,7 +208,7 @@ QtObject {
         var modelId = eff.model;
         var label = providerId && modelId ? providerId + "/" + modelId : "OpenCode";
         // Who answers this reply, for the spending log (ReplyEvents.qml copies it along with the usage).
-        chat.currentStreamUsage = ({"provider": providerId || "", "model": modelId || "", "mode": "opencode"});
+        chat.currentStreamUsage = ({"provider": providerId || "", "model": modelId || "", "mode": "opencode", "limit": mode.contextSizes[providerId + "/" + modelId] || 0});
         chat.loading = true;
         chat.activeXhr = OpenCodeBackend.send({
             "baseUrl": target.baseUrl,

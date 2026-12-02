@@ -17,10 +17,10 @@ function _s(value) {
 
 // -> {providers: [{id, name}], models: ["provider/model", ...],
 //     modelsByProvider: {provider: [model ids]},
-//     variants: {"provider/model": [variant names]}}
+//     variants: {"provider/model": [variant names]}, contexts: {"provider/model": context size in tokens}}
 // Models without variants are left out of `variants`.
 function parse(data) {
-    var out = {"providers": [], "models": [], "modelsByProvider": {}, "variants": {}};
+    var out = {"providers": [], "models": [], "modelsByProvider": {}, "variants": {}, "contexts": {}};
     if (!data || typeof data !== "object")
         return out;
     var list = data.providers || data.all || data.connected || [];
@@ -43,6 +43,9 @@ function parse(data) {
                 continue;
             out.modelsByProvider[id].push(modelId);
             out.models.push(id + "/" + modelId);
+            var limit = keys[j].entry && keys[j].entry.limit;
+            if (limit && Number(limit.context) > 0)
+                out.contexts[id + "/" + modelId] = Number(limit.context);
             var v = keys[j].entry && keys[j].entry.variants;
             if (v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length > 0)
                 out.variants[id + "/" + modelId] = Object.keys(v);

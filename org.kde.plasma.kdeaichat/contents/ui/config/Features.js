@@ -120,6 +120,11 @@ var features = [
         "id": "spending", "key": "spendingEnabled", "group": "chat", "page": "Spending", "heavy": false, "default": false,
         "title": I18N_NOOP("Spending and budgets"),
         "explanation": I18N_NOOP("Keeps a log on this computer of the tokens and cost each reply reports (never the text), for the Spending page and its monthly budget alerts. Nothing is sent anywhere. Turn off to stop the log and the alerts; what is logged is kept.")
+    },
+    {
+        "id": "contextRing", "key": "contextRingEnabled", "group": "chat", "page": "Chat", "heavy": false, "default": true,
+        "title": I18N_NOOP("Context use"),
+        "explanation": I18N_NOOP("A small circle by the message box shows how much of the model's context the chat fills, from the numbers the service reports. In direct chats the model list is asked once in a while to learn the model's size.")
     }
 ];
 
