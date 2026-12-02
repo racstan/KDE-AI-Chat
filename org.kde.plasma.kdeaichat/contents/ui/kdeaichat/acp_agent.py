@@ -218,7 +218,10 @@ class Agent:
             try:
                 result = self.request("session/prompt", {"sessionId": self.session_id, "prompt": blocks}, timeout=24 * 3600)
                 self.running = False
-                self.emit({"type": "prompt_done", "stopReason": str(result.get("stopReason") or "end_turn")})
+                done = {"type": "prompt_done", "stopReason": str(result.get("stopReason") or "end_turn")}
+                if isinstance(result.get("usage"), dict):
+                    done["usage"] = result["usage"]
+                self.emit(done)
             except AcpError as exc:
                 self.running = False
                 self.emit({"type": "prompt_error", "message": str(exc)})
