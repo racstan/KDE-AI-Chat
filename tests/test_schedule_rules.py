@@ -176,3 +176,11 @@ def test_finished_is_rearmed_by_a_later_edit(berlin):
                                        ([5, 6, 0, 1], "Mon, Fri–Sun")])
 def test_weekday_text(days, text):
     assert rule_summary({"kind": "weekly", "days": days, "times": ["09:00"], "everyWeeks": 1}) == f"{text} 09:00"
+
+
+def test_cron_error_names_the_first_bad_field():
+    from kdeaichat import schedule_cron
+    with pytest.raises(ValueError, match="99 is out of range 0-59"):
+        schedule_cron.parse("99 25 32 13 8")
+    with pytest.raises(ValueError, match="25 is out of range 0-23"):
+        schedule_cron.parse("0 25 32 13 8")

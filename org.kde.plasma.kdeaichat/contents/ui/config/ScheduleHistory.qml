@@ -24,9 +24,11 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         Kirigami.Heading {
+            objectName: "historyTitle"
             level: 3
             Layout.fillWidth: true
             elide: Text.ElideRight
+            textFormat: Text.PlainText
             text: i18n("History: %1", history.title || i18n("Untitled schedule"))
         }
         QQC2.Button {

@@ -17,7 +17,6 @@ def restore(capsys, path, directory, **extra):
     return out(capsys)
 
 
-@pytest.mark.xfail(reason="BUG: backup_restore raises TypeError (unhashable) for a schedule whose id is a list; chats and memories were already restored, no JSON reply", strict=True)
 def test_restore_schedule_with_unhashable_id_does_not_crash(tmp_path, capsys, monkeypatch):
     root = switch_to_empty_store(monkeypatch, tmp_path)
     path = zip_with(tmp_path / "s.zip", {"schedules.v2.json": json.dumps({"schedules": [{"id": ["x"], "name": "n"}]})})
@@ -98,7 +97,6 @@ def test_restore_chat_with_odd_messages_value(tmp_path, capsys, monkeypatch, mes
         pytest.fail("a chat whose messages value is %s was restored" % messages)
 
 
-@pytest.mark.xfail(reason="BUG: restore adds a chat whose messages are a JSON list of non-objects ([1,2,3]); the chat view will read garbage messages", strict=True)
 def test_restore_chat_with_non_object_messages_is_refused(tmp_path, capsys, monkeypatch):
     root = switch_to_empty_store(monkeypatch, tmp_path)
     directory = applet_dir(root)
@@ -110,7 +108,6 @@ def test_restore_chat_with_non_object_messages_is_refused(tmp_path, capsys, monk
     assert restore(capsys, path, directory)["chatsAdded"] == 0
 
 
-@pytest.mark.xfail(reason="BUG: restore writes attachments through a symlinked attachments/ folder inside the chat folder (ensure_private_dir follows links); low risk, needs a planted link", strict=True)
 def test_restore_destination_symlinks_are_not_followed(tmp_path, capsys, monkeypatch):
     root = switch_to_empty_store(monkeypatch, tmp_path)
     directory = applet_dir(root)
@@ -217,3 +214,31 @@ def test_round_trip_unicode_and_newlines(chat_env, capsys, tmp_path, monkeypatch
     assert result["chatsAdded"] == 1
     raw = qsettings_ini.read_value(os.path.join(applet_dir(root), "chat-u1.ini"), "messages", "[]")
     assert json.loads(raw)[0]["content"] == text
+
+
+def test_plain_errors_for_broken_files(tmp_path, capsys):
+    from kdeaichat import import_chats
+    bad = tmp_path / "conversations.json"
+    bad.write_text('{"a": "unterminated')
+    import_chats.COMMANDS["import_run"]({"path": str(bad), "directory": str(tmp_path / "applet-1")})
+    err = out(capsys)["error"]
+    assert err == "This file isn't a valid export (it is not complete JSON)."
+    notzip = tmp_path / "b.zip"
+    notzip.write_text("nope")
+    backup.COMMANDS["backup_inspect"]({"path": str(notzip)})
+    assert "zip" in out(capsys)["error"]
+
+
+def test_import_chatgpt_with_odd_timestamp_and_no_id_is_kept(tmp_path, capsys, monkeypatch):
+    from kdeaichat import import_chats
+    root = switch_to_empty_store(monkeypatch, tmp_path)
+    conv = {"title": "T", "create_time": "not-a-number", "current_node": "b", "mapping": {
+        "a": {"parent": None, "message": {"author": {"role": "user"}, "content": {"content_type": "text", "parts": ["hi"]}}},
+        "b": {"parent": "a", "message": {"author": {"role": "assistant"}, "content": {"content_type": "text", "parts": ["yo"]}}}}}
+    f = tmp_path / "conversations.json"
+    f.write_text(json.dumps([conv]))
+    directory = applet_dir(root)
+    import_chats.COMMANDS["import_run"]({"path": str(f), "directory": directory})
+    assert out(capsys)["imported"] == 1
+    import_chats.COMMANDS["import_run"]({"path": str(f), "directory": directory})
+    assert out(capsys)["existing"] == 1

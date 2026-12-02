@@ -64,14 +64,12 @@ Item {
         function named(n) { var w = findChild(page, n); verify(w, n); return w; }
 
         function test_format_size_edge_cases() {
-            var cases = [[0, "0 B"], [-5, "0 B"], [NaN, "0 B"], [Infinity, "0 B"], ["x", "0 B"], [null, "0 B"], [undefined, "0 B"], [999, "999 B"], [1000, "1 KB"], [999999, "1000 KB"],
+            var cases = [[0, "0 B"], [-5, "0 B"], [NaN, "0 B"], [Infinity, "0 B"], ["x", "0 B"], [null, "0 B"], [undefined, "0 B"], [999, "999 B"], [1000, "1 KB"], [999999, "1 MB"],
                          [1e15, "1000 TB"], [1e18, "1000000 TB"], [1.5e3, "1.5 KB"], [[], "0 B"], [{}, "0 B"], ["1e3", "1 KB"], [true, "1 B"]];
             cases.forEach(function(c) { compare(Fmt.size(c[0]), c[1], JSON.stringify(c[0])); });
         }
         function test_format_size_rounds_up_to_the_next_unit() {
-            compare(Fmt.size(999999), "1000 KB");
-            expectFail("", "BUG (cosmetic): 999999 bytes shows as '1000 KB' and 999950 as '1000 KB' instead of '1 MB' (rounding happens after choosing the unit)", TestCase.Continue);
-            compare(Fmt.size(999999), "1 MB");
+                        compare(Fmt.size(999999), "1 MB");
         }
         function test_file_url_escapes_odd_paths() {
             compare(Fmt.fileUrl("/home/u/a b"), "file:///home/u/a%20b");
@@ -82,7 +80,6 @@ Item {
         function test_file_url_with_a_lone_surrogate_throws() {
             var threw = false;
             try { Fmt.fileUrl("/a/\ud800"); } catch (e) { threw = true; }
-            expectFail("", "BUG (low): StorageFormat.fileUrl throws URIError for a folder path containing a lone surrogate (invalid UTF-16 in a file name), so Open folder does nothing and prints an error", TestCase.Continue);
             verify(!threw);
         }
         function test_odd_usage_answers_that_keep_the_page_alive() {
@@ -94,7 +91,6 @@ Item {
             });
         }
         function test_odd_usage_answers_print_type_errors() {
-            skip("BUG (low): ConfigStorage.qml:234/241 throw TypeError (page.usage fields read on null/undefined) when storage_usage answers null, [], items missing/non-array, or speech_note null/number; page stays usable but logs errors and shows nothing");
             ["", "garbage", "null", "[]", "{\"type\":\"storage_usage\"}", "{\"type\":\"storage_usage\",\"items\":5}", "{\"type\":\"storage_usage\",\"items\":5}", "{\"type\":\"storage_usage\",\"items\":\"abc\"}", "{\"type\":\"storage_usage\",\"items\":{}}",
              "{\"type\":\"storage_usage\",\"items\":[{}],\"total\":\"x\"}", "{\"type\":\"storage_usage\",\"items\":[5, \"x\"]}",
              "{\"type\":\"storage_usage\",\"root\":5,\"items\":[{\"id\":\"chats\",\"size\":-5,\"folder\":5,\"removable\":\"yes\"}]}",
@@ -107,7 +103,6 @@ Item {
             });
         }
         function test_null_item_in_usage_items_does_not_throw() {
-            skip("BUG (low): StorageFormat.js:39 throws TypeError when an entry of items is null (storage_usage answer with a null item)");
             root.usageText = "{\"type\":\"storage_usage\",\"items\":[null],\"root\":\"/x\",\"total\":0,\"speech_note\":{}}";
             open();
             wait(100);

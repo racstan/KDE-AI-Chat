@@ -31,6 +31,10 @@ ColumnLayout {
 
     property bool busy: false
     property string doneText: ""
+    // How the result box looks: Positive, Warning (nothing usable) or Information.
+    property int doneType: Kirigami.MessageType.Positive
+    // Asks the page to scroll the result box into view.
+    signal resultShown(var item)
     property string errorText: ""
     // backup_inspect's answer for the file waiting to be restored (null: none).
     property var found: null
@@ -73,8 +77,12 @@ ColumnLayout {
 
     function clearMessages() {
         doneText = "";
+        doneType = Kirigami.MessageType.Positive;
         errorText = "";
     }
+
+    onDoneTextChanged: if (doneText !== "") Qt.callLater(function() { section.resultShown(doneBox); })
+    onErrorTextChanged: if (errorText !== "") Qt.callLater(function() { section.resultShown(errorBox); })
 
     // The widget reloads its chat list when this number changes.
     function reloadChats() {
@@ -153,8 +161,23 @@ ColumnLayout {
             if (!data || data.ok !== true)
                 return section.fail(data);
             section.busy = false;
-            section.reloadChats();
-            section.doneText = i18n("Imported %1 chats, %2 already there", data.imported, data.existing);
+
+            var imported = Number(data.imported) || 0;
+            var existing = Number(data.existing) || 0;
+            var skipped = Number(data.empty) || 0;
+            var why = skipped > 0 ? " " + i18np("%1 conversation was skipped because it has no text messages to keep.",
+                                                "%1 conversations were skipped because they have no text messages to keep.", skipped) : "";
+            if (imported > 0) {
+                section.reloadChats();
+                section.doneType = Kirigami.MessageType.Positive;
+                section.doneText = i18n("Imported %1 chats, %2 already there.", imported, existing) + why;
+            } else if (existing > 0) {
+                section.doneType = Kirigami.MessageType.Information;
+                section.doneText = i18np("Nothing new: this chat was already there.", "Nothing new: these %1 chats were already there.", existing) + why;
+            } else {
+                section.doneType = Kirigami.MessageType.Warning;
+                section.doneText = i18n("No usable conversations were found in this file.") + why;
+            }
         });
     }
 
@@ -287,6 +310,7 @@ ColumnLayout {
     }
 
     Kirigami.InlineMessage {
+        id: errorBox
         objectName: "backupError"
         Layout.fillWidth: true
         visible: section.errorText !== ""
@@ -295,10 +319,11 @@ ColumnLayout {
     }
 
     Kirigami.InlineMessage {
+        id: doneBox
         objectName: "backupDone"
         Layout.fillWidth: true
         visible: section.doneText !== ""
-        type: Kirigami.MessageType.Positive
+        type: section.doneType
         text: section.doneText
     }
 }

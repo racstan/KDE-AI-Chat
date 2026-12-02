@@ -29,6 +29,8 @@ ColumnLayout {
     readonly property var chats: Draft.chatChoices(sessions, draft.chatId)
     readonly property bool rulesValid: (draft.rules || []).length > 0
         && (draft.rules || []).every(function(rule) { return Draft.ruleProblem(rule) === ""; })
+    // The helper refused the draft (the "Not valid yet" line): saving would be refused too.
+    readonly property bool previewFailed: previewResult !== null && previewResult !== undefined && !!previewResult.error
     property int _previewGeneration: 0
 
     function setField(key, value) {

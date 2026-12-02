@@ -6,8 +6,7 @@
                     | {"type": "storage_error", error}
 
 Items (``ITEMS``): chats, pictures, memories, schedules, backups, caches, voice_old (the venvs, models and
-units of the old built-in voice engines) and other (everything else in the data folder). Sizes are disk
-space (allocated blocks), counted without following symlinks, with a time cap (``partial`` when it ran out).
+units of the old built-in voice engines) and other (everything else in the data folder). Sizes are the real file sizes, counted without following symlinks, with a time cap (``partial`` when it ran out).
 
 Only ``REMOVABLE`` items can be removed (backups, caches, voice_old): never chats, pictures, memories or
 schedules (those have their own controls). Everything removed is a fixed path of the widget's own: the data
@@ -40,7 +39,8 @@ def _emit(data: Dict[str, Any]) -> None:
 
 
 def _blocks(st: os.stat_result) -> int:
-    return st.st_blocks * 512 if hasattr(st, "st_blocks") else st.st_size
+    """The real size of a file (not the disk blocks it takes); folders count as nothing."""
+    return 0 if stat.S_ISDIR(st.st_mode) else st.st_size
 
 
 class _Meter:

@@ -2,7 +2,7 @@
 
 Commands (payload is JSON; one JSON object on stdout; ``ok: false`` with an ``error`` text on a bad file):
   import_inspect {path}              -> {ok, format: "chatgpt"|"claude", conversations}
-  import_run     {path, directory}   -> {ok, format, imported, existing, empty}
+  import_run     {path, directory}   -> {ok, format, imported, existing, empty}  (empty: conversations with no text to keep)
 ``path`` is the export's .zip or its conversations.json; ``directory`` is chats/applet-<id>.
 
 Each conversation becomes a chat with the stable id ``imp-<format>-<source id>``, so a second import skips the
@@ -14,13 +14,14 @@ ChatGPT: ``mapping`` is a tree of nodes; the main branch is the path from ``curr
 Claude: ``chat_messages`` is a flat list with ``sender`` "human" or "assistant".
 """
 import datetime as dt
+import hashlib
 import json
 import os
 import re
 import zipfile
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
-from kdeaichat import chat_files
+from kdeaichat import chat_files, common
 from kdeaichat.common import safe_path
 
 MAX_JSON_BYTES = 512 * 1024 * 1024
@@ -198,8 +199,10 @@ def convert_claude(conv: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 
 
 def _finish(fmt: str, source_id: str, title: Any, created: int, updated: int, msgs: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
-    if not msgs or not source_id:
+    if not msgs:
         return None
+    if not source_id:  # no id in the export: a stable one from the content, so a second import still skips it
+        source_id = "h" + hashlib.sha1(("%s\n%s" % (title, msgs[0]["text"])).encode("utf-8", "replace")).hexdigest()[:20]
     msgs = msgs[:MAX_MESSAGES]
     stamps = [m["at"] for m in msgs if m["at"]]
     created = created or (min(stamps) if stamps else 0) or int(dt.datetime.now().timestamp() * 1000)
@@ -240,8 +243,8 @@ def cmd_import_inspect(payload: Dict[str, Any]) -> None:
     try:
         fmt, converted = _converted(load_conversations(payload.get("path")))
         count = sum(1 for c in converted if c)
-    except (ValueError, OSError, zipfile.BadZipFile) as e:
-        _out({"ok": False, "error": str(e) or "This file couldn't be read."})
+    except Exception as e:  # always answer with JSON, never a traceback
+        _out({"ok": False, "error": common.plain_error(e, "This file couldn't be read.", "export")})
         return
     _out({"ok": True, "format": fmt, "conversations": count})
 
@@ -266,8 +269,8 @@ def cmd_import_run(payload: Dict[str, Any]) -> None:
                     taken.add(conv["id"])
                     imported += 1
             chat_files.add_to_index(directory, metas)
-    except (ValueError, OSError, zipfile.BadZipFile) as e:
-        _out({"ok": False, "error": str(e) or "This file couldn't be read."})
+    except Exception as e:  # always answer with JSON, never a traceback
+        _out({"ok": False, "error": common.plain_error(e, "This file couldn't be read.", "export")})
         return
     _out({"ok": True, "format": fmt, "imported": imported, "existing": existing, "empty": empty})
 
