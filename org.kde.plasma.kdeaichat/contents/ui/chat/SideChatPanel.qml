@@ -187,6 +187,13 @@ Rectangle {
                     textFormat: Text.PlainText
                     text: row.modelData.content
                 }
+                PC3.Label {
+                    objectName: "sideUsage"
+                    visible: row.modelData.tokens !== undefined && !!panel.chat
+                    text: visible ? panel.chat.formatTokensUsage(row.modelData.tokens, row.modelData.tokens.cost) : ""
+                    font: Kirigami.Theme.smallFont
+                    opacity: 0.7
+                }
                 PC3.Button {
                     objectName: "sideAddToChat"
                     visible: !row.mine && !row.modelData.streaming

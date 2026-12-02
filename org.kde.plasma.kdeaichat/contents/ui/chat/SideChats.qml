@@ -2,8 +2,9 @@
 // message as context (what is kept and how a request is built: chat/SideChats.js). The state of the
 // open side chat lives here; chat/SideChatPanel.qml shows it. A side chat uses the same provider, model,
 // prompt and settings as its chat (the direct request code, chat/DirectRequest.qml), has no tools, and
-// never changes the chat's messages. Its messages are kept on the chat as `sideChats`
-// (the chat's index entry, through Sessions.setSessionProperty). `chat` is the widget root (main.qml).
+// never changes the chat's messages. They are kept on the chat as `sideChats` and written with the chat, in
+// its own file (store/SideChatFiles.qml). Replies go in the spending log like any reply.
+// `chat` is the widget root (main.qml).
 import QtQuick
 import "../backends/DirectBackend.js" as DirectBackend
 import "SideChats.js" as SideChats
@@ -16,6 +17,9 @@ QtObject {
 
     property var chat: null
     property var directRef: null  // chat/DirectRequest.qml
+    property var spendingRef: null  // chat/SpendingLog.qml
+    // How long after messages were cleared or cut back (their Undo is open) side chats of gone messages are dropped (ms).
+    property int pruneDelay: 12000
 
     readonly property var _config: chat && chat.plasmoid ? chat.plasmoid.configuration : ({})
     // Whether side chats are offered in the open chat.
@@ -34,6 +38,7 @@ QtObject {
     property string errorText: ""
     property int generation: 0
     property var activeXhr: null
+    property var usage: ({})  // of the reply being written
 
     // The open side chat's messages and, while it answers, the reply so far.
     readonly property var viewMessages: {
@@ -97,20 +102,23 @@ QtObject {
         side.anchorId = "";
     }
 
-    // Writes the open side chat into its chat's list. The chat itself is written first the
-    // first time, so the id of the message it hangs on is stored with the message.
+    // Writes the open side chat into its chat's list and the chat (with its messages, so the id of the
+    // message it hangs on is stored too).
     function _save() {
         if (!side.current || !chat)
             return;
-        if (!side.saved) {
-            chat.saveCurrentSessionState(false);
-            side.saved = true;
-        }
-        chat.setSessionProperty(side.sessionId, "sideChats", SideChats.upsert(listOf(side.sessionId), side.current));
+        side._store(SideChats.upsert(listOf(side.sessionId), side.current));
     }
 
-    function _append(role, text) {
+    function _store(list) {
+        chat.setSessionProperty(side.sessionId || chat.currentSessionId, "sideChats", list);
+        chat.saveCurrentSessionState(false);
+    }
+
+    function _append(role, text, tokens) {
         var message = {"id": SideChats.newId(Date.now(), Math.random()), "role": role, "content": text, "at": Date.now()};
+        if (tokens)
+            message.tokens = tokens;
         side.current = Object.assign({}, side.current, {"messages": side.current.messages.concat([message])});
         side._save();
     }
@@ -122,6 +130,7 @@ QtObject {
         side._append("user", text);
         side.errorText = "";
         side.streamText = "";
+        side.usage = ({});
         side.busy = true;
         var gen = ++side.generation;
         var sid = side.sessionId;
@@ -164,24 +173,36 @@ QtObject {
                 return;
             if (event.type === "text_delta") {
                 side.streamText += event.delta;
+            } else if (event.type === "usage") {
+                var u = Object.assign({}, side.usage);
+                ["input", "output", "cacheRead", "cacheWrite"].forEach(function(k) { if (event[k] !== undefined) u[k] = event[k]; });
+                if (event.cost !== undefined) u.cost = (u.cost || 0) + event.cost;
+                side.usage = u;
             } else if (event.type === "error") {
                 side.errorText = String(event.message || "");
             } else if (event.type === "done") {
-                side._finish(event.reason === "complete");
+                side._finish(event.reason === "complete", cfg, sid);
             }
         };
         side.activeXhr = DirectBackend.send(options);
     }
 
-    function _finish(complete) {
+    function _finish(complete, cfg, sid) {
         side.activeXhr = null;
         side.busy = false;
         var text = side.streamText;
         side.streamText = "";
+        var u = side.usage;
+        var tokens = u.input !== undefined || u.output !== undefined ? {"input": u.input || 0, "output": u.output || 0} : null;
+        if (tokens && u.cost)
+            tokens.cost = u.cost;
         if (text !== "")
-            side._append("assistant", text);
+            side._append("assistant", text, tokens);
         else if (complete && side.errorText === "")
             side.errorText = i18n("The model sent an empty reply.");
+        // Counted in the spending log like any reply (when that is on), once it is complete.
+        if (complete && cfg && side.spendingRef)
+            side.spendingRef.recordReply(Object.assign({"provider": cfg.providerId || "", "model": cfg.model || "", "mode": "direct"}, u), sid);
     }
 
     function _fail(message) {
@@ -197,7 +218,7 @@ QtObject {
         if (side.activeXhr) {
             try { side.activeXhr.abort(); } catch (e) {}
         }
-        side._finish(false);
+        side._finish(false, null, "");
     }
 
     // Deletes a side chat.
@@ -209,7 +230,7 @@ QtObject {
             side.stop();
         var list = listOf(side.sessionId || chat.currentSessionId);
         if (SideChats.find(list, id))
-            chat.setSessionProperty(side.sessionId || chat.currentSessionId, "sideChats", SideChats.remove(list, id));
+            side._store(SideChats.remove(list, id));
         if (wasOpen) {
             side.current = null;
             side.saved = false;
@@ -236,7 +257,24 @@ QtObject {
             return;
         if (side.open && side.sessionId === chat.currentSessionId && SideChats.indexOfMessage(chat.messages, side.anchorId) < 0)
             side.close();
-        chat.setSessionProperty(chat.currentSessionId, "sideChats", kept);
+        side.sessionId = chat.currentSessionId;
+        side._store(kept);
+    }
+
+    // Clearing the chat or cutting it back has an Undo: side chats of messages that are still gone
+    // after it (chat/UndoNotice.qml's time) are dropped.
+    function pruneLater() {
+        if (chat && listOf("").length > 0)
+            pruneTimer.restart();
+    }
+    readonly property var _pruneTimer: Timer {
+        id: pruneTimer
+        interval: side.pruneDelay
+        onTriggered: {
+            // A chat whose messages are not read yet is left alone.
+            if (side.chat && side.chat.getSessionProperty("", "messagesUnloaded", false) !== true)
+                side.prune();
+        }
     }
 
     readonly property var _watch: Connections {
@@ -245,5 +283,11 @@ QtObject {
             if (side.open)
                 side.close();
         }
+        // The whole chat was cleared (or switched to an empty one: then there is nothing to prune).
+        function onMessagesChanged() {
+            if (side.chat.messages.length === 0)
+                side.pruneLater();
+        }
+        function onMessagesDropped() { side.pruneLater(); }  // regenerate cut the chat back
     }
 }

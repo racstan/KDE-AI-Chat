@@ -56,7 +56,7 @@ Item {
     QtObject {
         id: direct
         property var directVariantRef: QtObject { function resolve(sessionId, cfg, cb) { cb({}); } }
-        function getProviderConfig() { return {"type": "openai-compat", "baseUrl": "https://api.test/v1", "apiKey": "k", "model": "test-model", "headers": {}}; }
+        function getProviderConfig() { return {"type": "openai-compat", "baseUrl": "https://api.test/v1", "apiKey": "k", "model": "test-model", "headers": {}, "providerId": "p"}; }
         function sessionMessages(sid) { return realDirect.sessionMessages(sid); }
         function buildPartsFrom(sid, list, apiType, withTools) { return realDirect.buildPartsFrom(sid, list, apiType, withTools); }
         function wireOptions(ctx, collector) { return realDirect.wireOptions(ctx, collector); }
@@ -66,6 +66,13 @@ Item {
         id: side
         chat: chat
         directRef: direct
+    }
+
+    // The spending log, as far as side replies reach it.
+    QtObject {
+        id: spendingStub
+        property var recorded: []
+        function recordReply(usage, sessionId) { recorded = recorded.concat([{"usage": usage, "sessionId": sessionId}]); }
     }
 
     // The composer, as far as "Add to chat" needs it.
@@ -112,6 +119,9 @@ Item {
             root.xhrs = [];
             composerStub.quoted = [];
             side.close();
+            side.spendingRef = spendingStub;
+            side.pruneDelay = 60;
+            spendingStub.recorded = [];
             chat.sideChats = side;
             chat.composerRef = null;
             chat.wallet = {"usable": true};
@@ -339,28 +349,106 @@ Item {
             compare(side.current.messages[0].content, "Two?");
         }
 
-        function test_11_side_chats_survive_the_chat_store_also_for_a_chat_still_on_disk() {
+        function test_11_side_chats_live_in_the_chat_file_not_the_index() {
             var dir = decodeURIComponent(String(Qt.resolvedUrl("../../build/test-side-chats/")).replace(/^file:\/\//, "")) + "applet-" + Date.now();
-            var s = createTemporaryObject(storeComponent, tc, {"directory": dir});
-            s.runHelper = function(command, payload, onDone) { if (onDone) onDone(""); };
-            var prepared = false;
-            s.prepare(function() { prepared = true; });
-            verify(prepared);
+            function open() {
+                var st = createTemporaryObject(storeComponent, tc, {"directory": dir});
+                st.runHelper = function(command, payload, onDone) {
+                    if (onDone) onDone(command === "list_chat_files" ? JSON.stringify({"files": ["chat-a.ini"]}) : "");
+                };
+                st.prepare(null);
+                return st;
+            }
+            var s = open();
             var sideChats = [{"id": "sc-1", "anchorId": "m2", "createdAt": 5, "messages": [{"id": "x", "role": "user", "content": "Why?", "at": 6}]}];
             var session = {"value": "a", "text": "Trip", "updatedAt": 1, "source": "provider", "sideChats": sideChats, "messages": conversation.slice()};
             s.save([session], true);
-            var reader = createTemporaryObject(storeComponent, tc, {"directory": dir});
-            reader.runHelper = s.runHelper;
+            verify(s._read("index.ini", "sessions").indexOf("Why?") < 0, "no side chat text in the index");
+            verify(s._read("chat-a.ini", "sideChats").indexOf("Why?") >= 0, "it is in the chat's file");
+            // A chat still on disk: its side chats come with its messages, and saving the list leaves them alone.
+            var reader = open();
             var lazy = reader.loadAll(true);
-            verify(lazy[0].messagesUnloaded === true, "the messages are still on disk");
-            compare(lazy[0].sideChats, sideChats, "but the side chats are there");
-            // Saving the chat list again (a lazy chat is not touched) keeps them, and the message ids too.
+            verify(lazy[0].messagesUnloaded === true);
+            compare(lazy[0].sideChats, undefined, "not read before the chat is opened");
             reader.save(lazy, true);
-            var again = createTemporaryObject(storeComponent, tc, {"directory": dir});
-            again.runHelper = s.runHelper;
+            compare(reader.sideFiles.read("a"), sideChats, "read with the messages (SessionMessages.ensure)");
+            // A chat whose file is rewritten keeps them.
+            var again = open();
             var back = again.loadAll(false);
             compare(back[0].sideChats, sideChats);
-            compare(back[0].messages.map(function(m) { return m.id; }), ["m1", "m2", "m3", "m4"], "the anchor's id is stored with the message");
+            back[0].messages = back[0].messages.concat([{"id": "m5", "role": "user", "content": "More"}]);
+            again.save(back, true, ["a"]);
+            var third = open();
+            var last = third.loadAll(false);
+            compare(last[0].messages.length, 5);
+            compare(last[0].sideChats, sideChats);
+            compare(last[0].messages.map(function(m) { return m.id; }).slice(0, 4), ["m1", "m2", "m3", "m4"], "the anchor's id is stored with the message");
+            // Dropping them empties the key.
+            last[0].sideChats = [];
+            third.save(last, true, ["a"]);
+            compare(open().loadAll(false)[0].sideChats, []);
+            // A lost index is rebuilt from the chat files: the side chats are in them.
+            last[0].sideChats = sideChats;
+            third.save(last, true, ["a"]);
+            var rebuilt = open();
+            var count = -1;
+            rebuilt.rebuildIndex(function(n) { count = n; });
+            compare(count, 1);
+            compare(open().loadAll(false)[0].sideChats, sideChats);
+        }
+
+        function test_12_a_side_reply_is_counted_in_the_spending_log_and_shows_its_tokens() {
+            side.openFor(chat.messages[1], false);
+            ask("Why?");
+            var chunks = root.answer("Because.");
+            chunks.splice(1, 0, root.sse({"choices": [], "usage": {"prompt_tokens": 5, "completion_tokens": 7}}));
+            root.xhrs[0].play(200, chunks);
+            tryCompare(side, "busy", false);
+            compare(spendingStub.recorded.length, 1);
+            var usage = spendingStub.recorded[0].usage;
+            compare(usage.provider, "p");
+            compare(usage.model, "test-model");
+            compare(usage.mode, "direct");
+            compare(usage.input, 5);
+            compare(usage.output, 7);
+            compare(spendingStub.recorded[0].sessionId, "a");
+            compare(side.current.messages[1].tokens.input, 5);
+            var list = findChild(panel, "sideMessages");
+            tryVerify(function() { return list.itemAtIndex(1) !== null; });
+            verify(findChild(list.itemAtIndex(1), "sideUsage").visible);
+            // A stopped or failed reply is not counted.
+            ask("Again?");
+            root.xhrs[1].play(500, ["{\"error\": {\"message\": \"no\"}}"]);
+            tryCompare(side, "busy", false);
+            compare(spendingStub.recorded.length, 1);
+        }
+
+        function test_13_side_chats_of_cleared_or_cut_back_messages_are_dropped_after_the_undo_time() {
+            side.openFor(chat.messages[3], false);
+            ask("And?");
+            root.xhrs[0].play(200, root.answer("Also."));
+            tryCompare(side, "busy", false);
+            side.close();
+            // Cleared, then undone in time: kept.
+            var all = chat.messages;
+            chat.messages = [];
+            chat.messages = all;
+            wait(150);
+            compare(sideChatsOfSession().length, 1);
+            // Cut back by a regenerate (its Undo is open for a while).
+            chat.messages = all.slice(0, 2);
+            chat.messagesDropped("a", all);
+            compare(sideChatsOfSession().length, 1, "not at once");
+            tryVerify(function() { return sideChatsOfSession().length === 0; }, 2000);
+            // Cleared for good.
+            chat.messages = all;
+            side.openFor(chat.messages[1], false);
+            ask("Why?");
+            root.xhrs[1].play(200, root.answer("Because."));
+            tryCompare(side, "busy", false);
+            side.close();
+            chat.messages = [];
+            tryVerify(function() { return sideChatsOfSession().length === 0; }, 2000);
         }
     }
 }

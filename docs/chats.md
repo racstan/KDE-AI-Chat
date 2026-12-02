@@ -19,7 +19,7 @@ Ask a side question about a message without changing the chat. Hover a message i
 - **Add to chat** under a side answer puts it into the main chat's message box as a quote. Nothing is sent: you write and send as usual.
 - **Drop** deletes the side chat (after asking).
 - A message with side chats shows "N side chats"; click it to reopen them.
-- Side chats are saved with their chat, so they survive a restart, and go when the chat is deleted or when their message is deleted or rewound. They are not in a chat's export.
+- Side chats are saved in the chat's own file, so they survive a restart and are in backups, and go when the chat is deleted or when their message is deleted, cleared or rewound (after the Undo time). Their replies count in Settings → Spending like any reply. They are not in a chat's export.
 - Side chats have no tools (no web, MCP or ask-back tools), and they are not offered in OpenCode, Pi or AG-UI chats (an agent session cannot be forked safely) or in incognito chats.
 - Switch: Settings → Features → Side chats. When it is off the button, links and panel are gone; the side chats you made are kept.
 

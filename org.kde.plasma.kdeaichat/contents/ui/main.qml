@@ -269,7 +269,7 @@ PlasmoidItem {
     readonly property var tasksRef: tasks
     Chat.KdeConnect { id: kdeConnectItem; chat: root }   // "Send to phone" (chat/KdeConnect.qml)
     readonly property var kdeConnect: kdeConnectItem
-    Chat.SideChats { id: sideChatsItem; chat: root; directRef: directRequest }   // side chats (chat/SideChats.qml)
+    Chat.SideChats { id: sideChatsItem; chat: root; directRef: directRequest; spendingRef: replyEvents.spendingLog }   // side chats (chat/SideChats.qml)
     readonly property var sideChats: sideChatsItem
     Chat.ImageStore { id: images; chat: root }   // images of replies, kept as files in the chat's folder
     readonly property var imageStore: images

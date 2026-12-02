@@ -222,6 +222,7 @@ jobs:
                       "org.kde.plasma.kdeaichat/contents/ui/chat/ImageJobCard.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/chat/QuestionCard.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/chat/AnswerChoices.qml",
+                      "org.kde.plasma.kdeaichat/contents/ui/store/SideChatFiles.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/chat/SideChats.js",
                       "org.kde.plasma.kdeaichat/contents/ui/chat/SideChats.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/chat/SideChatPanel.qml",
