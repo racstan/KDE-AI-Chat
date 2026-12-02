@@ -11,15 +11,18 @@ files 0600 (kdeaichat/common.py):
 provider's own figure in dollars, or null when it gave none; a reported 0 is a known cost. Nothing else is
 written: no chat text, no titles, no chat ids. Fields the caller adds are dropped.
 
-  usage_add     {entry, budgets, alertPercent}  -> {"type": "usage_added", "alerts": [...]}
-  usage_month   {month: "YYYY-MM"}              -> {"type": "usage_month", "month", "providers", "models", "days", "skipped"}
+  usage_add     {entry, budgets, alertPercent, prices}  -> {"type": "usage_added", "alerts": [...]}
+  usage_month   {month: "YYYY-MM", prices}      -> {"type": "usage_month", "month", "providers", "models", "days", "skipped"}
   usage_months  {}                              -> {"type": "usage_months", "months": [...]}, newest first
 
-Totals are {count, input, output, cacheRead, cost (known costs only), costCount}. Lines that do not parse
-(or are not valid entries) are skipped and counted in "skipped".
+Totals are {count, input, output, cacheRead, cost (reported costs only), costCount, estimatedCost, estimatedCount}.
+A reply with no reported cost gets an estimate from the price list (kdeaichat/prices.py; ``prices`` is the user's own
+price list from the widget) when its model has a price. Estimates are made when the month is read, not stored, so
+updated prices apply to the whole month; they are counted in estimatedCost and estimatedCount, never in cost.
+Lines that do not parse (or are not valid entries) are skipped and counted in "skipped".
 
-Budget alerts: ``budgets`` maps a provider id to its monthly limit in dollars. When a reply's known cost takes
-that provider's month total across ``alertPercent`` percent or across 100 percent of its limit, one alert is
+Budget alerts: ``budgets`` maps a provider id to its monthly limit in dollars. When a reply's cost takes
+that provider's month total (reported plus estimated) across ``alertPercent`` percent or across 100 percent of its limit, one alert is
 returned. Each provider, month and level alerts once: the levels already shown are kept in
 ``alerts-<YYYY-MM>.json`` beside the log. Nothing here blocks a reply.
 
@@ -35,6 +38,7 @@ from contextlib import contextmanager
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from kdeaichat import chats
+from kdeaichat.prices import Pricer
 from kdeaichat.common import atomic_write_json, ensure_private_dir
 
 MODES = ("direct", "opencode", "pi")
@@ -185,10 +189,11 @@ def _parse(data: bytes) -> Tuple[List[Dict[str, Any]], int]:
 
 
 def _empty_totals() -> Dict[str, Any]:
-    return {"count": 0, "input": 0, "output": 0, "cacheRead": 0, "cost": 0.0, "costCount": 0}
+    return {"count": 0, "input": 0, "output": 0, "cacheRead": 0, "cost": 0.0, "costCount": 0,
+            "estimatedCost": 0.0, "estimatedCount": 0}
 
 
-def _add(totals: Dict[str, Any], row: Dict[str, Any]) -> None:
+def _add(totals: Dict[str, Any], row: Dict[str, Any], estimate: Optional[float] = None) -> None:
     totals["count"] += 1
     totals["input"] += row["input"]
     totals["output"] += row["output"]
@@ -196,22 +201,32 @@ def _add(totals: Dict[str, Any], row: Dict[str, Any]) -> None:
     if row["cost"] is not None:
         totals["cost"] += row["cost"]
         totals["costCount"] += 1
+    elif estimate is not None:
+        totals["estimatedCost"] += estimate
+        totals["estimatedCount"] += 1
 
 
 def _finish(totals: Dict[str, Any]) -> Dict[str, Any]:
     totals["cost"] = round(totals["cost"], 10)
+    totals["estimatedCost"] = round(totals["estimatedCost"], 10)
     return totals
 
 
-def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+def _estimate(pricer: Optional[Pricer], row: Dict[str, Any]) -> Optional[float]:
+    """The price-list estimate for a reply that reported no cost, else None."""
+    return pricer.estimate(row) if pricer is not None and row["cost"] is None else None
+
+
+def summarize(rows: List[Dict[str, Any]], pricer: Optional[Pricer] = None) -> Dict[str, Any]:
     """Totals per provider, per model (provider and model) and per local day."""
     providers: Dict[str, Dict[str, Any]] = {}
     models: Dict[Tuple[str, str], Dict[str, Any]] = {}
     days: Dict[str, Dict[str, Any]] = {}
     for row in rows:
-        _add(providers.setdefault(row["provider"], _empty_totals()), row)
-        _add(models.setdefault((row["provider"], row["model"]), _empty_totals()), row)
-        _add(days.setdefault(day_of(row["at"]), _empty_totals()), row)
+        est = _estimate(pricer, row)
+        _add(providers.setdefault(row["provider"], _empty_totals()), row, est)
+        _add(models.setdefault((row["provider"], row["model"]), _empty_totals()), row, est)
+        _add(days.setdefault(day_of(row["at"]), _empty_totals()), row, est)
     return {
         "providers": {name: _finish(t) for name, t in sorted(providers.items())},
         "models": [dict(provider=p, model=m, **_finish(t)) for (p, m), t in sorted(models.items())],
@@ -219,8 +234,10 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
-def _known_cost(rows: List[Dict[str, Any]], provider: str) -> float:
-    return sum(row["cost"] for row in rows if row["provider"] == provider and row["cost"] is not None)
+def _spent(rows: List[Dict[str, Any]], provider: str, pricer: Pricer) -> float:
+    """What a provider's replies cost: the reported costs plus the estimates for the replies without one."""
+    return sum(row["cost"] if row["cost"] is not None else (pricer.estimate(row) or 0.0)
+               for row in rows if row["provider"] == provider)
 
 
 def _alerts_path(folder: str, month: str) -> str:
@@ -262,7 +279,7 @@ def _raise_alerts(folder: str, month: str, provider: str, limit: Optional[float]
 
 
 def add_entry(raw: Any, budgets: Any = None, alert_percent: Any = 80, directory: Optional[str] = None,
-              now_ms: Optional[float] = None) -> List[Dict[str, Any]]:
+              now_ms: Optional[float] = None, prices: Any = None) -> List[Dict[str, Any]]:
     """Appends one reply to its month's log and returns the budget alerts it raised (none or one)."""
     now = now_ms if now_ms is not None else time.time() * 1000.0
     entry = clean_entry(raw, now)
@@ -272,16 +289,18 @@ def add_entry(raw: Any, budgets: Any = None, alert_percent: Any = 80, directory:
     with _locked_month(os.path.join(folder, month + ".jsonl"), write=True) as fd:
         assert fd is not None
         rows, _skipped = _parse(_read_all(fd))
-        before = _known_cost(rows, entry["provider"])
+        pricer = Pricer(prices)
+        before = _spent(rows, entry["provider"], pricer)
         _write_all(fd, line)
-        after = before + (entry["cost"] or 0.0)
-        if entry["cost"] is None:
+        added = entry["cost"] if entry["cost"] is not None else pricer.estimate(entry)
+        if added is None:
             return []
+        after = before + added
         return _raise_alerts(folder, month, entry["provider"], budget_for(budgets, entry["provider"]),
                              before, after, thresholds(alert_percent))
 
 
-def month_totals(month: str, directory: Optional[str] = None) -> Dict[str, Any]:
+def month_totals(month: str, directory: Optional[str] = None, prices: Any = None) -> Dict[str, Any]:
     if not MONTH_RE.fullmatch(str(month or "")):
         raise ValueError("month must look like 2026-10")
     folder = directory or usage_dir()
@@ -289,7 +308,7 @@ def month_totals(month: str, directory: Optional[str] = None) -> Dict[str, Any]:
         data = b"" if fd is None else _read_all(fd)
     rows, skipped = _parse(data)
     out: Dict[str, Any] = {"type": "usage_month", "month": month, "skipped": skipped}
-    out.update(summarize(rows))
+    out.update(summarize(rows, Pricer(prices)))
     return out
 
 
@@ -308,13 +327,14 @@ def months(directory: Optional[str] = None) -> List[str]:
 
 
 def cmd_usage_add(payload: Dict[str, Any]) -> None:
-    alerts = add_entry(payload.get("entry"), payload.get("budgets"), payload.get("alertPercent", 80))
+    alerts = add_entry(payload.get("entry"), payload.get("budgets"), payload.get("alertPercent", 80),
+                       prices=payload.get("prices"))
     print(json.dumps({"type": "usage_added", "alerts": alerts}), flush=True)
 
 
 def cmd_usage_month(payload: Dict[str, Any]) -> None:
     month = payload.get("month") or month_of(time.time() * 1000.0)
-    print(json.dumps(month_totals(str(month))), flush=True)
+    print(json.dumps(month_totals(str(month), prices=payload.get("prices"))), flush=True)
 
 
 def cmd_usage_months(payload: Dict[str, Any]) -> None:

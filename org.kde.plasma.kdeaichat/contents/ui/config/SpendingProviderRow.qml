@@ -16,7 +16,7 @@ RowLayout {
 
     property string providerId: ""
     property string providerName: ""
-    // This month's totals for the provider: {count, input, output, cacheRead, cost, costCount}.
+    // This month's totals for the provider: {count, input, output, cacheRead, cost, costCount, estimatedCost, estimatedCount}.
     property var totals: ({})
     // The monthly budget in dollars; 0 = none.
     property real budget: 0
@@ -41,13 +41,25 @@ RowLayout {
         const input = totals.input || 0, output = totals.output || 0;
         return i18n("%1 tokens (%2 sent, %3 received)", Stats.formatCount(input + output), Stats.formatCount(input), Stats.formatCount(output));
     }
+    // The cost line: what the service reported, and what was estimated from the price list, kept apart.
     readonly property string costText: {
-        if ((totals.costCount || 0) > 0) {
-            const money = Stats.formatCost(totals.cost);
-            return (totals.count || 0) > (totals.costCount || 0) ? i18n("Cost: %1 (some replies did not report one)", money)
-                                                                 : i18n("Cost: %1", money);
+        const count = totals.count || 0, reported = totals.costCount || 0, estimated = totals.estimatedCount || 0;
+        if (count === 0)
+            return "";
+        const unknown = count - reported - estimated;
+        if (estimated > 0) {
+            const guess = Stats.formatCost(totals.estimatedCost);
+            let text = reported > 0 ? i18n("Cost: %1 (about %2 of it estimated from the price list)", Stats.formatCost(Spending.spent(totals)), guess)
+                                    : i18n("Cost: about %1, estimated from the price list", guess);
+            if (unknown > 0)
+                text += " " + i18n("Some replies have no price, so they are not counted.");
+            return text;
         }
-        return (totals.count || 0) > 0 ? i18n("Cost: not reported by this service") : "";
+        if (reported > 0) {
+            const money = Stats.formatCost(totals.cost);
+            return unknown > 0 ? i18n("Cost: %1 (some replies did not report one)", money) : i18n("Cost: %1", money);
+        }
+        return i18n("Cost: not reported by this service, and no price is known for the model. Add a price below.");
     }
 
     spacing: Kirigami.Units.largeSpacing
@@ -86,7 +98,7 @@ RowLayout {
             objectName: "spendingUsed"
             Layout.fillWidth: true
             visible: line.budget > 0
-            text: i18n("%1% of the budget used", Spending.percentUsed(line.totals.cost, line.budget))
+            text: i18n("%1% of the budget used", Spending.percentUsed(Spending.spent(line.totals), line.budget))
             textFormat: Text.PlainText
             font: Kirigami.Theme.smallFont
             opacity: 0.8

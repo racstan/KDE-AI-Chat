@@ -518,6 +518,12 @@
     <entry name="spendingBudgets" type="String">
       <default>{}</default>
     </entry>
+    <!-- Settings -> Spending -> Prices: the user's own prices per model, as a JSON object (model id -> {input, output,
+         cacheRead, cacheWrite}, dollars per million tokens). Not a secret. Used to estimate the cost of replies that
+         reported none (kdeaichat/prices.py). -->
+    <entry name="spendingPricesJson" type="String">
+      <default>{}</default>
+    </entry>
     <!-- The share of a budget (percent) at which a provider's alert shows; the full budget (100%) always alerts too. -->
     <entry name="spendingAlertPercent" type="Int">
       <default>80</default>

@@ -22,6 +22,8 @@ def folder(tmp_path, monkeypatch):
     path = tmp_path / "usage"
     monkeypatch.setenv("KDEAICHAT_USAGE_DIR", str(path))
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    monkeypatch.setenv("KDEAICHAT_PRICES_FILE", str(tmp_path / "no-prices.json"))  # never the real price lists
+    monkeypatch.setenv("KDEAICHAT_OPENCODE_MODELS", str(tmp_path / "no-models.json"))
     return path
 
 
@@ -118,9 +120,11 @@ def test_totals_per_provider_model_and_day(folder):
     out = usage.month_totals("2026-10")
     assert out["type"] == "usage_month" and out["month"] == "2026-10" and out["skipped"] == 0
     openrouter = out["providers"]["openrouter"]
-    assert openrouter == {"count": 3, "input": 350, "output": 35, "cacheRead": 50, "cost": 0.6, "costCount": 3}
+    assert openrouter == {"count": 3, "input": 350, "output": 35, "cacheRead": 50, "cost": 0.6, "costCount": 3,
+                          "estimatedCost": 0.0, "estimatedCount": 0}
     ollama = out["providers"]["ollama"]
-    assert ollama == {"count": 1, "input": 5, "output": 1, "cacheRead": 0, "cost": 0.0, "costCount": 0}
+    assert ollama == {"count": 1, "input": 5, "output": 1, "cacheRead": 0, "cost": 0.0, "costCount": 0,
+                      "estimatedCost": 0.0, "estimatedCount": 0}
     by_model = {(m["provider"], m["model"]): m for m in out["models"]}
     assert by_model[("openrouter", "a")]["count"] == 2
     assert by_model[("openrouter", "a")]["cost"] == pytest.approx(0.4)

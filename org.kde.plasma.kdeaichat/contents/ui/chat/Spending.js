@@ -68,6 +68,12 @@ function percentUsed(spent, budget) {
     return limit > 0 ? Math.round((Number(spent) || 0) / limit * 100) : 0;
 }
 
+// What a provider's month cost for the budget: the reported costs plus the estimates from the price list.
+function spent(totals) {
+    var t = totals || {};
+    return (Number(t.cost) || 0) + (Number(t.estimatedCost) || 0);
+}
+
 // "YYYY-MM" of a Date, in local time.
 function monthOf(date) {
     var month = date.getMonth() + 1;
@@ -105,6 +111,7 @@ function providerRows(configuredIds, providers, budgets) {
         var totals = (providers || {})[id] || {};
         return {"id": id, "count": totals.count || 0, "input": totals.input || 0, "output": totals.output || 0,
                 "cacheRead": totals.cacheRead || 0, "cost": totals.cost || 0, "costCount": totals.costCount || 0,
+                "estimatedCost": totals.estimatedCost || 0, "estimatedCount": totals.estimatedCount || 0,
                 "budget": (budgets || {})[id] || 0};
     });
 }
@@ -116,9 +123,68 @@ function dayRows(days) {
         var totals = days[key] || {};
         var tokens = (totals.input || 0) + (totals.output || 0);
         return {"key": key, "label": String(parseInt(key.slice(8), 10)), "tokens": tokens, "count": totals.count || 0,
-                "cost": totals.cost || 0, "costCount": totals.costCount || 0, "fraction": 0};
+                "cost": totals.cost || 0, "costCount": totals.costCount || 0,
+                "estimatedCost": totals.estimatedCost || 0, "estimatedCount": totals.estimatedCount || 0, "fraction": 0};
     });
     var busiest = rows.reduce(function(max, row) { return Math.max(max, row.tokens); }, 0);
     rows.forEach(function(row) { row.fraction = busiest > 0 ? row.tokens / busiest : 0; });
     return rows;
+}
+
+// The user's own prices (spendingPricesJson: model id -> {input, output, cacheRead?, cacheWrite?}, dollars per million
+// tokens) as an object with only the usable entries: input and output are numbers 0..MAX_PRICE, the cache prices are
+// kept only when they are such numbers too. kdeaichat/prices.py reads the same setting.
+var MAX_PRICE = 1000000;
+
+function validPrice(value) {
+    return typeof value === "number" && isFinite(value) && value >= 0 && value <= MAX_PRICE;
+}
+
+function cleanPrices(map) {
+    var out = {};
+    if (!map || typeof map !== "object" || Array.isArray(map))
+        return out;
+    Object.keys(map).forEach(function(id) {
+        var p = map[id];
+        if (id.trim() === "" || id === "__proto__" || !p || typeof p !== "object" || !validPrice(p.input) || !validPrice(p.output))
+            return;
+        var price = {"input": p.input, "output": p.output};
+        if (validPrice(p.cacheRead))
+            price.cacheRead = p.cacheRead;
+        if (validPrice(p.cacheWrite))
+            price.cacheWrite = p.cacheWrite;
+        out[id.trim()] = price;
+    });
+    return out;
+}
+
+function parsePrices(text) {
+    var data = null;
+    try { data = JSON.parse(String(text || "{}")); } catch (e) { data = null; }
+    return cleanPrices(data);
+}
+
+function serializePrices(map) {
+    return JSON.stringify(cleanPrices(map));
+}
+
+// A price as typed, dollars per million tokens: null for an empty field (not given), NaN when it can't be read,
+// else the number (0 is a free model). Same forms as parseDollars.
+function parsePrice(text) {
+    var typed = String(text === undefined || text === null ? "" : text).trim().replace(/^\$\s*/, "");
+    if (typed === "")
+        return null;
+    if (/^0+([.,]0*)?$/.test(typed))
+        return 0;
+    var dollars = parseDollars(typed);
+    return isNaN(dollars) || dollars > MAX_PRICE ? NaN : dollars;
+}
+
+// The user's prices as rows for the Prices list, sorted by model id.
+function priceRows(map) {
+    var prices = cleanPrices(map);
+    return Object.keys(prices).sort().map(function(id) {
+        return {"id": id, "input": prices[id].input, "output": prices[id].output,
+                "cacheRead": prices[id].cacheRead, "cacheWrite": prices[id].cacheWrite};
+    });
 }
