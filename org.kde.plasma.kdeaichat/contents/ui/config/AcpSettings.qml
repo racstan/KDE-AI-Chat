@@ -22,9 +22,9 @@ Kirigami.FormLayout {
     property bool busy: false
     property bool works: false
 
-    // Agents known to speak ACP, as the command each needs. "" = the user's own command.
+    // Agents known to speak ACP, as the command each needs. "" = the user's own command. OpenCode and Pi are
+    // not listed: they have their own built-in modes (a saved "opencode acp" still works, as "Another agent").
     readonly property var presets: [
-        {"text": "OpenCode", "command": "opencode acp"},
         {"text": "Gemini CLI", "command": "gemini --acp"},
         {"text": "Goose", "command": "goose acp"},
         {"text": "Codex (Zed's adapter)", "command": "npx -y @zed-industries/codex-acp"},
@@ -93,7 +93,7 @@ Kirigami.FormLayout {
         Accessible.name: i18n("The ACP agent's command")
         Layout.fillWidth: true
         Layout.maximumWidth: Kirigami.Units.gridUnit * 24
-        placeholderText: "opencode acp"
+        placeholderText: "gemini --acp"
         text: acp.command
         onTextEdited: {
             acp.command = text;

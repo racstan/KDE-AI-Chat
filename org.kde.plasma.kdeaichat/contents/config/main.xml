@@ -212,7 +212,7 @@
     <!-- ACP mode (chat/AcpMode.qml, Settings -> Features -> ACP agents): the agent's command, run without a shell,
          and the name it has in chats. -->
     <entry name="useAcp" type="Bool"><default>false</default></entry>
-    <entry name="acpCommand" type="String"><default>opencode acp</default></entry>
+    <entry name="acpCommand" type="String"><default>gemini --acp</default></entry>
     <entry name="acpName" type="String"><default></default></entry>
     <entry name="usePi" type="Bool">
       <default>false</default>

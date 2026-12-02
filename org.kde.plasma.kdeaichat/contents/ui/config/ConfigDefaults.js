@@ -5,7 +5,7 @@
 
 var DEFAULTS = {
     "accentColor": "",
-    "acpCommand": "opencode acp",
+    "acpCommand": "gemini --acp",
     "acpEnabled": false,
     "acpName": "",
     "agUiEnabled": false,

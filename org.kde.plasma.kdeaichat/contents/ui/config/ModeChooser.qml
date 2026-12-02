@@ -52,7 +52,7 @@ Kirigami.FormLayout {
     }
     SettingHelp {
         visible: chooser.agUiEnabled
-        text: i18n("For an agent that is already running somewhere and speaks AG-UI, such as one built with LangGraph, Mastra, CrewAI or the Claude Agent SDK. You give its web address below.")
+        text: i18n("For an agent that already runs as a web service and speaks AG-UI, such as one built with LangGraph, Mastra, CrewAI or the Claude Agent SDK. You give its web address below. Not for OpenCode or Pi: they have their own choices above.")
     }
     QQC2.RadioButton {
         objectName: "acpChoice"
@@ -63,7 +63,7 @@ Kirigami.FormLayout {
     }
     SettingHelp {
         visible: chooser.acpEnabled
-        text: i18n("For a coding agent installed on this computer that speaks the Agent Client Protocol, such as OpenCode, Gemini CLI, Goose or Codex. The widget starts it in the chat's folder.")
+        text: i18n("For another coding agent installed on this computer that speaks the Agent Client Protocol (ACP), such as Gemini CLI, Goose or Codex. The widget starts it in the chat's folder. OpenCode and Pi don't need this: their own choices above are built in and do more.")
     }
     SettingHelp {
         objectName: "agUiOffNote"

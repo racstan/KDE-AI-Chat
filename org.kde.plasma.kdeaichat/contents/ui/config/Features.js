@@ -116,12 +116,12 @@ var features = [
     {
         "id": "agUi", "beta": true, "key": "agUiEnabled", "group": "chat", "page": "Connection", "heavy": true, "default": false,
         "title": I18N_NOOP("AG-UI agents"),
-        "explanation": I18N_NOOP("Adds a way to chat with an agent that speaks the AG-UI protocol (for example one built with LangGraph, Mastra, CrewAI or the Claude Agent SDK). Your messages, pictures and attached files go to the address you set on the Connection page. Turning this off stops all requests to it; existing AG-UI chats are kept.")
+        "explanation": I18N_NOOP("Adds a way to chat with an agent that already runs as a web service and speaks the AG-UI protocol (for example one built with LangGraph, Mastra, CrewAI or the Claude Agent SDK). It is not for OpenCode or Pi, which have their own modes. Your messages, pictures and attached files go to the address you set on the Connection page. Turning this off stops all requests to it; existing AG-UI chats are kept.")
     },
     {
         "id": "acp", "beta": true, "key": "acpEnabled", "group": "chat", "page": "Connection", "heavy": true, "default": false,
         "title": I18N_NOOP("ACP agents"),
-        "explanation": I18N_NOOP("Adds a chat mode for coding agents that speak the Agent Client Protocol, such as OpenCode, Gemini CLI, Goose or Codex: the widget runs the agent's command on this computer, in the chat's folder, and shows its replies, tools and permission requests. A browser lists the agent's earlier sessions to continue them. Turn off to stop offering the mode; ACP chats you have are kept but send nothing.")
+        "explanation": I18N_NOOP("Adds a chat mode for other coding agents on this computer that speak the Agent Client Protocol (ACP), such as Gemini CLI, Goose or Codex: the widget runs the agent's command in the chat's folder and shows its replies, tools and permission requests, and a browser lists its earlier sessions to continue them. OpenCode and Pi don't need it: they have their own built-in modes. Turn off to stop offering the mode; ACP chats you have are kept but send nothing.")
     },
     {
         "id": "panelStatus", "key": "panelStatusEnabled", "group": "chat", "page": "Appearance", "heavy": false, "default": true,

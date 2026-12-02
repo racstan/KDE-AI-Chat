@@ -7,14 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-- **“Reset this page to defaults” keeps what you built.** On the Chat page it also deleted your prompt templates; templates, MCP servers, budgets, always-allowed tools and the skills you chose are now kept, as the confirmation says.
-- **Side chats show replies formatted** (bold, lists, code) like the chat does, made safe the same way, and the “From:” line shows plain words instead of Markdown marks.
-
-### Changed
-- **One reset per settings page.** Appearance and Chat had an older “Reset this page” button above the new “Reset this page to defaults…” bar; only the bar is left, and it asks first.
-- **New features that haven't been tried enough with real services say “(beta)”** in Settings › Features: AG-UI agents, ACP agents, background tasks, watch web pages, KDE Connect, side chats, clickable answers and reply from a notification. The AG-UI and ACP choices under Settings › Connection › Send messages say it too.
-
 ## [1.5.0] - 2026-12-02
 
 ### Added
@@ -55,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **OpenCode 2 works in OpenCode mode** ([#14](https://github.com/racstan/KDE-AI-Chat/issues/14)). OpenCode 2 removed the old server routes and answers them with its web page, so the widget used to say it was running and then fail with "The server sent a reply that isn't JSON". The widget now checks which OpenCode answers, says "OpenCode 2" or "OpenCode 1" in Check setup, and talks to each with its own routes: chats (streaming, stop, permission cards, agents, providers and models) and scheduled runs. OpenCode 2 needs a password: a server the widget starts gets one made for it and kept in KWallet; for your own server there is a new **Server password** field in Settings → Connection → OpenCode (also KWallet, never a file or a command line). A web page where OpenCode should answer is now reported as that, not as a working server. Not shown yet with OpenCode 2: questions the agent asks.
 
 ### Fixed
+- **“Reset this page to defaults” keeps what you built.** On the Chat page it also deleted your prompt templates; templates, MCP servers, budgets, always-allowed tools and the skills you chose are now kept, as the confirmation says.
+- **Side chats show replies formatted** (bold, lists, code) like the chat does, made safe the same way, and the “From:” line shows plain words instead of Markdown marks.
 - **OpenCode 2.4 is recognised as OpenCode 2.** A version printed as "opencode v2.4.3" was read as version 1, so the widget spoke the old API to a new server. The widget's own server is also started with the password under both names OpenCode 2 reads, and the default address no longer ends in /v1.
 - **A chat's workspace skills work without agent tools.** Skills in a direct chat's folder were only offered when agent tools were on.
 - **Fallback models also take over when the model ID is not valid.** OpenRouter's "… is not a valid model ID" now counts as a missing model, so the next model in your fallback list answers.
@@ -75,6 +69,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The chat follows the Plasma theme** ([#15](https://github.com/racstan/KDE-AI-Chat/issues/15)). The Send button, the setup list, menus, fields and other controls in the chat were drawn in the application colour scheme, so with a Plasma theme in other colours they stood out (a light Send button and white rows on a dark popup). They now use Plasma's own controls, and Send is filled with the theme's accent colour. The settings window keeps the application style.
 
 ### Changed
+- **Clearer about OpenCode, Pi, ACP and AG-UI.** OpenCode and Pi are built-in modes: the widget talks to them directly, not through ACP or AG-UI. The ACP choice now says it is for *other* coding agents (Gemini CLI, Goose, Codex …) and no longer offers OpenCode in its list (a saved `opencode acp` keeps working); its default command is `gemini --acp`. The AG-UI choice says it is for agents that run as a web service. docs/modes.md has an ACP section and a “Which one for OpenCode or Pi?” note.
+- **One reset per settings page.** Appearance and Chat had an older “Reset this page” button above the new “Reset this page to defaults…” bar; only the bar is left, and it asks first.
+- **New features that haven't been tried enough with real services say “(beta)”** in Settings › Features: AG-UI agents, ACP agents, background tasks, watch web pages, KDE Connect, side chats, clickable answers and reply from a notification. The AG-UI and ACP choices under Settings › Connection › Send messages say it too.
 - **Settings › Features says which features are for direct chats only.** Clickable answers, side chats, reading web pages, agent tools, skills and fallback models are marked “Direct chats only”, and the page explains that OpenCode and Pi chats get tools, skills, MCP servers and extensions from OpenCode or Pi itself, which also decide which actions ask you first (they may change files in the chat's folder without asking unless you set up permissions there).
 - **The folder row can be hidden in every mode.** Settings › Appearance › "Show the folder controls in the chat window" now hides the row under the title in OpenCode chats too, so KDE AI Chat handles folders by itself: new chats use the default workspace (Settings › Chat) or their project's folder, and Pi chats work in their own folder.
 - **A clearer Spending page.** It lists only the providers used this month (or with a budget), each with its tokens (sent and received) and its cost. An "Add a budget for" picker adds the others, and the page says which chats are counted: direct, OpenCode and Pi, not AG-UI.

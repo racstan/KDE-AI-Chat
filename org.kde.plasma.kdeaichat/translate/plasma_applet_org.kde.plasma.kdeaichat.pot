@@ -5917,11 +5917,12 @@ msgstr ""
 #: contents/ui/config/Features.js:119
 #, kde-format
 msgid ""
-"Adds a way to chat with an agent that speaks the AG-UI protocol (for example "
-"one built with LangGraph, Mastra, CrewAI or the Claude Agent SDK). Your "
-"messages, pictures and attached files go to the address you set on the "
-"Connection page. Turning this off stops all requests to it; existing AG-UI "
-"chats are kept."
+"Adds a way to chat with an agent that already runs as a web service and "
+"speaks the AG-UI protocol (for example one built with LangGraph, Mastra, "
+"CrewAI or the Claude Agent SDK). It is not for OpenCode or Pi, which have "
+"their own modes. Your messages, pictures and attached files go to the "
+"address you set on the Connection page. Turning this off stops all requests "
+"to it; existing AG-UI chats are kept."
 msgstr ""
 
 #: contents/ui/config/Features.js:123
@@ -5932,12 +5933,13 @@ msgstr ""
 #: contents/ui/config/Features.js:124
 #, kde-format
 msgid ""
-"Adds a chat mode for coding agents that speak the Agent Client Protocol, "
-"such as OpenCode, Gemini CLI, Goose or Codex: the widget runs the agent's "
-"command on this computer, in the chat's folder, and shows its replies, tools "
-"and permission requests. A browser lists the agent's earlier sessions to "
-"continue them. Turn off to stop offering the mode; ACP chats you have are "
-"kept but send nothing."
+"Adds a chat mode for other coding agents on this computer that speak the "
+"Agent Client Protocol (ACP), such as Gemini CLI, Goose or Codex: the widget "
+"runs the agent's command in the chat's folder and shows its replies, tools "
+"and permission requests, and a browser lists its earlier sessions to "
+"continue them. OpenCode and Pi don't need it: they have their own built-in "
+"modes. Turn off to stop offering the mode; ACP chats you have are kept but "
+"send nothing."
 msgstr ""
 
 #: contents/ui/config/Features.js:128
@@ -6814,9 +6816,10 @@ msgstr ""
 #: contents/ui/config/ModeChooser.qml:55
 #, kde-format
 msgid ""
-"For an agent that is already running somewhere and speaks AG-UI, such as one "
-"built with LangGraph, Mastra, CrewAI or the Claude Agent SDK. You give its "
-"web address below."
+"For an agent that already runs as a web service and speaks AG-UI, such as "
+"one built with LangGraph, Mastra, CrewAI or the Claude Agent SDK. You give "
+"its web address below. Not for OpenCode or Pi: they have their own choices "
+"above."
 msgstr ""
 
 #: contents/ui/config/ModeChooser.qml:60
@@ -6827,9 +6830,10 @@ msgstr ""
 #: contents/ui/config/ModeChooser.qml:66
 #, kde-format
 msgid ""
-"For a coding agent installed on this computer that speaks the Agent Client "
-"Protocol, such as OpenCode, Gemini CLI, Goose or Codex. The widget starts it "
-"in the chat's folder."
+"For another coding agent installed on this computer that speaks the Agent "
+"Client Protocol (ACP), such as Gemini CLI, Goose or Codex. The widget starts "
+"it in the chat's folder. OpenCode and Pi don't need this: their own choices "
+"above are built in and do more."
 msgstr ""
 
 #: contents/ui/config/ModeChooser.qml:71

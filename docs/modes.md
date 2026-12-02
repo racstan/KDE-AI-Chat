@@ -1,13 +1,16 @@
 # Modes
 
-KDE AI Chat can send your messages in three ways, and in a fourth if you turn on AG-UI agents (Settings → Features). You choose the way for **new chats** in **Settings → Connection**, under **Send messages**.
+KDE AI Chat can send your messages in three built-in ways (Direct, OpenCode and Pi), and in two more if you turn them on in Settings → Features: ACP agents and AG-UI agents (both beta). You choose the way for **new chats** in **Settings → Connection**, under **Send messages**.
 
 | Mode | What it is | Good for |
 | :--- | :--- | :--- |
 | **Directly to a provider** (Direct) | The widget talks to an AI service, or to a model on your computer such as Ollama. | Everyday chat. The usual choice. |
 | **Through OpenCode** | [OpenCode](https://opencode.ai/), a separate coding agent, does the work. It can read and change files in the chat's folder. It has to be installed. | Coding help. |
 | **Through Pi** | Like OpenCode, but with the Pi coding agent, which also has to be installed. | Coding help. |
-| **Through an AG-UI agent** (optional) | An agent that is already running somewhere and speaks the [AG-UI](https://docs.ag-ui.com/) protocol. You give its web address. Off until you turn it on in Settings → Features. | An agent you or your team built or host. |
+| **Through an ACP agent** (optional, beta) | Another coding agent installed on this computer that speaks the [Agent Client Protocol](https://agentclientprotocol.com/), such as Gemini CLI, Goose or Codex. The widget starts it in the chat's folder. Off until you turn it on in Settings → Features. | Coding agents that have no mode of their own here. |
+| **Through an AG-UI agent** (optional, beta) | An agent that already runs as a web service and speaks the [AG-UI](https://docs.ag-ui.com/) protocol. You give its web address. Off until you turn it on in Settings → Features. | An agent you or your team built or host. |
+
+**Which one for OpenCode or Pi?** Their own modes, *Through OpenCode* and *Through Pi*. These are built in: the widget talks to OpenCode's server and to Pi directly, not through ACP or AG-UI, and they offer more (agents, models, session history). ACP is for the other coding agents; AG-UI is for agents that run as a web service.
 
 ## A chat keeps its mode
 
@@ -57,6 +60,16 @@ The widget starts a small helper that runs one Pi per chat, in the chat's own fo
 
 ![A Pi chat](media/chat-pi-light.png)
 *A Pi chat.*
+
+## ACP mode (beta)
+
+The [Agent Client Protocol](https://agentclientprotocol.com/) is how many coding agents talk to editors: Gemini CLI, Goose, Codex and others. If you use one of them, this mode chats with it the way an editor would. OpenCode and Pi have their own built-in modes and don't need it.
+
+1. Turn on **ACP agents** in Settings → Features and press Apply.
+2. In Settings → Connection choose **Through an ACP agent** and enter the agent's **command** (the one its documentation gives for ACP), and a **Name** if you like.
+3. Start a new chat and choose its folder: the widget starts the agent in that folder, shows its replies, the tools it runs and its permission requests, which wait for your answer.
+
+**ACP agent sessions…** in the chat's More menu lists the agent's earlier sessions, to continue one in a new chat (or delete it, when the agent allows that). Schedules and background tasks don't run in ACP chats.
 
 ## AG-UI mode
 

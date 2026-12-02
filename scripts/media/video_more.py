@@ -17,7 +17,7 @@ PARTS = [
      'Switch memory off for a single chat in its Chat info.'),
     # The three modes (VideoMoreModes.qml)
     ('flow', 'modes-settings', 'Ways to talk to an AI', 'Directly to a provider, through OpenCode, or through Pi,',
-     'and, in beta, through an AG-UI or ACP agent. Choose in Settings, Connection.'),
+     'each built in. In beta: other coding agents through ACP, or a web-service agent through AG-UI.'),
     ('flow', 'mode-banner', 'A chat keeps its mode', 'Changing the mode never changes a chat you already have.',
      'The banner offers a new chat in the new mode.'),
     ('flow', 'mode-opencode', 'OpenCode: an agent in your project', 'It reads the real files of the folder the chat works in.',
