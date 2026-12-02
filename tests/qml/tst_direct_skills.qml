@@ -257,6 +257,16 @@ Item {
             verify(systemText().indexOf("rules: Project rules") >= 0);
         }
 
+        // Found live (1.5.0 test run): workspace skills came only with agent tools on.
+        function test_the_chats_workspace_is_passed_with_agent_tools_off() {
+            chat.plasmoid.configuration.agentToolsEnabled = false;
+            root.workspace = "/home/me/project";
+            root.found = root.found.concat([{"id": "workspace:rules", "source": "workspace", "name": "rules", "description": "Project rules"}]);
+            start();
+            compare(root.skillCalls[0].payload.workspace, "/home/me/project");
+            verify(systemText().indexOf("rules: Project rules") >= 0);
+        }
+
         function test_load_skill_is_answered_here_without_a_card() {
             start();
             root.xhrs[0].play(200, root.toolStream("load_skill", {"name": "pdf"}));

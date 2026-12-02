@@ -249,6 +249,7 @@ QtObject {
         chat.applyBackendEvent({"type": "permission_request", "id": permissionId, "permission": described.tool, "patterns": [described.short || described.arguments],
                                 "askEveryTime": askEveryTime},
                                ctx.model, {"harness": "direct", "name": ctx.model});
+        // DEV_AUTO_ALLOW (scripts/dev-run.sh replaces this line in its staged copy only)
     }
 
     // An answer from the permission card or the notification. always: allow this tool from now on.

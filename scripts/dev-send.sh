@@ -9,9 +9,11 @@
 # the dev folder "KDEAIChat-dev" inside D-Bus (never printed or put on a
 # command line) and that folder is deleted afterwards, even on failure.
 # The widget types and sends the message itself (DEV_SEND_MESSAGE in dev-run.sh), so no clicking is needed.
+# DEV_AUTO_ALLOW=1 allows every tool permission request once (direct mode tools, see dev-run.sh).
 # DEV_AUTO_ANSWER="Tea" answers the model's ask_user questions with that text (see dev-run.sh).
 # DEV_PROJECT="Answer in French." puts the chat in a project with those instructions.
 # DEV_CONFIG=$'userName=Ana\naiName=Nova' adds settings (one key=value per line) to the sandbox config.
+# DEV_WORKSPACE=/folder gives the chat that workspace folder (agent tools, workspace skills).
 # DEV_MEMORY="On Saturday I visit my sister." saves that memory (for all chats) through the helper first.
 # DEV_INCOGNITO=1 sends in a new incognito chat and checks afterwards that nothing of it is on disk.
 set -euo pipefail
@@ -89,6 +91,21 @@ if instructions:
         f.write("[General]\nprojects=" + ini_string(json.dumps([project])) + "\nversion=1\n")
     sessions = json.loads(raw)
     sessions[0]["projectId"] = "p-dev"
+    index = re.sub(r"^sessions=.*$", lambda m: "sessions=" + ini_string(json.dumps(sessions, separators=(",", ":"))), index, flags=re.M)
+    open(f"{chats_dir}/index.ini", "w", encoding="utf-8").write(index)
+
+# DEV_WORKSPACE=/folder: the chat's workspace folder (agent tools, workspace skills).
+workspace = os.environ.get("DEV_WORKSPACE", "")
+if workspace:
+    def ini_string(value):
+        return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    chats_dir = f"{sandbox}/data/kdeaichat/chats/applet-4"
+    index = open(f"{chats_dir}/index.ini", encoding="utf-8").read()
+    raw = re.search(r"^sessions=(.*)$", index, re.M).group(1)
+    if raw.startswith('"'):
+        raw = raw[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+    sessions = json.loads(raw)
+    sessions[0]["openCodeWorkspaceCwd"] = workspace
     index = re.sub(r"^sessions=.*$", lambda m: "sessions=" + ini_string(json.dumps(sessions, separators=(",", ":"))), index, flags=re.M)
     open(f"{chats_dir}/index.ini", "w", encoding="utf-8").write(index)
 PY

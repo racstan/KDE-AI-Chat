@@ -85,6 +85,21 @@ open(path, "w", encoding="utf-8").write(src[:start] + hook + src[end:])
 PY
 fi
 
+# DEV_AUTO_ALLOW=1: in the staged copy only, the model's tool permission requests (direct mode) are allowed
+# once right after they are shown, for end-to-end runs of tools without clicking.
+if [ "${DEV_AUTO_ALLOW:-0}" = "1" ]; then
+    python3 - "$STAGE/$DEV_ID/contents/ui/chat/DirectToolRounds.qml" <<'PY'
+import sys
+path = sys.argv[1]
+src = open(path, encoding="utf-8").read()
+marker = "        // DEV_AUTO_ALLOW"
+start = src.index(marker)
+end = src.index("\n", start)
+hook = "        Qt.callLater(function() { rounds.respondToPermission(permissionId, true, false); });"
+open(path, "w", encoding="utf-8").write(src[:start] + hook + src[end:])
+PY
+fi
+
 # DEV_IMAGE_PROMPT="text": in the staged copy only, the widget runs "/image text" once,
 # a few seconds after it starts, through root.sendImageCommand (what the composer's
 # /image calls after its own checks). scripts/dev-image.sh passes it through.

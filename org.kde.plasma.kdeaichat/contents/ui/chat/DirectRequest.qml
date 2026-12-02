@@ -32,8 +32,8 @@ QtObject {
     // The tools of the user's MCP servers and the web tools (chat/ToolBridge.qml).
     readonly property var toolBridge: ToolBridge { chat: direct.chat; xhrFactory: direct.toolXhrFactory }
     readonly property var toolRounds: DirectToolRounds { chat: direct.chat; request: direct; bridge: direct.toolBridge; skills: direct.skills }
-    // The skills a chat may load (chat/SkillLibrary.qml); the folder of the chat is found like the agent tools'.
-    readonly property var skills: SkillLibrary { chat: direct.chat; workspaceFor: function(id) { return direct.toolBridge.workspaceFor(id); } }
+    // The skills a chat may load (chat/SkillLibrary.qml), also those in the chat's own folder (agent tools on or not).
+    readonly property var skills: SkillLibrary { chat: direct.chat }
     // The next model of the user's fallback list when this one can't answer (chat/DirectFallback.qml).
     readonly property var fallback: DirectFallback { chat: direct.chat; request: direct }
 
