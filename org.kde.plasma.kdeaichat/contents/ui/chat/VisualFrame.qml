@@ -135,7 +135,8 @@ Rectangle {
                 Layout.fillHeight: true
                 active: largePopup.visible && !frame.codeOnly
                 sourceComponent: frame.visual
-                onLoaded: item.large = true
+                // The visual components all have `large` (ChartCanvas.qml, MermaidBlock.qml); Loader types its item as QObject.
+                onLoaded: bigLoader.item["large"] = true // qmllint disable missing-property
             }
             RowLayout {
                 Layout.fillWidth: true

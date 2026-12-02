@@ -4,6 +4,8 @@
 // publishes its size in window.__result; this waits for that, sizes the window to it, saves a picture of the
 // page and quits (exit 0), or quits with exit 3 and a line "visuals: <why>" on the log.
 // Only file: addresses may load (the page's own policy blocks the rest; navigation to anything else is refused).
+// A separate program, only started where QtWebEngine is installed (CI has none to check against).
+// qmllint disable
 import QtQuick
 import QtQuick.Window
 import QtWebEngine

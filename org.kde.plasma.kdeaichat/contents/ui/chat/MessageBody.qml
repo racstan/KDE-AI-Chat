@@ -43,7 +43,7 @@ Column {
             if (block.language === "mermaid")
                 return Object.assign({"visual": "mermaid"}, block);
             if (block.language === "chart") {
-                var parsed = ChartSpec.parse(block.text);
+                const parsed = ChartSpec.parse(block.text);
                 if (parsed.ok)
                     return Object.assign({"visual": "chart", "spec": parsed.spec}, block);
             }
@@ -65,9 +65,10 @@ Column {
         model: body.blocks
 
         delegate: Loader {
+            id: blockLoader
             required property var modelData
             width: body.textWidth
-            sourceComponent: modelData.visual === "chart" ? chartComponent : (modelData.visual === "mermaid" ? mermaidComponent : (modelData.type === "code" ? codeComponent : textComponent))
+            sourceComponent: blockLoader.modelData.visual === "chart" ? chartComponent : (blockLoader.modelData.visual === "mermaid" ? mermaidComponent : (blockLoader.modelData.type === "code" ? codeComponent : textComponent))
 
             Component {
                 id: textComponent
@@ -77,7 +78,7 @@ Column {
                     alignRight: body.alignRight
                     // Markdown images and HTML are never rendered (Qt would fetch them by itself):
                     // a placeholder shows, and MessageImages.qml offers to load the picture.
-                    text: ImageExtract.safeMarkdown(modelData.text)
+                    text: ImageExtract.safeMarkdown(blockLoader.modelData.text)
                     onSelectionMade: (text) => body.selectionMade(text)
                 }
             }
@@ -86,8 +87,8 @@ Column {
                 id: chartComponent
                 ChartBlock {
                     chat: body.chat
-                    spec: modelData.spec
-                    code: modelData.text
+                    spec: blockLoader.modelData.spec
+                    code: blockLoader.modelData.text
                     onSelectionMade: (text) => body.selectionMade(text)
                 }
             }
@@ -96,7 +97,7 @@ Column {
                 id: mermaidComponent
                 MermaidBlock {
                     chat: body.chat
-                    code: modelData.text
+                    code: blockLoader.modelData.text
                     onSelectionMade: (text) => body.selectionMade(text)
                 }
             }
@@ -107,8 +108,8 @@ Column {
                     chat: body.chat
                     buttonHeight: body.buttonHeight
                     builder: body.builder
-                    language: modelData.language
-                    code: modelData.text
+                    language: blockLoader.modelData.language
+                    code: blockLoader.modelData.text
                     onSelectionMade: (text) => body.selectionMade(text)
                 }
             }
