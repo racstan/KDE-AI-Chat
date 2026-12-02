@@ -157,7 +157,6 @@ TestCase {
             { tag: "config/LayoutSettings", url: uiDir + "config/LayoutSettings.qml" },
             { tag: "config/BehaviourSettings", url: uiDir + "config/BehaviourSettings.qml" },
             { tag: "config/ResetRow", url: uiDir + "config/ResetRow.qml" },
-            { tag: "config/PageReset", url: uiDir + "config/PageReset.qml" },
             { tag: "chat/SettingField", url: uiDir + "chat/SettingField.qml" },
             { tag: "chat/PanelIcon", url: uiDir + "chat/PanelIcon.qml" },
             { tag: "chat/PanelVideo", url: uiDir + "chat/PanelVideo.qml" },

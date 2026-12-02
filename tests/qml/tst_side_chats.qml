@@ -247,6 +247,25 @@ Item {
             compare(findChild(view.list.itemAtIndex(1), "sideChatLink"), null);
         }
 
+        // A side reply is Markdown like a chat reply, made safe the same way: no picture or HTML is loaded by itself.
+        function test_4b_a_reply_shows_as_safe_markdown_and_your_question_as_plain_text() {
+            side.openFor(chat.messages[3], false);
+            ask("What is **it**?");
+            root.xhrs[0].play(200, root.answer("A **custard tart** ![x](http://example.org/x.png) <img src=\"http://example.org/y.png\">"));
+            tryCompare(side, "busy", false);
+            var list = findChild(panel, "sideMessages");
+            tryCompare(list, "count", 2);
+            var mine = findChild(list.itemAtIndex(0), "sideMessageText");
+            var reply = findChild(list.itemAtIndex(1), "sideMessageText");
+            compare(mine.textFormat, Text.PlainText);
+            compare(mine.text, "What is **it**?");
+            compare(reply.textFormat, Text.MarkdownText);
+            verify(reply.text.indexOf("**custard tart**") >= 0, reply.text);
+            verify(reply.text.indexOf("![") < 0 || reply.text.indexOf("\\![") >= 0, "no image: " + reply.text);
+            verify(!/(^|[^\\])<img/.test(reply.text), "no HTML: " + reply.text);
+            side.close();
+        }
+
         function test_5_add_to_chat_quotes_the_answer_without_sending() {
             chat.composerRef = composerStub;
             side.openFor(chat.messages[1], false);

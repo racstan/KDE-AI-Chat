@@ -289,7 +289,6 @@ jobs:
                       "org.kde.plasma.kdeaichat/contents/ui/config/LayoutSettings.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/config/BehaviourSettings.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/config/ResetRow.qml",
-                      "org.kde.plasma.kdeaichat/contents/ui/config/PageReset.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/chat/Notifier.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/chat/ResizeHandle.qml",
                       "org.kde.plasma.kdeaichat/contents/ui/chat/StreamBuffer.qml",

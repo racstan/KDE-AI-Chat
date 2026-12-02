@@ -188,6 +188,82 @@ def asks_user(request):
     return None
 
 
+def offered(request, name):
+    return any(name in json.dumps(tool) for tool in request.get("tools") or [])
+
+
+# The 1.5 chapter (VideoMoreNew.qml): a file read that asks first, buttons under a plan, a chart.
+READ_ANSWER = """It's the project's guide to **voice**:
+
+- **Read aloud**: a speaker button under each reply.
+- **Dictation**: a microphone button that writes what you say.
+
+Both are off until you turn them on, and the speech is handled on your computer."""
+PLAN = """Here is a relaxed weekend in Lisbon:
+
+1. **Saturday morning**: a walk through Alfama and the castle.
+2. **Saturday evening**: dinner and fado in Bairro Alto.
+3. **Sunday**: Belém, with a pastel de nata on the way.
+
+What should I plan in more detail?"""
+CHART = """Here is your spending by month:
+
+```chart
+{"type": "bar", "title": "Spending by month (EUR)", "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+ "series": [{"name": "Groceries", "values": [310, 280, 295, 330, 300, 315]},
+            {"name": "Eating out", "values": [120, 90, 150, 110, 160, 140]}]}
+```
+
+Eating out went up in May and June; groceries stayed steady."""
+FOOD = """For food and markets:
+
+- **Mercado da Ribeira** (Time Out Market) for lunch: many small stalls under one roof.
+- **Feira da Ladra** on Saturday morning, the flea market behind São Vicente.
+- A **pastel de nata** at Manteigaria, still warm.
+
+Enjoy the weekend!"""
+SUMMARY_FILE = """# Voice in KDE AI Chat
+
+- Read aloud: a speaker button under each reply.
+- Dictation: a microphone button that writes what you say.
+- Both are off until you turn them on; speech is handled on your computer.
+"""
+WROTE = """Done. I read **docs/voice.md** and saved a short summary as **voice-summary.md**:
+
+- **Read aloud** and **dictation**, both off until you turn them on.
+- The speech is handled on your computer.
+
+Reading the file didn't need your OK; writing the new one did."""
+SIDE = "A **pastel de nata** is a small custard tart with a crisp, flaky crust, best warm with cinnamon on top."
+
+
+def tool_call(request):
+    """(name, arguments, text before the call) for the 1.5 chapter's tool calls, or None."""
+    messages = request.get("messages") or []
+    last = last_user(request).lower()
+    if (messages and answered_tool(request) == "read_file" and "summary" in last and offered(request, "write_file")):
+        return ("write_file", {"path": "voice-summary.md", "content": SUMMARY_FILE}, "")
+    if not messages or messages[-1].get("role") != "user":
+        return None
+    if "voice.md" in last and offered(request, "read_file"):
+        return ("read_file", {"path": "docs/voice.md"}, "")
+    if "weekend" in last and offered(request, "suggest_replies"):
+        return ("suggest_replies", {"options": ["Food and markets", "Museums", "A day trip to Sintra"]}, PLAN)
+    return None
+
+
+def answered_tool(request):
+    """The name of the tool the last message answers ("" when it is not a tool result)."""
+    messages = request.get("messages") or []
+    if not messages or messages[-1].get("role") != "tool":
+        return ""
+    for message in reversed(messages[:-1]):
+        for call in message.get("tool_calls") or []:
+            if call.get("id") == messages[-1].get("tool_call_id"):
+                return str((call.get("function") or {}).get("name") or "")
+    return ""
+
+
 def answer_for(request):
     messages = request.get("messages") or []
     for message in messages:
@@ -197,6 +273,13 @@ def answer_for(request):
             if at:
                 return json.dumps({"rules": [{"kind": "daily", "times": ["%02d:%s" % (int(at.group(1)), at.group(2))], "everyDays": 1}]})
             return RULES
+    tool = answered_tool(request)
+    if tool == "write_file":
+        return WROTE
+    if tool == "read_file":
+        return READ_ANSWER
+    if tool == "suggest_replies":
+        return ""
     if messages and messages[-1].get("role") == "tool":
         choice = str(messages[-1].get("content") or "").strip().strip('"')
         return CONTINUE.format(choice=choice, text=SHORT_SUMMARY if "short" in choice.lower() else DETAILED_SUMMARY)
@@ -206,6 +289,12 @@ def answer_for(request):
     if "tagline" in last.lower():
         counter["tagline"] += 1
         return TAGLINES[(counter["tagline"] - 1) % len(TAGLINES)]
+    if "chart" in last.lower():
+        return CHART
+    if "food and markets" in last.lower():
+        return FOOD
+    if "pastel de nata" in last.lower():
+        return SIDE
     for keyword, reply in CANNED:
         if keyword in last.lower():
             return reply
@@ -281,6 +370,17 @@ class Handler(BaseHTTPRequestHandler):
                 event({"tool_calls": [{"index": 0, "id": "call_ask_1", "type": "function",
                                        "function": {"name": "ask_user", "arguments": json.dumps(call)}}]})
                 event({}, "tool_calls", {"prompt_tokens": 80, "completion_tokens": 20, "total_tokens": 100})
+                self.wfile.write(b"data: [DONE]\n\n")
+                self.wfile.flush()
+                return
+            made = tool_call(request)
+            if made:
+                for chunk in pieces(made[2]) if made[2] else []:
+                    event({"content": chunk})
+                    time.sleep(0.04)
+                event({"tool_calls": [{"index": 0, "id": "call_" + made[0], "type": "function",
+                                       "function": {"name": made[0], "arguments": json.dumps(made[1])}}]})
+                event({}, "tool_calls", {"prompt_tokens": 90, "completion_tokens": 30, "total_tokens": 120})
                 self.wfile.write(b"data: [DONE]\n\n")
                 self.wfile.flush()
                 return

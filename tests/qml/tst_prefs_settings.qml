@@ -141,7 +141,8 @@ Item {
             page.width = 480;
             wait(150);
             screenshot(page, "prefs-settings-appearance-changed-narrow");
-            named("pageResetButton").clicked();
+            page.footer.ask();
+            page.footer.confirm();
             Prefs.lookKeys.concat(Prefs.layoutKeys).forEach(function(k) {
                 compare(page["cfg_" + k], Prefs.defaults[k], k);
             });
@@ -180,7 +181,9 @@ Item {
                                     "cfg_sendKey": "ctrlEnter", "cfg_autoScroll": false, "cfg_timeFormat": "12h",
                                     "cfg_confirmDeleteChat": true, "cfg_newChatOnOpen": true});
             compare(enabledResets(), 5);
-            mouseClick(named("pageResetButton"));
+            page.footer.ask();
+            page.footer.confirm();
+            compare(JSON.parse(page.cfg_promptTemplates).length, 1, "the templates are kept");
             compare(page.cfg_sendKey, "enter");
             compare(page.cfg_autoScroll, true);
             compare(page.cfg_timeFormat, "24h");

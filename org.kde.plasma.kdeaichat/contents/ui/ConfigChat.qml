@@ -47,7 +47,7 @@ KCM.SimpleKCM {
     property alias cfg_confirmDeleteChat: behaviour.confirmDelete
     property alias cfg_newChatOnOpen: behaviour.newChatOnOpen
 
-    // "Reset this page": every setting here back to its default (not the templates).
+    // "Reset this page to defaults…" (config/ResetPage.qml, the footer) calls this after its own reset (not the templates).
     function resetPage() {
         Prefs.resetPage(page, Prefs.chatPageDefaults);
         chatWinsRadio.checked = true;
@@ -249,11 +249,6 @@ KCM.SimpleKCM {
             id: behaviour
             Layout.fillWidth: true
             twinFormLayouts: [chatForm]
-        }
-
-        Config.PageReset {
-            note: i18n("Your prompt templates are kept.")
-            onReset: page.resetPage()
         }
     }
 }

@@ -64,6 +64,7 @@ const tests = {
     label_is_one_short_line() {
         assert.strictEqual(S.anchorLabel({content: "a\n\n  b"}), "a b");
         assert.strictEqual(S.anchorLabel({content: "x".repeat(100)}, 10), "xxxxxxxxx…");
+        assert.strictEqual(S.anchorLabel({content: "For food:\n\n- **Mercado** (`lunch`)\n## Next\n1. *Sintra*"}), "For food: Mercado (lunch) Next Sintra");
     },
     ids_differ() {
         assert.notStrictEqual(S.newId(1, 0.1), S.newId(1, 0.2));

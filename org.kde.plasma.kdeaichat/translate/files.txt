@@ -139,7 +139,6 @@ contents/ui/ConfigMemory.qml
 contents/ui/config/MemoryRow.qml
 contents/ui/config/ModeChooser.qml
 contents/ui/config/OpenCodeSettings.qml
-contents/ui/config/PageReset.qml
 contents/ui/ConfigPersonality.qml
 contents/ui/config/PiSettings.qml
 contents/ui/config/ProviderChecker.qml

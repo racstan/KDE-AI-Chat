@@ -80,7 +80,12 @@ function pruneAnchors(list, messages) {
 
 // A short line naming the anchor message, for the panel's heading.
 function anchorLabel(message, max) {
-    var text = String((message && message.content) || "").replace(/\s+/g, " ").trim();
+    // Plain words: the Markdown marks (emphasis, headings, list bullets, quotes, code fences) are left out.
+    var text = String((message && message.content) || "")
+        .replace(/```[^\n]*/g, " ")
+        .replace(/^\s{0,3}(#{1,6}|[-*+]|\d+[.)]|>)\s+/gm, "")
+        .replace(/(\*\*|__|\*|`)/g, "")
+        .replace(/\s+/g, " ").trim();
     var limit = max || 60;
     return text.length > limit ? text.substring(0, limit - 1) + "…" : text;
 }

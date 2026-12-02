@@ -30,6 +30,7 @@ VideoChapter {
     }
 
     function read(next) {
+        config.voiceTtsEnabled = true;   // its switch is on Settings › Features (put back by VideoMore.run)
         config.voiceTtsEngine = "system";
         app.voiceManagerRef.ttsPluginOverride = {"system": "mock"};
         tour.goTo(tour.demoChat, function() {
@@ -61,6 +62,7 @@ VideoChapter {
     }
 
     function dictate(next) {
+        config.sttEnabled = true;   // its switch is on Settings › Features
         config.voiceAutoSend = true;
         tour.goTo(tour.tripChat, function() {
             var mic = function() {

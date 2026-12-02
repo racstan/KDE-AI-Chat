@@ -10,6 +10,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PC3
 import "SideChats.js" as SideChats
+import "ImageExtract.js" as ImageExtract
 
 // i18n() comes from Plasma (KLocalizedContext), which qmllint cannot see.
 // qmllint disable unqualified
@@ -184,8 +185,9 @@ Rectangle {
                     objectName: "sideMessageText"
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
-                    textFormat: Text.PlainText
-                    text: row.modelData.content
+                    // A reply is Markdown, made safe as in the chat (no image or HTML is ever loaded); your own text is plain.
+                    textFormat: row.mine ? Text.PlainText : Text.MarkdownText
+                    text: row.mine ? row.modelData.content : ImageExtract.safeMarkdown(String(row.modelData.content || ""))
                 }
                 PC3.Label {
                     objectName: "sideUsage"

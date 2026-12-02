@@ -31,8 +31,8 @@ BOLD = "/usr/share/fonts/truetype/NotoSans-Bold.ttf"
 # (kind, name, title, line, ...). kind "flow" plays build/media-frames/<name>/NNNN.png (a frame every
 # 80 ms; the last one is held FLOW_HOLD s), "still" shows docs/media/<name>-light.png for STILL_SECONDS,
 # "frames:<dir>" plays <dir>/NNNN.png from another recorder (the desktop chapter). A missing file is skipped.
-CHAPTERS = ["video_start", "video_chat", "video_more", "video_desktop", "video_settings"]
-INTRO = ("KDE AI Chat 1.4", "An AI chat that lives in your KDE Plasma panel.",
+CHAPTERS = ["video_start", "video_new", "video_chat", "video_more", "video_desktop", "video_settings"]
+INTRO = ("KDE AI Chat 1.5", "An AI chat that lives in your KDE Plasma panel.",
          "Use online AI services or models on your own computer.")
 OUTRO = ("Get KDE AI Chat", "github.com/racstan/KDE-AI-Chat",
          "Free for personal and other noncommercial use.")

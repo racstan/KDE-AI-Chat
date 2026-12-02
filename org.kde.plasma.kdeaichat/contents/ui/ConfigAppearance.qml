@@ -48,7 +48,7 @@ KCM.SimpleKCM {
     property alias cfg_headerShowInfo: layoutForm.showInfo
     property alias cfg_chatShortcuts: shortcutsEditor.value
 
-    // "Reset this page": every setting here back to its default.
+    // "Reset this page to defaults…" (config/ResetPage.qml, the footer) calls this after its own reset.
     function resetPage() {
         Prefs.resetPage(page, Prefs.appearancePageDefaults);
         look.resetAll();
@@ -181,10 +181,6 @@ KCM.SimpleKCM {
                 objectName: "shortcutNote"
                 text: i18n("These work while the chat is open. Click a key, then press the new keys. A key shown in red is already taken. To open the widget from anywhere, set its global shortcut on the \"Keyboard Shortcuts\" page of this window.")
             }
-        }
-
-        Config.PageReset {
-            onReset: page.resetPage()
         }
     }
 }

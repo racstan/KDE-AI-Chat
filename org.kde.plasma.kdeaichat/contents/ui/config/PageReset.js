@@ -6,7 +6,9 @@
 // settings. Plain JavaScript (no QML imports): node tests run it.
 
 var KEEP = ["chatSessionsJson", "providersJson", "customProvidersJson", "toolRulesJson", "fallbackModelsJson",
-            "quickActionsJson", "spendingPricesJson", "hooksJson"];
+            "quickActionsJson", "spendingPricesJson", "hooksJson",
+            // Also what the user built up: prompt templates, MCP servers, budgets, always-allowed tools, chosen skills.
+            "promptTemplates", "toolServers", "spendingBudgets", "toolsAlwaysAllowed", "skillsOnJson"];
 
 function _same(a, b) {
     if (typeof b === "number")

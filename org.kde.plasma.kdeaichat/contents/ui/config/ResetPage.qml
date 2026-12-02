@@ -32,6 +32,10 @@ QQC2.Control {
 
     function confirm() {
         bar.resetCount = PageReset.reset(bar.settingsPage, ConfigDefaults.DEFAULTS, bar.pending);
+        // A page with its own resetPage() (Appearance, Chat) also puts back what only it knows (its forms'
+        // own defaults, such as the widget's name), and leaves alone what it keeps (Chat's templates).
+        if (typeof bar.settingsPage.resetPage === "function")
+            bar.settingsPage.resetPage();
         bar.pending = [];
         bar.step = "done";
     }

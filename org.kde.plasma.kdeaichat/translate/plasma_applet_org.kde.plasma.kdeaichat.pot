@@ -393,7 +393,8 @@ msgstr ""
 #: contents/ui/chat/MessageActions.qml:230
 #: contents/ui/chat/ProjectDeleteConfirm.qml:48
 #: contents/ui/chat/ProjectEditor.qml:236
-#: contents/ui/chat/RememberPopup.qml:129 contents/ui/chat/SideChatPanel.qml:99
+#: contents/ui/chat/RememberPopup.qml:129
+#: contents/ui/chat/SideChatPanel.qml:100
 #: contents/ui/config/BackupSection.qml:306
 #: contents/ui/config/ImageProviderEditor.qml:269
 #: contents/ui/config/MemoryRow.qml:138
@@ -420,7 +421,7 @@ msgstr ""
 msgid "Available when the reply is finished"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:99 contents/ui/chat/SideChatPanel.qml:58
+#: contents/ui/chat/ChatHeader.qml:99 contents/ui/chat/SideChatPanel.qml:59
 #, kde-format
 msgid "Back to chat"
 msgstr ""
@@ -1438,7 +1439,7 @@ msgid "Queue"
 msgstr ""
 
 #: contents/ui/chat/Composer.qml:375 contents/ui/chat/Notifier.qml:331
-#: contents/ui/chat/NotifierReply.qml:37 contents/ui/chat/SideChatPanel.qml:245
+#: contents/ui/chat/NotifierReply.qml:37 contents/ui/chat/SideChatPanel.qml:247
 #, kde-format
 msgid "Send"
 msgstr ""
@@ -1454,7 +1455,7 @@ msgid "Send message"
 msgstr ""
 
 #: contents/ui/chat/Composer.qml:392 contents/ui/chat/ImageJobCard.qml:74
-#: contents/ui/chat/SideChatPanel.qml:252
+#: contents/ui/chat/SideChatPanel.qml:254
 #: contents/ui/config/OpenCodeSettings.qml:254 contents/ui/ConfigVoice.qml:269
 #, kde-format
 msgid "Stop"
@@ -2387,7 +2388,7 @@ msgid "Send to phone"
 msgstr ""
 
 #: contents/ui/chat/MessageActions.qml:337
-#: contents/ui/chat/SideChatPanel.qml:63
+#: contents/ui/chat/SideChatPanel.qml:64
 #, kde-format
 msgid "Side chat"
 msgstr ""
@@ -2395,7 +2396,7 @@ msgstr ""
 #: contents/ui/chat/MessageDelegate.qml:79
 #: contents/ui/chat/MessageDelegate.qml:81 contents/ui/chat/QuoteBlock.qml:24
 #: contents/ui/chat/QuoteChips.qml:29 contents/ui/chat/SenderName.qml:52
-#: contents/ui/chat/SideChatPanel.qml:179
+#: contents/ui/chat/SideChatPanel.qml:180
 #, kde-format
 msgid "Assistant"
 msgstr ""
@@ -3080,7 +3081,7 @@ msgid "The helper is not available."
 msgstr ""
 
 #: contents/ui/chat/QuoteBlock.qml:23 contents/ui/chat/QuoteChips.qml:28
-#: contents/ui/chat/SenderName.qml:47 contents/ui/chat/SideChatPanel.qml:179
+#: contents/ui/chat/SenderName.qml:47 contents/ui/chat/SideChatPanel.qml:180
 #: contents/ui/ConfigPersonality.qml:123
 #, kde-format
 msgid "You"
@@ -3356,7 +3357,7 @@ msgstr ""
 msgid "Settings for this chat"
 msgstr ""
 
-#: contents/ui/ChatSettingsDialog.qml:237 contents/ui/config/ResetPage.qml:76
+#: contents/ui/ChatSettingsDialog.qml:237 contents/ui/config/ResetPage.qml:80
 #: contents/ui/config/ShortcutsEditor.qml:121
 #, kde-format
 msgid "Reset"
@@ -3379,49 +3380,49 @@ msgid_plural "%1 side chats"
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/chat/SideChatPanel.qml:71 contents/ui/chat/SideChatPanel.qml:105
+#: contents/ui/chat/SideChatPanel.qml:72 contents/ui/chat/SideChatPanel.qml:106
 #, kde-format
 msgid "Drop"
 msgstr ""
 
-#: contents/ui/chat/SideChatPanel.qml:84
+#: contents/ui/chat/SideChatPanel.qml:85
 #, kde-format
 msgid ""
 "From: “%1”. The AI sees the chat up to this message and your side messages "
 "here. Tools are off and the chat is not changed."
 msgstr ""
 
-#: contents/ui/chat/SideChatPanel.qml:96
+#: contents/ui/chat/SideChatPanel.qml:97
 #, kde-format
 msgid "Delete this side chat?"
 msgstr ""
 
-#: contents/ui/chat/SideChatPanel.qml:134
+#: contents/ui/chat/SideChatPanel.qml:135
 #, kde-format
 msgid "Empty side chat"
 msgstr ""
 
-#: contents/ui/chat/SideChatPanel.qml:141
+#: contents/ui/chat/SideChatPanel.qml:142
 #, kde-format
 msgid "New side chat"
 msgstr ""
 
-#: contents/ui/chat/SideChatPanel.qml:167
+#: contents/ui/chat/SideChatPanel.qml:168
 #, kde-format
 msgid "Ask a side question about this message."
 msgstr ""
 
-#: contents/ui/chat/SideChatPanel.qml:202
+#: contents/ui/chat/SideChatPanel.qml:204
 #, kde-format
 msgid "Add to chat"
 msgstr ""
 
-#: contents/ui/chat/SideChatPanel.qml:229
+#: contents/ui/chat/SideChatPanel.qml:231
 #, kde-format
 msgid "Side question"
 msgstr ""
 
-#: contents/ui/chat/SideChatPanel.qml:230
+#: contents/ui/chat/SideChatPanel.qml:232
 #, kde-format
 msgid "Side question…"
 msgstr ""
@@ -5436,11 +5437,6 @@ msgid ""
 "kept when you press OK or Apply."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:255
-#, kde-format
-msgid "Your prompt templates are kept."
-msgstr ""
-
 #: contents/ui/ConfigConnection.qml:119
 #, kde-format
 msgid ""
@@ -7087,18 +7083,6 @@ msgid ""
 "tasks, but is slower and costs more."
 msgstr ""
 
-#: contents/ui/config/PageReset.qml:37
-#, kde-format
-msgid ""
-"Puts every setting on this page back to its default. Nothing is kept until "
-"you press Apply or OK."
-msgstr ""
-
-#: contents/ui/config/PageReset.qml:43
-#, kde-format
-msgid "Reset this page"
-msgstr ""
-
 #: contents/ui/ConfigPersonality.qml:58
 #, kde-format
 msgid "No preference"
@@ -7779,7 +7763,7 @@ msgid ""
 "This is called \"streaming\". A few servers and proxies don't support it."
 msgstr ""
 
-#: contents/ui/config/ResetPage.qml:59
+#: contents/ui/config/ResetPage.qml:63
 #, kde-format
 msgid ""
 "Put %1 setting on this page back to its default? Your lists, keys, chats and "
@@ -7790,12 +7774,12 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/config/ResetPage.qml:61
+#: contents/ui/config/ResetPage.qml:65
 #, kde-format
 msgid "Everything on this page is already at its default."
 msgstr ""
 
-#: contents/ui/config/ResetPage.qml:62
+#: contents/ui/config/ResetPage.qml:66
 #, kde-format
 msgid ""
 "%1 setting is back to its default. Press Apply or OK to keep it, Cancel to "
@@ -7806,12 +7790,12 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/config/ResetPage.qml:69
+#: contents/ui/config/ResetPage.qml:73
 #, kde-format
 msgid "Reset this page to defaults…"
 msgstr ""
 
-#: contents/ui/config/ResetPage.qml:83
+#: contents/ui/config/ResetPage.qml:87
 #, kde-format
 msgid "Keep my settings"
 msgstr ""

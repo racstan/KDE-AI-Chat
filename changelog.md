@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **“Reset this page to defaults” keeps what you built.** On the Chat page it also deleted your prompt templates; templates, MCP servers, budgets, always-allowed tools and the skills you chose are now kept, as the confirmation says.
+- **Side chats show replies formatted** (bold, lists, code) like the chat does, made safe the same way, and the “From:” line shows plain words instead of Markdown marks.
+
 ### Changed
+- **One reset per settings page.** Appearance and Chat had an older “Reset this page” button above the new “Reset this page to defaults…” bar; only the bar is left, and it asks first.
 - **New features that haven't been tried enough with real services say “(beta)”** in Settings › Features: AG-UI agents, ACP agents, background tasks, watch web pages, KDE Connect, side chats, clickable answers and reply from a notification. The AG-UI and ACP choices under Settings › Connection › Send messages say it too.
 
 ## [1.5.0] - 2026-12-02
