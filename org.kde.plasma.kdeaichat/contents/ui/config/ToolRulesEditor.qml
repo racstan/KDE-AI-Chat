@@ -160,7 +160,7 @@ Kirigami.FormLayout {
     }
 
     SettingHelp {
-        text: i18n("Each use of a tool in a direct chat asks you first. “Always allow” lets a tool run without asking; “Never” keeps the AI from using it. A rule for a project counts for that project's chats and wins over one for all chats. “Always allow” on a request in a chat adds a rule here for the chat's project, or for all chats. Changing files and running commands always ask. Background tasks follow the same rules; OpenCode and Pi have their own.")
+        text: i18n("Each use of a tool in a direct chat asks you first. “Always allow” lets a tool run without asking; “Never” keeps the AI from using it. A rule for a project counts for that project's chats and wins over one for all chats. “Always allow” on a request in a chat adds a rule here for the chat's project, or for all chats. Changing files and running commands always ask. Background tasks follow the same rules. OpenCode and Pi chats don't use these rules: OpenCode or Pi decides what asks you first, and with their default settings they may change files in the chat's folder without asking. Set up permissions in OpenCode or Pi if you want to be asked.")
     }
 
     QQC2.Button {

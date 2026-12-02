@@ -16,7 +16,8 @@
 //
 // Fields: `group` is one of `groups`; `page` is the name of the settings page with the options;
 // `heavy` marks a feature that is heavy or sends something to the AI or a server (off unless the user
-// turns it on); `default` must equal main.xml.
+// turns it on); `default` must equal main.xml; `directOnly` marks a feature that works in direct chats only
+// (OpenCode and Pi chats get tools, skills and the like from OpenCode or Pi themselves, as extensions there).
 
 // Marks text for translation (xgettext -kI18N_NOOP); the QML shows it through i18n().
 function I18N_NOOP(text) {
@@ -37,17 +38,17 @@ var features = [
         "explanation": I18N_NOOP("The AI is reminded of the notes you asked it to keep when they fit what you ask. Turn off to chat without them; the notes are kept.")
     },
     {
-        "id": "clickableAnswers", "key": "clickableAnswersEnabled", "group": "chat", "page": "Chat", "heavy": false, "default": false,
+        "id": "clickableAnswers", "directOnly": true, "key": "clickableAnswersEnabled", "group": "chat", "page": "Chat", "heavy": false, "default": false,
         "title": I18N_NOOP("Clickable answers"),
         "explanation": I18N_NOOP("When the AI offers choices they show as buttons under its reply, and results with sources show as cards that open in your browser when you click them. This adds two small tools (“suggest_replies” and “show_cards”) to requests in direct mode. Turn off to get plain replies only.")
     },
     {
-        "id": "sideChats", "key": "sideChatsEnabled", "group": "chat", "page": "Chat", "heavy": false, "default": false,
+        "id": "sideChats", "directOnly": true, "key": "sideChatsEnabled", "group": "chat", "page": "Chat", "heavy": false, "default": false,
         "title": I18N_NOOP("Side chats"),
         "explanation": I18N_NOOP("Adds a “Side chat” button to messages in direct mode: ask a side question about the chat up to that message without changing the chat itself, then add an answer to your next message or drop the side chat. Side chats have no tools. Turn off to hide them; the ones you made are kept.")
     },
     {
-        "id": "webFetch", "key": "webFetchEnabled", "group": "tools", "page": "Tools", "heavy": true, "default": false,
+        "id": "webFetch", "directOnly": true, "key": "webFetchEnabled", "group": "tools", "page": "Tools", "heavy": true, "default": false,
         "title": I18N_NOOP("Read web pages"),
         "explanation": I18N_NOOP("Lets the AI open a web address and read the page with the “fetch_url” tool. Each page asks you first. Addresses on your own computer or network are refused.")
     },
@@ -62,12 +63,12 @@ var features = [
         "explanation": I18N_NOOP("Hand a longer job to its own task with “Run as background task” or /task: it keeps running after you close the chat and its result comes back to the chat with a notification. A task can send many requests to your AI provider and may need your approval for tools. Turning this off stops running tasks; their notes are kept.")
     },
     {
-        "id": "agentTools", "key": "agentToolsEnabled", "group": "tools", "page": "Tools", "heavy": false, "default": false,
+        "id": "agentTools", "directOnly": true, "key": "agentToolsEnabled", "group": "tools", "page": "Tools", "heavy": false, "default": false,
         "title": I18N_NOOP("Agent tools"),
         "explanation": I18N_NOOP("A direct chat with a workspace folder can let the AI list, read and search the files in that folder, and, if you allow it on Settings › Tools, change files and run commands there, each only after you say yes. Turn off to remove these tools from every chat.")
     },
     {
-        "id": "skills", "key": "skillsEnabled", "group": "tools", "page": "Tools", "heavy": false, "default": false,
+        "id": "skills", "directOnly": true, "key": "skillsEnabled", "group": "tools", "page": "Tools", "heavy": false, "default": false,
         "title": I18N_NOOP("Skills"),
         "explanation": I18N_NOOP("A direct chat can use skills: folders with a SKILL.md that tell the AI how to do a particular job. The AI sees each skill's name and one line about it, and reads the full instructions only when it needs them. Skills are only instructions, nothing in them is run. Choose which skills are on in Settings › Tools. Turn off to chat without them.")
     },
@@ -142,7 +143,7 @@ var features = [
         "explanation": I18N_NOOP("A small circle by the message box shows how much of the model's context the chat fills, from the numbers the service reports. In direct chats the model list is asked once in a while to learn the model's size.")
     },
     {
-        "id": "fallbackModels", "key": "fallbackModelsEnabled", "group": "chat", "page": "Connection", "heavy": false, "default": false,
+        "id": "fallbackModels", "directOnly": true, "key": "fallbackModelsEnabled", "group": "chat", "page": "Connection", "heavy": false, "default": false,
         "title": I18N_NOOP("Fallback models"),
         "explanation": I18N_NOOP("When a direct chat's model can't answer (down, too slow, out of credit), the next model of your list on the Connection page answers instead, and the reply says which one did.")
     },
@@ -179,6 +180,11 @@ function inGroup(groupId) {
 // The groups that have at least one feature.
 function usedGroups() {
     return groups.filter(function(g) { return inGroup(g.id).length > 0; });
+}
+
+// The features that work in direct chats only.
+function directOnly() {
+    return features.filter(function(f) { return f.directOnly === true; });
 }
 
 function byKey(key) {

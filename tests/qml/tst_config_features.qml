@@ -151,5 +151,20 @@ Item {
             findChild(page, "featureKeysChange-selectionShortcut").clicked();
             tryVerify(() => helper.keyCalls.indexOf("open_shortcut_settings") >= 0, 2000);
         }
+    
+
+        // Features that work in direct chats only say so; OpenCode and Pi get these from their own extensions.
+        function test_10_direct_only_features_are_marked() {
+            open();
+            var direct = ["clickableAnswers", "sideChats", "webFetch", "agentTools", "skills", "fallbackModels"];
+            ["memory", "backgroundTasks", "readAloud", "contextRing", "visuals"].concat(direct).forEach(function(id) {
+                compare(findChild(page, "featureDirectOnly-" + id).visible, direct.indexOf(id) >= 0, id);
+            });
+            compare(findChild(page, "featureDirectOnly-skills").text, "Direct chats only");
+            var note = findChild(page, "featuresModesNote").text;
+            verify(note.indexOf("OpenCode or Pi") >= 0 && note.indexOf("extensions") >= 0, note);
+            verify(note.indexOf("without asking") >= 0, "says OpenCode and Pi decide what asks first");
+            screenshot(page, "config-features-direct-only");
+        }
     }
 }

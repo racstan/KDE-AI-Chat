@@ -149,6 +149,14 @@ KCM.SimpleKCM {
             text: i18n("Turn features on or off here. A feature that is off adds nothing to the chat: no buttons, no shortcuts and nothing running in the background. The options of each feature are on its own page.")
         }
 
+        QQC2.Label {
+            objectName: "featuresModesNote"
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            opacity: 0.75
+            text: i18n("Features marked “Direct chats only” don't apply to OpenCode and Pi chats: those use OpenCode's or Pi's own tools, skills, MCP servers, extensions and permissions, set up in OpenCode or Pi. With their default settings they may change files in the chat's folder without asking.")
+        }
+
         Kirigami.InlineMessage {
             objectName: "featuresError"
             Layout.fillWidth: true
@@ -197,6 +205,14 @@ KCM.SimpleKCM {
                                 page["cfg_" + row.modelData.key] = checked;
                                 Draft.set(row.modelData.key, checked);
                             }
+                        }
+
+                        QQC2.Label {
+                            objectName: "featureDirectOnly-" + row.modelData.id
+                            visible: row.modelData.directOnly === true
+                            text: i18n("Direct chats only")
+                            font: Kirigami.Theme.smallFont
+                            color: Kirigami.Theme.neutralTextColor
                         }
 
                         Config.SettingHelp {
