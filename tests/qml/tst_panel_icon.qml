@@ -12,6 +12,7 @@ Item {
     height: 120
 
     readonly property string gif: decodeURIComponent(String(Qt.resolvedUrl("../fixtures/panel-icon.gif")).replace(/^file:\/\//, ""))
+    readonly property string bigGif: decodeURIComponent(String(Qt.resolvedUrl("../fixtures/panel-icon-big.gif")).replace(/^file:\/\//, ""))
     readonly property string avatar: decodeURIComponent(String(Qt.resolvedUrl("../fixtures/avatar.png")).replace(/^file:\/\//, ""))
 
     // Stands in for main.qml's root.
@@ -98,6 +99,20 @@ Item {
             verify(!animation.playing, "paused while the icon is hidden");
             icon.visible = true;
             verify(animation.playing);
+        }
+
+        function test_animation_decoded_at_icon_size() {
+            // Guards the panel lag fix: a big GIF must not be decoded at
+            // full size every frame (cached, decoded near the icon's size).
+            config.panelIconFile = root.bigGif;   // 400x250, two frames
+            config.panelIconMode = "animated";
+            var animation = findChild(icon, "panelIconAnimation");
+            tryCompare(animation, "status", Image.Ready, 3000);
+            verify(animation.cache, "frames are kept");
+            verify(Math.abs(animation.implicitWidth / animation.implicitHeight - 1.6) < 0.05, "aspect kept");
+            compare(animation.sourceSize.height, Math.round(animation.height * 2));
+            verify(animation.implicitHeight <= animation.height * 2 + 1, "decoded small, not full size");
+            verify(animation.paintedWidth <= animation.width + 0.5 && animation.paintedHeight <= animation.height + 0.5);
         }
 
         function test_paused_while_the_screen_is_locked() {

@@ -119,8 +119,12 @@ MouseArea {
         visible: icon.showing === "animated"
         source: icon.mode === "animated" ? Logic.fileUrl(icon.file) : ""
         fillMode: Image.PreserveAspectFit
+        // Decode at icon size and keep the frames (this item's own QMovie
+        // cache): a full-size GIF re-decoded every frame kept plasmashell busy.
+        // Height only: setting both stretches the frames to that exact size.
+        sourceSize.height: height * 2
         asynchronous: true
-        cache: false
+        cache: true
         playing: icon.playing
         // Back to the first frame when it stops on leaving the icon.
         onPlayingChanged: if (!playing && icon.hoverOnly && frameCount > 0) currentFrame = 0
