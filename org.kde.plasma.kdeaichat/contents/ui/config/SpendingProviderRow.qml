@@ -27,16 +27,24 @@ RowLayout {
         return value > 0 ? String(Math.round(value * 100) / 100) : "";
     }
 
+    function focusBudget() {
+        field.forceActiveFocus();
+    }
+
+    // "15,400 tokens (12,000 sent, 3,400 received)": sent = the prompt with the chat so far, received = the reply.
     readonly property string tokensText: {
-        const text = i18n("%1 in · %2 out", Stats.formatCount(totals.input || 0), Stats.formatCount(totals.output || 0));
-        return (totals.cacheRead || 0) > 0 ? text + i18n(" · %1 from cache", Stats.formatCount(totals.cacheRead)) : text;
+        if ((totals.count || 0) === 0)
+            return i18n("Not used this month");
+        const input = totals.input || 0, output = totals.output || 0;
+        return i18n("%1 tokens (%2 sent, %3 received)", Stats.formatCount(input + output), Stats.formatCount(input), Stats.formatCount(output));
     }
     readonly property string costText: {
         if ((totals.costCount || 0) > 0) {
             const money = Stats.formatCost(totals.cost);
-            return (totals.count || 0) > (totals.costCount || 0) ? i18n("%1 (some replies had no cost)", money) : money;
+            return (totals.count || 0) > (totals.costCount || 0) ? i18n("Cost: %1 (some replies did not report one)", money)
+                                                                 : i18n("Cost: %1", money);
         }
-        return (totals.count || 0) > 0 ? i18n("Cost unknown") : i18n("No replies this month");
+        return (totals.count || 0) > 0 ? i18n("Cost: not reported by this service") : "";
     }
 
     spacing: Kirigami.Units.largeSpacing
@@ -65,6 +73,7 @@ RowLayout {
         QQC2.Label {
             objectName: "spendingCost"
             Layout.fillWidth: true
+            visible: text !== ""
             text: line.costText
             textFormat: Text.PlainText
             font: Kirigami.Theme.smallFont

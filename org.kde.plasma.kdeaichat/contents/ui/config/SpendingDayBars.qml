@@ -1,6 +1,6 @@
 // Settings -> Spending: one bar per day that has replies this month. A bar is as long as the day's tokens
 // compared with the busiest day (plain rectangles, no chart library); the day's cost is written beside it,
-// or "cost unknown" when no reply that day reported one.
+// or "cost not reported" when no reply that day reported one.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -30,7 +30,7 @@ ColumnLayout {
             required property var modelData
 
             readonly property string summary: {
-                const cost = line.modelData.costCount > 0 ? Stats.formatCost(line.modelData.cost) : i18n("cost unknown");
+                const cost = line.modelData.costCount > 0 ? Stats.formatCost(line.modelData.cost) : i18n("cost not reported");
                 return i18n("%1 tokens · %2", Stats.formatCount(line.modelData.tokens), cost);
             }
 

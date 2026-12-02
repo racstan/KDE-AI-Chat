@@ -9,7 +9,7 @@ A feature that is off adds nothing to the chat: its buttons and shortcuts are go
 | Memory | on | Settings → Memory |
 | Clickable answers | off | none ([details](tools.md#clickable-answers)) |
 | Side chats | off | none ([details](chats.md#side-chats)) |
-| Spending and budgets | off | Settings → Spending |
+| Spending and budgets | off | Settings → Spending: tokens and cost per provider used this month (direct, OpenCode and Pi chats; AG-UI chats are not counted), with optional monthly budgets |
 | Read web pages | off | Settings → Tools |
 | Watch web pages | off | Settings → Schedules → Watches ([details](watches.md)) |
 | Background tasks | off | none: start one with **Run as background task** or `/task` ([details](tasks.md)) |

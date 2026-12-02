@@ -17,6 +17,10 @@ Item {
         }
     }
 
+    function i18np(one, many, n) {
+        return i18n.apply(null, [n === 1 ? one : many].concat(Array.prototype.slice.call(arguments, 2)));
+    }
+
     function i18n(text) {
         for (var i = 1; i < arguments.length; i++)
             text = text.replace("%" + i, arguments[i]);
@@ -28,6 +32,7 @@ Item {
         id: helper
         property var calls: []
         property bool noCosts: false
+        property bool empty: false
         property bool fail: false
         // Known costs per provider this month, and the levels already alerted.
         property var spent: ({})
@@ -35,6 +40,8 @@ Item {
 
         function monthData(month) {
             const known = !helper.noCosts;
+            if (helper.empty)
+                return {"type": "usage_month", "month": month, "skipped": 0, "models": [], "providers": {}, "days": {}};
             return {"type": "usage_month", "month": month, "skipped": 0, "models": [],
                     "providers": {
                         "openrouter": {"count": 4, "input": 12000, "output": 3400, "cacheRead": 1000, "cost": known ? 2.5 : 0, "costCount": known ? 4 : 0},
@@ -163,6 +170,7 @@ Item {
         function init() {
             helper.calls = [];
             helper.noCosts = false;
+            helper.empty = false;
             helper.fail = false;
             helper.spent = ({});
             helper.shown = ({});
@@ -182,20 +190,20 @@ Item {
             openPage();
             const openrouter = row("openrouter");
             compare(findChild(openrouter, "spendingName").text, "OpenRouter");
-            compare(findChild(openrouter, "spendingTokens").text, "12,000 in · 3,400 out · 1,000 from cache");
-            compare(findChild(openrouter, "spendingCost").text, "$2.50");
+            compare(findChild(openrouter, "spendingTokens").text, "15,400 tokens (12,000 sent, 3,400 received)");
+            compare(findChild(openrouter, "spendingCost").text, "Cost: $2.50");
             compare(findChild(openrouter, "spendingUsed").text, "25% of the budget used");
             compare(findChild(openrouter, "spendingBudget").text, "10");
             compare(findChild(page, "spendingAlertPercent").value, 80);
-            compare(findChild(page, "spendingSummary").text, "6 replies: 12,900 in, 3,550 out, cost $2.50.");
+            compare(findChild(page, "spendingSummary").text, "6 replies: 16,450 tokens, $2.50.");
             // A provider whose replies reported no cost: "cost unknown", no budget used, an empty budget field.
             const ollama = row("ollama");
-            compare(findChild(ollama, "spendingTokens").text, "900 in · 150 out");
-            compare(findChild(ollama, "spendingCost").text, "Cost unknown");
+            compare(findChild(ollama, "spendingTokens").text, "1,050 tokens (900 sent, 150 received)");
+            compare(findChild(ollama, "spendingCost").text, "Cost: not reported by this service");
             verify(!findChild(ollama, "spendingUsed").visible);
             compare(findChild(ollama, "spendingBudget").text, "");
             compare(dayText("2026-10-01"), "15,400 tokens · $2.50");
-            compare(dayText("2026-10-02"), "1,050 tokens · cost unknown");
+            compare(dayText("2026-10-02"), "1,050 tokens · cost not reported");
             // The busiest day fills its bar; the quieter one is shorter.
             const busiest = findChild(findChild(page, "spendingDay-2026-10-01"), "spendingDayBar");
             const quiet = findChild(findChild(page, "spendingDay-2026-10-02"), "spendingDayBar");
@@ -209,9 +217,9 @@ Item {
         function test_2_a_month_without_reported_costs_says_cost_unknown() {
             helper.noCosts = true;
             openPage();
-            compare(findChild(row("openrouter"), "spendingCost").text, "Cost unknown");
-            compare(findChild(page, "spendingSummary").text, "6 replies: 12,900 in, 3,550 out, cost unknown.");
-            compare(dayText("2026-10-01"), "15,400 tokens · cost unknown");
+            compare(findChild(row("openrouter"), "spendingCost").text, "Cost: not reported by this service");
+            compare(findChild(page, "spendingSummary").text, "6 replies: 16,450 tokens, cost not reported.");
+            compare(dayText("2026-10-01"), "15,400 tokens · cost not reported");
         }
 
         function test_3_the_month_picker_asks_for_the_month_chosen() {
@@ -338,6 +346,42 @@ Item {
             realNotifier.popupOpen = false;
             log.notifierRef = notifications;
             compare(realNotifier.sent.length, 1);
+        }
+
+        function test_10_only_used_providers_have_a_row_and_a_budget_can_be_added() {
+            helper.empty = true;
+            openPage({"cfg_spendingBudgets": "{}"});
+            compare(findChild(page, "spendingSummary").text, "Nothing used this month.");
+            verify(!findChild(page, "spendingRow-openrouter"), "no row for an unused provider without a budget");
+            const add = findChild(page, "spendingAddBudget");
+            verify(add.visible);
+            const picker = findChild(page, "spendingBudgetCandidate");
+            verify(picker.count >= 2, "the configured providers are offered");
+            let index = -1;
+            for (let i = 0; i < picker.count; i++) {
+                if (picker.model[i].value === "ollama")
+                    index = i;
+            }
+            verify(index >= 0);
+            picker.currentIndex = index;
+            mouseClick(findChild(page, "spendingAddBudgetButton"));
+            tryVerify(() => findChild(page, "spendingRow-ollama") !== null, 1000);
+            compare(findChild(row("ollama"), "spendingTokens").text, "Not used this month");
+            verify(!findChild(row("ollama"), "spendingCost").visible);
+            tryVerify(() => findChild(row("ollama"), "spendingBudget").activeFocus, 1000, "the budget field gets the cursor");
+            const field = findChild(row("ollama"), "spendingBudget");
+            field.text = "3";
+            field.editingFinished();
+            compare(JSON.parse(page.cfg_spendingBudgets).ollama, 3);
+            wait(200);
+            screenshot(page, "config-spending-added-budget");
+            // A provider with a budget keeps its row when the page opens again.
+            const saved = page.cfg_spendingBudgets;
+            page.destroy();
+            page = null;
+            openPage({"cfg_spendingBudgets": saved});
+            verify(findChild(page, "spendingRow-ollama") !== null);
+            verify(!findChild(page, "spendingRow-openrouter"));
         }
     }
 }

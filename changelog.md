@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The chat follows the Plasma theme** ([#15](https://github.com/racstan/KDE-AI-Chat/issues/15)). The Send button, the setup list, menus, fields and other controls in the chat were drawn in the application colour scheme, so with a Plasma theme in other colours they stood out (a light Send button and white rows on a dark popup). They now use Plasma's own controls, and Send is filled with the theme's accent colour. The settings window keeps the application style.
 
 ### Changed
+- **A clearer Spending page.** It lists only the providers used this month (or with a budget), each with its tokens (sent and received) and its cost. An "Add a budget for" picker adds the others, and the page says which chats are counted: direct, OpenCode and Pi, not AG-UI.
 - **Attached files are kept once as files, not inside the chat file.** Each attachment is stored in the chat's folder (`attachments/<chat>/<hash>.<ext>`, private, written once per file) and the chat file keeps only a short reference, so chats with pictures and documents stay small and save fast. Old chats are moved the next time they are saved, after the copy has been read back and checked. Incognito chats still write no files. Deleting a chat deletes its attachments.
 - **Chats are read when you open them.** At start only the chat list is read; a chat's messages are read when you open it (search reads the rest the first time you search).
 

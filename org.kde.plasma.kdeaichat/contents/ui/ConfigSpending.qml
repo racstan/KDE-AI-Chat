@@ -42,15 +42,41 @@ KCM.SimpleKCM {
     readonly property var monthItems: Spending.monthList(page.logMonths, Spending.monthOf(new Date())).map(function(value) {
         return {"value": value, "text": page.monthLabel(value)};
     })
-    // The providers listed: the configured ones, then any with spending this month. Budgets are not part of this
-    // list, so a budget typed into a row changes that row in place and the field keeps its focus.
-    readonly property var providerIds: Spending.providerRows(ProviderService.getSupportedProviders(page.configuration),
-                                                             page.usage ? page.usage.providers : ({}), ({})).map(function(line) { return line.id; })
+    // The providers listed: those used this month, then those with a budget when the page opened and those
+    // picked under "Add a budget for". Budgets typed later are not part of this list, so a budget typed into a
+    // row changes that row in place and the field keeps its focus.
+    property var extraIds: []
+    readonly property var providerIds: Spending.providerRows([], page.usage ? page.usage.providers : ({}),
+                                                             page.idMap(page.extraIds)).map(function(line) { return line.id; })
+    // The configured providers without a row yet, for "Add a budget for".
+    readonly property var budgetCandidates: ProviderService.getSupportedProviders(page.configuration).filter(function(id) {
+        return page.providerIds.indexOf(id) === -1;
+    }).map(function(id) { return {"value": id, "text": page.providerName(id)}; })
     readonly property var rows: page.providerIds.map(function(providerId) { return page.rowFor(providerId); })
 
     // One provider's month: its totals and its budget.
     function rowFor(providerId) {
         return Spending.providerRows([providerId], page.usage ? page.usage.providers : ({}), page.budgets)[0];
+    }
+
+    function idMap(ids) {
+        const map = {};
+        ids.forEach(function(id) { map[id] = 1; });
+        return map;
+    }
+
+    // Shows a row for a provider so its budget can be typed, and puts the cursor in its budget field.
+    function addBudgetRow(providerId) {
+        if (!providerId || page.extraIds.indexOf(providerId) !== -1)
+            return;
+        page.extraIds = page.extraIds.concat([providerId]);
+        Qt.callLater(function() {
+            for (let i = 0; i < rowRepeater.count; i++) {
+                const line = rowRepeater.itemAt(i);
+                if (line && line.providerId === providerId)
+                    line.focusBudget();
+            }
+        });
     }
 
     function monthLabel(value) {
@@ -74,16 +100,17 @@ KCM.SimpleKCM {
     function summaryText() {
         if (page.usage === null)
             return "";
-        let count = 0, input = 0, output = 0, cost = 0, costCount = 0;
+        let count = 0, tokens = 0, cost = 0, costCount = 0;
         for (let i = 0; i < page.rows.length; i++) {
             count += page.rows[i].count;
-            input += page.rows[i].input;
-            output += page.rows[i].output;
+            tokens += page.rows[i].input + page.rows[i].output;
             cost += page.rows[i].cost;
             costCount += page.rows[i].costCount;
         }
-        const money = costCount > 0 ? i18n("cost %1", Stats.formatCost(cost)) : i18n("cost unknown");
-        return i18n("%1 replies: %2 in, %3 out, %4.", count, Stats.formatCount(input), Stats.formatCount(output), money);
+        if (count === 0)
+            return i18n("Nothing used this month.");
+        const money = costCount > 0 ? Stats.formatCost(cost) : i18n("cost not reported");
+        return i18np("%1 reply: %2 tokens, %3.", "%1 replies: %2 tokens, %3.", count, Stats.formatCount(tokens), money);
     }
 
     function refreshMonths() {
@@ -135,6 +162,7 @@ KCM.SimpleKCM {
     }
 
     Component.onCompleted: {
+        page.extraIds = Object.keys(page.budgets);  // providers with a budget keep their row
         page.loadMonth(Spending.monthOf(new Date()));
         page.refreshMonths();
     }
@@ -153,7 +181,7 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             opacity: 0.75
-            text: i18n("What the replies cost, as each provider reported it. Nothing is estimated: a reply without a cost counts in tokens only, and budgets count only the costs reported.")
+            text: i18n("Tokens and cost of the replies, as each service reported them; nothing is estimated. Direct, OpenCode and Pi chats are counted. AG-UI chats are not.")
         }
 
         RowLayout {
@@ -203,6 +231,7 @@ KCM.SimpleKCM {
         }
 
         Repeater {
+            id: rowRepeater
             model: page.providerIds
 
             delegate: Config.SpendingProviderRow {
@@ -218,13 +247,29 @@ KCM.SimpleKCM {
             }
         }
 
-        QQC2.Label {
-            objectName: "spendingNoProviders"
+        RowLayout {
+            objectName: "spendingAddBudget"
             Layout.fillWidth: true
-            wrapMode: Text.Wrap
-            opacity: 0.75
-            visible: page.usage !== null && page.rows.length === 0
-            text: i18n("No provider yet. Add one in Settings → Connection and its spending shows here.")
+            visible: page.budgetCandidates.length > 0
+            spacing: Kirigami.Units.smallSpacing
+
+            QQC2.Label {
+                text: i18n("Add a budget for:")
+            }
+            QQC2.ComboBox {
+                id: candidatePicker
+                objectName: "spendingBudgetCandidate"
+                Accessible.name: i18n("Provider to add a budget for")
+                model: page.budgetCandidates
+                textRole: "text"
+                valueRole: "value"
+            }
+            QQC2.Button {
+                objectName: "spendingAddBudgetButton"
+                icon.name: "list-add"
+                text: i18n("Add")
+                onClicked: page.addBudgetRow(candidatePicker.currentValue)
+            }
         }
 
         Kirigami.Separator {
