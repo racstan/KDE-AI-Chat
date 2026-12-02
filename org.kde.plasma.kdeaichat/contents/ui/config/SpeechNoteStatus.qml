@@ -23,7 +23,21 @@ QtObject {
     property string errorCode: ""
     property string errorMessage: ""
 
+    // True when the check did not answer in time (see timeoutMs).
+    property bool timedOut: false
+    property int timeoutMs: 20000
+
     property int _generation: 0
+
+    property Timer _giveUp: Timer {
+        interval: status.timeoutMs
+        onTriggered: {
+            // Forget the late answer, and say Speech Note was not found.
+            status._generation++;
+            status.timedOut = true;
+            status._apply(SpeechNote.parse("", 1, ""));
+        }
+    }
 
     function refresh() {
         if (loading)
@@ -31,6 +45,8 @@ QtObject {
         loading = true;
         errorCode = "";
         errorMessage = "";
+        timedOut = false;
+        _giveUp.restart();
         var generation = ++_generation;
         if (!runHelper) {
             _apply(SpeechNote.parse("", 1, ""));
@@ -43,6 +59,7 @@ QtObject {
     }
 
     function _apply(reply) {
+        _giveUp.stop();
         loading = false;
         loaded = true;
         if (SpeechNote.isError(reply)) {

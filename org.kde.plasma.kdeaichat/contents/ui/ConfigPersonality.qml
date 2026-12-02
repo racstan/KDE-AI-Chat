@@ -78,21 +78,40 @@ KCM.SimpleKCM {
         return 0;
     }
 
-    // A multi-line box that grows with the form.
-    component Box: QQC2.ScrollView {
+    // A multi-line box that grows with the form. With a `limit` the text is cut
+    // at that many characters (what is sent) and a counter shows how much is used.
+    component Box: ColumnLayout {
         id: box
         property alias text: area.text
         property alias placeholderText: area.placeholderText
         property string accessibleName
+        property int limit: 0
         Layout.fillWidth: true
         Layout.minimumWidth: Kirigami.Units.gridUnit * 20
         implicitHeight: Kirigami.Units.gridUnit * 4
-        QQC2.TextArea {
-            Keys.onTabPressed: nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)
-            Keys.onBacktabPressed: nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
-            id: area
-            wrapMode: TextEdit.Wrap
-            Accessible.name: box.accessibleName
+        spacing: 0
+        QQC2.ScrollView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            QQC2.TextArea {
+                Keys.onTabPressed: nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)
+                Keys.onBacktabPressed: nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
+                id: area
+                wrapMode: TextEdit.Wrap
+                Accessible.name: box.accessibleName
+                onTextChanged: {
+                    if (box.limit > 0 && text.length > box.limit)
+                        text = text.substring(0, box.limit);
+                }
+            }
+        }
+        QQC2.Label {
+            objectName: "counter"
+            visible: box.limit > 0
+            Layout.alignment: Qt.AlignRight
+            text: i18n("%1 of %2 characters", area.text.length, box.limit)
+            font: Kirigami.Theme.smallFont
+            opacity: 0.7
         }
     }
 
@@ -131,6 +150,7 @@ KCM.SimpleKCM {
 
         Box {
             id: aboutArea
+            limit: Personality.LIMITS.userAbout
             objectName: "userAboutArea"
             Kirigami.FormData.label: i18n("About you:")
             Kirigami.FormData.labelAlignment: Qt.AlignTop
@@ -174,6 +194,7 @@ KCM.SimpleKCM {
 
         Box {
             id: notesArea
+            limit: Personality.LIMITS.userNotes
             objectName: "userNotesArea"
             Kirigami.FormData.label: i18n("Always / never:")
             Kirigami.FormData.labelAlignment: Qt.AlignTop
@@ -222,6 +243,7 @@ KCM.SimpleKCM {
 
         Box {
             id: customArea
+            limit: Personality.LIMITS.aiPersonalityCustom
             objectName: "customPersonalityArea"
             visible: page.cfg_aiPersonality === "custom"
             Kirigami.FormData.label: i18n("In your words:")

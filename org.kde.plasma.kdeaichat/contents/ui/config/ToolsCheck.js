@@ -13,6 +13,9 @@ function rows(names, tools, errors, text) {
     var general = [];
     var web = 0;
     var i;
+    // Replies come from a program: keep only the entries that are objects.
+    tools = (Array.isArray(tools) ? tools : []).filter(function(t) { return t && typeof t === "object"; });
+    errors = (Array.isArray(errors) ? errors : []).filter(function(e) { return e && typeof e === "object"; });
     for (i = 0; i < tools.length; i++) {
         var server = String(tools[i].server || "");
         if (names.indexOf(server) >= 0)
@@ -34,4 +37,23 @@ function rows(names, tools, errors, text) {
     for (i = 0; i < general.length; i++)
         out.push({"name": general[i].server || text.toolsName, "text": general[i].message, "ok": false});
     return out;
+}
+
+// Where a JSON.parse error points, in everyday words: text({where(line, column), plain}), or the
+// plain sentence when the engine's message has no position.
+function jsonProblem(message, text) {
+    var m = /line (\d+) column (\d+)/i.exec(String(message || ""));
+    return m ? text.where(m[1], m[2]) : text.plain;
+}
+
+// "" when the SearXNG address is fine (or empty), "invalid" otherwise: it has to be a web address
+// (http or https) as checked by Security.validateHttpUrl, which is passed in as `validate`.
+function searxProblem(address, validate) {
+    var a = String(address || "").trim();
+    return a === "" || validate(a) !== "" ? "" : "invalid";
+}
+
+// The entries of a JSON list that are strings.
+function strings(list) {
+    return (Array.isArray(list) ? list : []).filter(function(x) { return typeof x === "string"; });
 }

@@ -66,11 +66,20 @@ Item {
             });
         }
         function test_url_with_bidi_control_character_is_refused() {
-            expectFail("", "BUG (cosmetic): Security.validateHttpUrl accepts an address containing U+202E (right-to-left override), which can make a link read backwards in the UI", TestCase.Continue);
             compare(Sec.validateHttpUrl("http://\u202eevil.example/"), "");
         }
+        function test_speech_note_check_times_out_when_nothing_answers() {
+            var c = Qt.createComponent(uiDir + "config/SpeechNoteStatus.qml");
+            verify(c.status === Component.Ready, c.errorString());
+            var st = c.createObject(root, {"timeoutMs": 50, "runHelper": function() { /* never answers */ }});
+            st.refresh();
+            compare(st.loading, true);
+            tryCompare(st, "loading", false, 2000);
+            compare(st.loaded, true);
+            compare(st.timedOut, true);
+            st.destroy();
+        }
         function test_url_length_is_limited() {
-            expectFail("", "BUG: Security.validateHttpUrl accepts an address of 10000 characters (no length limit), so every URL field can hold and save a huge value", TestCase.Continue);
             compare(Sec.validateHttpUrl("http://" + "a".repeat(10000)), "");
         }
 

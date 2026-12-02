@@ -75,6 +75,8 @@ KCM.SimpleKCM {
                 Kirigami.FormData.label: i18n("Name:")
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 16
                 placeholderText: "KDE AI Chat"
+                // Only spaces is no name: the field is emptied and the default shows.
+                onEditingFinished: text = text.trim()
             }
 
             Config.SettingHelp {

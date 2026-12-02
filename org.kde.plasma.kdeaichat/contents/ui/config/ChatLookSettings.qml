@@ -17,6 +17,12 @@ Kirigami.FormLayout {
     id: form
 
     property int fontScale: Prefs.defaults.chatFontScale
+    // A saved size outside the range the box allows is brought into it, so the box and the saved value agree.
+    onFontScaleChanged: {
+        var clamped = Math.max(Prefs.minFontScale, Math.min(Prefs.maxFontScale, Math.round(Number(fontScale)) || Prefs.defaults.chatFontScale));
+        if (clamped !== fontScale)
+            fontScale = clamped;
+    }
     property string density: Prefs.defaults.chatDensity
     property string chatStyle: Prefs.defaults.chatStyle
     property string codeTheme: Prefs.defaults.codeTheme

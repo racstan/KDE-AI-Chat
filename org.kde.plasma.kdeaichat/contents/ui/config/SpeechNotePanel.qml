@@ -54,6 +54,8 @@ ColumnLayout {
                 var s = panel.status;
                 if (!s || !s.loaded)
                     return i18n("Looking for Speech Note…");
+                if (s.timedOut)
+                    return i18n("Speech Note was not found (the check took too long). Press Check again to try once more.");
                 if (!s.installed)
                     return i18n("Not installed.");
                 var where = s.kind === "flatpak" ? i18n("Installed (Flatpak).") : i18n("Installed.");

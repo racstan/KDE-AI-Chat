@@ -129,8 +129,25 @@ Item {
             // the page must leave the "Checking…" state for every reply
             compare(page.checking, false, "still checking after a garbage reply");
         }
-        function test_json_null_replies_throw_type_errors() {
-            skip("BUG: (1) tools_key_set reply 'null' -> 'TypeError: Value is null' at ConfigTools.qml:137 (JSON.parse(\"null\").status); (2) a bridge reply with a null entry in tools/errors ({\"tools\":[null]}) -> 'TypeError: Cannot read property server of null' in config/ToolsCheck.js:17, the page stays on 'Checking…', (the first time this ran, qmltestrunner also died with SIGSEGV afterwards; not reproducible every time)");
+        function test_json_null_replies_do_not_throw() {
+            open({"cfg_webSearchProvider": "brave"});
+            root.keyReply = "null";
+            named("keyField").text = "k";
+            named("saveKeyButton").clicked();
+            compare(page.keyMessageIsError, true);
+            root.keyReply = "{\"status\":\"saved\"}";
+            named("serversArea").text = "{\"a\":{}}";
+            root.bridgeReply = "{\"tools\":[null,{\"name\":\"t\",\"server\":\"a\"}],\"errors\":[null]}";
+            named("checkButton").clicked();
+            tryCompare(page, "checking", false, 3000);
+            compare(page.checkRows.length, 1);
+            compare(page.checkRows[0].ok, true);
+        }
+        function test_broken_json_message_says_where() {
+            open();
+            named("serversArea").text = "{\n\"a\": {,}";
+            var t = named("serversStatus").text;
+            verify(t.indexOf("JSON.parse") < 0, t);
         }
         function test_search_provider_unknown_value_and_cycle() {
             open({"cfg_webSearchProvider": "bogus"});
@@ -200,12 +217,11 @@ Item {
             // informational finding: no message tells the user the address is unusable
             var field = named("searxField");
             field.text = "javascript:alert(1)";
-            expectFail("", "BUG: the SearXNG address is saved as typed with no check or message: javascript:, file:// or a bare word are accepted on the page", TestCase.Continue);
             verify(findChild(page, "searxError") !== null && findChild(page, "searxError").visible);
         }
         function test_allowed_list_with_odd_json() {
             var cases = {"[]": "None: every tool asks first.", "": "None", "{bad": "None", "null": "None", "{}": "None", "\"x\"": "None", "[\"a\",\"b\"]": "a, b",
-                         "[1,null,{\"a\":1}]": "1", "[\"<b>x</b>\"]": "<b>x</b>"};
+                         "[1,null,{\"a\":1}]": "None", "[\"<b>x</b>\"]": "<b>x</b>"};
             for (var j in cases) {
                 open({"cfg_toolsAlwaysAllowed": j});
                 var t = named("allowedList").text;
@@ -217,7 +233,6 @@ Item {
         function test_allowed_list_non_string_entries_show_object_object() {
             open({"cfg_toolsAlwaysAllowed": "[null,{\"a\":1}]"});
             var label = named("allowedList");
-            expectFail("", "BUG: always-allowed entries that are not strings show as 'null, [object Object]' (list is not filtered to strings)", TestCase.Continue);
             verify(label.text.indexOf("[object Object]") < 0, label.text);
         }
         function test_ask_again_clears() {
