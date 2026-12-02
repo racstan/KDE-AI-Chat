@@ -5,7 +5,7 @@ leading "/", no "..", no backslashes), only the layout below is ever read, no me
 a member is at most MAX_MEMBER bytes and all of them at most MAX_TOTAL.
 
 Layout (see backup.py):
-  manifest.json  settings.json  memory.json  schedules.v2.json  mcp.json  tool-approvals.json
+  manifest.json  settings.json  memory.json  schedules.v2.json
   chats/index.ini  chats/projects.ini  chats/chat-<id>.ini
   chats/attachments/<chat>/<file>  chats/images/<chat>/<file>
 
@@ -28,7 +28,7 @@ MAX_TOTAL = 2 * 1024 * 1024 * 1024
 MAX_MEMBERS = 200000
 MAX_JSON = 16 * 1024 * 1024
 
-ROOT_FILES = ("manifest.json", "settings.json", "memory.json", "schedules.v2.json", "mcp.json", "tool-approvals.json")
+ROOT_FILES = ("manifest.json", "settings.json", "memory.json", "schedules.v2.json")
 SEGMENT = r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}"
 CHAT_FILE = re.compile(r"^chats/chat-([A-Za-z0-9._:-]{1,128})\.ini\Z")
 BLOB = re.compile(r"^chats/(attachments|images)/(%s)/([A-Za-z0-9][A-Za-z0-9._-]{0,199})\Z" % SEGMENT)
@@ -37,7 +37,7 @@ SECRETISH = re.compile(r"key|token|secret|passw|auth|credential|bearer", re.I)
 KEY_VALUE = re.compile(r"^(sk-|sk_|AIza|xai-|gsk_|hf_|r8_|pplx-|ghp_|Bearer\s|Basic\s)", re.I)
 KEEP_NAMES = {"sendKey"}  # a keyboard setting, not a secret
 NEVER_NAMES = {"chatSessionsJson", "walletKeysRevision", "lastSessionId"}
-JSON_SETTINGS = ("providersJson", "customProvidersJson")
+JSON_SETTINGS = ("providersJson", "customProvidersJson", "toolServers")
 MAX_SETTING = 1024 * 1024
 _NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,80}\Z")
 
@@ -52,7 +52,7 @@ def secret_name(name: str) -> bool:
 
 
 def _scrub(value: Any) -> Any:
-    """A provider list with every secret-like field (and `headers`) removed."""
+    """A provider or MCP server list with every secret-like field (and `headers`) removed."""
     if isinstance(value, dict):
         return {k: _scrub(v) for k, v in value.items() if not (k == "headers" or secret_name(str(k)))}
     if isinstance(value, list):

@@ -33,7 +33,7 @@ def msgs(text):
 
 
 def seed(chat_env, capsys):
-    """Two chats (one with an attachment and a picture), a project, memories, a schedule, MCP, approvals."""
+    """Two chats (one with an attachment and a picture), a project, memories, a schedule."""
     chat_env.add_chat("s-1", msgs("hello one"))
     chat_env.add_chat("s-2:x", msgs("hello two"), projectId="p-1")
     d = chat_env.dir
@@ -50,12 +50,6 @@ def seed(chat_env, capsys):
         json.dump({"version": 2, "settings": {"historyLimit": 20}, "schedules": [{
             "id": "sch-1", "name": "Daily", "enabled": True, "chatId": "s-1", "message": "ping",
             "rules": [{"kind": "daily", "times": ["09:00"], "everyDays": 1}]}]}, f)
-    with open(os.path.join(data, "mcp.json"), "w") as f:
-        json.dump({"mcpServers": {"files": {"command": "npx", "args": ["x"], "enabled": True,
-                                            "env": {"API_TOKEN": "plain-leaked-value", "MODE": "ro"}},
-                                  "web": {"url": "https://example.com/mcp", "headers": {"Authorization": "Bearer leaked"}}}}, f)
-    with open(os.path.join(data, "tool-approvals.json"), "w") as f:
-        json.dump({"version": 1, "keys": ["mcp:files:read"]}, f)
 
 
 def make_backup(chat_env, capsys, tmp_path, settings=None):
@@ -79,12 +73,12 @@ def test_backup_layout_and_private_mode(chat_env, capsys, tmp_path):
     assert stat.S_IMODE(os.stat(dest).st_mode) == 0o600
     with zipfile.ZipFile(dest) as z:
         names = set(z.namelist())
-    assert {"manifest.json", "settings.json", "memory.json", "schedules.v2.json", "mcp.json", "tool-approvals.json",
+    assert {"manifest.json", "settings.json", "memory.json", "schedules.v2.json",
             "chats/index.ini", "chats/projects.ini", "chats/chat-s-1.ini", "chats/chat-s-2:x.ini",
             "chats/attachments/s-1/" + "a" * 64 + ".txt", "chats/images/s-1/m1-0.png"} <= names
     assert not any(n.startswith("chats/inbox") or n.endswith(".bak") for n in names)
     contents = result["contents"]
-    assert contents["chats"] == 2 and contents["memories"] == 2 and contents["schedules"] == 1 and contents["mcpServers"] == 2
+    assert contents["chats"] == 2 and contents["memories"] == 2 and contents["schedules"] == 1
     with zipfile.ZipFile(dest) as z:
         manifest = json.loads(z.read("manifest.json"))
     assert manifest["format"] == 1 and manifest["widgetVersion"] == "1.5.0" and manifest["created"]
@@ -96,13 +90,9 @@ def test_no_secret_reaches_the_backup(chat_env, capsys, tmp_path):
     with zipfile.ZipFile(dest) as z:
         blob = b"".join(z.read(n) for n in z.namelist() if not n.startswith("chats/"))
         settings = json.loads(z.read("settings.json"))
-        mcp = json.loads(z.read("mcp.json"))
-    for secret in ("sk-abc123secret", "sk-ant-zzz", "or-xyz", "s3cret", "hunter2", "sk-live-1234567890",
-                   "plain-leaked-value", "Bearer leaked", "Bearer abc"):
+    for secret in ("sk-abc123secret", "sk-ant-zzz", "or-xyz", "s3cret", "hunter2", "sk-live-1234567890", "Bearer abc"):
         assert secret.encode() not in blob, secret
     assert settings == PLAIN_SETTINGS
-    assert mcp["mcpServers"]["files"]["env"] == {"API_TOKEN": {"secret": "API_TOKEN"}, "MODE": "ro"}
-    assert mcp["mcpServers"]["web"]["headers"] == {"Authorization": {"secret": "Authorization"}}
     assert result["contents"]["settingsLeftOut"] == len(SECRET_SETTINGS)
 
 
@@ -119,6 +109,16 @@ def test_provider_lists_lose_their_headers_and_keys():
     assert "customProvidersJson" not in clean
 
 
+def test_mcp_server_list_loses_headers_and_secret_values():
+    servers = json.dumps({"mcpServers": {"files": {"command": "npx", "args": ["x"], "env": {"API_TOKEN": "leak1", "MODE": "ro"}},
+                                         "web": {"url": "https://example.com/mcp", "headers": {"Authorization": "Bearer leak2"}}}})
+    clean, _ = backup_zip.filter_settings({"toolServers": servers, "toolsAlwaysAllowed": '["files__read"]'})
+    kept = json.loads(clean["toolServers"])["mcpServers"]
+    assert kept["files"] == {"command": "npx", "args": ["x"], "env": {"MODE": "ro"}}
+    assert kept["web"] == {"url": "https://example.com/mcp"}
+    assert "leak" not in clean["toolServers"] and clean["toolsAlwaysAllowed"] == '["files__read"]'
+
+
 def test_round_trip_into_an_empty_store(chat_env, capsys, tmp_path, monkeypatch):
     seed(chat_env, capsys)
     dest, _ = make_backup(chat_env, capsys, tmp_path)
@@ -127,12 +127,12 @@ def test_round_trip_into_an_empty_store(chat_env, capsys, tmp_path, monkeypatch)
 
     backup.COMMANDS["backup_inspect"]({"path": dest})
     info = out(capsys)
-    assert info["ok"] and info["counts"] == {"chats": 2, "memories": 2, "schedules": 1, "mcpServers": 2}
+    assert info["ok"] and info["counts"] == {"chats": 2, "memories": 2, "schedules": 1}
 
     backup.COMMANDS["backup_restore"]({"path": dest, "directory": directory, "mode": "merge", "withSettings": True})
     result = out(capsys)
     assert result["ok"] and result["chatsAdded"] == 2 and result["chatsSkipped"] == 0
-    assert result["memoriesAdded"] == 2 and result["schedulesAdded"] == 1 and result["mcpAdded"] == 2
+    assert result["memoriesAdded"] == 2 and result["schedulesAdded"] == 1
     assert result["projectsAdded"] == 1
     assert result["settings"] == PLAIN_SETTINGS
 
@@ -146,7 +146,6 @@ def test_round_trip_into_an_empty_store(chat_env, capsys, tmp_path, monkeypatch)
     assert os.path.isfile(os.path.join(directory, "index.ini.bak"))
     assert stat.S_IMODE(os.stat(os.path.join(directory, "chat-s-1.ini")).st_mode) == 0o600
     assert [m["text"] for m in memory.load()] == ["I use Fedora", "Call me Ana"]
-    assert set(json.load(open(os.path.join(root, "kdeaichat", "mcp.json")))["mcpServers"]) == {"files", "web"}
 
 
 def test_settings_are_returned_only_when_asked(chat_env, capsys, tmp_path, monkeypatch):
@@ -162,25 +161,20 @@ def test_merge_never_overwrites_and_counts_skipped(chat_env, capsys, tmp_path, m
     dest, _ = make_backup(chat_env, capsys, tmp_path)
     root = switch_to_empty_store(monkeypatch, tmp_path)
     directory = applet_dir(root)
-    # The target already has s-1 with different text, the memory "I use Fedora" and the MCP server "files".
+    # The target already has s-1 with different text, and the memory "I use Fedora".
     os.makedirs(directory)
     chat_files.write_messages(directory, "s-1", msgs("MINE"))
     chat_files.add_to_index(directory, [{"value": "s-1", "text": "mine", "source": "provider", "createdAt": 5, "updatedAt": 5}])
     memory.COMMANDS["memory_add"]({"items": [{"text": "i use  fedora", "scope": "all"}]})
     capsys.readouterr()
-    os.makedirs(os.path.join(root, "kdeaichat"), exist_ok=True)
-    json.dump({"mcpServers": {"files": {"command": "mine", "args": [], "env": {}, "enabled": True}}},
-              open(os.path.join(root, "kdeaichat", "mcp.json"), "w"))
 
     backup.COMMANDS["backup_restore"]({"path": dest, "directory": directory, "mode": "merge"})
     result = out(capsys)
     assert result["chatsAdded"] == 1 and result["chatsSkipped"] == 1
     assert result["memoriesAdded"] == 1 and result["memoriesSkipped"] == 1
-    assert result["mcpAdded"] == 1 and result["mcpSkipped"] == 1
     raw = chat_env.ini.read_value(os.path.join(directory, "chat-s-1.ini"), "messages")
     assert json.loads(raw)[0]["content"] == "MINE"
     assert {s["value"]: s["text"] for s in chat_files.sessions(directory)}["s-1"] == "mine"
-    assert json.load(open(os.path.join(root, "kdeaichat", "mcp.json")))["mcpServers"]["files"]["command"] == "mine"
     # A second restore adds nothing.
     backup.COMMANDS["backup_restore"]({"path": dest, "directory": directory, "mode": "merge"})
     again = out(capsys)
@@ -241,7 +235,7 @@ def test_oversized_members_and_totals_are_refused(tmp_path, capsys, monkeypatch)
     assert result["ok"] is False and "200 MB" in result["error"]
     monkeypatch.setattr(backup_zip, "MAX_MEMBER", 10 ** 6)
     monkeypatch.setattr(backup_zip, "MAX_TOTAL", 1500)
-    path = zip_with(tmp_path / "total.zip", {"memory.json": "x" * 900, "mcp.json": "y" * 900})
+    path = zip_with(tmp_path / "total.zip", {"memory.json": "x" * 900, "schedules.v2.json": "y" * 900})
     backup.COMMANDS["backup_restore"]({"path": path, "directory": applet_dir(root), "mode": "merge"})
     assert "2 GB" in out(capsys)["error"]
 

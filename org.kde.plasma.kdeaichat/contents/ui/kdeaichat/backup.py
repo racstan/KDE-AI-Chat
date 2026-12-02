@@ -1,4 +1,4 @@
-"""Back up and restore the widget's data as one .zip (chats, memories, schedules, MCP servers, settings).
+"""Back up and restore the widget's data as one .zip (chats, memories, schedules, settings).
 
 Commands (payload is JSON; every command prints one JSON object, ``ok: false`` + ``error`` for a problem
 the user can fix):
@@ -14,15 +14,14 @@ Zip layout (members are plain relative names, mode 0600 file):
   settings.json            non-secret widget settings {name: value}
   memory.json              the memory store, as is
   schedules.v2.json        schedule definitions (run state is not kept)
-  mcp.json                 MCP servers; a plain secret-looking value becomes a {"secret": NAME} placeholder
-  tool-approvals.json      remembered "always allow" tool keys (kept in the backup; restore does not apply them)
   chats/index.ini, chats/projects.ini, chats/chat-<id>.ini, chats/attachments/<chat>/*, chats/images/<chat>/*
 
-No secret ever goes in: API keys live only in KWallet, and the settings and MCP files are cleaned.
+No secret ever goes in: API keys live only in KWallet, and the settings are cleaned (the MCP server list,
+the toolServers setting, loses its headers and every secret-like value).
 
 Restore only adds. A chat whose id exists is skipped (never overwritten); memories already present (same
 text and scope) are skipped; schedules are added switched off (the user turns them on; a restore must
-never start something by itself); MCP servers are added by id without replacing one; projects by id.
+never start something by itself); projects by id. Settings (with the MCP servers) only when asked.
 """
 import datetime as dt
 import json
@@ -31,8 +30,8 @@ import tempfile
 import zipfile
 from typing import Any, Dict, List, Optional
 
-from kdeaichat import (backup_zip as bz, chat_files, chats, common, mcp_config, memory, qsettings_ini,
-                       schedule_chat, schedule_model, schedule_store, tool_approvals)
+from kdeaichat import (backup_zip as bz, chat_files, chats, common, memory, qsettings_ini,
+                       schedule_chat, schedule_model, schedule_store)
 from kdeaichat.common import safe_path
 
 FORMAT = 1
@@ -50,22 +49,6 @@ def _json_file(path: str) -> Optional[Any]:
             return json.load(f)
     except (OSError, ValueError):
         return None
-
-
-def _mcp_without_secrets(data: Any) -> tuple:
-    """mcp.json with every plain value under a secret-like name replaced by {"secret": NAME}."""
-    servers = data.get("mcpServers") if isinstance(data, dict) else None
-    if not isinstance(servers, dict):
-        return None, 0
-    redacted = 0
-    for server in servers.values():
-        for field in ("env", "headers"):
-            pairs = server.get(field) if isinstance(server, dict) else None
-            for name, value in (pairs.items() if isinstance(pairs, dict) else []):
-                if isinstance(value, str) and value and bz.secret_name(name):
-                    pairs[name] = {"secret": name if mcp_config.SECRET_NAME.match(name) else "SECRET"}
-                    redacted += 1
-    return {"mcpServers": servers}, redacted
 
 
 def _add_bytes(z: zipfile.ZipFile, name: str, data: bytes) -> None:
@@ -117,18 +100,12 @@ def cmd_backup_create(payload: Dict[str, Any]) -> None:
                   "images": sum(1 for n, _ in members if n.startswith("chats/images/")),
                   "settings": len(settings), "settingsLeftOut": left_out}
         extra: Dict[str, bytes] = {}
-        for name, path in (("memory.json", memory.memory_path()), ("schedules.v2.json", schedule_store.store_path()),
-                           ("tool-approvals.json", tool_approvals.approvals_path())):
+        for name, path in (("memory.json", memory.memory_path()), ("schedules.v2.json", schedule_store.store_path())):
             data = _json_file(path)
             if data is not None:
                 extra[name] = json.dumps(data, ensure_ascii=False, indent=1).encode("utf-8")
-        mcp, redacted = _mcp_without_secrets(_json_file(mcp_config.config_path()))
-        if mcp is not None:
-            extra["mcp.json"] = json.dumps(mcp, ensure_ascii=False, indent=1).encode("utf-8")
-        counts["mcpValuesReplaced"] = redacted
         counts["memories"] = len((json.loads(extra["memory.json"]) or {}).get("memories", [])) if "memory.json" in extra else 0
         counts["schedules"] = len((json.loads(extra["schedules.v2.json"]) or {}).get("schedules", [])) if "schedules.v2.json" in extra else 0
-        counts["mcpServers"] = len(mcp["mcpServers"]) if mcp else 0
         manifest = {"format": FORMAT, "app": "kdeaichat", "widgetVersion": str(payload.get("widgetVersion") or "")[:40],
                     "created": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "contents": counts}
         os.makedirs(os.path.dirname(dest), exist_ok=True)
@@ -189,8 +166,7 @@ def _read_parts(z: zipfile.ZipFile, members: Dict[str, zipfile.ZipInfo]) -> Dict
     if not isinstance(manifest, dict) or manifest.get("app") != "kdeaichat" or manifest.get("format") != FORMAT:
         raise bz.BackupError("This backup is from a different version and can't be read.")
     parts: Dict[str, Any] = {"manifest": manifest}
-    for key, name in (("settings", "settings.json"), ("memory", "memory.json"), ("schedules", "schedules.v2.json"),
-                      ("mcp", "mcp.json")):
+    for key, name in (("settings", "settings.json"), ("memory", "memory.json"), ("schedules", "schedules.v2.json")):
         parts[key] = bz.read_json(z, members[name], name) if name in members else None
     return parts
 
@@ -202,12 +178,10 @@ def cmd_backup_inspect(payload: Dict[str, Any]) -> None:
         parts = _read_parts(z, members)
         with tempfile.TemporaryDirectory() as tmp:
             metas = _chat_ids_in(z, members, tmp)
-        servers = parts["mcp"].get("mcpServers") if isinstance(parts["mcp"], dict) else None
         _out({"ok": True, "manifest": parts["manifest"], "hasSettings": isinstance(parts["settings"], dict) and bool(parts["settings"]),
               "counts": {"chats": sum(1 for m in metas if "chats/chat-%s.ini" % m["value"] in members),
                          "memories": len(_list_in(parts["memory"], "memories")),
-                         "schedules": len(_list_in(parts["schedules"], "schedules")),
-                         "mcpServers": len(servers) if isinstance(servers, dict) else 0}})
+                         "schedules": len(_list_in(parts["schedules"], "schedules"))}})
     except (bz.BackupError, ValueError, OSError) as e:
         _out({"ok": False, "error": str(e) or "The backup could not be read."})
     finally:
@@ -338,29 +312,6 @@ def _restore_schedules(data: Any, result) -> None:
         result["schedulesAdded"] = added
 
 
-def _restore_mcp(data: Any, result) -> None:
-    servers = data.get("mcpServers") if isinstance(data, dict) else None
-    if not isinstance(servers, dict):
-        return
-    have = mcp_config._load()
-    added = 0
-    for sid, raw in servers.items():
-        if sid in have:
-            result["mcpSkipped"] += 1
-            continue
-        try:
-            item = mcp_config.validate(dict(raw, id=sid) if isinstance(raw, dict) else raw)
-        except ValueError:
-            result["mcpSkipped"] += 1
-            continue
-        item.pop("id")
-        have[sid] = item
-        added += 1
-    if added:
-        mcp_config._store(have)
-    result["mcpAdded"] = added
-
-
 def cmd_backup_restore(payload: Dict[str, Any]) -> None:
     z = None
     try:
@@ -370,13 +321,11 @@ def cmd_backup_restore(payload: Dict[str, Any]) -> None:
         z, members = bz.open_backup(safe_path(payload.get("path")))
         parts = _read_parts(z, members)
         result: Dict[str, Any] = {"ok": True, "chatsAdded": 0, "chatsSkipped": 0, "chatsDamaged": 0, "projectsAdded": 0,
-                                  "memoriesAdded": 0, "memoriesSkipped": 0, "schedulesAdded": 0, "schedulesSkipped": 0,
-                                  "mcpAdded": 0, "mcpSkipped": 0}
+                                  "memoriesAdded": 0, "memoriesSkipped": 0, "schedulesAdded": 0, "schedulesSkipped": 0}
         with tempfile.TemporaryDirectory() as tmp:
             _restore_chats(z, members, directory, tmp, result)
         _restore_memories(parts["memory"], result)
         _restore_schedules(parts["schedules"], result)
-        _restore_mcp(parts["mcp"], result)
         if payload.get("withSettings") is True and isinstance(parts["settings"], dict):
             result["settings"] = bz.filter_settings(parts["settings"])[0]
         _out(result)

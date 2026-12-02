@@ -212,7 +212,7 @@ ColumnLayout {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         opacity: 0.75
-        text: i18n("One file with your chats, memories, schedules, MCP servers and settings. Your API keys are not in it: they stay in KDE Wallet, so enter them again on a new computer.")
+        text: i18n("One file with your chats, memories, schedules and settings (MCP servers included, without their tokens). Your API keys are not in it: they stay in KDE Wallet, so enter them again on a new computer.")
     }
 
     Flow {

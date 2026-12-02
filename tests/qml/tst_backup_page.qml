@@ -123,7 +123,7 @@ Item {
 
         function test_3_restore_asks_first_settings_off_by_default() {
             open();
-            helper.answers = {backup_inspect: {ok: true, manifest: {format: 1}, hasSettings: true, counts: {chats: 7, memories: 3, schedules: 1, mcpServers: 0}},
+            helper.answers = {backup_inspect: {ok: true, manifest: {format: 1}, hasSettings: true, counts: {chats: 7, memories: 3, schedules: 1}},
                               backup_restore: {ok: true, chatsAdded: 6, chatsSkipped: 1, chatsDamaged: 0, memoriesAdded: 3, schedulesAdded: 1,
                                                settings: {provider: "anthropic", apiKey: "sk-evil", nonsense: 1}}};
             section.accepted("restore", "/home/u/b.zip");
@@ -146,7 +146,7 @@ Item {
 
         function test_4_restore_with_settings_applies_only_known_non_secret_keys() {
             open();
-            helper.answers = {backup_inspect: {ok: true, manifest: {format: 1}, hasSettings: true, counts: {chats: 1, memories: 0, schedules: 0, mcpServers: 0}},
+            helper.answers = {backup_inspect: {ok: true, manifest: {format: 1}, hasSettings: true, counts: {chats: 1, memories: 0, schedules: 0}},
                               backup_restore: {ok: true, chatsAdded: 1, chatsSkipped: 0, chatsDamaged: 0, memoriesAdded: 0, schedulesAdded: 0,
                                                settings: {provider: "anthropic", apiKey: "sk-evil", nonsense: 1}}};
             section.accepted("restore", "/home/u/b.zip");
@@ -163,7 +163,7 @@ Item {
 
         function test_5_restore_can_be_cancelled_and_no_settings_box_without_settings() {
             open();
-            helper.answers = {backup_inspect: {ok: true, manifest: {format: 1}, hasSettings: false, counts: {chats: 1, memories: 0, schedules: 0, mcpServers: 0}}};
+            helper.answers = {backup_inspect: {ok: true, manifest: {format: 1}, hasSettings: false, counts: {chats: 1, memories: 0, schedules: 0}}};
             section.accepted("restore", "/home/u/b.zip");
             tryVerify(() => findChild(section, "backupFound").visible, 2000);
             verify(!findChild(section, "restoreSettings").visible);
