@@ -23,6 +23,8 @@ import "config/LocalServers.js" as LocalServers
 
 KCM.SimpleKCM {
     id: page
+    // "Reset this page to defaults…" at the foot of the page.
+    footer: Config.ResetPage { settingsPage: page }
 
     property bool cfg_useOpenCode: false
     property bool cfg_usePi: false

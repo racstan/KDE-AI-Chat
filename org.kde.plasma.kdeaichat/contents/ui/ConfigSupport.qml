@@ -18,6 +18,7 @@ KCM.SimpleKCM {
     id: page
 
     readonly property string donateUrl: "https://buymeacoffee.com/rachitasthana"
+    readonly property string sponsorsUrl: "https://github.com/sponsors/racstan"
     readonly property string termsUrl: "https://github.com/racstan/KDE-AI-Chat/blob/master/TERMS.md"
     readonly property string speechNoteUrl: "https://github.com/mkiol/dsnote"
     // Opens a link; tests replace it.
@@ -42,6 +43,20 @@ KCM.SimpleKCM {
         Config.SettingHelp {
             objectName: "donateHelp"
             text: i18n("KDE AI Chat is free. If it helps you, you can thank the developer with a small gift; this opens buymeacoffee.com in your web browser.")
+        }
+
+        QQC2.Button {
+            objectName: "sponsorButton"
+            text: i18n("Sponsor on GitHub")
+            icon.name: "emblem-favorite"
+            onClicked: page.openUrl(page.sponsorsUrl)
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.text: page.sponsorsUrl
+        }
+
+        Config.SettingHelp {
+            objectName: "sponsorHelp"
+            text: i18n("Or support it every month through GitHub Sponsors; this opens github.com in your web browser.")
         }
 
         QQC2.Button {

@@ -21,6 +21,8 @@ import "chat/Spending.js" as Spending
 
 KCM.SimpleKCM {
     id: page
+    // "Reset this page to defaults…" at the foot of the page.
+    footer: Config.ResetPage { settingsPage: page }
 
     property var helperRunner: defaultRunner
     // Saved by Plasma: the budgets as a JSON object (provider id -> dollars), and the alert share in percent.

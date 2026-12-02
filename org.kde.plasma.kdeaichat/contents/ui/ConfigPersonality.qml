@@ -18,6 +18,8 @@ import "chat/Personality.js" as Personality
 
 KCM.SimpleKCM {
     id: page
+    // "Reset this page to defaults…" at the foot of the page.
+    footer: Config.ResetPage { settingsPage: page }
 
     property alias cfg_userName: userNameField.text
     property alias cfg_userAbout: aboutArea.text

@@ -51,6 +51,8 @@ WATCHED_FILES = (
     "backends/OpenCodeHistory.js",
     "backends/PiBackend.js",
     "backends/AcpBackend.js",
+    "config/PageReset.js",
+    "config/ConfigDefaults.js",
     "backends/AcpEvents.js",
     "backends/AgUiBackend.js",
     "backends/AgUiEvents.js",

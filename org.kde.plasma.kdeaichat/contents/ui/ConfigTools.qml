@@ -17,6 +17,8 @@ import "Security.js" as Sec
 
 KCM.SimpleKCM {
     id: page
+    // "Reset this page to defaults…" at the foot of the page.
+    footer: Config.ResetPage { settingsPage: page }
 
     property alias cfg_toolServers: serversArea.text
     property string cfg_webSearchProvider: "none"

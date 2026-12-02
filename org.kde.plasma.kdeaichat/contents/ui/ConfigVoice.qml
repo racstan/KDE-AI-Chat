@@ -26,6 +26,8 @@ import "voice/SttConfig.js" as SttConfig
 
 KCM.SimpleKCM {
     id: page
+    // "Reset this page to defaults…" at the foot of the page.
+    footer: Config.ResetPage { settingsPage: page }
 
     // The chat shortcuts as saved (Settings › Appearance), for the texts that name a key.
     readonly property string chatShortcuts: typeof plasmoid !== "undefined" && plasmoid && plasmoid.configuration && typeof plasmoid.configuration.chatShortcuts === "string" ? plasmoid.configuration.chatShortcuts : ""

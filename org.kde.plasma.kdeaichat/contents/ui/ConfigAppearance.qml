@@ -18,6 +18,8 @@ import "chat/Prefs.js" as Prefs
 
 KCM.SimpleKCM {
     id: page
+    // "Reset this page to defaults…" at the foot of the page.
+    footer: Config.ResetPage { settingsPage: page }
 
     // A KDE icon name, or the path of a still image file.
     property alias cfg_customIcon: panelIcon.customIcon

@@ -69,6 +69,16 @@ Item {
             compare(root.opened.join(","), "https://buymeacoffee.com/rachitasthana");
         }
 
+        function test_sponsor_link() {
+            open();
+            var button = findChild(page, "sponsorButton");
+            verify(button !== null);
+            compare(button.text, "Sponsor on GitHub");
+            verify(findChild(page, "sponsorHelp").text.indexOf("GitHub Sponsors") >= 0);
+            button.clicked();
+            compare(root.opened[root.opened.length - 1], "https://github.com/sponsors/racstan");
+        }
+
         function test_terms_link() {
             open();
             var button = findChild(page, "termsButton");

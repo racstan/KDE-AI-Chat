@@ -24,6 +24,8 @@ import "config/FeatureDraft.js" as Draft
 
 KCM.SimpleKCM {
     id: page
+    // "Reset this page to defaults…" at the foot of the page.
+    footer: Config.ResetPage { settingsPage: page }
 
     // One line for every entry of Features.js (a page can only save the keys it declares).
     property bool cfg_memoryEnabled: true

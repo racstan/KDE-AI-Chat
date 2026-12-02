@@ -25,6 +25,8 @@ import "config/MemoryList.js" as MemoryList
 
 KCM.SimpleKCM {
     id: page
+    // "Reset this page to defaults…" at the foot of the page.
+    footer: Config.ResetPage { settingsPage: page }
 
     // The master switch is in Settings › Features; here it is only read.
     property bool memoryOn: plasmoidObject ? plasmoidObject.configuration.memoryEnabled !== false : true
