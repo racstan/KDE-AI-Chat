@@ -53,7 +53,8 @@ var featureDefaults = {
     "backgroundTasksEnabled": false,
     "agUiEnabled": false,
     "spendingEnabled": false,
-    "contextRingEnabled": true
+    "contextRingEnabled": true,
+    "visualsEnabled": true
 };
 
 // The five quick actions (Settings › Desktop integration › Actions; config/QuickActions.js): JSON, in order

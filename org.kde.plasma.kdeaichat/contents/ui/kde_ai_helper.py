@@ -18,7 +18,7 @@ from typing import Any, Callable, Dict
 
 from kdeaichat import (ask_inbox, attachments, backup, screenshot, chats, config_cleanup, desktop_integration, desktop_shortcuts, diagnostics, images, import_chats, kdeconnect, local_servers, maintenance, memory, opencode_server,
                        panel_icon, pi_bridge, pi_models, privacy, quick_actions, schedule_chat, schedule_job, schedule_store, schedules,
-                       speechnote, storage, stt_commands, task_approval, task_control, task_run, task_store, tool_bridge, tts, usage, voice_legacy, watch_check, watch_store)
+                       speechnote, storage, stt_commands, visuals, task_approval, task_control, task_run, task_store, tool_bridge, tts, usage, voice_legacy, watch_check, watch_store)
 
 
 def _decode_payload(raw: str) -> Dict[str, Any]:
@@ -64,7 +64,7 @@ def main() -> None:
     commands: Dict[str, Callable[[Dict[str, Any]], None]] = {}
     for module in (schedules, schedule_store, schedule_job, schedule_chat, stt_commands, maintenance, privacy,
                    chats, attachments, images, memory, opencode_server, panel_icon, pi_bridge, pi_models, tool_bridge, tts, usage, voice_legacy,
-                   diagnostics, config_cleanup, speechnote, local_servers, storage, ask_inbox, desktop_integration, desktop_shortcuts, screenshot, quick_actions, task_approval, task_control, task_run, task_store, watch_check, watch_store, backup, import_chats, kdeconnect):
+                   diagnostics, config_cleanup, speechnote, local_servers, storage, ask_inbox, desktop_integration, desktop_shortcuts, screenshot, quick_actions, task_approval, task_control, task_run, task_store, watch_check, watch_store, backup, import_chats, kdeconnect, visuals):
         commands.update(module.COMMANDS)
     if command not in commands:
         print(f"Unknown command: {command}")

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!-- The page visuals/render.qml loads to draw one Mermaid diagram (see kdeaichat/visuals.py, which fills in
+     the two placeholders and writes a copy to a private temporary folder). Nothing here reaches the network:
+     the policy below allows only the bundled script from a file and inline styles. -->
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file: 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:">
+<style>
+html, body { margin: 0; padding: 0; background: transparent; }
+#out { display: inline-block; padding: 12px; }
+</style>
+<script src="__MERMAID_URL__"></script>
+</head>
+<body>
+<div id="out"></div>
+<script type="application/json" id="job">__JOB__</script>
+<script>
+(function () {
+    var job = JSON.parse(document.getElementById("job").textContent);
+    window.__result = null;
+    function fail(message) { window.__result = {"ok": false, "error": String(message).substring(0, 300)}; }
+    try {
+        mermaid.initialize({
+            startOnLoad: false,
+            securityLevel: "strict",
+            htmlLabels: false,
+            theme: job.theme === "dark" ? "dark" : "default",
+            flowchart: {htmlLabels: false, useMaxWidth: false},
+            sequence: {useMaxWidth: false},
+            gantt: {useMaxWidth: false},
+            class: {htmlLabels: false, useMaxWidth: false},
+            state: {useMaxWidth: false},
+            er: {useMaxWidth: false},
+            journey: {useMaxWidth: false},
+            pie: {useMaxWidth: false},
+            logLevel: 5
+        });
+        mermaid.render("diagram", job.text).then(function (rendered) {
+            var out = document.getElementById("out");
+            out.innerHTML = rendered.svg;
+            var svg = out.querySelector("svg");
+            if (!svg) { fail("no diagram"); return; }
+            svg.style.maxWidth = "none";
+            var box = out.getBoundingClientRect();
+            window.__result = {"ok": true, "width": Math.ceil(box.width), "height": Math.ceil(box.height)};
+        }, fail);
+    } catch (e) {
+        fail(e && e.message || e);
+    }
+})();
+</script>
+</body>
+</html>
