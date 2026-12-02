@@ -48,7 +48,8 @@ var featureDefaults = {
     "notificationReplyEnabled": true,
     "watchesEnabled": false,
     "backgroundTasksEnabled": false,
-    "agUiEnabled": false
+    "agUiEnabled": false,
+    "spendingEnabled": true
 };
 
 // The five quick actions (Settings → Desktop integration → Actions; config/QuickActions.js): JSON, in order

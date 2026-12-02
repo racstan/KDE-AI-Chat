@@ -100,6 +100,11 @@ var features = [
         "id": "notificationReply", "key": "notificationReplyEnabled", "group": "chat", "page": "Appearance", "heavy": false, "default": true,
         "title": I18N_NOOP("Reply from a notification"),
         "explanation": I18N_NOOP("The notification for a finished reply gets a reply box: type your answer there and it is sent into that chat without opening the widget. Not offered in incognito chats. Turn off to keep the notification to “Open chat”.")
+    },
+    {
+        "id": "spending", "key": "spendingEnabled", "group": "chat", "page": "Spending", "heavy": false, "default": true,
+        "title": I18N_NOOP("Spending and budgets"),
+        "explanation": I18N_NOOP("Keeps a log on this computer of the tokens and cost each reply reports (never the text), for the Spending page and its monthly budget alerts. Nothing is sent anywhere. Turn off to stop the log and the alerts; what is logged is kept.")
     }
 ];
 

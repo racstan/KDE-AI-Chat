@@ -32,6 +32,8 @@ QtObject {
         if (!spending.chat || !u.provider || (u.input === undefined && u.output === undefined))
             return;
         var config = (spending.chat.plasmoid && spending.chat.plasmoid.configuration) || ({});
+        if (config.spendingEnabled === false)
+            return;  // Settings → Features → Spending and budgets is off: no log, no alerts
         var entry = {"at": Date.now(), "provider": String(u.provider), "model": String(u.model || ""), "mode": String(u.mode || ""),
                      "input": Number(u.input) || 0, "output": Number(u.output) || 0, "cacheRead": Number(u.cacheRead) || 0,
                      "cost": typeof u.cost === "number" && isFinite(u.cost) && u.cost >= 0 ? u.cost : null};

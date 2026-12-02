@@ -310,6 +310,17 @@ Item {
             compare(helper.calls.length, 1);
         }
 
+        function test_8b_with_the_feature_off_nothing_is_logged() {
+            const before = helper.calls.length;
+            const saved = chat.plasmoid;
+            chat.plasmoid = {"configuration": Object.assign({}, saved.configuration, {"spendingEnabled": false})};
+            log.recordReply({"provider": "openrouter", "mode": "direct", "input": 1, "output": 1, "cost": 9}, "s-1");
+            wait(50);
+            chat.plasmoid = saved;
+            compare(helper.calls.length, before);
+            compare(notifications.alerts.length, 0);
+        }
+
         function test_9_the_desktop_alert_follows_the_reply_setting_and_the_popup() {
             verify(realNotifier.spendingAlert("Budget alert", "A & B"));
             compare(realNotifier.sent.length, 1);
