@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-02
+
 ### Added
 - **GitHub Sponsors.** Settings › Support now also links to the developer's GitHub Sponsors page.
 - **Reset a settings page to its defaults.** Every settings page with settings has “Reset this page to defaults…” at its foot. It asks first, says how many settings change, and leaves your lists (providers, fallback models, tool rules, quick actions, prices), keys, chats and memories alone; Cancel in the settings window still undoes it.
