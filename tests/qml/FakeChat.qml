@@ -36,6 +36,8 @@ QtObject {
     property var voiceManagerRef: null
     // chat/KdeConnect.qml ("Send to phone"), or a test's stand-in.
     property var kdeConnect: null
+    // chat/SideChats.qml ("Side chat"), or a test's own.
+    property var sideChats: null
     property bool sttEnabled: false
     property bool voiceTtsEnabled: false
     property var calls: []

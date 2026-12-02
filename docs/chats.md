@@ -12,6 +12,17 @@ Press the history button in the header (or **Ctrl+H**) to open your chats. In a 
 ![The chat history](media/chat-history-light.png)
 *The history beside the chat.*
 
+## Side chats
+
+Ask a side question about a message without changing the chat. Hover a message in a direct chat and click **Side chat**: a panel opens over the chat with its own message list and box. The AI sees the chat up to and including that message, then your side messages, with the same instructions, provider, model and per-chat settings as the chat. Nothing you write there goes into the main chat, and the main chat is never changed by it. One request runs at a time, and **Stop** works.
+
+- **Add to chat** under a side answer puts it into the main chat's message box as a quote. Nothing is sent: you write and send as usual.
+- **Drop** deletes the side chat (after asking).
+- A message with side chats shows "N side chats"; click it to reopen them.
+- Side chats are saved in the chat's own file, so they survive a restart and are in backups, and go when the chat is deleted or when their message is deleted, cleared or rewound (after the Undo time). Their replies count in Settings → Spending like any reply. They are not in a chat's export.
+- Side chats have no tools (no web, MCP or ask-back tools), and they are not offered in OpenCode, Pi or AG-UI chats (an agent session cannot be forked safely) or in incognito chats.
+- Switch: Settings → Features → Side chats. When it is off the button, links and panel are gone; the side chats you made are kept.
+
 ## Search all chats
 
 Type in the search field at the top of the history, or press **Ctrl+Shift+F**. It finds text in chat names and messages in every chat, including archived chats and chats in projects. A result shows the chat, the date and the text around the match, with the match in bold and underlined. Click it (or press Enter) to open that chat at the message. Up and Down move through the results, Esc clears the field. At most 5 matches per chat and 100 in all are listed.

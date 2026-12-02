@@ -32,6 +32,8 @@ Item {
     // How long the attachment files of a removed chat are kept (the undo notice).
     property int attachmentDeleteDelay: 12000
     readonly property alias attachmentFiles: attachments
+    readonly property alias sideFiles: sideChatFiles  // read with a chat's messages (chat/SessionMessages.qml)
+    SideChatFiles { id: sideChatFiles; store: store }
 
     // Set once prepare() has made the folder private.
     property bool ready: false
@@ -261,6 +263,7 @@ Item {
             try {
                 session.messages = raw ? JSON.parse(raw) : [];
                 written[session.value] = raw;
+                session.sideChats = sideChatFiles.read(session.value);
             } catch (e) {
                 session.messages = [];
                 damaged[session.value] = true;
@@ -345,6 +348,7 @@ Item {
             var meta = Object.assign({}, session);
             delete meta.messages;
             delete meta.messagesUnloaded;
+            delete meta.sideChats;  // in the chat's own file (store/SideChatFiles.qml)
             if (_unloaded[session.value]) {  // messages still on disk: not touched
                 metas.push(meta);
                 written[session.value] = _written[session.value];
@@ -368,6 +372,7 @@ Item {
             if (_written[session.value] !== json)
                 _write(fileNameForId(session.value), "messages", json);
             written[session.value] = json;
+            sideChatFiles.save(session);
         }
 
         var removed = [];

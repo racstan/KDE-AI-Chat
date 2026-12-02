@@ -304,3 +304,21 @@ def test_restore_refuses_another_mode(chat_env, capsys, tmp_path):
     dest, _ = make_backup(chat_env, capsys, tmp_path)
     backup.COMMANDS["backup_restore"]({"path": dest, "directory": chat_env.dir, "mode": "replace"})
     assert out(capsys)["ok"] is False
+
+
+def test_side_chats_in_the_chat_file_survive_a_scheduled_append_and_a_backup(chat_env, capsys, tmp_path, monkeypatch):
+    chat_env.add_chat("s-1", msgs("hello one"))
+    path = os.path.join(chat_env.dir, "chat-s-1.ini")
+    side = json.dumps([{"id": "sc-1", "anchorId": "1", "createdAt": 5, "messages": [{"role": "user", "content": "Why?"}]}])
+    chat_env.ini.write_values(path, {"sideChats": side})
+    # A scheduled run appends to the messages and leaves the other keys alone.
+    chat_files.write_messages(chat_env.dir, "s-1", msgs("hello one") + msgs("scheduled"))
+    assert chat_env.ini.read_value(path, "sideChats") == side
+    dest, _ = make_backup(chat_env, capsys, tmp_path)
+    root = switch_to_empty_store(monkeypatch, tmp_path)
+    directory = applet_dir(root)
+    backup.COMMANDS["backup_restore"]({"path": dest, "directory": directory, "mode": "merge", "withSettings": False})
+    assert out(capsys)["chatsAdded"] == 1
+    restored = os.path.join(directory, "chat-s-1.ini")
+    assert chat_env.ini.read_value(restored, "sideChats") == side
+    assert len(json.loads(chat_env.ini.read_value(restored, "messages"))) == 2

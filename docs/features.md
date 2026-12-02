@@ -8,6 +8,7 @@ A feature that is off adds nothing to the chat: its buttons and shortcuts are go
 | --- | --- | --- |
 | Memory | on | Settings → Memory |
 | Clickable answers | on | none ([details](tools.md#clickable-answers)) |
+| Side chats | on | none ([details](chats.md#side-chats)) |
 | Read web pages | off | Settings → Tools |
 | Watch web pages | off | Settings → Schedules → Watches ([details](watches.md)) |
 | Background tasks | off | none: start one with **Run as background task** or `/task` ([details](tasks.md)) |

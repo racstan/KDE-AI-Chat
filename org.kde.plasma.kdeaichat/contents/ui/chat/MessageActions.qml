@@ -1,7 +1,7 @@
 // The buttons under a message: edit (apply/cancel while editing), read
 // aloud, regenerate (with longer/shorter) or, on your own message, resend,
 // copy, quote (a chip above the message box, Composer.qml), remember (save
-// it, or the selected part, as a memory: RememberPopup.qml), send to phone (KDE Connect, while that feature is on) and delete.
+// it, or the selected part, as a memory: RememberPopup.qml), send to phone (KDE Connect, while that feature is on), side chat (chat/SideChats.qml, direct chats, while that feature is on) and delete.
 //
 // They show while the message is hovered (`hovered`, from its delegate) or
 // has keyboard focus, and never while it streams. They stay in the layout
@@ -91,7 +91,7 @@ RowLayout {
     // the first frame instead of all while the chat opens.
     property var builder: null
     property int built: builder ? 0 : buttonCount
-    readonly property int buttonCount: 11
+    readonly property int buttonCount: 12
 
     // Builds the next button; false once all are built.
     function buildStep() {
@@ -322,6 +322,20 @@ RowLayout {
             icon.name: "smartphone"
             text: i18n("Send to phone")
             onClicked: actions.chat.kdeConnect.send(actions.message.content || "")
+        }
+    }
+
+    // A side question about this message, with the chat up to here as context (chat/SideChats.qml); direct chats only.
+    Optional {
+        order: 11
+        shown: !!actions.chat && !!actions.chat.sideChats && actions.chat.sideChats.available === true
+               && (actions.role === "user" || actions.isReply) && !actions.imageOnly && !actions.editing && !!actions.message.id
+        sourceComponent: Action {
+            objectName: "sideChatButton"
+            enabled: !actions.streaming
+            icon.name: "dialog-messages"
+            text: i18n("Side chat")
+            onClicked: actions.chat.sideChats.openFor(actions.message, false)
         }
     }
 

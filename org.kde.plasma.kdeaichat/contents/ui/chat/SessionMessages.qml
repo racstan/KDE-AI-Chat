@@ -48,6 +48,7 @@ QtObject {
             return true;
         var list = chat.chatStore.loadMessages(session.value);
         session.messages = list === null ? [] : list;  // an unreadable file is kept aside and never written
+        session.sideChats = chat.chatStore.sideFiles.read(session.value);  // chat/SideChats.qml
         delete session.messagesUnloaded;
         store.normalise(session);
         return true;

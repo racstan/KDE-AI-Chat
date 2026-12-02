@@ -269,6 +269,8 @@ PlasmoidItem {
     readonly property var tasksRef: tasks
     Chat.KdeConnect { id: kdeConnectItem; chat: root }   // "Send to phone" (chat/KdeConnect.qml)
     readonly property var kdeConnect: kdeConnectItem
+    Chat.SideChats { id: sideChatsItem; chat: root; directRef: directRequest; spendingRef: replyEvents.spendingLog }   // side chats (chat/SideChats.qml)
+    readonly property var sideChats: sideChatsItem
     Chat.ImageStore { id: images; chat: root }   // images of replies, kept as files in the chat's folder
     readonly property var imageStore: images
     function nowTime(ts) { return TimeFormat.nowTime(ts); }
@@ -358,7 +360,6 @@ PlasmoidItem {
     function getEffectiveProvider(sessionId) {
         return effectiveConfig(sessionId).direct.provider || ProviderService.getSupportedProviders(plasmoid.configuration)[0] || "openai";
     }
-
     // Puts the widget in the chat's own mode, and re-reads its provider/model
     // when the settings change. A chat never changes mode (chat/ModeSync.qml).
     Chat.ModeSync { id: modeSync; chat: root }
@@ -546,7 +547,6 @@ PlasmoidItem {
         // background and the content follows the Plasma colour scheme.
         Loader {
             id: mainContentLoader
-
             anchors.fill: parent
             active: root.expanded || root._initialLoadDone
             source: "FullRepresentationContent.qml"
