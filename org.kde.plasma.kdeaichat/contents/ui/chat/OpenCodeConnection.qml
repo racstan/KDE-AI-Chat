@@ -6,6 +6,7 @@
 import QtQuick
 import "../backends/OpenCodeProbe.js" as OpenCodeProbe
 import "../backends/OpenCodeV2.js" as OpenCodeV2
+import "../backends/HttpDeadline.js" as HttpDeadline
 
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
@@ -87,7 +88,7 @@ QtObject {
             handle(result);
         };
         connection._pending = connection._pending.concat([entry]);
-        connection.probe({"xhrFactory": function() { return new XMLHttpRequest(); }, "baseUrl": baseUrl,
+        connection.probe({"xhrFactory": HttpDeadline.create, "baseUrl": baseUrl,
                              "auth": auth, "timeout": 2000}, function(result) { entry.finish(result); });
         function handle(result) {
             connection.checkedUrl = baseUrl;

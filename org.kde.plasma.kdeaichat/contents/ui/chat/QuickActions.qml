@@ -15,6 +15,7 @@ import "../backends/DirectBackend.js" as DirectBackend
 import "../backends/DirectStream.js" as DirectStream
 import "../config/QuickActions.js" as Actions
 import "ImageExtract.js" as ImageExtract
+import "../backends/HttpDeadline.js" as HttpDeadline
 
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
@@ -86,7 +87,7 @@ QtObject {
             "images": ImageExtract,
             "stream": false,
             "timeoutMs": config.requestTimeout > 0 ? config.requestTimeout * 1000 : 0,
-            "xhrFactory": quick.xhrFactory || function() { return new XMLHttpRequest(); },
+            "xhrFactory": quick.xhrFactory || HttpDeadline.create,
             "thinkFactory": DirectStream.createThinkSplitter,
             "onEvent": function(event) {
                 if (event.type === "text_delta") {

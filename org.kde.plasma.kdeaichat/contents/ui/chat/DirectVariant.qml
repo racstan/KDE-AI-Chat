@@ -8,6 +8,7 @@ import QtQuick
 import "../ProviderCheck.js" as ProviderCheck
 import "../ProviderVariants.js" as ProviderVariants
 import "../Variants.js" as Variants
+import "../backends/HttpDeadline.js" as HttpDeadline
 
 QtObject {
     id: direct
@@ -26,6 +27,6 @@ QtObject {
         }
         ProviderVariants.forModel(cfg, cfg.apiKey, cfg.model, ProviderCheck.listModels, function(variants) {
             cb(Variants.sendFor(variants, eff.variant));
-        }, {"xhrFactory": direct.xhrFactory});
+        }, {"xhrFactory": direct.xhrFactory || HttpDeadline.create});
     }
 }

@@ -7,6 +7,7 @@ import QtQuick
 import "../backends/HordeBackend.js" as Horde
 import "../backends/ImageHttp.js" as ImageHttp
 import "../backends/PollinationsBackend.js" as Pollinations
+import "../backends/HttpDeadline.js" as HttpDeadline
 
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
@@ -54,7 +55,7 @@ QtObject {
         var request = service === "horde" ? Horde.modelsRequest(version, website) : {"url": Pollinations.MODELS_URL, "headers": {"Accept": "application/json"}};
         list = [];
         listing = true;
-        ImageHttp.request({"xhrFactory": xhrFactory || function() { return new XMLHttpRequest(); }, "url": request.url, "headers": request.headers, "timeoutMs": 20000}, function(res) {
+        ImageHttp.request({"xhrFactory": xhrFactory || HttpDeadline.create, "url": request.url, "headers": request.headers, "timeoutMs": 20000}, function(res) {
             if (generation !== _generation)
                 return;
             listing = false;

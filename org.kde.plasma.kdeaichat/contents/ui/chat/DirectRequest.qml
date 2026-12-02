@@ -13,6 +13,7 @@ import "../backends/DirectTools.js" as DirectTools
 import "MessageContent.js" as MessageContent
 import "ImageExtract.js" as ImageExtract
 import "Personality.js" as Personality
+import "../backends/HttpDeadline.js" as HttpDeadline
 
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
@@ -263,7 +264,7 @@ QtObject {
             "cache": DirectCache,
             "stream": chat.plasmoid.configuration.disableStreaming !== true,
             "timeoutMs": chat.plasmoid.configuration.requestTimeout > 0 ? chat.plasmoid.configuration.requestTimeout * 1000 : 0,
-            "xhrFactory": direct.xhrFactory || function() { return new XMLHttpRequest(); },
+            "xhrFactory": direct.xhrFactory || HttpDeadline.create,
             "thinkFactory": DirectStream.createThinkSplitter
         };
     }

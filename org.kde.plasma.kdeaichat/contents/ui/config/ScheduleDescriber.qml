@@ -10,6 +10,7 @@ import "../ProviderService.js" as ProviderService
 import "../Security.js" as Sec
 import "../chat/ChatTitle.js" as ChatTitle
 import "ScheduleDescribe.js" as Describe
+import "../backends/HttpDeadline.js" as HttpDeadline
 
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
@@ -107,7 +108,7 @@ QtObject {
         phase = "busy";
         error = "";
         var request = ChatTitle.buildChatRequest(cfg, Describe.buildMessages(turns, now || new Date()), 4000);
-        ChatTitle.send(request, 90000, xhrFactory || function() { return new XMLHttpRequest(); }, function(text, failure) {
+        ChatTitle.send(request, 90000, xhrFactory || HttpDeadline.create, function(text, failure) {
             if (generation !== describer._generation)
                 return;
             if (failure)

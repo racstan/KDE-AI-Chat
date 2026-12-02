@@ -16,6 +16,7 @@ import "../backends/HordeBackend.js" as Horde
 import "../backends/ImageHttp.js" as ImageHttp
 import "../backends/PollinationsBackend.js" as Pollinations
 import "ImageExtract.js" as ImageExtract
+import "../backends/HttpDeadline.js" as HttpDeadline
 
 QtObject {
     id: jobs
@@ -78,7 +79,7 @@ QtObject {
     // Starts the service's job; onEvent gets the backend's events. Returns {cancel()}.
     function start(cfg, prompt, onEvent) {
         var o = cfg.options || {};
-        var base = {"http": ImageHttp, "xhrFactory": jobs.xhrFactory || function() { return new XMLHttpRequest(); },
+        var base = {"http": ImageHttp, "xhrFactory": jobs.xhrFactory || HttpDeadline.create,
                     "setTimer": jobs.setTimer, "clearTimer": jobs.clearTimer, "toBase64": ImageExtract.bytesToBase64,
                     "version": jobs.version, "contact": jobs.website, "prompt": prompt, "onEvent": onEvent, "width": o.width, "height": o.height, "seed": o.seed};
         if (cfg.service === "horde")

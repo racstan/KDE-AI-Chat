@@ -7,6 +7,7 @@ import "../backends/PiBackend.js" as PiBackend
 import "../Variants.js" as Variants
 import "EffectiveConfig.js" as EffectiveConfig
 import "Personality.js" as Personality
+import "../backends/HttpDeadline.js" as HttpDeadline
 
 QtObject {
     id: mode
@@ -33,7 +34,7 @@ QtObject {
     })
 
     function target() {
-        return {"baseUrl": mode.bridge.baseUrl, "token": mode.bridge.token, "xhrFactory": function() { return new XMLHttpRequest(); }};
+        return {"baseUrl": mode.bridge.baseUrl, "token": mode.bridge.token, "xhrFactory": HttpDeadline.create};
     }
 
     // Starts the bridge if needed; done(ok, message). fresh: ask again even if known.

@@ -14,6 +14,7 @@ import "../backends/OpenCodeV2Events.js" as OpenCodeV2Events
 import "../Variants.js" as Variants
 import "EffectiveConfig.js" as EffectiveConfig
 import "Personality.js" as Personality
+import "../backends/HttpDeadline.js" as HttpDeadline
 
 QtObject {
     id: mode
@@ -47,7 +48,7 @@ QtObject {
 
     // Where a chat's OpenCode requests go.
     function openCodeTarget(sessionId) {
-        return {"baseUrl": chat.openCodeBaseUrl(), "xhrFactory": function() { return new XMLHttpRequest(); },
+        return {"baseUrl": chat.openCodeBaseUrl(), "xhrFactory": HttpDeadline.create,
                 "api": mode.connection.api, "auth": mode.connection.auth(),
                 // The chat's own folder, else its project's (chat/Projects.js).
                 "directory": chat.projects ? chat.projects.workspaceFor(sessionId).path
@@ -156,14 +157,13 @@ QtObject {
         var endpoints = api.catalogPaths.map(function(path) { return api.url(baseUrl, path, ""); });
         var endpointIndex = 0;
         function requestNext() {
-            var xhr = new XMLHttpRequest();
+            var xhr = HttpDeadline.create();
             xhr.open("GET", endpoints[endpointIndex], true);
             xhr.timeout = 2000;
             if (mode.connection.auth()) xhr.setRequestHeader("Authorization", mode.connection.auth());
             var requestFinished = false;
             var finish = function(success) {
-                if (requestFinished) return;
-                requestFinished = true;
+                if (requestFinished) return; requestFinished = true;
                 if (success || endpointIndex >= endpoints.length - 1) {
                     if (callback) callback();
                     return;
@@ -305,9 +305,10 @@ QtObject {
         mode.connection.known(baseUrl, function() { mode._fetchAgentsFrom(baseUrl, directory, finish); });
     }
 
-    function _fetchAgentsFrom(baseUrl, directory, finish) {
+    function _fetchAgentsFrom(baseUrl, directory, done) {
+        var answered = false, finish = function(list) { if (!answered) { answered = true; done(list); } };
         var api = mode.connection.api || OpenCodeBackend.V1;
-        var xhr = new XMLHttpRequest();
+        var xhr = HttpDeadline.create();
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE)
                 return;
@@ -338,7 +339,6 @@ QtObject {
         chat.applySessionSource(mode._openSession());
     }
 
-
     // Replaces the open chat's messages with its OpenCode session's history.
     function syncHistory() {
         var baseUrl = chat.openCodeBaseUrl();
@@ -354,7 +354,7 @@ QtObject {
             return;
         var target = mode.openCodeTarget(sessionId);
         var generation = chat.beginRequest(sessionId);
-        var xhr = new XMLHttpRequest();
+        var xhr = HttpDeadline.create();
         chat.loading = true;
         chat.activeXhr = xhr;
         function end(error) {

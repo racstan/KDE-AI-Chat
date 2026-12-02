@@ -113,7 +113,7 @@ function describe(raw, providerName_) {
         return _result("rate", I18N_NOOP("The provider is limiting how fast you can send. Wait a moment and try again."), [], msg, false);
 
     if (/timed out|timeout/.test(low))
-        return _result("timeout", I18N_NOOP("The provider took too long to answer. Try again, or choose a faster model."), [], msg, false);
+        return _result("timeout", I18N_NOOP("The provider took too long to answer. Try again, choose a faster model, or raise the time limit in Settings › Connection."), [], msg, false);
 
     if (/could not reach|can't reach|cannot reach|network|offline|connection (refused|reset|closed)|failed to fetch|unreachable|getaddrinfo|name not resolved/.test(low) || (status === 0 && /could not (read|start) the (provider|request)/.test(low)))
         return _result("network", I18N_NOOP("Can't reach the provider. Check your internet connection and the server address in Settings."), [], msg, true);

@@ -51,7 +51,7 @@ Kirigami.FormLayout {
     }
 
     SettingHelp {
-        text: i18n("How long to wait for an answer before giving up with an error. Raise it for slow models or long answers; turn it off to wait as long as it takes.")
+        text: i18n("How long to wait while nothing arrives before giving up with an error. A reply that keeps arriving is never cut off. Raise it for models that think a long time before answering; turn it off to wait as long as it takes.")
     }
 
     QQC2.CheckBox {

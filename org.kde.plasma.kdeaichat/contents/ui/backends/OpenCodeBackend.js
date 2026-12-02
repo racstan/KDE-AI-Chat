@@ -80,6 +80,9 @@ var V1 = {
 
 // One HTTP request; calls done(status, responseText).
 function _request(xhrFactory, method, target, body, timeoutMs, done, auth) {
+    // Once: a time-out is followed by the abort's readystatechange, and an error by DONE.
+    var answered = false, reply = done;
+    done = function(status, text) { if (answered) return; answered = true; reply(status, text); };
     var xhr = xhrFactory();
     try {
         xhr.open(method, target, true);

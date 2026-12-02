@@ -6,6 +6,7 @@
 // restarts it, sends the configuration again and retries once.
 // `chat` is the widget root (main.qml).
 import QtQuick
+import "../backends/HttpDeadline.js" as HttpDeadline
 
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
@@ -89,7 +90,7 @@ QtObject {
     // POSTs JSON to the bridge; done({status, data, timedOut}). status 0: no answer (connection error or timeout);
     // timedOut: the bridge took too long (it is still there, and the call may still be running).
     function _post(path, body, timeoutMs, done) {
-        var xhr = bridge.xhrFactory ? bridge.xhrFactory() : new XMLHttpRequest();
+        var xhr = bridge.xhrFactory ? bridge.xhrFactory() : HttpDeadline.create();
         var finished = false;
         var started = Date.now();
         var timedOut = false;

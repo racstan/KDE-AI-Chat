@@ -56,6 +56,7 @@ WATCHED_FILES = (
     "backends/HordeBackend.js",
     "backends/PollinationsBackend.js",
     "backends/ImageHttp.js",
+    "backends/HttpDeadline.js",
     "chat/ChatExport.js",
     "chat/Projects.js",
     "chat/MemoryRecall.js",

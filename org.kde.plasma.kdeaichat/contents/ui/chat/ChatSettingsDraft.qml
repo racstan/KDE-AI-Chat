@@ -12,6 +12,7 @@ import "../ProviderCheck.js" as ProviderCheck
 import "../ProviderVariants.js" as ProviderVariants
 import "../Variants.js" as Variants
 import "EffectiveConfig.js" as EffectiveConfig
+import "../backends/HttpDeadline.js" as HttpDeadline
 
 QtObject {
     id: draft
@@ -277,7 +278,7 @@ QtObject {
                 refreshVariants();
                 listsChanged();
                 _setStatus(modelCandidates.length > 0 ? i18np("Loaded 1 model", "Loaded %1 models", modelCandidates.length) : i18n("No models returned"));
-            }, {"xhrFactory": xhrFactory});
+            }, {"xhrFactory": xhrFactory || HttpDeadline.create});
     }
 
     // Looks up the variants of the direct model (`modelId`, else the draft's, else
@@ -295,7 +296,7 @@ QtObject {
             directVariants = list;
             if (list.length > 0 && variant !== "" && !Variants.isValid(list, variant))
                 variant = "";
-        }, {"xhrFactory": xhrFactory});
+        }, {"xhrFactory": xhrFactory || HttpDeadline.create});
     }
 
     function refreshAgents() {

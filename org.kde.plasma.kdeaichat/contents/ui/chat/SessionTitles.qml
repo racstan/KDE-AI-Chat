@@ -5,6 +5,7 @@
 // wins. `chat` is the widget root (main.qml).
 import QtQuick
 import "ChatTitle.js" as ChatTitle
+import "../backends/HttpDeadline.js" as HttpDeadline
 // i18n() comes from Plasma (KLocalizedContext), which qmllint cannot see.
 // qmllint disable unqualified
 
@@ -124,7 +125,7 @@ QtObject {
             return;
         titles.requested[sessionId] = true;
         var source = titles.titleSource(firstUser);
-        ChatTitle.request(cfg, source.text, function() { return new XMLHttpRequest(); }, function(title, error) {
+        ChatTitle.request(cfg, source.text, HttpDeadline.create, function(title, error) {
             if (title)
                 titles.applyAutoTitle(sessionId, titles.imageTitle(title, source.image), true);
             else

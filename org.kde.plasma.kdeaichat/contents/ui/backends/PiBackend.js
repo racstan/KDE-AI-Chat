@@ -141,6 +141,9 @@ function createEventMapper(emit) {
 
 // One HTTP request to the bridge; calls done(status, responseText).
 function _request(options, method, path, body, timeoutMs, done) {
+    // Once: a time-out is followed by the abort's readystatechange, and an error by DONE.
+    var answered = false, reply = done;
+    done = function(status, text) { if (answered) return; answered = true; reply(status, text); };
     var xhr = options.xhrFactory();
     try {
         xhr.open(method, options.baseUrl + path, true);

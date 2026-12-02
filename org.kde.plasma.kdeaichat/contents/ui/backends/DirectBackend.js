@@ -371,7 +371,7 @@ function send(options) {
             finish("error", errorMessage(0, "", request.url), 0);
         };
         xhr.ontimeout = function() {
-            finish("error", "Request to " + request.url + " timed out after " + Math.round(options.timeoutMs / 1000) + " seconds.", 0);
+            finish("error", "Request to " + request.url + " timed out: nothing arrived for " + Math.round(options.timeoutMs / 1000) + " seconds.", 0);
         };
 
         try {

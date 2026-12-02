@@ -5,6 +5,7 @@
 import QtQuick
 import "../ProviderCheck.js" as ProviderCheck
 import "../ProviderVariants.js" as ProviderVariants
+import "../backends/HttpDeadline.js" as HttpDeadline
 
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
@@ -32,7 +33,7 @@ QtObject {
     property int _checkGeneration: 0
 
     function _opts() {
-        return {"xhrFactory": xhrFactory};
+        return {"xhrFactory": xhrFactory || HttpDeadline.create};
     }
 
     function cacheKey(entry) {
@@ -92,7 +93,7 @@ QtObject {
         var generation = ++_checkGeneration;
         checking = true;
         ProviderCheck.checkProvider({"cfg": entry, "apiKey": key, "model": entry.model, "local": local,
-                                     "knownList": known, "xhrFactory": xhrFactory}, function(result) {
+                                     "knownList": known, "xhrFactory": xhrFactory || HttpDeadline.create}, function(result) {
             if (generation !== _checkGeneration)
                 return;
             checking = false;
