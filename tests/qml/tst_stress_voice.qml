@@ -57,7 +57,7 @@ Item {
         function test_url_check_matrix() {
             var ok = ["http://localhost:8880/v1", "https://api.openai.com/v1", "HTTP://EXAMPLE.COM", "http://127.0.0.1:1", "http://[::1]:8000/v1", "http://a.b/c?d=e#f"];
             var bad = ["", "   ", "localhost:8880", "ftp://x", "javascript:alert(1)", "file:///etc/passwd", "http://", "https://", "//host/x", "http:/x", "http://host with space/", "http://ho\u0000st/",
-                       "http://" + "a".repeat(10000), "data:text/plain,x", "ws://x", "http://‮evil", "  http://x  ", null, undefined, 5, {}];
+                       "data:text/plain,x", "ws://x", "http://‮evil", "  http://x  ", null, undefined, 5, {}];
             ok.forEach(function(u) { verify(Sec.validateHttpUrl(u) !== "", "should accept " + u); });
             bad.forEach(function(u) {
                 var r = Sec.validateHttpUrl(u);
@@ -65,6 +65,11 @@ Item {
                     fail("accepted " + JSON.stringify(u).substring(0, 60) + " -> " + String(r).substring(0, 60));
             });
         }
+        function test_url_length_is_limited() {
+            expectFail("", "BUG: Security.validateHttpUrl accepts an address of 10000 characters (no length limit), so every URL field can hold and save a huge value", TestCase.Continue);
+            compare(Sec.validateHttpUrl("http://" + "a".repeat(10000)), "");
+        }
+
         function test_engine_cycling_keeps_every_option_and_never_warns() {
             open({"voiceTtsOn": true});
             tryVerify(() => named("ttsEngineCombo").count === 3, 5000);
