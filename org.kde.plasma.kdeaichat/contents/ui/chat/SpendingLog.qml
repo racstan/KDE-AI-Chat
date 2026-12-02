@@ -57,7 +57,16 @@ QtObject {
             : i18n("%1: %2% of this month's budget is used (%3 of %4).", name, alert.percent, spent, budget);
         if (sessionId === spending.chat.currentSessionId && spending.chat.composerRef && typeof spending.chat.composerRef.showNotice === "function")
             spending.chat.composerRef.showNotice(text);
-        if (spending.notifierRef && typeof spending.notifierRef.spendingAlert === "function")
-            spending.notifierRef.spendingAlert(i18n("Budget alert"), text);
+        spending.notify(i18n("Budget alert"), text);
+    }
+
+    // The desktop notification, sent like a finished reply: it follows the reply setting and stays quiet while the
+    // popup is open (the composer note shows it there). No sound. True when it was sent.
+    function notify(title, text) {
+        var n = spending.notifierRef;
+        if (!n || n.replyEnabled === false || n.popupOpen === true || typeof n.sender !== "function")
+            return false;
+        n.sender(title, n.escapeMarkup(text), "", false);
+        return true;
     }
 }

@@ -1,5 +1,5 @@
 // Settings -> Spending (ConfigSpending.qml with config/SpendingProviderRow.qml and config/SpendingDayBars.qml)
-// and the budget alerts of a finished reply (chat/SpendingLog.qml, chat/Notifier.qml's spendingAlert). The
+// and the budget alerts of a finished reply (chat/SpendingLog.qml, sent through chat/Notifier.qml). The
 // helper is a stand-in: it answers the usage log's commands and applies the alert rule of kdeaichat/usage.py.
 import QtQuick
 import QtTest
@@ -101,9 +101,11 @@ Item {
     QtObject {
         id: notifications
         property var alerts: []
-        function spendingAlert(title, text) {
+        property bool replyEnabled: true
+        property bool popupOpen: false
+        function escapeMarkup(text) { return text; }
+        function sender(title, text, chatId, isError) {
             notifications.alerts = notifications.alerts.concat([{title: title, text: text}]);
-            return true;
         }
     }
 
@@ -322,17 +324,19 @@ Item {
         }
 
         function test_9_the_desktop_alert_follows_the_reply_setting_and_the_popup() {
-            verify(realNotifier.spendingAlert("Budget alert", "A & B"));
+            log.notifierRef = realNotifier;
+            verify(log.notify("Budget alert", "A & B"));
             compare(realNotifier.sent.length, 1);
             compare(realNotifier.sent[0].title, "Budget alert");
             compare(realNotifier.sent[0].text, "A &amp; B");
             compare(realNotifier.sent[0].chatId, "");
             realNotifier.replyEnabled = false;
-            verify(!realNotifier.spendingAlert("Budget alert", "off"));
+            verify(!log.notify("Budget alert", "off"));
             realNotifier.replyEnabled = true;
             realNotifier.popupOpen = true;
-            verify(!realNotifier.spendingAlert("Budget alert", "popup open"));
+            verify(!log.notify("Budget alert", "popup open"));
             realNotifier.popupOpen = false;
+            log.notifierRef = notifications;
             compare(realNotifier.sent.length, 1);
         }
     }
