@@ -1,5 +1,13 @@
 # Settings stress test: findings (2026-12-02)
 
+**Status (2026-12-02): all fixed**, and every stress test passes without an expectFail/skip/xfail marker.
+Kept as they are, on purpose: 5 (Enter in a number box presses OK: KDE's own behaviour) and 33's
+provider headers in plain config (only built-in presets set headers; secrets go in the API key field,
+which is in KWallet). 14 (memory per Settings open) was measured: the growth is Plasma's Settings window
+(the same with a near-empty page) and levels off; the widget now stops the bursts that made many hidden
+windows (chat/SettingsOpen.js). Not reproduced, so not changed: the "uneven line spacing" note in 25.
+Finding 10's "Valid JSON: 3 servers" count for unusable entries is also still open (low).
+
 How it was tested: the real sandboxed widget (`scripts/dev-run.sh`, sandbox config, dev wallet folder
 `KDEAIChat-dev`) running under XWayland inside a nested Xephyr display on the small monitor (DP-3),
 driven with xdotool; screenshots and logs in `build/stress/<timestamp>/`. Plus offscreen stress tests
