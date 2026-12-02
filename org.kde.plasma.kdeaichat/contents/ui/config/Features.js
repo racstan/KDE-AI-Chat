@@ -92,6 +92,11 @@ var features = [
         "explanation": I18N_NOOP("Adds a keyboard shortcut (%1) and a camera button next to the message box that take a picture of the current window with Spectacle and attach it to your message. Nothing is sent until you send it; the picture stays on this computer until then. The shortcut is removed when you turn this off.")
     },
     {
+        "id": "kdeConnect", "key": "kdeConnectEnabled", "group": "desktop", "page": "Desktop integration", "heavy": false, "default": false,
+        "title": I18N_NOOP("KDE Connect: send to phone, ask from phone"),
+        "explanation": I18N_NOOP("Adds “Send to phone” under each message: its text goes to a paired phone through KDE Connect. You can also ask from the phone: copy text there and run the “Ask KDE AI Chat” command, and it opens in a new chat here (you press Send). Needs KDE Connect and a paired phone. Set up asking from the phone on the Desktop integration page; the command is removed from the phone’s list when you turn this off.")
+    },
+    {
         "id": "agUi", "key": "agUiEnabled", "group": "chat", "page": "Connection", "heavy": true, "default": false,
         "title": I18N_NOOP("AG-UI agents"),
         "explanation": I18N_NOOP("Adds a way to chat with an agent that speaks the AG-UI protocol (for example one built with LangGraph, Mastra, CrewAI or the Claude Agent SDK). Your messages, pictures and attached files go to the address you set on the Connection page. Turning this off stops all requests to it; existing AG-UI chats are kept.")

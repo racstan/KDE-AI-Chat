@@ -32,6 +32,7 @@ KCM.SimpleKCM {
     property bool selectionOn: configuration ? configuration.selectionShortcutEnabled === true : false
     property bool actionsOn: configuration ? configuration.quickActionsEnabled === true : false
     property bool screenshotOn: configuration ? configuration.screenshotEnabled === true : false
+    property bool kdeConnectOn: configuration ? configuration.kdeConnectEnabled === true : false
 
     // Runs the helper's commands; tests pass a fake with run(command, payload, onDone).
     property var helperRunner: defaultRunner
@@ -249,6 +250,14 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             active: page.actionsOn
             shortcutKeys: liveKeys
+        }
+
+        Config.KdeConnectSetup {
+            id: kdeConnectSetup
+            objectName: "kdeConnectSetup"
+            Layout.fillWidth: true
+            active: page.kdeConnectOn
+            runner: page.helperRunner
         }
     }
 }

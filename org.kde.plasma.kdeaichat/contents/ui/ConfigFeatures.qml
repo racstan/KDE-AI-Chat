@@ -36,6 +36,7 @@ KCM.SimpleKCM {
     property bool cfg_selectionShortcutEnabled: false
     property bool cfg_quickActionsEnabled: false
     property bool cfg_screenshotEnabled: false
+    property bool cfg_kdeConnectEnabled: false
     property bool cfg_panelStatusEnabled: true
     property bool cfg_notificationReplyEnabled: true
     property bool cfg_watchesEnabled: false
@@ -83,6 +84,8 @@ KCM.SimpleKCM {
             helperRunner.run("watch_sync", {"enabled": page.cfg_watchesEnabled}, null);
         if (page.cfg_backgroundTasksEnabled !== page.saved("backgroundTasksEnabled"))   // off stops running tasks
             helperRunner.run("task_sync", {"enabled": page.cfg_backgroundTasksEnabled}, null);
+        if (page.cfg_kdeConnectEnabled !== page.saved("kdeConnectEnabled") && !page.cfg_kdeConnectEnabled)   // off: our phone command goes
+            helperRunner.run("kdeconnect_commands", {"action": "remove"}, null);
         if (!desktopChanged())
             return;
         var now = {"krunnerEnabled": page.cfg_krunnerEnabled, "dolphinMenuEnabled": page.cfg_dolphinMenuEnabled,
