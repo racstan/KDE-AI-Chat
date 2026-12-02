@@ -516,6 +516,10 @@
     <entry name="agentToolsEnabled" type="Bool"><default>false</default></entry>
     <entry name="agentToolsWrite" type="Bool"><default>false</default></entry>
     <entry name="agentToolsRun" type="Bool"><default>false</default></entry>
+    <!-- Settings -> Features -> Skills: skills (SKILL.md folders, kdeaichat/skills.py) a direct chat can load with the
+         load_skill tool. skillsOnJson: the ids of the skills switched on in Settings -> Tools, e.g. ["user:pdf"]. -->
+    <entry name="skillsEnabled" type="Bool"><default>false</default></entry>
+    <entry name="skillsOnJson" type="String"><default>[]</default></entry>
     <!-- Settings -> Features -> Fallback models, and the list on Settings -> Connection: [{"provider", "model"}] in order (chat/Fallback.js). -->
     <entry name="fallbackModelsEnabled" type="Bool"><default>false</default></entry>
     <entry name="fallbackModelsJson" type="String"><default>[]</default></entry>

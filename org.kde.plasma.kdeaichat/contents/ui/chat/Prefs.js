@@ -55,6 +55,7 @@ var featureDefaults = {
     "spendingEnabled": false,
     "contextRingEnabled": true,
     "agentToolsEnabled": false,
+    "skillsEnabled": false,
     "fallbackModelsEnabled": false,
     "visualsEnabled": true
 };

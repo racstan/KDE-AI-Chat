@@ -35,7 +35,7 @@ UI = os.path.join(ROOT, "org.kde.plasma.kdeaichat", "contents", "ui")
 FILES = [
     "ConfigConnection.qml", "ConfigFeatures.qml", "ConfigChat.qml", "ConfigPersonality.qml", "ConfigMemory.qml",
     "ConfigSchedules.qml", "ConfigVoice.qml", "ConfigAppearance.qml", "ConfigDesktop.qml", "ConfigSupport.qml", "ConfigTools.qml",
-    "config/ModeChooser.qml", "config/RequestOptions.qml", "config/FallbackModels.qml", "config/AgentToolsOptions.qml", "config/ToolRulesEditor.qml", "config/ProviderEditor.qml",
+    "config/ModeChooser.qml", "config/RequestOptions.qml", "config/FallbackModels.qml", "config/AgentToolsOptions.qml", "config/SkillsSettings.qml", "config/ToolRulesEditor.qml", "config/ProviderEditor.qml",
     "config/OpenCodeSettings.qml", "config/PiSettings.qml", "config/AgUiSettings.qml", "config/ImageProviderEditor.qml",
     "config/ScheduleEditor.qml", "config/WatchEditor.qml", "config/ScheduleOptions.qml", "config/DictationSettings.qml",
     "config/AvatarPicker.qml", "config/SpeechNotePanel.qml", "config/TtsOption.qml", "config/IconSettings.qml",

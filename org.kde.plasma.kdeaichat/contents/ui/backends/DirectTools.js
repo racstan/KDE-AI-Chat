@@ -11,6 +11,7 @@
 // and historyMessages() turns that back into valid provider messages.
 
 var ASK_USER = "ask_user";
+var LOAD_SKILL = "load_skill";   // answered by the widget itself (chat/SkillLibrary.qml)
 var MAX_ROUNDS = 8;
 // With agent tools (a workspace folder, Settings › Features › Agent tools) a task takes more rounds.
 var MAX_WORKSPACE_ROUNDS = 30;
@@ -33,7 +34,7 @@ function cleanSchema(schema) {
     return out;
 }
 
-// options: {askUser: bool, clickable: bool (suggest_replies and show_cards, backends/ClickableAnswers.js), tools: [{name, description, inputSchema}]} (tools from the tool bridge,
+// options: {askUser: bool, skills: bool (load_skill), clickable: bool (suggest_replies and show_cards, backends/ClickableAnswers.js), tools: [{name, description, inputSchema}]} (tools from the tool bridge,
 // listed after ask_user). [] when no tool is offered.
 function toolDefinitions(type, options) {
     var defs = [];
@@ -75,9 +76,18 @@ function toolDefinitions(type, options) {
             "required": ["cards"]
         });
     }
+    if (options && options.skills) {
+        add(LOAD_SKILL, "Read the full instructions of one of your skills (listed in the system prompt). Call it with the skill's name "
+            + "before you follow that skill. The result is the instructions and the names of the files next to them.", {
+            "type": "object",
+            "properties": {"name": {"type": "string", "description": "The skill's name, as listed."}},
+            "required": ["name"]
+        });
+    }
     var extra = options && Array.isArray(options.tools) ? options.tools : [];
     var seen = {};
     seen[ASK_USER] = true;
+    seen[LOAD_SKILL] = true;
     seen["suggest_replies"] = true;
     seen["show_cards"] = true;
     for (var i = 0; i < extra.length; i++) {
