@@ -48,6 +48,7 @@ TestCase {
             { tag: "chat/AgUiMode", url: uiDir + "chat/AgUiMode.qml" },
             { tag: "chat/AcpMode", url: uiDir + "chat/AcpMode.qml" },
             { tag: "chat/UpdateRestart", url: uiDir + "chat/UpdateRestart.qml" },
+            { tag: "chat/ComposerTools", url: uiDir + "chat/ComposerTools.qml" },
             { tag: "chat/AcpSessionList", url: uiDir + "chat/AcpSessionList.qml" },
             { tag: "config/AcpSettings", url: uiDir + "config/AcpSettings.qml" },
             { tag: "chat/WatchdogTimers", url: uiDir + "chat/WatchdogTimers.qml" },
