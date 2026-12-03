@@ -229,6 +229,27 @@ Item {
             verify(radio("Directly to a provider").checked);
             verify(!radio("Through OpenCode").checked);
             verify(!radio("Through Pi").checked);
+            // First on the page: the choice is for new chats only (audit C1).
+            var note = findChild(page, "modeNewChatsNote");
+            verify(note.visible);
+            verify(note.text.indexOf("keep the way they were started") > 0, note.text);
+        }
+
+        function test_a_provider_without_a_model_opens_its_editor_instead_of_becoming_default() {
+            plasmoid.configuration.providersJson = JSON.stringify([
+                {id: "openrouter", name: "OpenRouter", type: "openai-compat", baseUrl: "https://openrouter.ai/api/v1", model: "openrouter/auto"},
+                {id: "bare", name: "Bare", type: "openai-compat", baseUrl: "https://bare.example/v1", model: ""}]);
+            open();
+            var panel = section("providersSection");
+            var buttons = findChildren(panel, "useByDefaultButton").filter(function(b) { return b.visible; });
+            compare(buttons.length, 1, "only the provider that isn't the default");
+            verify(buttons[0].needsModel);
+            mouseClick(buttons[0]);
+            compare(plasmoid.configuration.provider, "openrouter", "not made the default (audit C3)");
+            compare(panel.editingIndex, 1, "its editor opened to choose a model");
+            plasmoid.configuration.providersJson = JSON.stringify([
+                {id: "openrouter", name: "OpenRouter", type: "openai-compat", baseUrl: "https://openrouter.ai/api/v1", model: "openrouter/auto"},
+                {id: "box", name: "Home server", type: "openai-compat", baseUrl: "http://127.0.0.1:8080/v1", model: "qwen3"}]);
         }
 
         function test_direct_mode_shows_providers_and_request_options_only() {

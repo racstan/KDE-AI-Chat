@@ -48,7 +48,7 @@ var featureDefaults = {
     "screenshotEnabled": false,
     "kdeConnectEnabled": false,
     "panelStatusEnabled": true,
-    "notificationReplyEnabled": true,
+    "notificationReplyEnabled": false,
     "watchesEnabled": false,
     "backgroundTasksEnabled": false,
     "agUiEnabled": false,

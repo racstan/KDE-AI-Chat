@@ -71,9 +71,15 @@ ColumnLayout {
             }
         }
         QQC2.Button {
+            objectName: "useByDefaultButton"
             visible: !row.isDefault && !row.confirmingRemove
+            // A chat provider without a model can't answer: the editor opens to choose one first (audit C3).
+            readonly property bool needsModel: !row.imageService && !row.entry.model
             text: row.imageService ? i18n("Use for /image") : i18n("Use by default")
-            onClicked: row.useByDefault()
+            onClicked: needsModel ? row.edit() : row.useByDefault()
+            QQC2.ToolTip.visible: hovered && needsModel
+            QQC2.ToolTip.text: i18n("It has no model yet: choose one first.")
+            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
         }
         QQC2.ToolButton {
             visible: !row.confirmingRemove

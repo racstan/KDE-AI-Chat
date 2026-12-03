@@ -53,7 +53,7 @@ var DEFAULTS = {
     "memoryBudget": 2000,
     "memoryEnabled": true,
     "newChatOnOpen": false,
-    "notificationReplyEnabled": true,
+    "notificationReplyEnabled": false,
     "notifyOnError": true,
     "notifyOnInput": true,
     "notifyOnReply": true,

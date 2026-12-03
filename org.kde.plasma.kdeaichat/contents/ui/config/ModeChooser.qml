@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
+import QtQuick.Layouts
 
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
@@ -18,8 +19,17 @@ Kirigami.FormLayout {
     property bool acpEnabled: false
     signal chosen(string mode)
 
+    // The one fact that matters most here (a chat never changes its way): said first, not under an option (audit C1).
+    QQC2.Label {
+        objectName: "modeNewChatsNote"
+        Kirigami.FormData.label: i18n("New chats use:")
+        Layout.fillWidth: true
+        Layout.preferredWidth: 0
+        wrapMode: Text.Wrap
+        opacity: 0.75
+        text: i18n("Chats you already have keep the way they were started.")
+    }
     QQC2.RadioButton {
-        Kirigami.FormData.label: i18n("Send messages:")
         text: i18n("Directly to a provider")
         checked: chooser.mode === "direct"
         onToggled: if (checked) chooser.chosen("direct")
@@ -41,7 +51,7 @@ Kirigami.FormLayout {
         onToggled: if (checked) chooser.chosen("pi")
     }
     SettingHelp {
-        text: i18n("Like OpenCode, but with the Pi coding agent, which also has to be installed. A chat keeps the way it was started; this choice is for new chats.")
+        text: i18n("Like OpenCode, but with the Pi coding agent, which also has to be installed.")
     }
     QQC2.RadioButton {
         objectName: "agUiChoice"
