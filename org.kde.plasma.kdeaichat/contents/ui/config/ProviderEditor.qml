@@ -183,8 +183,8 @@ Kirigami.FormLayout {
     RowLayout {
         QQC2.Button {
             objectName: "saveButton"
-            text: i18n("Save")
-            icon.name: "document-save"
+            text: i18n("Done")
+            icon.name: "dialog-ok"
             enabled: !editor.checking
             onClicked: editor.saveClicked()
         }

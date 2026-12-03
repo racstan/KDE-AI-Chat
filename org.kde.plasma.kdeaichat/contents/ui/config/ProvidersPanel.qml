@@ -382,7 +382,7 @@ ColumnLayout {
         checking: checker.checking
         message: panel.status
         messageKind: panel.statusKind
-        overrideText: panel.overrideKind === "model" ? i18n("Use this model anyway") : panel.overrideKind === "unverified" ? i18n("Save anyway") : "" // qmllint disable unqualified
+        overrideText: panel.overrideKind === "model" ? i18n("Use this model anyway") : panel.overrideKind === "unverified" ? i18n("Use anyway") : "" // qmllint disable unqualified
         modelWarning: checker.deadReason(panel.draft.id, panel.draft.model || "") !== ""
             ? i18n("Unavailable: %1", checker.deadReason(panel.draft.id, panel.draft.model)) : "" // qmllint disable unqualified
         onFieldEdited: function(field, value) { panel.onFieldEdited(field, value); }

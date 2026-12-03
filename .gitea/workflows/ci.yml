@@ -69,6 +69,7 @@ jobs:
                       "org.kde.plasma.kdeaichat/contents/ui/kdeaichat/speechnote_bus.py",
                       "org.kde.plasma.kdeaichat/contents/ui/kdeaichat/voice_legacy.py",
                       "org.kde.plasma.kdeaichat/contents/ui/kdeaichat/voice_leftovers.py",
+                      "org.kde.plasma.kdeaichat/contents/ui/kdeaichat/wallet_keys.py",
                       "org.kde.plasma.kdeaichat/contents/ui/kde_ai_helper.py",
                       "org.kde.plasma.kdeaichat/contents/ui/kdeaichat/__init__.py",
                       "org.kde.plasma.kdeaichat/contents/ui/kdeaichat/privacy.py",

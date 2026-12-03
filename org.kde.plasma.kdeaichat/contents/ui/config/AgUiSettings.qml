@@ -35,7 +35,7 @@ Kirigami.FormLayout {
             return;
         wallet.write("ag-ui", value, function(ok) {
             ag.works = false;
-            ag.status = ok ? (value ? i18n("Key saved in KWallet.") : i18n("Saved key removed."))
+            ag.status = ok ? (value ? i18n("Key kept: Apply or OK saves it in KWallet.") : i18n("Key removed: Apply or OK removes it from KWallet."))
                            : (wallet.statusMessage ? wallet.statusMessage() : i18n("KWallet is not available."));
         });
     }

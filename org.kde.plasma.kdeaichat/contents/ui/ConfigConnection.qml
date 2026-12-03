@@ -24,7 +24,7 @@ import "config/LocalServers.js" as LocalServers
 KCM.SimpleKCM {
     id: page
     // "Reset this page to defaults…" at the foot of the page.
-    footer: Config.ResetPage { settingsPage: page }
+    footer: Config.ResetPage { settingsPage: page; keep: ["provider", "imageProvider", "walletKeysRevision"] }
 
     property bool cfg_useOpenCode: false
     property bool cfg_usePi: false
@@ -46,6 +46,13 @@ KCM.SimpleKCM {
     property alias cfg_requestTimeout: requests.timeout
     property alias cfg_disableStreaming: requests.disableStreaming
     property alias cfg_fallbackModelsJson: fallbackForm.json
+    // The provider list and its keys wait for Apply/OK like everything else (Cancel drops them).
+    property alias cfg_providersJson: providersDraft.providersJson
+    property alias cfg_provider: providersDraft.provider
+    property alias cfg_imageProvider: providersDraft.imageProvider
+    property alias cfg_walletKeysRevision: providersDraft.walletKeysRevision
+    // Keys aren't cfg_ settings: this lights up Apply, and Plasma asks before leaving the page.
+    readonly property bool unsavedChanges: walletDraft.dirty
 
     readonly property var configuration: typeof plasmoid !== "undefined" && plasmoid ? plasmoid.configuration : null
     // Settings › Features has the switch; this page only reads it (the saved value).
@@ -59,6 +66,25 @@ KCM.SimpleKCM {
     property bool walletRequested: false
     // Runs the helper's commands (Pi's model list, the OpenCode server); a property so a test can pass a fake.
     property var helperRunner: defaultRunner
+
+    // Plasma calls this on Apply/OK before it saves the cfg_ properties.
+    function saveConfig() {
+        if (!walletDraft.dirty)
+            return;
+        providersDraft.walletKeysRevision += 1;
+        walletDraft.flush();
+    }
+
+    Config.ProvidersDraft {
+        id: providersDraft
+        source: page.configuration
+    }
+
+    Config.WalletDraft {
+        id: walletDraft
+        wallet: page.wallet
+        helper: page.helperRunner
+    }
 
     function setMode(next) {
         cfg_useOpenCode = next === "opencode";
@@ -106,8 +132,8 @@ KCM.SimpleKCM {
             Layout.maximumWidth: Kirigami.Units.gridUnit * 40
             Layout.alignment: Qt.AlignHCenter
             visible: page.mode === "direct"
-            configuration: page.configuration
-            wallet: page.wallet
+            configuration: providersDraft
+            wallet: walletDraft
         }
 
         Config.SettingHelp {
@@ -116,7 +142,7 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             Layout.maximumWidth: Kirigami.Units.gridUnit * 40
             Layout.alignment: Qt.AlignHCenter
-            text: i18n("A provider is an AI service, or an AI program on your computer. Add one with the web address and key its website gives you (a program on your own computer usually needs none). The default one answers new chats. Providers and keys are saved as soon as you press Save in the list; the other settings on this page wait for Apply.")
+            text: i18n("A provider is an AI service, or an AI program on your computer. Add one with the web address and key its website gives you (a program on your own computer usually needs none). The default one answers new chats.")
             details: i18n("Picture services for /image (such as AI Horde) have their own list; they never answer chats.")
         }
 
@@ -150,7 +176,7 @@ KCM.SimpleKCM {
             id: fallbackForm
             objectName: "fallbackSection"
             Layout.fillWidth: true
-            configuration: page.configuration
+            configuration: providersDraft
             visible: page.mode === "direct" && !!page.configuration && page.configuration.fallbackModelsEnabled === true
         }
 
@@ -161,7 +187,7 @@ KCM.SimpleKCM {
             visible: page.mode === "opencode"
             active: page.mode === "opencode"
             helper: page.helperRunner
-            wallet: page.wallet
+            wallet: walletDraft
         }
 
         Config.PiSettings {
@@ -178,7 +204,7 @@ KCM.SimpleKCM {
             objectName: "agUiSection"
             Layout.fillWidth: true
             visible: page.mode === "agui"
-            wallet: page.wallet
+            wallet: walletDraft
         }
 
         Config.AcpSettings {

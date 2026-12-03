@@ -179,7 +179,7 @@ PlasmoidItem {
     }
 
     function scheduleWalletReload() {
-        walletReloadTimer.restart();
+        walletReloadTimer.runs = 0; walletReloadTimer.restart();
     }
 
     // chat/Composer.qml registers itself here while the popup content exists.
@@ -468,11 +468,11 @@ PlasmoidItem {
 
     Timer {
         id: walletReloadTimer
-        interval: 250
-        repeat: false
+        interval: 1500  // after Apply the helper writes Settings' keys (config/WalletDraft.qml): read twice
+        property int runs: 0
         onTriggered: {
-            root.keysLoaded = false;
-            root.ensureWalletLoaded();
+            root.keysLoaded = false; root.ensureWalletLoaded();
+            if (++runs < 2) restart(); else runs = 0;
         }
     }
 

@@ -11,9 +11,9 @@ A **provider** is an AI service on the internet, or an AI program on your own co
 2. Pick a ready-made entry. The address and the type are filled in for you. The list includes OpenAI, Anthropic, OpenRouter, Google Gemini, Groq, DeepSeek, Mistral, xAI, NVIDIA NIM, Fireworks, Hugging Face, Perplexity, MiniMax, Qwen, Moonshot, Cloudflare Workers AI, Ollama, LM Studio, llama.cpp server and LiteLLM proxy. Cloudflare's address has `YOUR_ACCOUNT_ID` in it: replace it with your own account ID.
 3. Paste your **API key**. The provider's website tells you where to make one (usually under "API keys"). The first-run setup card and the key page links in [SETUP.md](../SETUP.md) help too.
 4. Choose a **Model**. The list is filled in by asking the provider. Press **Refresh** to ask again. Only models you can chat with are listed; turn on **Show all models** to see the others.
-5. Press **Save**.
+5. Press **Done**, then **Apply** or **OK**: like every other setting, the list and its keys are saved only then, and **Cancel** drops the changes.
 
-When you save a new or changed key, the widget first checks it with the provider. If the provider rejects it, the key is not saved and the editor says so. If the provider is only busy or out of credit, the key is accepted. If the check cannot finish, you can choose **Save anyway**.
+When you finish a new or changed key, the widget first checks it with the provider. If the provider rejects it, the key is not kept and the editor says so. If the provider is only busy or out of credit, the key is accepted. If the check cannot finish, you can choose **Use anyway**.
 
 Press **Use by default** to make a provider the one that answers new chats. The default provider is listed first.
 

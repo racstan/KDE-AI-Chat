@@ -73,11 +73,23 @@ Item {
 
         property var page: null
         property var piCommands: []
+        property var keyPayloads: []
+        property bool holdKeySave: false
         // Answers `get_pi_models`; no real command is run.
         property var piReply: ({"providers": [{"id": "ollama", "models": ["llama3.2", "qwen3:8b"]}, {"id": "opencode", "models": ["big-pickle"]}]})
         readonly property QtObject fakeHelper: QtObject {
             function run(command, payload, done) {
                 testCase.piCommands.push(command);
+                if (command === "wallet_keys_save") {
+                    testCase.keyPayloads.push(payload);
+                    if (testCase.holdKeySave) return;   // as if OK closed the dialog first
+                    Object.keys(payload.keys).forEach(function(id) {
+                        if (payload.keys[id]) testCase.page.wallet.store[id] = payload.keys[id];
+                        else delete testCase.page.wallet.store[id];
+                    });
+                    done(JSON.stringify({"status": "saved", "failed": [], "message": ""}), 0, "");
+                    return;
+                }
                 done(JSON.stringify(testCase.piReply), 0, "");
             }
         }
@@ -87,7 +99,9 @@ Item {
             "cfg_openCodeUrl": "http://127.0.0.1:9/v1", "cfg_openCodeProvider": "anthropic", "cfg_openCodeModel": "claude-sonnet",
             "cfg_openCodeVariant": "", "cfg_openCodeVersion": "auto",
             "cfg_piProvider": "ollama", "cfg_piModel": "qwen3:8b", "cfg_piThinking": "",
-            "cfg_requestTimeout": 60, "cfg_disableStreaming": false, "cfg_fallbackModelsJson": "[]"})
+            "cfg_requestTimeout": 60, "cfg_disableStreaming": false, "cfg_fallbackModelsJson": "[]",
+            "cfg_providersJson": root.plasmoid.configuration.providersJson, "cfg_provider": "openrouter", "cfg_imageProvider": "",
+            "cfg_walletKeysRevision": 4})
 
         function open(overrides) {
             var component = Qt.createComponent(Qt.resolvedUrl("../../org.kde.plasma.kdeaichat/contents/ui/ConfigConnection.qml"));
@@ -101,6 +115,8 @@ Item {
         }
 
         function init() {
+            keyPayloads = [];
+            holdKeySave = false;
             piReply = {"providers": [{"id": "ollama", "models": ["llama3.2", "qwen3:8b"]}, {"id": "opencode", "models": ["big-pickle"]}]};
         }
 
@@ -217,8 +233,68 @@ Item {
             open();
             for (var name in page) {
                 if (name.indexOf("cfg_") === 0)
-                    verify(!/apikey|token|password|secret|providersjson|sessions|messages/i.test(name), name + " would be saved by the settings dialog");
+                    verify(!/apikey|token|password|secret|sessions|messages/i.test(name), name + " would be saved by the settings dialog");
             }
+        }
+
+        // Audit S3: providers and keys wait for Apply/OK like the page's other settings.
+        function test_provider_changes_wait_for_apply_and_cancel_drops_them() {
+            open();
+            var panel = section("providersSection");
+            tryCompare(panel.providers, "length", 2);
+            var savedJson = root.plasmoid.configuration.providersJson;
+            panel.skipModelFetch = true;   // no model list from the real website
+            panel.startEdit(0, false);
+            panel.draftKey = "or-key-2";
+            panel.saveEdit(true);
+            panel.removeAt(1);
+            compare(panel.providers.length, 1);
+            compare(page.wallet.store["openrouter"], "or-key", "KWallet is untouched before Apply");
+            compare(panel.wallet.keys["openrouter"], "or-key-2", "the page already shows the new key");
+            compare(root.plasmoid.configuration.providersJson, savedJson, "the saved list is untouched before Apply");
+            verify(page.cfg_providersJson !== savedJson);
+            verify(page.cfg_providersJson.indexOf("or-key") < 0, "no key in the list Plasma saves");
+            verify(page.unsavedChanges, "Apply lights up for key changes");
+            // Cancel: the page goes away without saveConfig().
+            page.destroy();
+            page = null;
+            compare(keyPayloads.length, 0);
+            compare(root.plasmoid.configuration.providersJson, savedJson);
+        }
+
+        function test_apply_hands_the_keys_to_the_helper_and_raises_the_revision() {
+            open();
+            var panel = section("providersSection");
+            tryCompare(panel.providers, "length", 2);
+            panel.skipModelFetch = true;   // no model list from the real website
+            panel.startEdit(0, false);
+            panel.draftKey = "or-key-2";
+            panel.saveEdit(true);
+            panel.removeAt(1);
+            page.saveConfig();
+            compare(keyPayloads.length, 1);
+            compare(keyPayloads[0].folder, "KDEAIChat");
+            compare(JSON.stringify(keyPayloads[0].keys), JSON.stringify({"openrouter": "or-key-2", "box": ""}));
+            verify(page.cfg_walletKeysRevision > 4, "the widget reads KWallet again");
+            tryCompare(page.wallet.store, "openrouter", "or-key-2");
+            verify(!page.unsavedChanges);
+            tryCompare(panel.wallet.keys, "openrouter", "or-key-2");
+            // Nothing waiting: Apply again sends nothing.
+            page.saveConfig();
+            compare(keyPayloads.length, 1);
+        }
+
+        function test_ok_closing_the_dialog_still_sends_every_key() {
+            holdKeySave = true;
+            open();
+            var agUi = section("agUiSection");
+            agUi.saveKey("agent-key");
+            verify(page.unsavedChanges);
+            page.saveConfig();
+            compare(keyPayloads.length, 1);
+            compare(keyPayloads[0].keys["ag-ui"], "agent-key");
+            verify(!page.unsavedChanges, "handed over: nothing left waiting");
+            compare(agUi.keySaved, true, "still shown while the helper writes it");
         }
 
         function test_the_mode_choice_is_the_first_thing_on_the_page() {

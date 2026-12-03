@@ -148,10 +148,20 @@ Item {
             var field = section("agUiKey");
             field.text = "sekret";
             field.editingFinished();
-            tryVerify(function() { return page.wallet.store["ag-ui"] === "sekret"; }, 3000);
             compare(field.text, "", "the typed key is cleared from the field");
             verify(section("agUiSection").keySaved);
-            compare(section("agUiStatus").text, "Key saved in KWallet.");
+            compare(section("agUiStatus").text, "Key kept: Apply or OK saves it in KWallet.");
+            verify(page.wallet.store["ag-ui"] === undefined, "KWallet waits for Apply");
+            // Apply: the page hands the key to the helper (a fake here), which writes KWallet.
+            var sent = [];
+            page.helperRunner = {"run": function(command, payload, done) {
+                sent.push(command);
+                page.wallet.store["ag-ui"] = payload.keys["ag-ui"];
+                done(JSON.stringify({"status": "saved", "failed": []}), 0, "");
+            }};
+            page.saveConfig();
+            compare(sent.join(), "wallet_keys_save");
+            compare(page.wallet.store["ag-ui"], "sekret");
         }
 
         function test_check_says_it_works() {

@@ -260,8 +260,8 @@ Kirigami.FormLayout {
     RowLayout {
         QQC2.Button {
             objectName: "image_saveButton"
-            text: i18n("Save")
-            icon.name: "document-save"
+            text: i18n("Done")
+            icon.name: "dialog-ok"
             onClicked: editor.saveClicked()
         }
         QQC2.Button {

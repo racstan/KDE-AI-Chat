@@ -253,7 +253,7 @@ Item {
             compare(walletFolder["openrouter"], "or-key", "nothing is written until the user confirms");
             var button = tc.findChild(panel, "overrideButton");
             verify(button.visible);
-            compare(button.text, "Save anyway");
+            compare(button.text, "Use anyway");
             tryVerify(function() { return button.enabled; }, 5000, "the button is enabled once the check is over");
             mouseClick(button);
             tryVerify(function() { return panel.editingIndex === -1; });

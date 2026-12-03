@@ -63,7 +63,7 @@ Kirigami.FormLayout {
         if (!wallet)
             return;
         wallet.write("opencode-server", value, function(ok) {
-            oc.status = ok ? (value ? i18n("Password saved in KWallet.") : i18n("Saved password removed."))
+            oc.status = ok ? (value ? i18n("Password kept: Apply or OK saves it in KWallet.") : i18n("Password removed: Apply or OK removes it from KWallet."))
                            : (wallet.statusMessage ? wallet.statusMessage() : i18n("KWallet is not available."));
             if (ok)
                 oc.refresh();
