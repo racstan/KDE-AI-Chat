@@ -54,6 +54,8 @@ QtObject {
     property string chatInputText: ""
     property var composerRef: null
     property bool expanded: true
+    // main.qml's chat/PopOut.qml (the chat in its own window); tests set a stand-in.
+    property var popOut: null
     property bool streamingResponse: false
     property var attachedFiles: []
     // How often the message box was asked for the focus (overlays give it back when they close).

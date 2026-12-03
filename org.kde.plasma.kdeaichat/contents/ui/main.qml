@@ -451,7 +451,7 @@ PlasmoidItem {
         running: true
         onTriggered: root.triggerInitialLoad()
     }
-    // The chat in its own window (Settings › Features › Pop-out window, beta).
+    // The chat in its own window (beta; the chat's ⋮ menu: chat/PopOut.qml).
     readonly property Chat.PopOut popOut: Chat.PopOut { chat: root }
 
     Timer {

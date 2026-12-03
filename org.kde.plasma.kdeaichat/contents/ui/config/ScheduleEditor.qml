@@ -180,6 +180,12 @@ ColumnLayout {
 
     QQC2.ToolButton {
         objectName: "moreOptions"
+        // Long text: it may shrink (and elide) in a narrow chat, else it would widen the whole editor.
+        Layout.fillWidth: true
+        Layout.maximumWidth: implicitWidth
+        Layout.minimumWidth: Kirigami.Units.gridUnit * 6
+        QQC2.ToolTip.visible: hovered && width < implicitWidth
+        QQC2.ToolTip.text: text
         text: editor.showOptions ? i18n("Fewer options") : i18n("More options: dates, run limit, missed runs, notification")
         icon.name: editor.showOptions ? "arrow-up" : "arrow-down"
         onClicked: editor.showOptions = !editor.showOptions

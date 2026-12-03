@@ -1,7 +1,7 @@
-// chat/PopOut.qml: the chat in its own window (Settings › Features › Pop-out window, beta).
+// chat/PopOut.qml: the chat in its own window (beta, the chat's ⋮ menu).
 // Pop out opens one window and closes the popup, asks KWin (helper popout_window) for the pin and the
 // saved place; the pin and the window's place are kept; anything that opens the popup brings the window
-// instead; closing returns the chat to the panel; with the switch off nothing happens.
+// instead; closing returns the chat to the panel.
 import QtQuick
 import QtQuick.Window
 import QtTest
@@ -23,7 +23,6 @@ Item {
         function focusInput() { focused += 1; }
         property QtObject plasmoid: QtObject {
             property QtObject configuration: QtObject {
-                property bool popOutEnabled: true
                 property bool popOutOpen: false
                 property bool popOutKeepAbove: false
                 property int popOutWidth: 0
@@ -54,7 +53,6 @@ Item {
         function init() {
             popOut.close(false);
             root.calls = [];
-            config.popOutEnabled = true;
             config.popOutOpen = false;
             config.popOutKeepAbove = false;
             config.popOutPosition = "";
@@ -138,17 +136,6 @@ Item {
             verify(!fakeChat.expanded);
         }
 
-        function test_switch_off_does_nothing_and_closes() {
-            config.popOutEnabled = false;
-            popOut.popOutNow();
-            verify(!popOut.open);
-            compare(calls.length, 0);
-            config.popOutEnabled = true;
-            popOut.popOutNow();
-            verify(popOut.open);
-            config.popOutEnabled = false;
-            verify(!popOut.open);
-        }
 
         function test_a_failed_answer_keeps_the_old_place() {
             config.popOutPosition = "5,6";

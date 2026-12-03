@@ -54,6 +54,10 @@ QQC2.Frame {
                 Accessible.name: i18n("Schedule type")
                 id: kindCombo
                 objectName: "ruleKind"
+                // May shrink in a narrow chat (with a large text size) instead of widening the editor.
+                Layout.fillWidth: true
+                Layout.maximumWidth: implicitWidth
+                Layout.minimumWidth: Kirigami.Units.gridUnit * 6
                 model: Draft.KINDS.map(function(k) { return {"value": k, "text": ruleRow.kindLabels[k]}; })
                 textRole: "text"
                 valueRole: "value"
@@ -182,11 +186,15 @@ QQC2.Frame {
                 "monthly": ["everyMonths", 12, i18n("month(s)")], "minutes": ["everyMinutes", 59, i18n("minutes")]
             })[ruleRow.rule.kind] || null
             visible: spec !== null
+            Layout.fillWidth: true
             QQC2.Label { text: i18n("Repeat every") }
             QQC2.SpinBox {
                 wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
                 Accessible.name: i18n("Repeat every")
                 objectName: "everyN"
+                Layout.fillWidth: true
+                Layout.maximumWidth: implicitWidth
+                Layout.minimumWidth: Kirigami.Units.gridUnit * 4
                 from: ruleRow.rule.kind === "minutes" ? 15 : 1
                 to: parent.spec ? parent.spec[1] : 1
                 value: parent.spec ? (Number(ruleRow.rule[parent.spec[0]]) || 1) : 1

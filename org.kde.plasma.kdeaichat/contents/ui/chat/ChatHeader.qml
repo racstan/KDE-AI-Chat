@@ -131,15 +131,6 @@ RowLayout {
         QQC2.ToolTip.text: Accessible.name
     }
 
-    PC3.ToolButton {
-        objectName: "popOutButton"
-        visible: !!header.popOut && header.popOut.enabled
-        icon.name: header.inWindow ? "window-minimize-pip" : "tab-detach"
-        Accessible.name: header.inWindow ? i18n("Back to the panel") : i18n("Pop out into its own window")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.text: Accessible.name
-        onClicked: header.inWindow ? header.popOut.close(true) : header.popOut.popOutNow()
-    }
 
     PC3.ToolButton {
         objectName: "settingsButton"
@@ -379,6 +370,15 @@ RowLayout {
                 text: i18n("ACP agent sessions…")
                 icon.name: "view-list-details"
                 onTriggered: header.acpSessionsRequested()
+            }
+            // The chat in its own window, or back in the panel (chat/PopOut.qml).
+            PC3.MenuItem {
+                objectName: "popOutItem"
+                visible: !!header.popOut
+                height: visible ? implicitHeight : 0
+                text: header.inWindow ? i18n("Back to the panel") : i18n("Pop out into a window (beta)")
+                icon.name: header.inWindow ? "window-minimize-pip" : "tab-detach"
+                onTriggered: header.inWindow ? header.popOut.close(true) : header.popOut.popOutNow()
             }
             PC3.MenuItem {
                 text: i18n("Export chat…")

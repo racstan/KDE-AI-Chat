@@ -68,6 +68,35 @@ Item {
             verify(!findChild(scheduledSender, "senderScheduled").visible);
         }
 
+        // Nothing in the editor reaches past the chat's right edge (a narrow popup cut off Save and Sun).
+        function test_the_editor_fits_a_narrow_chat() {
+            // 260 px at the test font is like a ~460 px popup with a large text size (a user's popup cut off Save).
+            overlay.anchors.fill = undefined;
+            overlay.width = 260;
+            overlay.height = root.height;
+            overlay.openForChat("b");
+            waitForRendering(overlay);
+            wait(300);
+            var right = overlay.width - Kirigami.Units.largeSpacing + 1;
+            var out = [];
+            function walk(item) {
+                for (var i = 0; i < item.children.length; i++) {
+                    var c = item.children[i];
+                    if (!c.visible || c.width <= 0 || c.height <= 0)
+                        continue;
+                    var p = c.mapToItem(overlay, 0, 0);
+                    if (p.x + c.width > right && c.objectName !== "scrollBar")
+                        out.push((c.objectName || String(c).split("(")[0]) + " to " + Math.round(p.x + c.width) + (c.text !== undefined ? " '" + String(c.text).substring(0, 30) + "'" : ""));
+                    walk(c);
+                }
+            }
+            walk(overlay.dialog);
+            screenshot(overlay, "schedule-overlay-narrow");
+            overlay.dialog.cancel();
+            overlay.anchors.fill = root;
+            compare(out, [], "past the right edge (" + Math.round(right) + "): " + out.join(", "));
+        }
+
         function test_menu_opens_the_editor_for_this_chat() {
             var menu = findChild(header, "moreButton").menu;
             var item = null;

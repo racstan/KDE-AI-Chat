@@ -25,11 +25,11 @@ By default the widget follows your Plasma theme, light or dark, and your accent 
 
 ## Pop-out window
 
-Turn on **Settings › Features › Pop-out window (beta)** and the chat's header gets a **Pop out** button. It moves the chat out of the panel popup into its own window, a normal desktop window: drag it anywhere, also to another monitor, resize it, maximise or minimise it, or move it to another virtual desktop.
+**⋮ › Pop out into a window (beta)** in the chat's header moves the chat out of the panel popup into its own window, a normal desktop window: drag it anywhere, also to another monitor, resize it, maximise or minimise it, or move it to another virtual desktop.
 
 - **The pin** keeps the window above other windows. Unpinned, other windows can cover it like any window.
 - **The panel icon** shows the window, or minimises it when it is the active window. Notifications, KRunner and the other ways of opening the chat bring the window up too.
-- **Back to the panel** (the button next to the pin), or closing the window, puts the chat back in the popup.
+- **⋮ › Back to the panel**, or closing the window, puts the chat back in the popup.
 - The window opens again where you left it, with its size and pin, also after Plasma restarts.
 
 The pin and the position go through KWin (a short KWin script the widget loads and removes at once), because Wayland lets no app keep its own window on top or place it. It works on Plasma, under Wayland and X11. It is the same chat as in the popup, never a copy.

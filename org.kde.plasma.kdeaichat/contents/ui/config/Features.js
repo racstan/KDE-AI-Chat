@@ -129,11 +129,6 @@ var features = [
         "explanation": I18N_NOOP("A small dot on the panel icon shows when the AI is writing, needs your approval, has finished a reply you have not seen, or failed, so you can close the chat and still know when to come back. The tooltip says what is going on.")
     },
     {
-        "id": "popOut", "beta": true, "key": "popOutEnabled", "group": "chat", "page": "Appearance", "heavy": false, "default": false,
-        "title": I18N_NOOP("Pop-out window"),
-        "explanation": I18N_NOOP("Adds a “Pop out” button to the chat’s header that moves the chat into its own window: drag it anywhere, also to another monitor, resize, maximise or minimise it like any window. The pin keeps it above other windows. Close it to put the chat back in the panel.")
-    },
-    {
         "id": "notificationReply", "beta": true, "key": "notificationReplyEnabled", "group": "chat", "page": "Appearance", "heavy": false, "default": false,
         "title": I18N_NOOP("Reply from a notification"),
         "explanation": I18N_NOOP("The notification for a finished reply gets a reply box: type your answer there and it is sent into that chat without opening the widget. Not offered in incognito chats. Turn off to keep the notification to “Open chat”.")

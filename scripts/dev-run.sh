@@ -114,7 +114,7 @@ open(path, "w", encoding="utf-8").write(src[:end] + hook + src[end:])
 PY
 fi
 
-# DEV_POPOUT=1: in the staged copy only, the pop-out window (chat/PopOut.qml) is switched on and opened
+# DEV_POPOUT=1: in the staged copy only, the pop-out window (chat/PopOut.qml) is opened
 # after a few seconds, then pinned (keep above); KWin's answers are logged as POPOUT_PLACE.
 if [ "${DEV_POPOUT:-0}" = "1" ]; then
     python3 - "$STAGE/$DEV_ID/contents/ui/main.qml" <<'PY'
@@ -122,7 +122,7 @@ import sys
 path = sys.argv[1]
 src = open(path, encoding="utf-8").read()
 end = src.rstrip().rindex("}")
-hook = ("    Timer { interval: 4000; running: true; onTriggered: { plasmoid.configuration.popOutEnabled = true; root.popOut.popOutNow(); } }\n"
+hook = ("    Timer { interval: 4000; running: true; onTriggered: root.popOut.popOutNow() }\n"
         "    Timer { interval: 7000; running: true; onTriggered: root.popOut.setKeepAbove(true) }\n"
         "    Connections { target: root.popOut; function onLastPlaceChanged() { console.warn(\"POPOUT_PLACE \" + JSON.stringify(root.popOut.lastPlace)); } }\n")
 open(path, "w", encoding="utf-8").write(src[:end] + hook + src[end:])

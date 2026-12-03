@@ -105,6 +105,31 @@ Item {
             tryVerify(() => !menu().opened);
         }
 
+        // ⋮ › Pop out into a window (chat/PopOut.qml); in the window it reads "Back to the panel".
+        function test_09_pop_out_is_in_the_menu() {
+            var calls = [];
+            chat.popOut = {"open": false, "keepAbove": false,
+                           "popOutNow": function() { calls.push("out"); }, "close": function(p) { calls.push("back:" + p); }};
+            more().clicked();
+            tryVerify(() => menu().opened);
+            var item = null;
+            for (var i = 0; i < menu().count; i++)
+                if (menu().itemAt(i) && menu().itemAt(i).objectName === "popOutItem")
+                    item = menu().itemAt(i);
+            verify(item && item.visible);
+            compare(item.text, "Pop out into a window (beta)");
+            item.triggered();
+            compare(calls, ["out"]);
+            chat.popOut = {"open": true, "keepAbove": false,
+                           "popOutNow": function() { calls.push("out"); }, "close": function(p) { calls.push("back:" + p); }};
+            compare(item.text, "Back to the panel");
+            item.triggered();
+            compare(calls, ["out", "back:true"]);
+            chat.popOut = null;
+            verify(!item.visible);
+            menu().close();
+        }
+
         function test_07_new_chat_is_a_plain_button_away_from_the_menu() {
             var plus = findChild(header, "newChatButton");
             verify(plus !== null);

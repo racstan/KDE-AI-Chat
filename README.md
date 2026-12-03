@@ -41,7 +41,7 @@ Short clips: [sending a message](docs/media/send-message.gif) · [search](docs/m
 - **Costs under control.** Fallback models when a provider is down or out of credit, a Spending page with monthly budgets, and prompt caching so long chats cost less.
 - **More in replies.** Charts and diagrams, buttons to pick an answer, side chats for a quick question, and replies straight from a notification.
 - **Your look.** Text size, bubbles, accent colour, an icon or animation in the panel, avatars. See [Customising](docs/customising.md).
-- **Pop-out window (beta).** Move the chat out of the panel into its own window: drag it to any monitor, resize, maximise or minimise it, and pin it above other windows. See [Pop-out window](docs/customising.md#pop-out-window).
+- **Pop-out window (beta).** **⋮ › Pop out into a window** moves the chat out of the panel into its own window: drag it to any monitor, resize, maximise or minimise it, and pin it above other windows. See [Pop-out window](docs/customising.md#pop-out-window).
 - **Calm by default.** Every new feature is off until you switch it on in **Settings › Features**, and each settings page can be reset to its defaults. See [Features](docs/features.md).
 - **Private by design.** See [Privacy](docs/privacy.md) for what is stored where and what is sent where.
 

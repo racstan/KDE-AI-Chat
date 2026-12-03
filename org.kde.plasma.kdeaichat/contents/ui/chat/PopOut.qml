@@ -1,6 +1,6 @@
-// The chat in its own window (Settings › Features › Pop-out window, beta, off by default).
+// The chat in its own window (beta): "Pop out into a window" in the chat's ⋮ menu.
 //
-// "Pop out" in the chat's header moves the chat from the panel popup into a normal window that can be
+// "Pop out" moves the chat from the panel popup into a normal window that can be
 // dragged anywhere, also to another monitor. Only one chat view exists at a time: main.qml's popup view
 // is unloaded while the window is open, and this window loads the same FullRepresentationContent.qml
 // (all state lives in main.qml, so it is the same chat). The pin keeps the window above other windows;
@@ -23,7 +23,7 @@ QtObject {
 
     property var chat: null
     readonly property var config: chat && chat.plasmoid ? chat.plasmoid.configuration : null
-    readonly property bool enabled: !!config && config.popOutEnabled === true
+    readonly property bool enabled: !!chat
     // runHelper(command, payload, onDone(stdout)); tests replace it.
     property var runHelper: function(command, payload, onDone) {
         if (popOut.chat && popOut.chat.store)
@@ -193,8 +193,6 @@ QtObject {
             }
         }
     }
-    // Turning the feature off puts the chat back in the panel.
-    onEnabledChanged: if (!enabled && open) close(false)
     // It was open when Plasma last stopped: open it again once the chats are there.
     readonly property Timer restoreTimer: Timer {
         interval: 1500
