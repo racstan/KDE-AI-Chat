@@ -62,6 +62,19 @@ KCM.SimpleKCM {
     property var savedDesktop: ({})
     readonly property var desktopKeys: ["krunnerEnabled", "dolphinMenuEnabled", "selectionShortcutEnabled", "quickActionsEnabled", "screenshotEnabled"]
 
+    // Whether a feature shows for the search text (its title or its full explanation).
+    function rowMatches(f) {
+        var keys = Features.keyIds(f).map(function(id) { return shortcutKeys.keys(id); });
+        return Features.matches(Features.title(f, i18n) + "\n" + Features.fill(i18n(f.explanation), keys), search.text);
+    }
+    readonly property int matchCount: {
+        var n = 0;
+        for (var i = 0; i < Features.features.length; i++)
+            if (rowMatches(Features.features[i]))
+                n++;
+        return n;
+    }
+
     function saved(key) {
         return configuration && configuration[key] !== undefined ? configuration[key] === true : (Features.byKey(key) || {"default": false})["default"];
     }
@@ -165,6 +178,24 @@ KCM.SimpleKCM {
             text: page.errorText
         }
 
+        Kirigami.SearchField {
+            id: search
+            objectName: "featuresSearch"
+            Layout.fillWidth: true
+            placeholderText: i18n("Search features")
+            Accessible.name: i18n("Search features")
+            Keys.onEscapePressed: text = ""
+        }
+
+        QQC2.Label {
+            objectName: "featuresNoMatch"
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            opacity: 0.75
+            visible: search.text.trim() !== "" && page.matchCount === 0
+            text: i18n("No feature matches “%1”.", search.text.trim())
+        }
+
         // Plain columns, no Kirigami.FormLayout: a Repeater directly in a FormLayout makes its layout
         // log TypeErrors, and the rows here are built from the registry.
         Repeater {
@@ -173,6 +204,9 @@ KCM.SimpleKCM {
             delegate: ColumnLayout {
                 id: groupColumn
                 required property var modelData
+                readonly property var rowItems: Features.inGroup(groupColumn.modelData.id)
+                // Hidden when the search leaves none of its rows.
+                visible: rowItems.some(function(f) { return page.rowMatches(f); })
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
 
@@ -187,37 +221,59 @@ KCM.SimpleKCM {
                 }
 
                 Repeater {
-                    model: Features.inGroup(groupColumn.modelData.id)
+                    model: groupColumn.rowItems
 
                     delegate: ColumnLayout {
                         id: row
                         required property var modelData
                         objectName: "feature-" + row.modelData.id
+                        visible: page.rowMatches(row.modelData)
                         // The keys in use of this feature's shortcuts (none for most).
                         readonly property var keyTexts: Features.keyIds(row.modelData).map(function(id) { return shortcutKeys.keys(id); })
+                        // [first sentence, the rest]: the rest is folded behind "More…".
+                        readonly property var parts: Features.splitFirst(Features.fill(i18n(row.modelData.explanation), row.keyTexts))
+                        property bool expanded: false
                         spacing: Kirigami.Units.smallSpacing
 
-                        QQC2.Switch {
-                            objectName: "featureSwitch-" + row.modelData.id
-                            text: Features.title(row.modelData, i18n)
-                            checked: page["cfg_" + row.modelData.key] === true
-                            onToggled: {
-                                page["cfg_" + row.modelData.key] = checked;
-                                Draft.set(row.modelData.key, checked);
-                            }
-                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Kirigami.Units.smallSpacing
 
-                        QQC2.Label {
-                            objectName: "featureDirectOnly-" + row.modelData.id
-                            visible: row.modelData.directOnly === true
-                            text: i18n("Direct chats only")
-                            font: Kirigami.Theme.smallFont
-                            color: Kirigami.Theme.neutralTextColor
+                            QQC2.Switch {
+                                objectName: "featureSwitch-" + row.modelData.id
+                                Layout.fillWidth: true
+                                text: Features.title(row.modelData, i18n)
+                                checked: page["cfg_" + row.modelData.key] === true
+                                onToggled: {
+                                    page["cfg_" + row.modelData.key] = checked;
+                                    Draft.set(row.modelData.key, checked);
+                                }
+                            }
+
+                            QQC2.Label {
+                                objectName: "featureDirectOnly-" + row.modelData.id
+                                visible: row.modelData.directOnly === true
+                                text: i18n("Direct chats only")
+                                font: Kirigami.Theme.smallFont
+                                color: Kirigami.Theme.textColor
+                                opacity: 0.6
+                            }
                         }
 
                         Config.SettingHelp {
                             objectName: "featureHelp-" + row.modelData.id
-                            text: Features.fill(i18n(row.modelData.explanation), row.keyTexts)
+                            text: row.parts[0]
+                            details: row.parts[1]
+                            detailsTooltip: false
+                        }
+
+                        QQC2.Label {
+                            objectName: "featureMore-" + row.modelData.id
+                            visible: row.expanded && row.parts[1] !== ""
+                            Layout.fillWidth: true
+                            wrapMode: Text.Wrap
+                            font: Kirigami.Theme.smallFont
+                            text: row.parts[1]
                         }
 
                         RowLayout {
@@ -242,11 +298,21 @@ KCM.SimpleKCM {
 
                         QQC2.Label {
                             objectName: "featurePage-" + row.modelData.id
+                            visible: row.expanded
                             Layout.fillWidth: true
                             wrapMode: Text.Wrap
                             font: Kirigami.Theme.smallFont
                             opacity: 0.7
                             text: i18n("More options: Settings › %1", i18n(row.modelData.page))
+                        }
+
+                        QQC2.Button {
+                            objectName: "featureToggle-" + row.modelData.id
+                            flat: true
+                            text: row.expanded ? i18n("Less") : i18n("More…")
+                            font: Kirigami.Theme.smallFont
+                            Accessible.name: row.expanded ? i18n("Show less about: %1", i18n(row.modelData.title)) : i18n("Show more about: %1", i18n(row.modelData.title))
+                            onClicked: row.expanded = !row.expanded
                         }
                     }
                 }

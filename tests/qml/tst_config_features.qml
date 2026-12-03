@@ -66,6 +66,11 @@ Item {
         }
         readonly property var desktopDefaults: ({"selection": "Meta+Alt+A", "screenshot": "Meta+Alt+S", "krunner": "Alt+Space or Alt+F2",
                                                  "action1": "Meta+Alt+1", "action5": "Meta+Alt+5"})
+        // The explanation as shown: the first sentence, then what is folded behind "More…".
+        function fullHelp(id) {
+            var h = findChild(page, "featureHelp-" + id);
+            return h.details === "" ? h.text : h.text + " " + h.details;
+        }
         function init() { helper.calls = []; helper.keyCalls = []; Draft.reset(); }
         function cleanup() {
             if (page)
@@ -83,12 +88,69 @@ Item {
                 var sw = findChild(page, "featureSwitch-" + f.id);
                 verify(sw, f.id + " has no switch");
                 compare(sw.text, f.beta ? f.title + " (beta)" : f.title);
-                compare(findChild(page, "featureHelp-" + f.id).text, Features.fill(f.explanation, Features.keyIds(f).map(function(id) { return helper.liveKeys[id] ? helper.liveKeys[id].keys : desktopDefaults[id]; })));
+                compare(fullHelp(f.id), Features.fill(f.explanation, Features.keyIds(f).map(function(id) { return helper.liveKeys[id] ? helper.liveKeys[id].keys : desktopDefaults[id]; })));
                 compare(findChild(page, "featurePage-" + f.id).text, "More options: Settings › " + f.page);
                 compare(sw.checked, f.default, f.id + " starts at its default");
             }
             wait(200);
             screenshot(page, "config-features");
+        }
+
+        function test_a_rows_details_are_folded_until_more_is_clicked() {
+            open();
+            var more = findChild(page, "featureMore-webFetch");
+            var link = findChild(page, "featurePage-webFetch");
+            verify(findChild(page, "featureHelp-webFetch").text.length > 0);
+            verify(findChild(page, "featureHelp-webFetch").text.indexOf("Each page asks") < 0, "only the first sentence shows");
+            compare(more.visible, false);
+            compare(link.visible, false);
+            var toggle = findChild(page, "featureToggle-webFetch");
+            compare(toggle.text, "More…");
+            mouseClick(toggle);
+            compare(more.visible, true);
+            compare(link.visible, true);
+            compare(toggle.text, "Less");
+            mouseClick(toggle);
+            compare(more.visible, false);
+        }
+
+        function test_b_the_direct_only_tag_is_calm_not_a_warning_colour() {
+            open();
+            var tag = findChild(page, "featureDirectOnly-webFetch");
+            compare(tag.visible, true);
+            verify(tag.color !== Kirigami.Theme.neutralTextColor);
+            verify(tag.opacity < 1);
+            compare(findChild(page, "featureDirectOnly-memory").visible, false);
+        }
+
+        function test_c_search_filters_rows_and_hides_empty_groups() {
+            open();
+            var field = findChild(page, "featuresSearch");
+            verify(field);
+            var group = Features.byKey("webFetchEnabled").group;
+            var other = Features.features.filter(function(f) { return f.group !== group; })[0];
+            field.forceActiveFocus();
+            field.text = "EACH PAGE ASKS";   // matches the explanation, not the title; case-insensitive
+            compare(findChild(page, "feature-webFetch").visible, true);
+            compare(findChild(page, "feature-" + other.id).visible, false);
+            compare(findChild(page, "featureGroup-" + group).parent.visible, true);
+            compare(findChild(page, "featureGroup-" + other.group).parent.visible, false, "a group without a match is hidden");
+            compare(findChild(page, "featuresNoMatch").visible, false);
+            field.text = "";
+            compare(findChild(page, "feature-" + other.id).visible, true);
+        }
+
+        function test_d_no_match_label_and_escape_clears() {
+            open();
+            var field = findChild(page, "featuresSearch");
+            field.forceActiveFocus();
+            field.text = "zzzqqq";
+            var label = findChild(page, "featuresNoMatch");
+            compare(label.visible, true);
+            compare(label.text, "No feature matches “zzzqqq”.");
+            keyClick(Qt.Key_Escape);
+            compare(field.text, "");
+            compare(label.visible, false);
         }
 
         function test_2_a_switch_writes_the_cfg_value() {
@@ -139,14 +201,14 @@ Item {
 
         function test_9_explanations_show_the_keys_in_use_and_change_opens_the_shortcut_settings() {
             open();
-            var help = findChild(page, "featureHelp-selectionShortcut").text;
+            var help = fullHelp("selectionShortcut");
             verify(help.indexOf("Ctrl+Alt+K") >= 0, help);
             verify(help.indexOf("Meta+Alt+A") < 0, "the default is not typed in");
             compare(findChild(page, "featureKeysText-selectionShortcut").text, "Key in use: Ctrl+Alt+K");
             // No reply for the others: their installed keys are shown.
             compare(findChild(page, "featureKeysText-screenshot").text, "Key in use: Meta+Alt+S");
             compare(findChild(page, "featureKeysText-quickActions").text, "Key in use: Meta+Alt+1 … Meta+Alt+5");
-            verify(findChild(page, "featureHelp-quickActions").text.indexOf("Meta+Alt+1 to Meta+Alt+5") >= 0);
+            verify(fullHelp("quickActions").indexOf("Meta+Alt+1 to Meta+Alt+5") >= 0);
             compare(findChild(page, "featureKeys-memory").visible, false, "a feature without a shortcut shows no key row");
             findChild(page, "featureKeysChange-selectionShortcut").clicked();
             tryVerify(() => helper.keyCalls.indexOf("open_shortcut_settings") >= 0, 2000);

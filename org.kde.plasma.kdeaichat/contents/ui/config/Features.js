@@ -164,6 +164,22 @@ function fill(text, values) {
 }
 
 // The shortcut ids whose keys an entry names (DesktopKeys.qml), in %1, %2 … order.
+// [first sentence, rest] of an explanation (already translated and filled): the page shows the first
+// sentence and folds the rest. Ends at ". ", "! ", "? " or a full-width stop; no stop = all first.
+function splitFirst(text) {
+    var m = /[.!?](?=\s)|[。！？]/.exec(text);
+    if (!m)
+        return [text, ""];
+    var cut = m.index + 1;
+    return [text.slice(0, cut).trim(), text.slice(cut).trim()];
+}
+
+// Whether a text contains the search (case-insensitive); an empty search matches everything.
+function matches(haystack, query) {
+    var q = String(query).trim().toLowerCase();
+    return q === "" || String(haystack).toLowerCase().indexOf(q) >= 0;
+}
+
 function keyIds(feature) {
     return (feature && feature.keys) || [];
 }
