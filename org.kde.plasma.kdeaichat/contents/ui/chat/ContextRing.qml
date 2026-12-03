@@ -56,7 +56,8 @@ Item {
         objectName: "contextCount"
         anchors.centerIn: parent
         visible: !ring.sizeKnown
-        text: ring.context ? ContextUse.short(ring.context.used) : ""
+        // With its unit: a bare "227" next to the buttons said nothing (hands-on audit H5).
+        text: ring.context ? i18nc("tokens of the model's context used so far, short", "%1 tok", ContextUse.short(ring.context.used)) : ""
         font: Kirigami.Theme.smallFont
         opacity: 0.7
     }

@@ -29,6 +29,8 @@ Item {
     // The history replaces the chat (narrow popup).
     readonly property bool historyFull: historyOpen && !sideHistory
     readonly property alias chatView: view
+    // The first-run setup is on screen (chat/ChatView.qml).
+    readonly property bool settingUp: view.settingUp
     readonly property alias composerItem: composer
     readonly property alias historyPane: pane
     // The SessionList, while it exists.
@@ -145,6 +147,7 @@ Item {
 
             Composer {
                 id: composer
+                settingUp: body.settingUp
                 Layout.leftMargin: pane.shownWidth > 0 && !body.onRight ? 0 : body.roomBottomLeft
                 Layout.rightMargin: pane.shownWidth > 0 && body.onRight ? 0 : body.roomBottomRight
                 chat: body.chat

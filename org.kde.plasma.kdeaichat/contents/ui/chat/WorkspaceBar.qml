@@ -31,12 +31,20 @@ RowLayout {
     readonly property var project: bar.chat.projects ? bar.chat.projects.ofChat(bar.chat.currentSessionId) : null
     readonly property bool fromProject: bar.chat.projects ? bar.chat.projects.workspaceFor(bar.chat.currentSessionId).from === "project" : false
 
+    // The first-run setup is on screen (set by FullRepresentationContent): nothing to show yet.
+    property bool settingUp: false
+    // A folder means something here: an agent mode, a folder or project already set, or the direct
+    // tools that read the folder (agent tools, skills). A plain new direct chat has no use for it (audit H2).
+    readonly property var cfg: bar.chat.plasmoid ? bar.chat.plasmoid.configuration : null
+    readonly property bool useful: bar.chat.openCodeMode || bar.chat.piMode || bar.chat.acpMode || bar.workspace !== ""
+        || bar.project !== null || (!!bar.cfg && (bar.cfg.agentToolsEnabled === true || bar.cfg.skillsEnabled === true))
+
     signal agentChosen(string value)
 
     Layout.fillWidth: true
     // Settings › Appearance can hide it in every mode: the folder then comes from the default folder or the
     // chat's project (Pi chats use their own folder), and an OpenCode chat's agent in its chat settings.
-    visible: !bar.historyFull && (!bar.chat.prefs || bar.chat.prefs.showWorkspaceBar)
+    visible: !bar.historyFull && !bar.settingUp && bar.useful && (!bar.chat.prefs || bar.chat.prefs.showWorkspaceBar)
     spacing: Kirigami.Units.smallSpacing
 
     // Sets (or, with "", clears) the open chat's workspace.

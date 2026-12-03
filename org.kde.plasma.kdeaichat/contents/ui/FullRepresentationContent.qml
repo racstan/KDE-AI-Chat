@@ -140,6 +140,7 @@ Chat.AccentArea {
         Chat.WorkspaceBar {
             chat: root
             historyFull: body.historyFull
+            settingUp: body.settingUp
             onAgentChosen: function(value) { root.chooseOpenCodeAgent(value); }
         }
 

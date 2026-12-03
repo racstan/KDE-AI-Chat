@@ -25,6 +25,8 @@ Item {
 
     property var chat: null
     readonly property alias list: list
+    // The first-run setup is shown instead of the empty chat (the status badge and folder bar step aside).
+    readonly property bool settingUp: firstRun.shown
     // True while the model replaces all its rows: the list lets go of it and
     // takes it back afterwards, which builds only the delegates at the end.
     // (Positioning at the end while the list applies a big insert makes it

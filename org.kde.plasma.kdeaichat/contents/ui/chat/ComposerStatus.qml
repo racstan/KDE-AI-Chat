@@ -95,8 +95,13 @@ RowLayout {
     }
 
     // Where this chat's messages go (local, network, online, agent).
+    // The first-run setup is on screen (chat/Composer.qml passes it on).
+    property bool settingUp: false
+
     PrivacyBadge {
         objectName: "privacyBadge"
         chat: status.chat
+        // Nothing is set up yet during first run: "online" would say the opposite (hands-on audit H1).
+        visible: !status.settingUp
     }
 }

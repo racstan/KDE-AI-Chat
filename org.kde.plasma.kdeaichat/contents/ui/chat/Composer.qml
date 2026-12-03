@@ -29,6 +29,8 @@ ColumnLayout {
     id: composer
 
     property var chat: null
+    // The first-run setup is on screen (chat/ChatBody.qml): the status line leaves out the privacy badge.
+    property bool settingUp: false
     // The look and behaviour options (chat/ChatPrefs.qml), or null.
     readonly property var prefs: chat && chat.prefs ? chat.prefs : null
     readonly property alias input: msgInput
@@ -165,6 +167,7 @@ ColumnLayout {
 
     ComposerStatus {
         chat: composer.chat
+        settingUp: composer.settingUp
         notice: runner.notice
     }
 

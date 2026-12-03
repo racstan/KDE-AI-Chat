@@ -32,6 +32,9 @@ Item {
         property string openCodeModel: "zen-x"
         property string piProvider: "ollama"
         property string piModel: "qwen"
+        // The folder means something in a direct chat once its tools use it (audit H2).
+        property bool agentToolsEnabled: true
+        property bool skillsEnabled: false
     }
 
     FakeChat {
@@ -72,6 +75,8 @@ Item {
 
         function init() {
             cfg.openCodeWorkspaceCwd = "";
+            cfg.agentToolsEnabled = true;
+            cfg.skillsEnabled = false;
             chat.sessions = [
                 {value: "p", text: "Direct", source: "provider", messages: []},
                 {value: "o", text: "OpenCode", source: "opencode", messages: []},
@@ -125,6 +130,24 @@ Item {
                 verify(label().visible, m[0]);
                 compare(agentCombo().visible, m[1], "agent selector in " + m[0]);
             }
+        }
+
+        function test_a_plain_direct_chat_has_no_folder_bar() {
+            cfg.agentToolsEnabled = false;
+            open("p");
+            verify(!bar.visible, "no folder tools, no folder, no project: nothing to show");
+            cfg.skillsEnabled = true;
+            verify(bar.visible, "skills read the folder");
+            cfg.skillsEnabled = false;
+            open("x");
+            verify(bar.visible, "agent chats always have it");
+            open("p");
+            verify(!bar.visible);
+            bar.settingUp = true;
+            open("o");
+            verify(!bar.visible, "not during the first-run setup");
+            bar.settingUp = false;
+            verify(bar.visible);
         }
 
         function test_no_workspace_by_default() {

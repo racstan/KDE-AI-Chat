@@ -16,6 +16,7 @@ Item {
         return text;
     }
     function i18np(one, many, n) { return (n === 1 ? one : many).replace("%1", n); }
+    function i18nc(context, text) { return i18n.apply(null, Array.prototype.slice.call(arguments, 1)); }
 
     FakeChat { id: chat }
 
@@ -65,7 +66,7 @@ Item {
             compare(ring().share, 0);
             compare(ring().summary.split("\n")[0], "Context: 5.4k tokens used. The model's context size isn't known.");
             compare(findChild(composer, "contextCount").visible, true, "the count shows instead of an empty ring");
-            compare(findChild(composer, "contextCount").text, "5.4k");
+            compare(findChild(composer, "contextCount").text, "5.4k tok", "with its unit");
             screenshot(root, "context-ring-unknown-size");
         }
 

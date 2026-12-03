@@ -123,11 +123,15 @@ Item {
             // The theme isn't touched: same accent as outside the area.
             verify(area.Kirigami.Theme.inherit);
             verify(sameColor(text.selectionColor, root.Kirigami.Theme.highlightColor));
-            // Every button, the folder bar, the history on the left.
+            // Every button and the history on the left. The folder bar stays away in a plain direct chat
+            // (no folder, project or folder tools: audit H2) and shows in an agent chat.
             ["historyButton", "pinButton", "settingsButton", "newChatButton", "infoButton", "moreButton"].forEach(function(name) {
                 verify(findChild(header, name).visible, name);
             });
+            verify(!bar.visible, "nothing to show in a plain direct chat");
+            chat.openCodeMode = true;
             verify(bar.visible);
+            chat.openCodeMode = false;
             chat.historyOnlyMode = true;
             wait(600);
             verify(body.historyPane.mapToItem(root, 0, 0).x < body.chatView.mapToItem(root, 0, 0).x, "history on the left");
@@ -249,9 +253,9 @@ Item {
             verify(!bar.visible);
             chat.openCodeMode = true;
             verify(!bar.visible, "OpenCode chats hide it too (the agent is in the chat settings)");
-            chat.openCodeMode = false;
             configure({});
-            verify(bar.visible);
+            verify(bar.visible, "back with the default setting");
+            chat.openCodeMode = false;
         }
 
         function test_10_follow_new_content_off() {
