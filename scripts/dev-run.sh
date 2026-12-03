@@ -304,3 +304,10 @@ if [ -n "$WARNINGS" ]; then
     exit 1
 fi
 echo "No QML warnings."
+# Lines that do not name our files (Plasma/Qt components, stray prints) never
+# fail the run, but are listed so they are not silently lost.
+OTHER="$(grep -vE "$DEV_ID/contents/|^qml: KDE AI Chat:|^Loading default layout" "$LOG" | grep -v '^$' || true)"
+if [ -n "$OTHER" ]; then
+    echo "Other log lines (not counted):"
+    echo "$OTHER" | sort | uniq -c | sort -rn | sed 's/^/  /'
+fi
