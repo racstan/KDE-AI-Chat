@@ -93,6 +93,9 @@ def test_should_play():
     for change in ({"mode": "icon"}, {"failed": True}, {"visible": False}, {"locked": True}, {"hoverOnly": True}):
         assert _js("shouldPlay(%s)" % json.dumps(dict(base, **change))) is False, change
     assert _js("shouldPlay(%s)" % json.dumps(dict(base, hoverOnly=True, hovered=True))) is True
+    # Reduced motion (the desktop's animations off): still only while pointed at.
+    assert _js("shouldPlay(%s)" % json.dumps(dict(base, animationsOff=True))) is False
+    assert _js("shouldPlay(%s)" % json.dumps(dict(base, animationsOff=True, hovered=True))) is True
 
 
 def test_image_file_and_url():

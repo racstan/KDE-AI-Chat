@@ -56,7 +56,10 @@ QtObject {
     property bool expanded: true
     property bool streamingResponse: false
     property var attachedFiles: []
+    // How often the message box was asked for the focus (overlays give it back when they close).
+    property int focusInputCount: 0
     function focusInput() {
+        focusInputCount++;
         Qt.callLater(function() {
             if (fake.composerRef)
                 fake.composerRef.focusInput();

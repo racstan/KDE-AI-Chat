@@ -79,5 +79,6 @@ function shouldPlay(state) {
         return false;
     if (!state.visible || state.locked)
         return false;
-    return !state.hoverOnly || state.hovered === true;
+    // With animations turned off for the desktop (reduced motion), it moves only while pointed at, like hoverOnly.
+    return (!state.hoverOnly && !state.animationsOff) || state.hovered === true;
 }

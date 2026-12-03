@@ -34,7 +34,8 @@ MouseArea {
     property bool screenLocked: false
     readonly property bool shown: visible && width > 0 && height > 0 && (!Window.window || Window.window.visible)
     readonly property bool playing: Logic.shouldPlay({"mode": mode, "failed": failed, "visible": shown, "locked": screenLocked,
-                                                      "hoverOnly": hoverOnly, "hovered": containsMouse})
+                                                      "hoverOnly": hoverOnly, "hovered": containsMouse,
+                                                      "animationsOff": Kirigami.Units.longDuration === 0})
     // What is on screen: "icon", "animated" or "video".
     readonly property string showing: mode !== "icon" && !failed ? mode : "icon"
 
@@ -55,7 +56,25 @@ MouseArea {
     onFileChanged: failed = false
 
     hoverEnabled: true
-    onClicked: if (chat) chat.expanded = !chat.expanded
+    onClicked: toggle()
+
+    function toggle() {
+        if (chat)
+            chat.expanded = !chat.expanded;
+    }
+
+    // A named button for screen readers, and Enter/Space open or close the chat when the panel gives it the focus.
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: chat && chat.plasmoid && chat.plasmoid.title ? String(chat.plasmoid.title) : "KDE AI Chat"
+    Accessible.description: status && status.line ? String(status.line) : ""
+    Accessible.onPressAction: toggle()
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+            toggle();
+            event.accepted = true;
+        }
+    }
 
     Timer {
         id: lockPoll

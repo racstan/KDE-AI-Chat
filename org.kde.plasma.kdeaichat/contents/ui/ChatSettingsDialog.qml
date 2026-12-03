@@ -76,7 +76,15 @@ Rectangle {
     border.width: 1
     focus: sidebarOpen
     Keys.onEscapePressed: page.close()
-    onSidebarOpenChanged: if (!sidebarOpen) settingsDraft.invalidate()
+    // Esc closes the panel, and not the chat's own Esc shortcut (which would stop a reply underneath).
+    Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape) event.accepted = true; }
+    onSidebarOpenChanged: {
+        if (sidebarOpen)
+            return;
+        settingsDraft.invalidate();
+        if (rootRef && typeof rootRef.focusInput === "function")
+            rootRef.focusInput();   // closed: back to the message box
+    }
 
     Chat.ChatSettingsDraft {
         id: settingsDraft

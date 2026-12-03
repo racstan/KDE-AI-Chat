@@ -33,6 +33,8 @@ Rectangle {
         confirmingDrop = false;
         if (visible && side.current)
             sideInput.forceActiveFocus();
+        else if (!visible && chat && typeof chat.focusInput === "function")
+            chat.focusInput();   // closed: back to the message box
     }
 
     // Keeps clicks and wheel events away from the chat underneath.

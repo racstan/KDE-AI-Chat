@@ -28,6 +28,8 @@ Rectangle {
     }
 
     visible: false
+    // Closed: the cursor goes back to the message box (keyboard users keep their place).
+    onVisibleChanged: if (!visible && chat && typeof chat.focusInput === "function") chat.focusInput()
     // Esc closes it (and not the chat's own Esc shortcut, which would stop a reply underneath).
     Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape) event.accepted = true; }
     // In a task: back to the list; in the list: closed.
