@@ -1,0 +1,59 @@
+name: Commercial use request
+description: Ask for permission to use KDE AI Chat commercially
+title: "Commercial use: "
+labels: ["commercial-use"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        KDE AI Chat is free for any noncommercial use (PolyForm Noncommercial 1.0.0). Using it for a business, at work for a company, or in a paid product or service needs the author's permission. Tell us a little about your use here and you'll get an answer in this issue.
+
+        **This issue is public.** Don't put anything confidential here (contracts, prices, private contact details). If more needs to be said privately, ask for it in the issue and we'll arrange it.
+  - type: input
+    id: organisation
+    attributes:
+      label: Organisation
+      description: The company or organisation, or "self-employed".
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: How would you use it?
+      description: For example "on our developers' desktops", "inside a product we sell", "for a paid service to clients".
+    validations:
+      required: true
+  - type: dropdown
+    id: people
+    attributes:
+      label: About how many people would use it?
+      options:
+        - "1"
+        - "2–10"
+        - "11–50"
+        - "51–250"
+        - "More than 250"
+    validations:
+      required: true
+  - type: dropdown
+    id: changes
+    attributes:
+      label: Would you change it or pass it on?
+      options:
+        - "No, we'd use it as it is"
+        - "We'd change it for our own use"
+        - "We'd pass it on to others (changed or not)"
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: How long you'd use it, questions about the license, anything that helps.
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Public issue
+      options:
+        - label: I understand this issue is public and I haven't put anything confidential in it.
+          required: true

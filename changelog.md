@@ -14,7 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **Clipboard actions work on Plasma without extra tools.** Ask about selected text and the quick actions needed `wl-clipboard` (or `xclip`), which many Plasma systems don't install, so copying the result failed. Without those tools the widget now uses Plasma's own clipboard (Klipper) over D-Bus; the text never goes on a command line. Selecting text still needs `wl-clipboard` to read the selection itself; without it the clipboard is used. Thanks to the KDE Store user who reported it.
+- **The history opens at once.** The chat list was built anew each time **Show history** was pressed, which took a noticeable moment with many chats. It is now built once in the background soon after the chat opens and kept, so opening it only shows it.
 - **The schedule editor fits a narrow chat.** With a larger text size, “Schedule a message…” grew wider than the chat, so Save and the weekend days were cut off at the screen's edge. The long “More options” button and the rule's controls now shrink to fit.
+
+### Thanks
+- **Thorsten R.**, for supporting the project as a sponsor.
+- Everyone who opened an issue or sent a fix: [@n3thshan](https://github.com/n3thshan) ([#3](https://github.com/racstan/KDE-AI-Chat/issues/3)), [@drkmc](https://github.com/drkmc) ([#4](https://github.com/racstan/KDE-AI-Chat/issues/4), [#5](https://github.com/racstan/KDE-AI-Chat/issues/5)), [@Androboulougouris](https://github.com/Androboulougouris) ([#13](https://github.com/racstan/KDE-AI-Chat/issues/13)), [@XavierCLL](https://github.com/XavierCLL) ([#14](https://github.com/racstan/KDE-AI-Chat/issues/14)) and [@dabluecaboose](https://github.com/dabluecaboose) ([#15](https://github.com/racstan/KDE-AI-Chat/issues/15), [#16](https://github.com/racstan/KDE-AI-Chat/pull/16)), and the KDE Store users who wrote comments.
 
 ## [1.5.1] - 2026-12-03
 

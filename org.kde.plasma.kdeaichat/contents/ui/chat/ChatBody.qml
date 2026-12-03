@@ -50,6 +50,23 @@ Item {
 
     readonly property alias projectEditor: editor
 
+    // Builds the history while nothing else happens, so the first open is quick too.
+    Timer {
+        interval: 1500
+        running: !historyLoader.keep && !!body.chat
+        onTriggered: historyLoader.keep = true
+    }
+    // Once built, the hidden list is shown at zero width for a moment, so its rows are made now
+    // and not on the first open.
+    Timer {
+        id: warmTimer
+        interval: 200
+        onTriggered: pane.warming = false
+    }
+    // A closed history starts afresh next time: no old search.
+    onHistoryOpenChanged: if (!historyOpen && sessionList)
+        sessionList.search.field.text = ""
+
     // Creating and editing projects, from the history or any chat's menu.
     ProjectEditor {
         id: editor
@@ -76,7 +93,8 @@ Item {
 
             Layout.fillHeight: true
             Layout.preferredWidth: shownWidth
-            visible: shownWidth > 0 || width > 0
+            property bool warming: false
+            visible: shownWidth > 0 || width > 0 || warming
             clip: true
 
             Behavior on Layout.preferredWidth {
@@ -90,13 +108,23 @@ Item {
             Loader {
                 id: historyLoader
 
-                // Stays until the slide-out has finished.
-                active: body.historyOpen || pane.width > 0
+                // Built once, in the background soon after the chat opens, and kept (hidden while
+                // closed), so opening the history only shows it.
+                property bool keep: false
+                active: keep || body.historyOpen
+                asynchronous: !body.historyOpen
+                onLoaded: {
+                    keep = true;
+                    if (!body.historyOpen) {
+                        pane.warming = true;
+                        warmTimer.restart();
+                    }
+                }
                 // On the side the panel slides in from.
                 x: body.onRight && !body.historyFull ? pane.width - width : 0
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                width: body.historyFull ? pane.width : body.panelWidth
+                width: !body.sideHistory ? body.width : body.panelWidth
 
                 sourceComponent: Component {
                     SessionList {

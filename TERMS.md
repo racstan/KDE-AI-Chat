@@ -37,4 +37,4 @@ These terms may change with new versions of the widget. The version that came wi
 
 ## Contact
 
-Questions or problems: open an issue on the project's GitHub page, <https://github.com/racstan/KDE-AI-Chat/issues>.
+Questions or problems: open an issue on the project's GitHub page, <https://github.com/racstan/KDE-AI-Chat/issues>. To ask for permission to use the widget commercially, use the [commercial use request form](https://github.com/racstan/KDE-AI-Chat/issues/new?template=commercial_use.yml).

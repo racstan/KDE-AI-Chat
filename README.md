@@ -144,7 +144,7 @@ Plans can change; ideas and requests are welcome in the [issues](https://github.
 
 Copyright (C) 2026 Rachit Asthana
 
-KDE AI Chat is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): you may use, change and share it for any noncommercial purpose (personal use, study, research, hobby projects, and use by charities, schools and public bodies). Commercial use needs the author's permission. It comes without any warranty. See [LICENSE](LICENSE) for the full text, [TERMS.md](TERMS.md) for the terms of use and [SECURITY.md](SECURITY.md) for reporting security problems. Versions up to 1.3.1 were released under the GNU GPL and stay available under that license.
+KDE AI Chat is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): you may use, change and share it for any noncommercial purpose (personal use, study, research, hobby projects, and use by charities, schools and public bodies). Commercial use needs the author's permission: ask with the [commercial use request form](https://github.com/racstan/KDE-AI-Chat/issues/new?template=commercial_use.yml). It comes without any warranty. See [LICENSE](LICENSE) for the full text, [TERMS.md](TERMS.md) for the terms of use and [SECURITY.md](SECURITY.md) for reporting security problems. Versions up to 1.3.1 were released under the GNU GPL and stay available under that license.
 
 Using the widget also means accepting the [terms of use](TERMS.md): no warranty, your messages go only to the services you choose, and you are responsible for your keys, your costs and how you use the answers.
 
@@ -152,5 +152,12 @@ Using the widget also means accepting the [terms of use](TERMS.md): no warranty,
 
 ## Credits
 
-- Thanks to everyone who reported problems and ideas, including [@Androboulougouris](https://github.com/Androboulougouris) for the pop-out window idea ([#13](https://github.com/racstan/KDE-AI-Chat/issues/13)).
+- Thanks to **Thorsten R.** for supporting the project as a sponsor.
+- Thanks to everyone who reported problems, sent ideas or fixes:
+  - [@n3thshan](https://github.com/n3thshan): the first list of wishes, from switching models in a chat to several providers and tools ([#3](https://github.com/racstan/KDE-AI-Chat/issues/3)).
+  - [@drkmc](https://github.com/drkmc): found the CPU spikes and the disk-filling cache ([#4](https://github.com/racstan/KDE-AI-Chat/issues/4)), and ideas for the features that followed ([#5](https://github.com/racstan/KDE-AI-Chat/issues/5)).
+  - [@Androboulougouris](https://github.com/Androboulougouris): the chat on the desktop and the pop-out window ([#13](https://github.com/racstan/KDE-AI-Chat/issues/13)).
+  - [@XavierCLL](https://github.com/XavierCLL): OpenCode 2 support ([#14](https://github.com/racstan/KDE-AI-Chat/issues/14)).
+  - [@dabluecaboose](https://github.com/dabluecaboose): the chat following the Plasma theme ([#15](https://github.com/racstan/KDE-AI-Chat/issues/15)) and the fix for unreadable help text in the settings ([#16](https://github.com/racstan/KDE-AI-Chat/pull/16)).
+  - The KDE Store users who wrote comments, such as the report that the clipboard actions didn't work without extra tools.
 - Voice (dictation and read aloud) is powered by [Speech Note](https://github.com/mkiol/dsnote) by Michał Kosciesza.
