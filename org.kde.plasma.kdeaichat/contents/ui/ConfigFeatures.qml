@@ -269,7 +269,8 @@ KCM.SimpleKCM {
 
                         QQC2.Label {
                             objectName: "featureMore-" + row.modelData.id
-                            visible: row.expanded && row.parts[1] !== ""
+                            // Also while searching, so a match in the folded part is seen.
+                            visible: (row.expanded || search.text.trim() !== "") && row.parts[1] !== ""
                             Layout.fillWidth: true
                             wrapMode: Text.Wrap
                             font: Kirigami.Theme.smallFont

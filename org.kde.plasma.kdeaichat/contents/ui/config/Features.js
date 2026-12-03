@@ -163,7 +163,6 @@ function fill(text, values) {
     });
 }
 
-// The shortcut ids whose keys an entry names (DesktopKeys.qml), in %1, %2 … order.
 // [first sentence, rest] of an explanation (already translated and filled): the page shows the first
 // sentence and folds the rest. Ends at ". ", "! ", "? " or a full-width stop; no stop = all first.
 function splitFirst(text) {
@@ -180,6 +179,7 @@ function matches(haystack, query) {
     return q === "" || String(haystack).toLowerCase().indexOf(q) >= 0;
 }
 
+// The shortcut ids whose keys an entry names (DesktopKeys.qml), in %1, %2 … order.
 function keyIds(feature) {
     return (feature && feature.keys) || [];
 }
