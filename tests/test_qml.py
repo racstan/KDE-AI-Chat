@@ -43,6 +43,11 @@ def test_qml_suite():
     assert RUNNER, "REQUIRE_QML_TESTS=1 but no Qt 6 qmltestrunner was found"
     files = sorted(glob.glob(os.path.join(QML_TESTS, "tst_*.qml")))
     assert files, "no QML test files found"
+    # Shots of removed tests must not linger. (test_qml_mockups runs after
+    # this and rewrites its own mockup-*.png, so those are kept.)
+    for old in glob.glob(os.path.join(SCREENS, "*.png")):
+        if not os.path.basename(old).startswith("mockup-"):
+            os.remove(old)
 
     def one(path):
         try:

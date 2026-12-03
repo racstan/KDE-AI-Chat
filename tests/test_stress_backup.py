@@ -132,6 +132,7 @@ def test_restore_member_declaring_a_small_size_but_big_data(tmp_path, capsys, mo
     assert result["ok"] is False
 
 
+@pytest.mark.filterwarnings("ignore:Duplicate name:UserWarning")
 def test_restore_duplicate_member_names(tmp_path, capsys, monkeypatch):
     root = switch_to_empty_store(monkeypatch, tmp_path)
     path = str(tmp_path / "dup.zip")

@@ -8,7 +8,11 @@ its baseline, or if a new file has any. Lower counts are reported so the
 baseline can be tightened with --update.
 
 Usage:
-  scripts/qmllint_ratchet.py [--qmllint PATH] [--update]
+  scripts/qmllint_ratchet.py [--qmllint PATH] [--update] [--strict]
+
+The baseline records the qmllint version it was made with ("_qmllint_version").
+On a different version the counts are not comparable, so increases are only a
+warning (exit 0) unless --strict is given.
 """
 import argparse
 import json
@@ -48,24 +52,40 @@ def count_warnings(qmllint, path):
     return sum(1 for line in output.splitlines() if line.startswith(("Warning:", "Error:")))
 
 
+def qmllint_version(qmllint):
+    try:
+        out = subprocess.run([qmllint, "--version"], capture_output=True, text=True, timeout=60)
+        return (out.stdout + out.stderr).strip().splitlines()[0]
+    except (OSError, subprocess.SubprocessError, IndexError):
+        return "unknown"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--qmllint")
     parser.add_argument("--update", action="store_true", help="rewrite the baseline")
+    parser.add_argument("--strict", action="store_true", help="fail on increases even if the qmllint version differs from the baseline's")
     args = parser.parse_args()
 
     qmllint = find_qmllint(args.qmllint)
     counts = {path: count_warnings(qmllint, path) for path in qml_files()}
 
+    version = qmllint_version(qmllint)
     if args.update:
+        counts["_qmllint_version"] = version
         with open(BASELINE, "w", encoding="utf-8") as f:
             json.dump(counts, f, indent=2, sort_keys=True)
             f.write("\n")
-        print(f"Baseline written: {sum(counts.values())} warnings in {len(counts)} files")
+        print(f"Baseline written: {sum(v for v in counts.values() if isinstance(v, int))} warnings in {len(counts) - 1} files ({version})")
         return 0
 
     with open(BASELINE, encoding="utf-8") as f:
         baseline = json.load(f)
+    base_version = baseline.pop("_qmllint_version", None)
+    mismatch = base_version is not None and base_version != version
+    if mismatch:
+        print(f"Note: baseline was recorded with `{base_version}`, this host has `{version}`; "
+              "counts may differ" + ("." if args.strict else ", so increases are only warnings (use --strict to fail)."))
 
     worse, better = [], []
     for path, count in sorted(counts.items()):
@@ -79,10 +99,10 @@ def main():
         print("Fewer warnings than baseline (run with --update to lock in):")
         print("\n".join(better))
     if worse:
-        print("More qmllint warnings than baseline:")
+        print("More qmllint warnings than baseline" + (" (warning only: version mismatch):" if mismatch and not args.strict else ":"))
         print("\n".join(worse))
         print(f"Run `{qmllint} <file>` to see them.")
-        return 1
+        return 0 if mismatch and not args.strict else 1
     print(f"qmllint ratchet OK: {sum(counts.values())} warnings in {len(counts)} files")
     return 0
 
