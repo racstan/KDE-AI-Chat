@@ -30,8 +30,9 @@ QtObject {
         if (idx < 0)
             return ;
 
-        chat.editingSessionId = sessionId;
+        // The draft first: the row's field reads it when it appears.
         chat.editingSessionDraft = chat.sessions[idx].text || "";
+        chat.editingSessionId = sessionId;
     }
 
     function cancelSessionRename() {

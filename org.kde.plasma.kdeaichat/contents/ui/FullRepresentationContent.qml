@@ -99,7 +99,7 @@ Chat.AccentArea {
         id: mainContentColumn
         anchors.fill: parent
         anchors.margins: Kirigami.Units.smallSpacing
-        anchors.rightMargin: chatSettingsDialog.visible ? chatSettingsDialog.width + Kirigami.Units.smallSpacing : Kirigami.Units.smallSpacing
+        anchors.rightMargin: chatSettingsDialog.visible && !chatSettingsDialog.fillsWidth ? chatSettingsDialog.width + Kirigami.Units.smallSpacing : Kirigami.Units.smallSpacing
         spacing: Kirigami.Units.smallSpacing
 
         // The grip (below) may sit in a corner of this row: its last button keeps clear of it.
@@ -122,7 +122,7 @@ Chat.AccentArea {
         Chat.NoticeBanner {
             isError: true
             text: root.sessionHistoryLoadError
-            actionText: root.chatStore && root.chatStore.indexProblem ? i18n("Rebuild the chat list from chat files") : "Replace stored history" // qmllint disable unqualified
+            actionText: root.chatStore && root.chatStore.indexProblem ? i18n("Rebuild the chat list from chat files") : i18n("Replace stored history") // qmllint disable unqualified
             actionIcon: "edit-clear-all"
             onActionTriggered: root.resetUnreadableSessionHistory()
         }

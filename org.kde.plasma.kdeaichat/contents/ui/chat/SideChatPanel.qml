@@ -43,6 +43,8 @@ Rectangle {
     }
 
     Keys.onEscapePressed: panel.side.close()
+    // Esc is this panel's: the chat's own Esc shortcut (stop the reply) must not take it first.
+    Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape) event.accepted = true; }
 
     ColumnLayout {
         anchors.fill: parent
@@ -156,7 +158,7 @@ Rectangle {
             model: panel.side ? panel.side.viewMessages : []
             onCountChanged: positionViewAtEnd()
             onContentHeightChanged: if (atYEnd || panel.side.busy) positionViewAtEnd()
-            QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
+            QQC2.ScrollBar.vertical: PC3.ScrollBar {}
 
             PC3.Label {
                 anchors.centerIn: parent
@@ -181,13 +183,14 @@ Rectangle {
                     font.bold: true
                     opacity: 0.7
                 }
-                PC3.Label {
+                // As in the chat: selectable, links open after a check, right-click copies, the chat's text size.
+                MessageText {
                     objectName: "sideMessageText"
                     Layout.fillWidth: true
-                    wrapMode: Text.Wrap
+                    chat: panel.chat
                     // A reply is Markdown, made safe as in the chat (no image or HTML is ever loaded); your own text is plain.
-                    textFormat: row.mine ? Text.PlainText : Text.MarkdownText
-                    text: row.mine ? row.modelData.content : ImageExtract.safeMarkdown(String(row.modelData.content || ""))
+                    plain: row.mine
+                    text: row.mine ? String(row.modelData.content || "") : ImageExtract.safeMarkdown(String(row.modelData.content || ""))
                 }
                 PC3.Label {
                     objectName: "sideUsage"
@@ -231,15 +234,18 @@ Rectangle {
                     Accessible.name: i18n("Side question")
                     placeholderText: i18n("Side question…")
                     wrapMode: TextEdit.Wrap
+                    font: panel.chat && panel.chat.prefs ? panel.chat.prefs.scaledFont(Kirigami.Theme.defaultFont) : Kirigami.Theme.defaultFont
                     Keys.onPressed: event => {
-                        if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier)) {
+                        // The send key from Settings (Enter or Ctrl+Enter), as in the message box.
+                        var prefs = panel.chat && panel.chat.prefs ? panel.chat.prefs : null;
+                        if (prefs ? prefs.sendsMessage(event) : (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier)) {
                             event.accepted = true;
                             panel.submit();
                         }
                     }
                 }
             }
-            PC3.Button {
+            PrimaryButton {
                 objectName: "sideSendButton"
                 visible: !panel.side || !panel.side.busy
                 enabled: sideInput.text.trim() !== ""

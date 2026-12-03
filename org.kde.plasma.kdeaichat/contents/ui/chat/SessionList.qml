@@ -286,10 +286,18 @@ Rectangle {
                         visible: row.editing
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
-                        text: row.chat.editingSessionDraft
-                        onTextChanged: row.chat.editingSessionDraft = text
+                        // Filled when renaming starts (a binding would break on the first key and keep an old name).
+                        onTextEdited: row.chat.editingSessionDraft = text
                         onAccepted: row.chat.saveSessionRename(row.modelData.value)
-                        onVisibleChanged: if (visible) forceActiveFocus()
+                        Keys.onEscapePressed: row.chat.cancelSessionRename()
+                        Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape) event.accepted = true; }
+                        onVisibleChanged: {
+                            if (!visible)
+                                return;
+                            text = row.chat.editingSessionDraft;
+                            selectAll();
+                            forceActiveFocus();
+                        }
                     }
 
                     // Always whole: the title is cut instead.

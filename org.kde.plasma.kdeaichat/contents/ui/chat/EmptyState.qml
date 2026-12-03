@@ -59,107 +59,119 @@ Item {
         chat.focusInput();
     }
 
-    ColumnLayout {
-        id: column
-        anchors.centerIn: parent
-        width: Math.min(parent.width - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 28)
-        spacing: Kirigami.Units.largeSpacing
+    // Centred; in a short window it scrolls instead of being cut at the top and bottom.
+    Flickable {
+        id: flick
+        anchors.fill: parent
+        contentWidth: width
+        contentHeight: Math.max(height, column.implicitHeight + Kirigami.Units.largeSpacing * 2)
+        interactive: contentHeight > height
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
 
-        Kirigami.Icon {
-            source: "dialog-messages"
-            Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: Kirigami.Units.iconSizes.huge
-            Layout.preferredHeight: Kirigami.Units.iconSizes.huge
-            opacity: 0.6
-        }
-
-        Kirigami.Heading {
-            textFormat: Text.PlainText
-            objectName: "emptyTitle"
-            level: 2
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            text: empty.modelName !== "" ? i18n("Chat with %1", empty.modelName) : i18n("Start a conversation")
-        }
-
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: Kirigami.Units.smallSpacing
+        ColumnLayout {
+            id: column
+            x: Math.round((flick.width - width) / 2)
+            y: Math.round((flick.contentHeight - implicitHeight) / 2)
+            width: Math.min(flick.width - Kirigami.Units.largeSpacing * 2, Kirigami.Units.gridUnit * 28)
+            spacing: Kirigami.Units.largeSpacing
 
             Kirigami.Icon {
-                source: empty.privacy.icon
-                Layout.preferredWidth: Kirigami.Units.iconSizes.small
-                Layout.preferredHeight: Kirigami.Units.iconSizes.small
-                opacity: 0.7
+                source: "dialog-messages"
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: Kirigami.Units.iconSizes.huge
+                Layout.preferredHeight: Kirigami.Units.iconSizes.huge
+                opacity: 0.6
+            }
+
+            Kirigami.Heading {
+                textFormat: Text.PlainText
+                objectName: "emptyTitle"
+                level: 2
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                text: empty.modelName !== "" ? i18n("Chat with %1", empty.modelName) : i18n("Start a conversation")
+            }
+
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: Kirigami.Units.smallSpacing
+
+                Kirigami.Icon {
+                    source: empty.privacy.icon
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.small
+                    opacity: 0.7
+                }
+
+                PC3.Label {
+                    textFormat: Text.PlainText
+                    objectName: "emptyProvider"
+                    text: empty.privacy.place === "agent" ? i18n("%1 agent · runs here, sends your messages to its model", empty.providerName)
+                        : empty.privacy.place === "here" ? i18n("%1 · runs on this computer", empty.providerName)
+                        : empty.privacy.place === "network" ? i18n("%1 · runs on your local network", empty.providerName)
+                        : i18n("%1 · your messages are sent to its servers", empty.providerName)
+                    opacity: 0.7
+                    elide: Text.ElideRight
+                    Layout.maximumWidth: column.width - Kirigami.Units.iconSizes.small - Kirigami.Units.smallSpacing
+                }
             }
 
             PC3.Label {
-                textFormat: Text.PlainText
-                objectName: "emptyProvider"
-                text: empty.privacy.place === "agent" ? i18n("%1 agent · runs here, sends your messages to its model", empty.providerName)
-                    : empty.privacy.place === "here" ? i18n("%1 · runs on this computer", empty.providerName)
-                    : empty.privacy.place === "network" ? i18n("%1 · runs on your local network", empty.providerName)
-                    : i18n("%1 · your messages are sent to its servers", empty.providerName)
-                opacity: 0.7
-                elide: Text.ElideRight
-                Layout.maximumWidth: column.width - Kirigami.Units.iconSizes.small - Kirigami.Units.smallSpacing
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                text: i18n("Ask a question, drop in a file, or start from one of these. Type / in the box for your templates.")
+                opacity: 0.8
             }
-        }
 
-        PC3.Label {
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            text: i18n("Ask a question, drop in a file, or start from one of these. Type / in the box for your templates.")
-            opacity: 0.8
-        }
+            // An incognito chat (chat/Incognito.qml) says what that means.
+            PC3.Label {
+                objectName: "incognitoHint"
+                visible: !!empty.chat && !!empty.chat.incognito && empty.chat.incognito.active
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                font.bold: true
+                text: i18n("Incognito: this chat is never saved, uses no memories and adds none. It is gone when you leave it.")
+            }
 
-        // An incognito chat (chat/Incognito.qml) says what that means.
-        PC3.Label {
-            objectName: "incognitoHint"
-            visible: !!empty.chat && !!empty.chat.incognito && empty.chat.incognito.active
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            font.bold: true
-            text: i18n("Incognito: this chat is never saved, uses no memories and adds none. It is gone when you leave it.")
-        }
+            // The chips are centred as one row, wrapping when they don't fit.
+            // `measure` is a copy of the row, only to know how wide it wants to be.
+            Row {
+                id: measure
+                visible: false
+                spacing: Kirigami.Units.smallSpacing
 
-        // The chips are centred as one row, wrapping when they don't fit.
-        // `measure` is a copy of the row, only to know how wide it wants to be.
-        Row {
-            id: measure
-            visible: false
-            spacing: Kirigami.Units.smallSpacing
-
-            Repeater {
-                model: empty.starters
-                delegate: PC3.Button {
-                    required property var modelData
-                    text: modelData.name
+                Repeater {
+                    model: empty.starters
+                    delegate: PC3.Button {
+                        required property var modelData
+                        text: modelData.name
+                    }
                 }
             }
-        }
 
-        Flow {
-            id: chips
-            Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: Math.min(Math.ceil(measure.implicitWidth), column.width)
-            spacing: Kirigami.Units.smallSpacing
-            visible: empty.starters.length > 0
+            Flow {
+                id: chips
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: Math.min(Math.ceil(measure.implicitWidth), column.width)
+                spacing: Kirigami.Units.smallSpacing
+                visible: empty.starters.length > 0
 
-            Repeater {
-                model: empty.starters
+                Repeater {
+                    model: empty.starters
 
-                delegate: PC3.Button {
-                    required property var modelData
-                    objectName: "starterChip"
-                    text: modelData.name
-                    QQC2.ToolTip.visible: hovered
-                    QQC2.ToolTip.text: modelData.tip
-                    Accessible.name: i18n("Start with %1", modelData.name)
-                    onClicked: empty.useStarter(modelData)
+                    delegate: PC3.Button {
+                        required property var modelData
+                        objectName: "starterChip"
+                        text: modelData.name
+                        QQC2.ToolTip.visible: hovered
+                        QQC2.ToolTip.text: modelData.tip
+                        Accessible.name: i18n("Start with %1", modelData.name)
+                        onClicked: empty.useStarter(modelData)
+                    }
                 }
             }
         }

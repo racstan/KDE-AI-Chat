@@ -111,9 +111,8 @@ ColumnLayout {
             Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
         }
 
-        PC3.Button {
+        PrimaryButton {
             objectName: "firstRunContinue"
-            highlighted: true
             text: keyStep.ctl.modelsReady ? i18n("Save and continue") : i18n("Check key")
             enabled: !keyStep.ctl.busy && keyStep.ctl.keyText.trim() !== ""
             onClicked: keyStep.ctl.modelsReady ? keyStep.ctl.saveModel() : keyStep.ctl.checkKey()

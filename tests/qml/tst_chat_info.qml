@@ -647,5 +647,25 @@ Item {
             tryCompare(form.modelCombo, "editText", "gpt-4o-nano", 2000, "the form's draft was reloaded");
             compare(value("effectiveLine").text, "Direct \u00b7 OpenAI \u00b7 gpt-4o-nano");
         }
+
+        // UI audit #6: the OpenCode lists arriving after the panel opened are not an edit.
+        function test_opencode_lists_arriving_later_are_not_an_edit() {
+            chat.sessions = [{value: "a", text: "Trip planning", createdAt: created, updatedAt: active, ownModel: true,
+                              source: "opencode", openCodeProvider: "openrouter", openCodeModel: "auto", openCodeAgent: "build"}];
+            openPanel();
+            var form = findForm();
+            verify(!dialog.draft.dirty, "opening is not an edit");
+            chat.openCodeProvidersList = ["openrouter", "anthropic"];
+            chat.openCodeModelsList = ["auto", "free"];
+            chat.openCodeAgentsList = ["build", "plan"];
+            dialog.draft.listsChanged();
+            wait(20);
+            verify(!dialog.draft.dirty, "new lists are not an edit");
+            compare(dialog.draft.ocProvider, "openrouter");
+            compare(dialog.draft.ocAgent, "build");
+            chat.openCodeProvidersList = [];
+            chat.openCodeModelsList = [];
+            chat.openCodeAgentsList = [];
+        }
     }
 }

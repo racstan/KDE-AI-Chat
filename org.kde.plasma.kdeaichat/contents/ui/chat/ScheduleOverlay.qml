@@ -26,6 +26,10 @@ Rectangle {
     }
 
     visible: false
+    // Esc closes it (and not the chat's own Esc shortcut, which would stop a reply underneath).
+    Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape) event.accepted = true; }
+    // Esc is the editor's Cancel: nothing is saved.
+    Keys.onEscapePressed: editorDialog.cancel()
     color: Kirigami.Theme.backgroundColor
     Kirigami.Theme.colorSet: Kirigami.Theme.Window
     Kirigami.Theme.inherit: false

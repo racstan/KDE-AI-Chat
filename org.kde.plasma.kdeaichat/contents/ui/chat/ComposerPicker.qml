@@ -158,7 +158,7 @@ QQC2.Popup {
         close();
     }
 
-    x: 0
+    x: 0; margins: Kirigami.Units.smallSpacing  // kept inside the window: a short popup never cuts it off
     y: below && parent ? parent.height + Kirigami.Units.smallSpacing : -height - Kirigami.Units.smallSpacing
     width: parent ? Math.min(parent.width, Kirigami.Units.gridUnit * 26) : Kirigami.Units.gridUnit * 20
     padding: Kirigami.Units.smallSpacing

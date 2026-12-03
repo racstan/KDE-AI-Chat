@@ -280,8 +280,9 @@ RowLayout {
                 text: i18n("Rename chat")
                 icon.name: "document-edit"
                 onTriggered: {
-                    header.chat.renamingCurrentChat = !header.chat.renamingCurrentChat;
+                    // The draft first: the rename row's field reads it when it appears.
                     header.chat.currentChatRenameDraft = header.chat.currentSessionTitle || "";
+                    header.chat.renamingCurrentChat = !header.chat.renamingCurrentChat;
                 }
             }
             // Puts the open chat in a project (or none); its mode stays.

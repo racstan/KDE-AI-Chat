@@ -17,6 +17,13 @@ RowLayout {
     }
 
     visible: !row.historyFull && row.chat.renamingCurrentChat
+    onVisibleChanged: {
+        if (!visible)
+            return;
+        field.text = row.chat.currentChatRenameDraft;
+        field.selectAll();
+        field.forceActiveFocus();
+    }
     Layout.fillWidth: true
     spacing: Kirigami.Units.smallSpacing
 
@@ -24,9 +31,11 @@ RowLayout {
         Accessible.name: i18n("Chat name") // qmllint disable unqualified
         id: field
         Layout.fillWidth: true
-        text: row.chat.currentChatRenameDraft
-        onTextChanged: row.chat.currentChatRenameDraft = text
+        // Filled when the row opens (a binding would break on the first key and keep an old name).
+        onTextEdited: row.chat.currentChatRenameDraft = text
         onAccepted: row.save()
+        Keys.onEscapePressed: row.chat.renamingCurrentChat = false
+        Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape) event.accepted = true; }
     }
 
     PC3.ToolButton {

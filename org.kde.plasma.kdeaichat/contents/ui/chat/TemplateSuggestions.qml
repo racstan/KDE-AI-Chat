@@ -82,6 +82,7 @@ QQC2.Popup {
         model: popup.entries
         currentIndex: popup.current
         boundsBehavior: Flickable.StopAtBounds
+        QQC2.ScrollBar.vertical: PC3.ScrollBar { id: listBar; policy: list.contentHeight > list.height ? QQC2.ScrollBar.AlwaysOn : QQC2.ScrollBar.AsNeeded }
         onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
 
         delegate: PC3.ItemDelegate {
@@ -90,7 +91,7 @@ QQC2.Popup {
             required property var modelData
             required property int index
 
-            width: ListView.view.width
+            width: ListView.view.width - (listBar.visible ? listBar.width : 0)
             highlighted: index === popup.current
             Accessible.name: modelData.kind === "command" ? i18n("Command %1", modelData.name) : modelData.kind === "template" ? i18n("Template %1", modelData.name)
                 : modelData.kind === "notice" ? popup.noticeTitle + ": " + popup.describe(modelData) : modelData.name
@@ -98,11 +99,13 @@ QQC2.Popup {
 
             contentItem: ColumnLayout {
                 readonly property bool notice: item.modelData.kind === "notice"
-                readonly property color textColor: item.highlighted ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+                // Plasma's list highlight is a light tint, so the text keeps the normal colour on it.
+                readonly property color textColor: Kirigami.Theme.textColor
                 spacing: 0
 
                 RowLayout {
                     visible: !parent.notice
+                    Layout.fillWidth: true
                     spacing: Kirigami.Units.largeSpacing
 
                     PC3.Label {

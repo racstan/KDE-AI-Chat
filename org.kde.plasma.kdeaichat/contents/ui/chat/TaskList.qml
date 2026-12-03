@@ -22,11 +22,16 @@ Rectangle {
         openTaskId = "";
         removeAsked = "";
         visible = true;
+        forceActiveFocus();
         if (tasks)
             tasks.refresh();
     }
 
     visible: false
+    // Esc closes it (and not the chat's own Esc shortcut, which would stop a reply underneath).
+    Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape) event.accepted = true; }
+    // In a task: back to the list; in the list: closed.
+    Keys.onEscapePressed: { if (openTaskId !== "") openTaskId = ""; else visible = false; }
     color: Kirigami.Theme.backgroundColor
     Kirigami.Theme.colorSet: Kirigami.Theme.Window
     Kirigami.Theme.inherit: false

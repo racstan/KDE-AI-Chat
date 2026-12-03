@@ -54,6 +54,8 @@ Rectangle {
             PC3.Label {
                 Layout.fillWidth: true
                 text: codeBlock.language && codeBlock.language !== "code" ? codeBlock.language : i18n("Code")
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
                 font: Kirigami.Theme.smallFont
                 color: codeBlock.theme ? codeBlock.theme.label : Kirigami.Theme.textColor
                 opacity: codeBlock.theme ? 1 : 0.7

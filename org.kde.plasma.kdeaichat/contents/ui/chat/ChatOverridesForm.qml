@@ -2,10 +2,6 @@
 // (provider, OpenCode or Pi), the model, the working folder, instructions and
 // response length. It edits a ChatSettingsDraft; nothing is saved until Apply
 // in ChatSettingsDialog.qml.
-//
-// The drop-downs are QQC2.ComboBox, not PC3.ComboBox: with libplasma 6.8 the
-// PC3 one reports "Binding loop detected for property implicitWidth/Height"
-// when created after another window already showed one (as in the tests).
 import QtQuick
 import QtCore
 import QtQuick.Controls as QQC2
@@ -38,8 +34,11 @@ ColumnLayout {
     property alias responseLengthCombo: responseLengthCombo
     property alias personalityCheck: personalityCheck
 
+    // True while fill() puts values in: the combos' edit handlers then don't mark the draft changed.
+    property bool filling: false
+
     function edited() {
-        if (draft && !draft.loading)
+        if (draft && !draft.loading && !filling)
             draft.dirty = true;
     }
 
@@ -47,6 +46,7 @@ ColumnLayout {
     // first: giving an editable combo a new model resets its text, which would
     // overwrite the draft through the edit handlers.
     function fill(withFields) {
+        filling = true;
         var rootRef = draft.rootRef;
         var model = draft.model, agent = draft.ocAgent, ocProvider = draft.ocProvider, ocModel = draft.ocModel;
         var entries = draft.providerEntries();
@@ -77,6 +77,7 @@ ColumnLayout {
             responseLengthCombo.currentIndex = draft.responseLength;
             personalityCheck.checked = draft.personalityOn;
         }
+        filling = false;
     }
 
     Connections {

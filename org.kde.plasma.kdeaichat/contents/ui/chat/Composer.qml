@@ -245,7 +245,7 @@ ColumnLayout {
                         composer.chat.sendMessage();
                 } else if (event.key === Qt.Key_V && (event.modifiers & Qt.ControlModifier)) {
                     composer.chat.checkClipboardForAttachments();
-                    event.accepted = false;
+                    event.accepted = /^(\s*file:\/\/\S+\s*)+$/.test(composer.chat.readClipboardText() || "");  // copied files: attached only
                 }
             }
             Component.onCompleted: {
@@ -330,7 +330,7 @@ ColumnLayout {
             onClicked: {
                 composer.chat.checkClipboardForAttachments();
                 var txt = composer.chat.readClipboardText();
-                if (txt && txt.trim() !== "")
+                if (txt && txt.trim() !== "" && !/^(\s*file:\/\/\S+\s*)+$/.test(txt))  // copied files are attached, not pasted as file:// text
                     msgInput.insert(msgInput.cursorPosition, txt);
             }
         }

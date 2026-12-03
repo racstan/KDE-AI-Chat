@@ -10,7 +10,11 @@ QQC2.Button {
     id: control
 
     readonly property color accent: Kirigami.Theme.highlightColor
-    readonly property color onAccent: Kirigami.Theme.highlightedTextColor
+    // Disabled: a quiet neutral fill with the theme's disabled text, readable in light and dark themes.
+    readonly property color fill: enabled ? accent : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12)
+    readonly property color offText: Kirigami.Theme.disabledTextColor
+    // The text colour in use (set in the content below, where the selection colours apply).
+    readonly property alias foreground: label.color
 
     leftPadding: Kirigami.Units.largeSpacing
     rightPadding: Kirigami.Units.largeSpacing
@@ -22,27 +26,30 @@ QQC2.Button {
 
     background: Rectangle {
         radius: Kirigami.Units.cornerRadius
-        color: control.down ? Qt.darker(control.accent, 1.2) : control.hovered ? Qt.lighter(control.accent, 1.12) : control.accent
-        opacity: control.enabled ? 1 : 0.4
+        color: !control.enabled ? control.fill : control.down ? Qt.darker(control.accent, 1.2) : control.hovered ? Qt.lighter(control.accent, 1.12) : control.accent
         border.width: control.visualFocus ? 2 : 0
         border.color: Kirigami.Theme.textColor
     }
 
     contentItem: RowLayout {
+        id: row
         spacing: Kirigami.Units.smallSpacing
-        opacity: control.enabled ? 1 : 0.6
+        // Text on the accent: a button's own colours give dark text there, so it uses the selection colours.
+        Kirigami.Theme.colorSet: Kirigami.Theme.Selection
+        Kirigami.Theme.inherit: false
 
         Kirigami.Icon {
             visible: control.icon.name !== ""
             source: control.icon.name
-            color: control.onAccent
+            color: label.color
             Layout.preferredWidth: Kirigami.Units.iconSizes.small
             Layout.preferredHeight: Kirigami.Units.iconSizes.small
         }
 
         Text {
+            id: label
             text: control.text
-            color: control.onAccent
+            color: control.enabled ? Kirigami.Theme.textColor : control.offText
             font: control.font
             elide: Text.ElideRight
         }

@@ -68,7 +68,9 @@ Rectangle {
     anchors.top: parent ? parent.top : undefined
     anchors.right: parent ? parent.right : undefined
     anchors.bottom: parent ? parent.bottom : undefined
-    width: Math.min(Kirigami.Units.gridUnit * 24, Math.max(Kirigami.Units.gridUnit * 19, (parent ? parent.width : 760) * 0.44))
+    // In a narrow chat it covers the whole chat instead of squeezing it beside it.
+    readonly property bool fillsWidth: !!parent && parent.width < Kirigami.Units.gridUnit * 40
+    width: fillsWidth ? parent.width : Math.min(Kirigami.Units.gridUnit * 24, Math.max(Kirigami.Units.gridUnit * 19, (parent ? parent.width : 760) * 0.44))
     color: Kirigami.Theme.backgroundColor
     border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.2)
     border.width: 1
