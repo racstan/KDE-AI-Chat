@@ -68,7 +68,8 @@ ColumnLayout {
             Kirigami.FormData.label: i18n("Engine:")
             textRole: "text"
             valueRole: "value"
-            Layout.minimumWidth: Kirigami.Units.gridUnit * 16
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 20
             model: SttEngines.engines.map(function(e) { return {"value": e.id, "text": i18n(e.label)}; })
             currentIndex: model.map(function(o) { return o.value; }).indexOf(dictation.engineId)
             onActivated: dictation.setOption("sttEngine", currentValue)
@@ -76,7 +77,7 @@ ColumnLayout {
 
         SettingHelp {
             objectName: "sttEngineNote"
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 24
+            Layout.preferredWidth: 0
             details: i18n("The engine is the program that turns your speech into text. Speech Note works on this computer and keeps your voice private; a speech server gets the recording.")
             text: i18n(dictation.engine.note)
         }
@@ -120,6 +121,7 @@ ColumnLayout {
         }
 
         SettingHelp {
+            Layout.preferredWidth: 0
             visible: dictation.isServer
             text: i18n("The language you speak. \"Detect automatically\" works for most people; choosing yours helps with short phrases.")
         }
@@ -146,11 +148,14 @@ ColumnLayout {
                 objectName: "sttTestResult"
                 text: sttSetup.testResult
                 wrapMode: Text.Wrap
-                Layout.preferredWidth: Kirigami.Units.gridUnit * 18
+                Layout.preferredWidth: 0
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 18
             }
         }
 
         SettingHelp {
+            Layout.preferredWidth: 0
             visible: dictation.isServer
             text: i18n("Checks the settings above with a short recording that comes with the widget; no microphone needed.")
         }
@@ -162,6 +167,7 @@ ColumnLayout {
         }
 
         SettingHelp {
+            Layout.preferredWidth: 0
             text: i18n("On: what you said is sent as soon as you stop talking. Off: it waits in the message box so you can check or change it first.")
         }
     }

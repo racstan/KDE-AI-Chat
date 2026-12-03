@@ -270,6 +270,15 @@ Item {
             open({"cfg_toolServers": JSON.stringify(servers, null, 2), "cfg_webSearchProvider": "brave"}, 420);
             wait(300);
             screenshot(page, "stress-tools-narrow");
+            // Nothing sticks out past the right edge of a 420 px page.
+            var names = ["serversArea", "keyField", "saveKeyButton", "removeKeyButton"];
+            for (var n = 0; n < names.length; n++) {
+                var w = named(names[n]);
+                while (w.parent && !(w instanceof QQC2.ScrollView) && names[n] === "serversArea")
+                    w = w.parent;
+                var right = w.mapToItem(page, w.width, 0).x;
+                verify(right <= page.width, names[n] + " ends at " + right + " of " + page.width);
+            }
         }
     }
 }

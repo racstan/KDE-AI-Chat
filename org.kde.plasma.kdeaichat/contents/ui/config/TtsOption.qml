@@ -26,6 +26,12 @@ ColumnLayout {
     property string language: ""
 
     readonly property var option: modelData
+    // The widest a field may be: its own limit, but never past the settings page (a twinned form can
+    // make this row wider than the window).
+    function fieldMax(units) {
+        var limit = Kirigami.Units.gridUnit * units;
+        return form && form.width > 0 ? Math.min(limit, form.width - Kirigami.Units.gridUnit * 2) : limit;
+    }
     readonly property var value: form ? form.optionValue(option.key) : undefined
     function set(v) { if (form) form.setOption(option.key, v); }
     // The field itself (for tests).
@@ -35,11 +41,13 @@ ColumnLayout {
     Kirigami.FormData.label: i18n(option.label) + ":"
     Kirigami.FormData.labelAlignment: Qt.AlignTop
     Layout.fillWidth: true
+    Layout.preferredWidth: 0
     spacing: Kirigami.Units.smallSpacing
 
     Loader {
         id: field
         Layout.fillWidth: true
+        Layout.preferredWidth: 0
         sourceComponent: ({"language": choiceField, "voice": choiceField, "rate": sliderField, "pitch": sliderField,
                            "speed": sliderField, "text": textField, "url": textField,
                            "secret": secretField})[row.option.type] || textField
@@ -47,6 +55,7 @@ ColumnLayout {
 
     SettingHelp {
         text: row.option.help ? i18n(row.option.help) : ""
+        Layout.preferredWidth: 0
         visible: text !== ""
     }
 
@@ -57,7 +66,8 @@ ColumnLayout {
             readonly property bool isLanguage: row.option.type === "language"
             textRole: "text"
             valueRole: "value"
-            Layout.minimumWidth: Kirigami.Units.gridUnit * 16
+            Layout.fillWidth: true
+            Layout.maximumWidth: row.fieldMax(20)
             model: !row.voiceProbe ? [] : isLanguage ? row.voiceProbe.languages(row.engineId, i18n("Engine default"))
                 : row.voiceProbe.voiceChoices(row.engineId, row.language, i18n("Engine default"), String(row.value || ""))
             currentIndex: count > 0 ? Math.max(0, indexOfValue(String(row.value || row.option.def || ""))) : -1
@@ -76,7 +86,8 @@ ColumnLayout {
                 to: parent.isSpeed ? 2 : 1
                 stepSize: 0.1
                 value: Number(row.value === undefined ? row.option.def : row.value)
-                Layout.preferredWidth: Kirigami.Units.gridUnit * 12
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 12
                 onMoved: row.set(Math.round(value * 10) / 10)
             }
             QQC2.Label {
@@ -89,6 +100,7 @@ ColumnLayout {
     Component {
         id: textField
         ColumnLayout {
+            Layout.preferredWidth: 0
             readonly property string problem: {
                 var v = String(row.value || "");
                 if (row.option.type === "url" && v && !Sec.validateHttpUrl(v))
@@ -98,7 +110,8 @@ ColumnLayout {
             QQC2.TextField {
                 Accessible.name: placeholderText
                 Layout.fillWidth: true
-                Layout.minimumWidth: Kirigami.Units.gridUnit * 18
+                Layout.preferredWidth: 0
+                Layout.maximumWidth: row.fieldMax(24)
                 text: String(row.value || "")
                 placeholderText: row.option.placeholder || ""
                 onTextEdited: row.set(text)
@@ -110,6 +123,7 @@ ColumnLayout {
                 color: Kirigami.Theme.negativeTextColor
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.preferredWidth: 0
             }
         }
     }
@@ -126,7 +140,8 @@ ColumnLayout {
                     Accessible.name: placeholderText
                     id: keyField
                     objectName: "ttsSecretField"
-                    Layout.minimumWidth: Kirigami.Units.gridUnit * 14
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: row.fieldMax(16)
                     echoMode: TextInput.Password
                     placeholderText: secretBox.saved ? i18n("Saved in KWallet") : i18n("Not set")
                 }
@@ -148,6 +163,7 @@ ColumnLayout {
                 opacity: 0.7
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                Layout.preferredWidth: 0
             }
         }
     }

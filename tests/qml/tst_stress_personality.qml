@@ -218,6 +218,14 @@ Item {
             open({"cfg_userName": "N".repeat(60), "cfg_aiPersonality": "custom", "cfg_aiPersonalityCustom": big, "cfg_enableSystemPrompt": true}, 420);
             wait(300);
             screenshot(page, "stress-personality-narrow");
+            // Empty multi-line boxes are at least three lines tall; the page does not run past the right edge.
+            var boxes = ["userAboutArea", "userNotesArea"];
+            for (var n = 0; n < boxes.length; n++) {
+                var b = findChild(page, boxes[n]);
+                verify(b, boxes[n]);
+                verify(b.height >= 60, boxes[n] + " is only " + b.height + " px tall");
+                verify(b.mapToItem(page, b.width, 0).x <= page.width, boxes[n] + " sticks out");
+            }
         }
     }
 }

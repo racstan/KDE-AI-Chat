@@ -193,6 +193,15 @@ Item {
             open({"voiceTtsOn": true, "sttOn": true, "cfg_voiceTtsEngine": "remote", "cfg_voiceTtsRemoteUrl": "bad url"}, 420);
             wait(300);
             screenshot(page, "stress-voice-narrow");
+            // Every visible text field stays inside a 420 px page.
+            var fields = textFields(page);
+            verify(fields.length > 0);
+            for (var n = 0; n < fields.length; n++) {
+                if (!fields[n].visible)
+                    continue;
+                var right = fields[n].mapToItem(page, fields[n].width, 0).x;
+                verify(right <= page.width, "text field " + n + " ends at " + right + " of " + page.width);
+            }
         }
     }
 }

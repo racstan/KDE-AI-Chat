@@ -96,7 +96,7 @@ Kirigami.FormLayout {
         wrapMode: Text.Wrap
         color: Kirigami.Theme.neutralTextColor
         Layout.fillWidth: true
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+        Layout.preferredWidth: 0
     }
     RowLayout {
         Kirigami.FormData.label: i18n("Model:")
@@ -139,7 +139,7 @@ Kirigami.FormLayout {
         wrapMode: Text.Wrap
         color: Kirigami.Theme.neutralTextColor
         Layout.fillWidth: true
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 20   // wraps instead of widening the form
+        Layout.preferredWidth: 0   // wraps instead of widening the form
     }
     QQC2.CheckBox {
         objectName: "showAllCheck"
@@ -173,7 +173,7 @@ Kirigami.FormLayout {
         text: editor.message
         wrapMode: Text.Wrap
         Layout.fillWidth: true
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+        Layout.preferredWidth: 0
         color: editor.messageKind === "error" ? Kirigami.Theme.negativeTextColor
              : editor.messageKind === "warn" ? Kirigami.Theme.neutralTextColor
              : editor.messageKind === "ok" ? Kirigami.Theme.positiveTextColor
