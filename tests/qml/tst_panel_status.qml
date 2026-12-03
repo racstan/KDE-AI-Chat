@@ -3,6 +3,7 @@
 // when the switch (panelStatusEnabled) is off.
 import QtQuick
 import QtTest
+import org.kde.plasma.core as PlasmaCore
 import "../../org.kde.plasma.kdeaichat/contents/ui/chat" as Chat
 
 Item {
@@ -34,6 +35,7 @@ Item {
             return -1;
         }
         property QtObject plasmoid: QtObject {
+            property int status: 2   // PlasmaCore.Types.ActiveStatus
             property QtObject configuration: QtObject {
                 property bool panelStatusEnabled: true
                 property string customIcon: "dialog-messages"
@@ -105,6 +107,15 @@ Item {
             compare(tracker.line, "Waiting for your approval in Plans");
             tracker.track("resolved", "", "p1");
             compare(tracker.kind, "idle");
+        }
+
+        function test_needs_you_asks_plasma_for_attention() {
+            compare(fakeChat.plasmoid.status, PlasmaCore.Types.ActiveStatus);
+            tracker.track("request", "s-1", "r1");
+            compare(tracker.kind, "needs");
+            compare(fakeChat.plasmoid.status, PlasmaCore.Types.NeedsAttentionStatus, "shows itself from the system tray");
+            tracker.track("resolved", "s-1", "r1");
+            compare(fakeChat.plasmoid.status, PlasmaCore.Types.ActiveStatus);
         }
 
         function test_incognito_name_never_shows() {

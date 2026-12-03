@@ -3,6 +3,7 @@
 // chat/Notifier.qml, whose hooks the reply code already calls; does nothing while the
 // feature is off (Settings › Features › Panel icon status, key panelStatusEnabled).
 import QtQuick
+import org.kde.plasma.core as PlasmaCore
 import "PanelStatus.js" as Logic
 
 // i18n() is provided by Plasma at runtime.
@@ -23,6 +24,16 @@ Item {
     readonly property string line: textFor(now)
 
     readonly property string openChatId: chat && chat.expanded ? String(chat.currentSessionId) : ""
+
+    // While the AI waits for an approval or an answer the widget asks Plasma for attention, so a
+    // widget hidden in the system tray shows itself (audit U49). Otherwise the status stays Active.
+    Binding {
+        when: !!status.chat && !!status.chat.plasmoid && status.chat.plasmoid.status !== undefined
+        target: status.chat ? status.chat.plasmoid : null
+        property: "status"
+        value: status.kind === "needs" ? PlasmaCore.Types.NeedsAttentionStatus : PlasmaCore.Types.ActiveStatus
+        restoreMode: Binding.RestoreBindingOrValue
+    }
 
     function titleOf(chatId) {
         if (!chat || typeof chat.sessionIndexById !== "function")
