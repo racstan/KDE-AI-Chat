@@ -140,6 +140,11 @@ QtObject {
         _run("memory_delete", {"ids": [id]}, callback);
     }
 
+    // Settings' draft in one command: {delete: [ids], update: [{id, ...}], add: [items]}.
+    function apply(changes, callback) {
+        _run("memory_apply", changes, callback);
+    }
+
     // Removes the memories of these chats and projects. callback(ok, {deleted}).
     function removeScoped(chatIds, projectIds, callback) {
         _run("memory_delete", {"chatIds": chatIds || [], "projectIds": projectIds || []}, callback);

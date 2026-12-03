@@ -3,8 +3,9 @@
 // add, edit, pin, turn on or off, delete (with Undo).
 //
 // The memories are never settings (no cfg_ property): they live in the
-// helper's memory.json, and every change here goes to the helper at once
-// through a store/MemoryStore.qml. Chat and project names for "where it
+// helper's memory.json. Changes here are a draft (config/MemoryDraft.qml)
+// that Apply or OK saves (saveConfig) and Cancel drops; unsavedChanges lights
+// up Apply. The saved list comes from a store/MemoryStore.qml. Chat and project names for "where it
 // applies" are read from this widget's chats folder (store/ChatStore.qml);
 // a memory of a chat or project that isn't found shows as "One chat" /
 // "One project".
@@ -46,8 +47,14 @@ KCM.SimpleKCM {
     // The memories deleted since the Undo note showed (all of them come back with Undo; stress finding 30).
     property var lastDeleted: []
 
-    readonly property var shown: MemoryList.visible(store.list, query, filter, function(m) { return page.scopeText(m); })
-    readonly property var offIds: MemoryList.disabledIds(store.list)
+    readonly property var shown: MemoryList.visible(draft.list, query, filter, function(m) { return page.scopeText(m); })
+    readonly property var offIds: MemoryList.disabledIds(draft.list)
+    readonly property bool unsavedChanges: draft.dirty
+
+    // Plasma calls this on Apply/OK, before it saves cfg_memoryBudget.
+    function saveConfig() {
+        draft.flush();
+    }
 
     function scopeText(m) {
         var title = m.scope === "chat" ? (chatTitles || {})[m.chatId] : "";
@@ -63,7 +70,7 @@ KCM.SimpleKCM {
         var text = addField.text.trim();
         if (text === "")
             return;
-        store.add({"text": text, "scope": "all"}, function(ok, result) {
+        draft.add({"text": text, "scope": "all"}, function(ok) {
             if (ok)
                 addField.text = "";
         });
@@ -72,7 +79,7 @@ KCM.SimpleKCM {
     function removeMemory(m) {
         lastDeleted = lastDeleted.concat([m]);
         undoTimer.restart();
-        store.remove(m.id, null);
+        draft.remove(m.id, null);
     }
 
     // Undo is offered for a while after a delete.
@@ -86,7 +93,7 @@ KCM.SimpleKCM {
         var list = lastDeleted;
         lastDeleted = [];
         if (list.length > 0)
-            store.restore(list, null);
+            draft.restore(list, null);
     }
 
     // A budget saved outside the box's range is saved as the box shows it (0 or less = no limit).
@@ -96,7 +103,12 @@ KCM.SimpleKCM {
     }
 
     function turnAllOn() {
-        offIds.forEach(function(id) { store.setEnabled(id, true, null); });
+        offIds.forEach(function(id) { draft.setEnabled(id, true, null); });
+    }
+
+    Config.MemoryDraft {
+        id: draft
+        store: store
     }
 
     Store.MemoryStore {
@@ -179,7 +191,7 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             opacity: 0.75
-            text: i18n("Memories are notes you ask the assistant to keep. Only the ones that fit what you ask (and pinned ones) go with a message. Save one with Remember under a message or /remember. Changes to memories are saved at once; the number above waits for Apply.")
+            text: i18n("Memories are notes you ask the assistant to keep. Only the ones that fit what you ask (and pinned ones) go with a message. Save one with Remember under a message or /remember.")
         }
 
         Kirigami.InlineMessage {
@@ -281,7 +293,7 @@ KCM.SimpleKCM {
             wrapMode: Text.Wrap
             opacity: 0.7
             text: !store.loaded ? i18n("Loading…")
-                : store.list.length === 0 ? i18n("No memories yet.") : i18n("No memories match.")
+                : draft.list.length === 0 ? i18n("No memories yet.") : i18n("No memories match.")
         }
 
         Repeater {
@@ -302,9 +314,9 @@ KCM.SimpleKCM {
                     Layout.fillWidth: true
                     memory: item.modelData
                     scopeText: page.scopeText(item.modelData)
-                    onToggleEnabled: function(on) { store.setEnabled(item.modelData.id, on, null); }
-                    onTogglePinned: function(on) { store.setPinned(item.modelData.id, on, null); }
-                    onSaveText: function(text) { store.update(item.modelData.id, {"text": text}, null); }
+                    onToggleEnabled: function(on) { draft.setEnabled(item.modelData.id, on, null); }
+                    onTogglePinned: function(on) { draft.setPinned(item.modelData.id, on, null); }
+                    onSaveText: function(text) { draft.update(item.modelData.id, {"text": text}, null); }
                     onRemove: page.removeMemory(item.modelData)
                 }
             }

@@ -73,6 +73,7 @@ Item {
                 addText("  " + t + "  ");
                 named("memoryAddButton").clicked();
             });
+            page.saveConfig();
             tryVerify(() => helper.memories.length === odd.length, 3000);
             odd.forEach(function(t, i) { compare(helper.memories[i].text, t); });
             compare(named("memoryAddField").text, "", "the field empties after a successful add");
@@ -88,8 +89,9 @@ Item {
         function test_add_same_text_twice_is_one_memory() {
             open();
             addText("Same"); named("memoryAddButton").clicked();
-            tryVerify(() => helper.memories.length === 1);
             addText("  same "); named("memoryAddButton").clicked();
+            page.saveConfig();
+            tryVerify(() => helper.memories.length === 1);
             wait(100);
             compare(helper.memories.length, 1);
             compare(findChildren(page, "memoryText").length, 1);
@@ -99,24 +101,30 @@ Item {
             addText("Once");
             named("memoryAddButton").clicked();
             named("memoryAddButton").clicked();
+            page.saveConfig();
             wait(150);
             compare(helper.memories.length, 1);
         }
-        function test_failing_helper_shows_error_and_keeps_text() {
+        function test_failing_helper_shows_error_and_keeps_the_change() {
             open();
             helper.fail = true;
             addText("keep me");
             named("memoryAddButton").clicked();
+            page.saveConfig();
             wait(150);
-            compare(named("memoryAddField").text, "keep me");
             compare(helper.memories.length, 0);
+            verify(page.unsavedChanges, "Apply stays lit, so it can be tried again");
+            compare(page.shown.map(function(m) { return m.text; }).join(), "keep me");
+            helper.fail = false;
+            page.saveConfig();
+            tryVerify(() => helper.memories.length === 1);
         }
         function test_helper_returning_garbage_does_not_throw() {
             open();
             var n = 0;
             var replies = ["", "not json", "null", "[]", "{\"memories\": 5}", "{\"memories\": [null, 5]}", "{\"added\": 5, \"memories\": [{}]}"];
             page.helperRunner = {"run": function(command, payload, onDone) { var r = replies[n++ % replies.length]; Qt.callLater(function() { onDone(r, 0, ""); }); }};
-            for (var i = 0; i < replies.length; i++) { addText("t" + i); named("memoryAddButton").clicked(); wait(60); }
+            for (var i = 0; i < replies.length; i++) { addText("t" + i); named("memoryAddButton").clicked(); page.saveConfig(); wait(60); }
             wait(100);
             verify(page !== null);
         }
@@ -154,6 +162,7 @@ Item {
             open();
             var calls0 = helper.calls.length;
             page.turnAllOn();
+            page.saveConfig();
             tryVerify(() => helper.memories.every(function(m) { return m.enabled; }), 6000);
             wait(300);
             compare(page.offIds.length, 0, "the list shows every memory on after Turn on all");
@@ -165,10 +174,13 @@ Item {
             var first = page.shown[0], second = page.shown[1];
             page.removeMemory(first);
             page.removeMemory(second);
-            tryVerify(() => helper.memories.length === 1, 2000);
+            compare(page.shown.length, 1);
             compare(named("memoryDeletedMessage").text, "2 memories deleted.");
             page.undoDelete();
-            tryVerify(() => helper.memories.length === 3, 2000);
+            compare(page.shown.length, 3);
+            page.saveConfig();
+            wait(60);
+            compare(helper.memories.length, 3);
         }
         function test_edit_to_empty_or_too_long_cannot_be_saved() {
             seedMany(1);
@@ -184,16 +196,18 @@ Item {
             compare(named("memorySaveButton").enabled, true);
             ed.text = "  new\r\ntext  ";
             named("memorySaveButton").clicked();
-            tryVerify(() => helper.calls.some(function(c) { return c.command === "memory_update"; }));
-            compare(helper.calls[helper.calls.length - 1].payload.text, "new\ntext");
+            page.saveConfig();
+            tryVerify(() => helper.calls.some(function(c) { return c.command === "memory_apply"; }));
+            compare(helper.calls[helper.calls.length - 1].payload.update[0].text, "new\ntext");
         }
         function test_edit_with_unchanged_text_makes_no_call() {
             seedMany(1);
             open();
             findChild(page, "memoryEditButton").clicked();
             named("memorySaveButton").clicked();
+            page.saveConfig();
             wait(60);
-            compare(helper.calls.filter(function(c) { return c.command === "memory_update"; }).length, 0);
+            compare(helper.calls.filter(function(c) { return c.command === "memory_apply"; }).length, 0);
         }
         function test_memory_with_html_and_markup_is_shown_as_plain_text() {
             helper.memories = [{id: "m-0000000000000001", text: "<img src=x onerror=1><b>bold</b> **md** [l](http://x)", scope: "all", projectId: "", chatId: "", pinned: false, enabled: true, created: 1, sourceChatId: ""}];

@@ -133,15 +133,19 @@ Item {
         function test_3_on_off_pin_and_turn_on_all() {
             open();
             mouseClick(button(rowFor("Prefers metric units"), "memoryOnBox"));
-            tryVerify(() => helper.memories[0].enabled === false);
             mouseClick(button(rowFor("Prefers metric units"), "memoryPinButton"));
-            tryVerify(() => helper.memories[0].pinned === true);
             tryVerify(() => texts().slice(0, 2).join("|") === "Call me Sam|Prefers metric units", 2000, "pinned ones first");
             var off = findChild(page, "memoryOffMessage");
             compare(page.offIds.length, 3);
             off.actions[0].trigger();
-            tryVerify(() => helper.memories.every(function(m) { return m.enabled; }), 3000);
             tryVerify(() => !off.visible);
+            verify(page.unsavedChanges, "Apply lights up");
+            compare(helper.memories[0].pinned, false, "nothing saved before Apply");
+            page.saveConfig();
+            tryVerify(() => helper.memories.every(function(m) { return m.enabled; }), 3000);
+            verify(helper.memories[0].pinned === true);
+            compare(helper.calls.filter(function(c) { return c.command === "memory_apply"; }).length, 1, "one command");
+            tryVerify(() => !page.unsavedChanges);
         }
 
         function test_4_edit_in_place() {
@@ -159,22 +163,31 @@ Item {
             wait(500);
             screenshot(page, "config-memory-editing");
             mouseClick(button(row, "memorySaveButton"));
+            tryVerify(() => rowFor("Call me Sam, never Samuel") !== null);
+            compare(helper.memories[2].text, "Call me Sam", "saved on Apply only");
+            page.saveConfig();
             tryVerify(() => helper.memories[2].text === "Call me Sam, never Samuel");
-            var update = helper.calls.filter(function(c) { return c.command === "memory_update"; })[0];
-            compare(update.payload.id, "m-0000000000000003");
+            var update = helper.calls.filter(function(c) { return c.command === "memory_apply"; })[0];
+            compare(JSON.stringify(update.payload.update), JSON.stringify([{"id": "m-0000000000000003", "text": "Call me Sam, never Samuel"}]));
             tryVerify(() => rowFor("Call me Sam, never Samuel") !== null);
         }
 
         function test_5_delete_and_undo() {
             open();
             mouseClick(button(rowFor("Prefers metric units"), "memoryDeleteButton"));
-            tryVerify(() => helper.memories.length === 3);
+            tryVerify(() => page.shown.length === 3);
             var deleted = findChild(page, "memoryDeletedMessage");
             verify(deleted.visible);
             deleted.actions[0].trigger();
-            tryVerify(() => helper.memories.length === 4, 3000);
-            compare(helper.memories[3].id, "m-0000000000000001", "back with the same id");
+            tryVerify(() => page.shown.length === 4, 3000);
             verify(!deleted.visible);
+            page.saveConfig();
+            wait(50);
+            compare(helper.calls.filter(function(c) { return c.command === "memory_apply"; }).length, 0, "undone: nothing to save");
+            mouseClick(button(rowFor("Prefers metric units"), "memoryDeleteButton"));
+            page.saveConfig();
+            tryVerify(() => helper.memories.length === 3);
+            verify(helper.memories.every(function(m) { return m.id !== "m-0000000000000001"; }));
         }
 
         function test_6_add_for_all_chats() {
@@ -182,10 +195,27 @@ Item {
             var field = findChild(page, "memoryAddField");
             field.text = "  Lives in Lisbon  ";
             mouseClick(findChild(page, "memoryAddButton"));
+            tryCompare(field, "text", "");
+            verify(texts().indexOf("Lives in Lisbon") >= 0);
+            compare(helper.memories.length, 4);
+            page.saveConfig();
             tryVerify(() => helper.memories.length === 5);
             compare(helper.memories[4].text, "Lives in Lisbon");
             compare(helper.memories[4].scope, "all");
-            tryCompare(field, "text", "");
+        }
+
+        // Audit S3: Cancel (the page closes without saveConfig) drops every change.
+        function test_6b_cancel_drops_the_changes() {
+            open();
+            mouseClick(button(rowFor("Prefers metric units"), "memoryDeleteButton"));
+            findChild(page, "memoryAddField").text = "Lives in Lisbon";
+            mouseClick(findChild(page, "memoryAddButton"));
+            verify(page.unsavedChanges);
+            page.destroy();
+            page = null;
+            wait(50);
+            compare(helper.memories.length, 4);
+            compare(helper.calls.filter(function(c) { return c.command !== "memory_list"; }).length, 0);
         }
 
         function test_7_the_global_switch_is_in_features_and_memories_are_not_settings() {

@@ -46,6 +46,19 @@ QtObject {
             memories = list;
         } else if (command === "memory_update") {
             memories = list.map(function(m) { return m.id === payload.id ? Object.assign({}, m, payload) : m; });
+        } else if (command === "memory_apply") {
+            list = list.filter(function(m) { return (payload.delete || []).indexOf(m.id) < 0; });
+            list = list.map(function(m) {
+                var u = (payload.update || []).filter(function(x) { return x.id === m.id; })[0];
+                return u ? Object.assign({}, m, u) : m;
+            });
+            (payload.add || []).forEach(function(item) {
+                if (list.some(function(x) { return helper.key(x) === helper.key(item); })) return;
+                list.push(Object.assign({sourceChatId: "", created: helper.counter}, item,
+                                        {id: "m-" + String(++helper.counter).padStart(16, "0")}));
+            });
+            out = {skipped: 0};
+            memories = list;
         } else if (command === "memory_delete") {
             var gone = function(m) { return (payload.ids || []).indexOf(m.id) >= 0; };
             out = {deleted: list.filter(gone)};

@@ -141,8 +141,8 @@ ColumnLayout {
         }
         QQC2.Button {
             objectName: "memorySaveButton"
-            text: i18n("Save")
-            icon.name: "document-save"
+            text: i18n("Done")
+            icon.name: "dialog-ok"
             enabled: editor.text.trim() !== "" && editor.length <= row.maxChars
             onClicked: {
                 row.editing = false;
