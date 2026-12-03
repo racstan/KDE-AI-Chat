@@ -24,6 +24,8 @@ Item {
 
     // ── Stand-ins ─────────────────────────────────────────────────────
     property var walletFolder: ({})
+    // The wallet refuses to keep a key (test_12).
+    property bool walletRefuses: false
     property var requests: []
     QtObject {
         id: cfg
@@ -49,7 +51,9 @@ Item {
             case "hasFolder": onReply(true); break;
             case "createFolder": onReply(true); break;
             case "passwordList": onReply(Object.assign({}, root.walletFolder)); break;
-            case "writePassword": root.walletFolder[args[2]] = args[3]; onReply(0); break;
+            case "writePassword":
+                if (root.walletRefuses) { onReply(-1); break; }
+                root.walletFolder[args[2]] = args[3]; onReply(0); break;
             case "removeEntry": delete root.walletFolder[args[2]]; onReply(0); break;
             default: onError("unexpected " + member);
             }
@@ -175,7 +179,9 @@ Item {
             compare(rows("firstRunServer").length, 0);
             var privacy = findChild(view, "firstRunPrivacy").text;
             verify(privacy.indexOf("see the messages you send them") > 0, privacy);
-            verify(privacy.indexOf("https://github.com/racstan/KDE-AI-Chat/blob/master/TERMS.md") > 0, privacy);
+            compare(findChild(view, "firstRunTerms").url, "https://github.com/racstan/KDE-AI-Chat/blob/master/TERMS.md");
+            verify(findChild(view, "firstRunCloudNote").visible, "the key note is said once");
+            compare(rows("firstRunCloud")[0].detail, "", "not under every service");
             screenshot(root, "first-run-wide");
         }
 
@@ -259,7 +265,8 @@ Item {
             click(rows("firstRunCloud")[0]);
             var link = findChild(view, "getKeyLink");
             verify(link.visible);
-            verify(link.text.indexOf("https://platform.openai.com/api-keys") > 0, link.text);
+            compare(link.url, "https://platform.openai.com/api-keys");
+            verify(link.activeFocusOnTab, "the keyboard reaches Get a key");
             var field = findChild(view, "firstRunKey");
             field.text = "wrong-key";
             click(findChild(view, "firstRunContinue"));
@@ -302,7 +309,9 @@ Item {
 
         function test_09_skip_opens_settings_and_is_respected() {
             startView();
-            findChild(view, "firstRunSkip").linkActivated("skip");
+            var skipButton = findChild(view, "firstRunSkip");
+            verify(skipButton.activeFocusOnTab, "the keyboard reaches Skip");
+            click(skipButton);
             wait(30);
             compare(cfg.firstRunDismissed, true);
             verify(fakeChat.calls.some(function(c) { return c.name === "openSettings"; }));
@@ -336,6 +345,23 @@ Item {
             screenshot(root, "first-run-narrow");
             click(rows("firstRunCloud")[0]);
             screenshot(root, "first-run-narrow-key");
+        }
+
+        function test_12_a_wallet_that_refuses_offers_skip() {
+            root.walletRefuses = true;
+            startView();
+            click(rows("firstRunCloud")[0]);
+            verify(!findChild(view, "firstRunKeySkip").visible, "no Skip while all is well");
+            findChild(view, "firstRunKey").text = "good-key";
+            click(findChild(view, "firstRunContinue"));
+            tryVerify(function() { return findChild(view, "firstRunModel").visible; });
+            click(findChild(view, "firstRunContinue"));   // Save and continue: the wallet says no
+            tryVerify(function() { return findChild(view, "firstRunKeySkip").visible; });
+            compare(Object.keys(root.walletFolder).length, 0);
+            click(findChild(view, "firstRunKeySkip"));
+            wait(30);
+            compare(cfg.firstRunDismissed, true);
+            root.walletRefuses = false;
         }
     }
 }

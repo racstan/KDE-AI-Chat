@@ -34,16 +34,19 @@ ColumnLayout {
             : i18n("Paste your key here. It is kept in KWallet, not in a file, and only sent to %1.", keyStep.ctl.choice ? keyStep.ctl.choice.name : "")
     }
 
-    PC3.Label {
+    // A button, not a link in the text, so the keyboard reaches it.
+    PC3.ToolButton {
         objectName: "getKeyLink"
-        visible: !!keyStep.ctl.choice && keyStep.ctl.choice.keyUrl !== ""
-        Layout.fillWidth: true
-        linkColor: Kirigami.Theme.linkColor
-        textFormat: Text.StyledText
-        text: keyStep.ctl.choice ? "<a href=\"" + keyStep.ctl.choice.keyUrl + "\">" + i18n("Get a key") + "</a>" : ""
-        onLinkActivated: link => Qt.openUrlExternally(link)
-        Accessible.role: Accessible.Link
-        Accessible.name: i18n("Get a key")
+        visible: url !== ""
+        readonly property string url: keyStep.ctl.choice && keyStep.ctl.choice.keyUrl ? keyStep.ctl.choice.keyUrl : ""
+        text: i18n("Get a key")
+        icon.name: "internet-services"
+        display: PC3.AbstractButton.TextBesideIcon
+        onClicked: Qt.openUrlExternally(url)
+        Accessible.description: url
+        PC3.ToolTip.text: url
+        PC3.ToolTip.visible: hovered
+        PC3.ToolTip.delay: Kirigami.Units.toolTipDelay
     }
 
     Kirigami.PasswordField {
@@ -98,6 +101,15 @@ ColumnLayout {
             icon.name: "go-previous"
             enabled: !keyStep.ctl.busy
             onClicked: keyStep.ctl.back()
+        }
+
+        // The key can't be kept (KWallet missing or refused): a way out instead of a dead end.
+        PC3.Button {
+            objectName: "firstRunKeySkip"
+            visible: keyStep.ctl.walletFailed
+            text: i18n("Skip")
+            icon.name: "go-next-skip"
+            onClicked: keyStep.ctl.skip()
         }
 
         Item {

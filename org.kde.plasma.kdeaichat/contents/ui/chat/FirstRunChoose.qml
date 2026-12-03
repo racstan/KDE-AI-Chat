@@ -18,11 +18,27 @@ ColumnLayout {
 
     spacing: Kirigami.Units.smallSpacing
 
-    Kirigami.Heading {
-        level: 4
-        text: i18n("Choose where your AI runs")
-        wrapMode: Text.Wrap
+    RowLayout {
         Layout.fillWidth: true
+        Kirigami.Heading {
+            level: 4
+            text: i18n("Choose where your AI runs")
+            wrapMode: Text.Wrap
+            Layout.fillWidth: true
+        }
+        // The way out, at the top so a narrow popup shows it without scrolling; a real button, so Tab reaches it.
+        PC3.ToolButton {
+            objectName: "firstRunSkip"
+            text: i18n("Skip")
+            icon.name: "go-next-skip"
+            display: PC3.AbstractButton.TextBesideIcon
+            Layout.rightMargin: Kirigami.Units.largeSpacing   // clear of the scroll bar in a narrow popup
+            onClicked: choose.ctl.skip()
+            Accessible.name: i18n("Skip — I'll set it up in Settings")
+            PC3.ToolTip.text: i18n("Skip — I'll set it up in Settings")
+            PC3.ToolTip.visible: hovered
+            PC3.ToolTip.delay: Kirigami.Units.toolTipDelay
+        }
     }
 
     // ── On this computer ──────────────────────────────────────────────
@@ -67,6 +83,16 @@ ColumnLayout {
         Layout.topMargin: Kirigami.Units.smallSpacing
     }
 
+    // Said once here, not under every service.
+    PC3.Label {
+        objectName: "firstRunCloudNote"
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        opacity: 0.7
+        font: Kirigami.Theme.smallFont
+        text: i18n("Each needs your own key from its website.")
+    }
+
     Repeater {
         model: choose.ctl.cloud
         delegate: FirstRunRow {
@@ -75,7 +101,6 @@ ColumnLayout {
             objectName: "firstRunCloud"
             iconName: "internet-services"
             title: cloudRow.modelData.name
-            detail: i18n("Needs your own key")
             onClicked: choose.ctl.chooseCloud(cloudRow.modelData)
         }
     }
@@ -88,20 +113,17 @@ ColumnLayout {
         wrapMode: Text.Wrap
         opacity: 0.8
         font: Kirigami.Theme.smallFont
-        linkColor: Kirigami.Theme.linkColor
-        textFormat: Text.StyledText
-        text: i18n("Online services see the messages you send them; a program on this computer keeps them here. <a href=\"%1\">Read the terms</a>.", choose.ctl.termsUrl)
-        onLinkActivated: link => Qt.openUrlExternally(link)
+        textFormat: Text.PlainText
+        text: i18n("Online services see the messages you send them; a program on this computer keeps them here.")
     }
 
-    PC3.Label {
-        objectName: "firstRunSkip"
-        Layout.fillWidth: true
-        linkColor: Kirigami.Theme.linkColor
-        textFormat: Text.StyledText
-        text: "<a href=\"skip\">" + i18n("Skip — I'll set it up in Settings") + "</a>"
-        onLinkActivated: choose.ctl.skip()
-        Accessible.role: Accessible.Link
-        Accessible.name: i18n("Skip — I'll set it up in Settings")
+    // A button, not a link in the text, so the keyboard reaches it.
+    PC3.ToolButton {
+        objectName: "firstRunTerms"
+        text: i18n("Read the terms")
+        icon.name: "documentinfo"
+        display: PC3.AbstractButton.TextBesideIcon
+        readonly property string url: choose.ctl.termsUrl
+        onClicked: Qt.openUrlExternally(url)
     }
 }

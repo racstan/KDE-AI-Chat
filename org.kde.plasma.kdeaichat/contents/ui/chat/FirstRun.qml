@@ -67,6 +67,8 @@ Item {
     property string model: ""
     property string status: ""
     property string statusKind: "info"
+    // The key couldn't be kept because KWallet is missing or refused: the key step offers Skip.
+    property bool walletFailed: false
     // What was saved, for the last screen.
     property string savedName: ""
     property string savedModel: ""
@@ -101,6 +103,7 @@ Item {
     function setStatus(text, kind) {
         status = text;
         statusKind = kind || "info";
+        walletFailed = false;
     }
 
     function resetKeyStep() {
@@ -204,12 +207,14 @@ Item {
         if (!wallet) {
             busy = false;
             setStatus(i18n("KWallet is not available, so the key cannot be saved."), "error");
+            walletFailed = true;
             return;
         }
         wallet.write(entry.id, key, function(ok) {
             if (!ok) {
                 setup.busy = false;
                 setup.setStatus(setup.wallet.statusMessage(), "error");
+                setup.walletFailed = true;
                 return;
             }
             if (setup.configuration.walletKeysRevision !== undefined)
