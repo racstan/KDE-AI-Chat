@@ -108,11 +108,11 @@ KCM.SimpleKCM {
 
     Config.MemoryDraft {
         id: draft
-        store: store
+        store: savedMemories
     }
 
     Store.MemoryStore {
-        id: store
+        id: savedMemories
         runHelper: function(command, payload, onDone) { page.helperRunner.run(command, payload, onDone); }
     }
 
@@ -137,7 +137,7 @@ KCM.SimpleKCM {
             chatTitles = MemoryList.chatTitles(page.chatIndex.indexJson());
         if (projectNames === null)
             projectNames = MemoryList.projectNames(page.chatIndex.loadProjects());
-        store.load(null);
+        savedMemories.load(null);
     }
 
     ColumnLayout {
@@ -227,9 +227,9 @@ KCM.SimpleKCM {
 
         Kirigami.InlineMessage {
             Layout.fillWidth: true
-            visible: store.lastError !== ""
+            visible: savedMemories.lastError !== ""
             type: Kirigami.MessageType.Error
-            text: i18n("The last change could not be saved: %1", store.lastError)
+            text: i18n("The last change could not be saved: %1", savedMemories.lastError)
         }
 
         RowLayout {
@@ -292,7 +292,7 @@ KCM.SimpleKCM {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
             opacity: 0.7
-            text: !store.loaded ? i18n("Loading…")
+            text: !savedMemories.loaded ? i18n("Loading…")
                 : draft.list.length === 0 ? i18n("No memories yet.") : i18n("No memories match.")
         }
 
