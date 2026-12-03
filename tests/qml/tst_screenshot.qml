@@ -6,7 +6,7 @@ import "../../org.kde.plasma.kdeaichat/contents/ui/chat" as Chat
 
 Item {
     id: root
-    width: 520
+    width: 700
     height: 240
 
     function i18n(text) {

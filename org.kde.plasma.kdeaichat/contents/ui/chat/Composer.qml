@@ -32,6 +32,9 @@ ColumnLayout {
     // The look and behaviour options (chat/ChatPrefs.qml), or null.
     readonly property var prefs: chat && chat.prefs ? chat.prefs : null
     readonly property alias input: msgInput
+    // Too narrow for every tool beside the input: Attach, Paste, Screenshot and Run as task fold into one "More" menu.
+    readonly property bool narrow: width < Kirigami.Units.gridUnit * 30
+    readonly property alias tools: tools
     readonly property alias suggestions: suggestions
     readonly property alias quoteChips: quoteChips
 
@@ -308,59 +311,14 @@ ColumnLayout {
             }
         }
 
-        PC3.ToolButton {
-            icon.name: "mail-attachment"
-            Layout.preferredHeight: Kirigami.Units.gridUnit * 3
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
-            enabled: true
-            Accessible.name: i18n("Attach files")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.text: i18n("Attach files (images, PDF, CSV, Word documents)")
-            onClicked: composer.attachRequested()
-        }
-
-        PC3.ToolButton {
-            icon.name: "edit-paste"
-            Layout.preferredHeight: Kirigami.Units.gridUnit * 3
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
-            enabled: true
-            Accessible.name: i18n("Paste from clipboard")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.text: i18n("Paste file or text from clipboard")
-            onClicked: {
-                composer.chat.checkClipboardForAttachments();
-                var txt = composer.chat.readClipboardText();
-                if (txt && txt.trim() !== "" && !/^(\s*file:\/\/\S+\s*)+$/.test(txt))  // copied files are attached, not pasted as file:// text
-                    msgInput.insert(msgInput.cursorPosition, txt);
-            }
-        }
-
-        // A picture of the current window for the message (chat/ScreenshotCapture.qml); only while that feature is on.
-        PC3.ToolButton {
-            objectName: "screenshotButton"
-            visible: screenshotCapture.available
-            enabled: !screenshotCapture.busy
-            icon.name: "camera-photo"
-            Layout.preferredHeight: Kirigami.Units.gridUnit * 3
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
-            Accessible.name: i18n("Attach a screenshot of the current window")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.text: i18n("Close this chat for a moment and attach a picture of the window you were in. Nothing is sent until you send it.")
-            onClicked: screenshotCapture.capture()
-        }
-
-        // Hands the typed text to a background task instead of sending it (chat/Tasks.qml); only while that feature is on.
-        PC3.ToolButton {
-            objectName: "runAsTaskButton"
-            visible: !!composer.chat.tasksRef && composer.chat.tasksRef.featureOn && !composer.chat.agUiMode && !composer.chat.acpMode && !(composer.chat.incognito && composer.chat.incognito.active)
-            icon.name: "view-task"
-            Layout.preferredHeight: Kirigami.Units.gridUnit * 3
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
-            enabled: composer.chat.chatInputText.trim() !== "" && composer.chat.chatInputText.trim().charAt(0) !== "/"
-            Accessible.name: i18n("Run as background task")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.text: i18n("Run this as a background task: it keeps working after you close the chat and the answer comes back here")
-            onClicked: runner.startTask(msgInput.text.trim())
+        ComposerTools {
+            id: tools
+            chat: composer.chat
+            composer: composer
+            input: msgInput
+            runner: runner
+            capture: screenshotCapture
+            narrow: composer.narrow
         }
 
         ContextRing {
