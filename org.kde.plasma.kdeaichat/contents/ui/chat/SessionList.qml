@@ -16,6 +16,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PC3
+import "TimeFormat.js" as TimeFormat
 // i18n() comes from Plasma (KLocalizedContext), which qmllint cannot see.
 // qmllint disable unqualified
 Rectangle {
@@ -31,15 +32,9 @@ Rectangle {
 
     // "Today", "Yesterday" or the date.
     function dayLabel(ms) {
-        if (!(ms > 0))
-            return "";
-        var now = new Date();
-        var startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        if (ms >= startOfToday)
-            return i18n("Today");
-        if (ms >= startOfToday - 86400000)
-            return i18n("Yesterday");
-        return new Date(ms).toLocaleDateString(Qt.locale(), Locale.ShortFormat);
+        var kind = TimeFormat.dayKind(ms);
+        return kind === "today" ? i18n("Today") : kind === "yesterday" ? i18n("Yesterday")
+            : kind === "" ? "" : new Date(ms).toLocaleDateString(Qt.locale(), Locale.ShortFormat);
     }
 
     readonly property var projects: chat.projects
@@ -343,22 +338,29 @@ Rectangle {
                         onClicked: row.chat.setSessionArchived(row.modelData.value, !row.modelData.archived)
                     }
 
+                    // While renaming: Cancel in Archive's place and no Delete, so a quick second click can't delete.
+                    PC3.ToolButton {
+                        id: cancelRenameButton
+                        objectName: "cancelRenameButton"
+                        visible: row.showActions && row.editing
+                        icon.name: "dialog-cancel"
+                        display: PC3.AbstractButton.IconOnly
+                        Accessible.name: i18n("Cancel rename")
+                        QQC2.ToolTip.visible: hovered
+                        QQC2.ToolTip.text: Accessible.name
+                        onClicked: row.chat.cancelSessionRename()
+                    }
+
                     PC3.ToolButton {
                         id: deleteButton
                         objectName: "deleteButton"
-
-                        visible: row.showActions
-                        icon.name: row.editing ? "dialog-cancel" : "trash-empty"
+                        visible: row.showActions && !row.editing
+                        icon.name: "trash-empty"
                         display: PC3.AbstractButton.IconOnly
-                        Accessible.name: row.editing ? i18n("Cancel rename") : i18n("Delete chat")
+                        Accessible.name: i18n("Delete chat")
                         QQC2.ToolTip.visible: hovered
                         QQC2.ToolTip.text: Accessible.name
-                        onClicked: {
-                            if (row.editing)
-                                row.chat.cancelSessionRename();
-                            else
-                                sessionList.removeChat(row.modelData);
-                        }
+                        onClicked: sessionList.removeChat(row.modelData)
                     }
                 }
             }

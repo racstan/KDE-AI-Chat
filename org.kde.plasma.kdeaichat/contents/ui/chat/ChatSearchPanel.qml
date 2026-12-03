@@ -17,6 +17,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PC3
 import "ChatSearch.js" as ChatSearch
+import "TimeFormat.js" as TimeFormat
 
 // i18n() comes from Plasma (KLocalizedContext), which qmllint cannot see.
 // qmllint disable unqualified
@@ -76,15 +77,9 @@ ColumnLayout {
 
     // "Today", "Yesterday" or the date.
     function dayLabel(ms) {
-        if (!(ms > 0))
-            return "";
-        var now = new Date();
-        var startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        if (ms >= startOfToday)
-            return i18n("Today");
-        if (ms >= startOfToday - 86400000)
-            return i18n("Yesterday");
-        return new Date(ms).toLocaleDateString(Qt.locale(), Locale.ShortFormat);
+        var kind = TimeFormat.dayKind(ms);
+        return kind === "today" ? i18n("Today") : kind === "yesterday" ? i18n("Yesterday")
+            : kind === "" ? "" : new Date(ms).toLocaleDateString(Qt.locale(), Locale.ShortFormat);
     }
 
     function _goToResults() {

@@ -3,6 +3,8 @@
 // `chat` is the widget root (main.qml); chat.msgListViewRef is the ListView.
 import QtQuick
 import "TimeFormat.js" as TimeFormat
+// i18n() comes from Plasma (KLocalizedContext), which qmllint cannot see.
+// qmllint disable unqualified
 
 QtObject {
     id: nav
@@ -34,19 +36,12 @@ QtObject {
         return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
     }
 
-    function countMessagesForDayKey(dayKey) {
-        var count = 0;
-        for (var i = 0; i < chat.messages.length; i++) {
-            if (nav.messageDayKeyAt(i) === dayKey)
-                count++;
-
-        }
-        return count;
-    }
-
+    // The divider above the first message of a day: "Today", "Yesterday" or the date (translated).
     function dayDividerLabelForIndex(index) {
-        var key = nav.messageDayKeyAt(index);
-        return TimeFormat.dayBucketLabel(nav.messageTimestampAt(index)) + " (" + nav.countMessagesForDayKey(key) + ")";
+        var ms = nav.messageTimestampAt(index);
+        var kind = TimeFormat.dayKind(ms);
+        return kind === "today" ? i18n("Today") : kind === "yesterday" ? i18n("Yesterday")
+            : kind === "" ? "" : new Date(ms).toLocaleDateString(Qt.locale(), Locale.LongFormat);
     }
 
     function formatMessageTime(message, index) {

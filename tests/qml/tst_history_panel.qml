@@ -211,10 +211,13 @@ Item {
             tryVerify(() => r.showActions);
             clickRowButton(r, "renameButton", true);
             tryCompare(chat, "editingSessionId", "b");
-            // While renaming the row keeps its buttons: save, cancel.
+            // While renaming the row keeps its buttons: save and cancel, and no Delete or Archive (audit U11).
             verify(r.showActions);
-            clickRowButton(r, "deleteButton", true);
+            verify(!find(r, "deleteButton").visible, "no Delete while renaming");
+            verify(!find(r, "archiveButton").visible);
+            clickRowButton(r, "cancelRenameButton", true);
             tryCompare(chat, "editingSessionId", "");
+            verify(!find(r, "cancelRenameButton").visible);
             clickRowButton(r, "archiveButton", true);
             compare(chat.calls[chat.calls.length - 1].name, "archive");
             compare(chat.calls[chat.calls.length - 1].args[0], "b");

@@ -15,7 +15,8 @@ QtObject {
     property var directToolsRef: null  // chat/DirectToolRounds.qml
 
     function deleteMessage(index) {
-        var copy = chat.messages.slice();
+        var before = chat.messages;
+        var copy = before.slice();
         if (index < 0 || index >= copy.length)
             return ;
 
@@ -26,6 +27,9 @@ QtObject {
         chat.clearCurrentOpenCodeSessionIfNeeded();
         chat.saveCurrentSessionState(true);
         if (chat.sideChats) chat.sideChats.prune();  // the side chats of this message go with it
+        // The Undo notice (chat/UndoNotice.qml) offers to bring it back.
+        if (typeof chat.messagesDropped === "function")
+            chat.messagesDropped(chat.currentSessionId, before);
     }
 
     // Messages waiting in the queue after `index`: they survive a rewrite and go out after the new reply.

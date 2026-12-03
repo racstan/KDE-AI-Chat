@@ -21,22 +21,16 @@ function formatDateTime(ts) {
     });
 }
 
-// "Today", "Yesterday", "Day before yesterday" or "Mon DD, YYYY".
-function dayBucketLabel(ts) {
-    var target = new Date(ts);
-    var now = new Date();
-    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    var targetDay = new Date(target.getFullYear(), target.getMonth(), target.getDate());
-    var daysDiff = Math.floor((today.getTime() - targetDay.getTime()) / 8.64e+07);
-    if (daysDiff === 0)
-        return "Today";
-
-    if (daysDiff === 1)
-        return "Yesterday";
-
-    if (daysDiff === 2)
-        return "Day before yesterday";
-
-    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    return months[target.getMonth()] + " " + pad2(target.getDate()) + ", " + target.getFullYear();
+// Which day `ms` is, for "Today" / "Yesterday" / a date label (the QML side translates):
+// "today", "yesterday", "date", or "" for no time. `nowMs` is for tests (default: now).
+function dayKind(ms, nowMs) {
+    if (!(ms > 0))
+        return "";
+    var now = new Date(nowMs || Date.now());
+    var startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    if (ms >= startOfToday)
+        return "today";
+    // The previous calendar day (also across a daylight-saving change).
+    var startOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).getTime();
+    return ms >= startOfYesterday ? "yesterday" : "date";
 }

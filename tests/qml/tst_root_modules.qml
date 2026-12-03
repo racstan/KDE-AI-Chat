@@ -157,8 +157,15 @@ TestCase {
         edits.regenerateResponse(1);
         compare(chat.messages.length, 1);
         compare(chat.sent, 1);
+        var dropped = [];
+        function onDropped(sessionId, messages) { dropped.push({"id": sessionId, "count": messages.length}); }
+        chat.messagesDropped.connect(onDropped);
         edits.deleteMessage(0);
+        chat.messagesDropped.disconnect(onDropped);
         compare(chat.messages.length, 0);
+        compare(dropped.length, 1, "the Undo notice is offered the message back");
+        compare(dropped[0].id, second);
+        compare(dropped[0].count, 1);
         manager.deleteSession(second);
         compare(chat.sessions.length, 1);
         compare(chat.currentSessionId, first);
@@ -197,7 +204,7 @@ TestCase {
 
     function test_nav_and_direct() {
         chat.messages = [{"role": "user", "content": "a", "at": Date.now(), "time": ""}];
-        verify(nav.dayDividerLabelForIndex(0).indexOf("Today (1)") === 0);
+        compare(nav.dayDividerLabelForIndex(0), "Today", "translated, and no message count (hands-on audit H4)");
         compare(nav.formatTokensUsage({"input": 3, "output": 4}, 0), "Input: 3 | Output: 4");
         compare(direct.limitContextMessages([1, 2, 3]).length, 3);
         compare(direct.sessionMessages(chat.currentSessionId).length, 1);

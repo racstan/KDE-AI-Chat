@@ -46,7 +46,9 @@ RowLayout {
         }
         return false;
     }
-    readonly property bool shown: !streaming && (hovered || focusWithin || editing || selected)
+    // Always shown with touch input: there is no hover to reveal them (audit U17).
+    readonly property bool shown: !streaming && (hovered || focusWithin || editing || selected
+                                                 || Kirigami.Settings.tabletMode || Kirigami.Settings.hasTransientTouchInput)
     // True while the pointer is on a button that uses the selection (clicking it clears it).
     readonly property bool keepSelection: ((readAloud.item as PC3.ToolButton)?.hovered ?? false)
         || ((remember.item as PC3.ToolButton)?.hovered ?? false)
@@ -129,7 +131,7 @@ RowLayout {
         sourceComponent: Action {
             objectName: "resendButton"
             enabled: !actions.streaming && !(actions.chat && actions.chat.loading)
-            icon.name: "view-refresh"
+            icon.name: "mail-send"
             text: i18n("Resend")
             onClicked: actions.regenerate("")
         }
