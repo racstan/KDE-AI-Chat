@@ -14,6 +14,8 @@ QQC2.Label {
 
     // A longer explanation, shown on hover ("" = none).
     property string details: ""
+    // false: the details are shown some other way (a "More…" fold), not as a tooltip as well.
+    property bool detailsTooltip: true
     // For tests and tools that look for the explanations on a page.
     readonly property bool isSettingHelp: true
 
@@ -40,10 +42,10 @@ QQC2.Label {
 
     HoverHandler {
         id: hover
-        enabled: help.details !== ""
+        enabled: help.details !== "" && help.detailsTooltip
     }
 
-    QQC2.ToolTip.visible: hover.hovered && help.details !== ""
+    QQC2.ToolTip.visible: hover.hovered && help.details !== "" && help.detailsTooltip
     QQC2.ToolTip.text: help.details
     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
 }
