@@ -33,7 +33,8 @@ ColumnLayout {
     readonly property var prefs: chat && chat.prefs ? chat.prefs : null
     readonly property alias input: msgInput
     // Too narrow for every tool beside the input: Attach, Paste, Screenshot and Run as task fold into one "More" menu.
-    readonly property bool narrow: width < Kirigami.Units.gridUnit * 30
+    // The input keeps about 18 grid units; each visible tool needs about 2 more (a 500 px popup keeps them all).
+    readonly property bool narrow: width < Kirigami.Units.gridUnit * (18 + 2 * tools.visibleCount)
     readonly property alias tools: tools
     readonly property alias suggestions: suggestions
     readonly property alias quoteChips: quoteChips

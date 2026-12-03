@@ -27,7 +27,8 @@ RowLayout {
     readonly property alias moreButton: moreButton
     readonly property alias menu: moreMenu
     readonly property var actions: [attachAction, pasteAction, screenshotAction, taskAction]
-    readonly property bool anyVisible: attachAction.visible || pasteAction.visible || screenshotAction.visible || taskAction.visible
+    readonly property int visibleCount: [attachAction, pasteAction, screenshotAction, taskAction].filter(function(a) { return a.visible; }).length
+    readonly property bool anyVisible: visibleCount > 0
 
     spacing: Kirigami.Units.smallSpacing
 

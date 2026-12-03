@@ -123,67 +123,70 @@ msgid "Sessions of %1"
 msgstr ""
 
 #: contents/ui/chat/AcpSessionList.qml:129
+#: contents/ui/chat/AcpSessionList.qml:131
 #, kde-format
 msgid "Load the list again"
 msgstr ""
 
-#: contents/ui/chat/AcpSessionList.qml:135
+#: contents/ui/chat/AcpSessionList.qml:137
+#: contents/ui/chat/AcpSessionList.qml:139
 #, kde-format
 msgid "Close the session list"
 msgstr ""
 
-#: contents/ui/chat/AcpSessionList.qml:142
+#: contents/ui/chat/AcpSessionList.qml:146
 #, kde-format
 msgid ""
 "The agent's earlier sessions, also those started outside this widget. Open "
 "one to continue it here, with what was said."
 msgstr ""
 
-#: contents/ui/chat/AcpSessionList.qml:143
+#: contents/ui/chat/AcpSessionList.qml:147
 #, kde-format
 msgid ""
 "The agent's earlier sessions, also those started outside this widget. Open "
 "one to continue it here (this agent can't show what was said before)."
 msgstr ""
 
-#: contents/ui/chat/AcpSessionList.qml:162
+#: contents/ui/chat/AcpSessionList.qml:166
 #, kde-format
 msgid "No sessions yet."
 msgstr ""
 
-#: contents/ui/chat/AcpSessionList.qml:162
+#: contents/ui/chat/AcpSessionList.qml:166
 #, kde-format
 msgid "This agent can't list its sessions."
 msgstr ""
 
-#: contents/ui/chat/AcpSessionList.qml:182
+#: contents/ui/chat/AcpSessionList.qml:186
 #, kde-format
 msgid "Untitled session"
 msgstr ""
 
-#: contents/ui/chat/AcpSessionList.qml:198
+#: contents/ui/chat/AcpSessionList.qml:202
 #, kde-format
 msgid "Open"
 msgstr ""
 
-#: contents/ui/chat/AcpSessionList.qml:201
+#: contents/ui/chat/AcpSessionList.qml:205
 #, kde-format
 msgid "Open the session %1 as a chat"
 msgstr ""
 
-#: contents/ui/chat/AcpSessionList.qml:209
+#: contents/ui/chat/AcpSessionList.qml:213
+#: contents/ui/chat/AcpSessionList.qml:215
 #, kde-format
 msgid "Delete the session %1"
 msgstr ""
 
-#: contents/ui/chat/AcpSessionList.qml:218
+#: contents/ui/chat/AcpSessionList.qml:224
 #, kde-format
 msgid ""
 "Delete this session from the agent? This can't be undone. A chat here that "
 "continues it keeps its messages."
 msgstr ""
 
-#: contents/ui/chat/AcpSessionList.qml:223
+#: contents/ui/chat/AcpSessionList.qml:229
 #: contents/ui/chat/ErrorActions.qml:106
 #: contents/ui/chat/MessageActions.qml:352 contents/ui/config/MemoryRow.qml:120
 #: contents/ui/config/MemoryRow.qml:122 contents/ui/config/ScheduleRow.qml:109
@@ -192,12 +195,12 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: contents/ui/chat/AcpSessionList.qml:228 contents/ui/chat/TaskList.qml:121
+#: contents/ui/chat/AcpSessionList.qml:234 contents/ui/chat/TaskList.qml:123
 #, kde-format
 msgid "Keep"
 msgstr ""
 
-#: contents/ui/chat/AcpSessionList.qml:239
+#: contents/ui/chat/AcpSessionList.qml:245
 #, kde-format
 msgid "Show more"
 msgstr ""
@@ -405,13 +408,13 @@ msgstr ""
 #: contents/ui/config/ScheduleRow.qml:172
 #: contents/ui/config/TemplatesEditor.qml:180
 #: contents/ui/config/WatchEditor.qml:185 contents/ui/config/WatchRow.qml:157
-#: contents/ui/ScheduleDialog.qml:128
+#: contents/ui/ScheduleDialog.qml:130
 #, kde-format
 msgid "Cancel"
 msgstr ""
 
 #: contents/ui/chat/ChatDeleteConfirm.qml:63
-#: contents/ui/chat/ChatRowMenu.qml:41 contents/ui/chat/SessionList.qml:352
+#: contents/ui/chat/ChatRowMenu.qml:41 contents/ui/chat/SessionList.qml:353
 #, kde-format
 msgid "Delete chat"
 msgstr ""
@@ -489,58 +492,58 @@ msgstr ""
 msgid "More actions"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:280 contents/ui/chat/ChatRowMenu.qml:25
-#: contents/ui/chat/SessionList.qml:321
+#: contents/ui/chat/ChatHeader.qml:289 contents/ui/chat/ChatRowMenu.qml:25
+#: contents/ui/chat/SessionList.qml:322
 #, kde-format
 msgid "Rename chat"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:300
+#: contents/ui/chat/ChatHeader.qml:309
 #, kde-format
 msgid "Jump to first message"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:311
+#: contents/ui/chat/ChatHeader.qml:320
 #, kde-format
 msgid "Jump to previous message"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:316
+#: contents/ui/chat/ChatHeader.qml:325
 #, kde-format
 msgid "Jump to next message"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:321
+#: contents/ui/chat/ChatHeader.qml:330
 #, kde-format
 msgid "Jump to latest message"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:332
+#: contents/ui/chat/ChatHeader.qml:341
 #, kde-format
 msgid "Schedule a message…"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:341
+#: contents/ui/chat/ChatHeader.qml:350
 #, kde-format
 msgid "Background tasks (%1 running)…"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:341
+#: contents/ui/chat/ChatHeader.qml:350
 #, kde-format
 msgid "Background tasks…"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:349
+#: contents/ui/chat/ChatHeader.qml:358
 #, kde-format
 msgid "ACP agent sessions…"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:354
+#: contents/ui/chat/ChatHeader.qml:363
 #, kde-format
 msgid "Export chat…"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:360
+#: contents/ui/chat/ChatHeader.qml:369
 #, kde-format
 msgid "Clear chat"
 msgstr ""
@@ -768,7 +771,7 @@ msgid "The project's folder: %1"
 msgstr ""
 
 #: contents/ui/chat/ChatOverridesForm.qml:311
-#: contents/ui/chat/WorkspaceBar.qml:96 contents/ui/ConfigChat.qml:141
+#: contents/ui/chat/WorkspaceBar.qml:96 contents/ui/ConfigChat.qml:161
 #, kde-format
 msgid "No workspace"
 msgstr ""
@@ -846,12 +849,12 @@ msgstr ""
 msgid "Comprehensive"
 msgstr ""
 
-#: contents/ui/chat/ChatRowMenu.qml:35 contents/ui/chat/SessionList.qml:339
+#: contents/ui/chat/ChatRowMenu.qml:35 contents/ui/chat/SessionList.qml:340
 #, kde-format
 msgid "Restore chat"
 msgstr ""
 
-#: contents/ui/chat/ChatRowMenu.qml:35 contents/ui/chat/SessionList.qml:339
+#: contents/ui/chat/ChatRowMenu.qml:35 contents/ui/chat/SessionList.qml:340
 #, kde-format
 msgid "Archive chat"
 msgstr ""
@@ -1049,12 +1052,12 @@ msgstr[1] ""
 msgid "Pi returned no providers"
 msgstr ""
 
-#: contents/ui/chat/ChatView.qml:334
+#: contents/ui/chat/ChatView.qml:338
 #, kde-format
 msgid "New messages"
 msgstr ""
 
-#: contents/ui/chat/ChatView.qml:334
+#: contents/ui/chat/ChatView.qml:338
 #, kde-format
 msgid "Latest"
 msgstr ""
@@ -1369,104 +1372,60 @@ msgstr ""
 msgid "More chat settings…"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:217 contents/ui/chat/Composer.qml:218
+#: contents/ui/chat/Composer.qml:221 contents/ui/chat/Composer.qml:222
 #, kde-format
 msgid "Message"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:288 contents/ui/chat/Composer.qml:290
+#: contents/ui/chat/Composer.qml:292 contents/ui/chat/Composer.qml:294
 #, kde-format
 msgid "Stop recording"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:288
+#: contents/ui/chat/Composer.qml:292
 #, kde-format
 msgid "Record voice"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:290
+#: contents/ui/chat/Composer.qml:294
 #, kde-format
 msgid "Record voice (beta speech-to-text)"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:316
-#, kde-format
-msgid "Attach files"
-msgstr ""
-
-#: contents/ui/chat/Composer.qml:318
-#, kde-format
-msgid "Attach files (images, PDF, CSV, Word documents)"
-msgstr ""
-
-#: contents/ui/chat/Composer.qml:327
-#, kde-format
-msgid "Paste from clipboard"
-msgstr ""
-
-#: contents/ui/chat/Composer.qml:329
-#, kde-format
-msgid "Paste file or text from clipboard"
-msgstr ""
-
-#: contents/ui/chat/Composer.qml:346
-#, kde-format
-msgid "Attach a screenshot of the current window"
-msgstr ""
-
-#: contents/ui/chat/Composer.qml:348
-#, kde-format
-msgid ""
-"Close this chat for a moment and attach a picture of the window you were in. "
-"Nothing is sent until you send it."
-msgstr ""
-
-#: contents/ui/chat/Composer.qml:360
-#, kde-format
-msgid "Run as background task"
-msgstr ""
-
-#: contents/ui/chat/Composer.qml:362
-#, kde-format
-msgid ""
-"Run this as a background task: it keeps working after you close the chat and "
-"the answer comes back here"
-msgstr ""
-
-#: contents/ui/chat/Composer.qml:375
+#: contents/ui/chat/Composer.qml:334
 #, kde-format
 msgid "Queue"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:375 contents/ui/chat/Notifier.qml:331
+#: contents/ui/chat/Composer.qml:334 contents/ui/chat/Notifier.qml:331
 #: contents/ui/chat/NotifierReply.qml:37 contents/ui/chat/SideChatPanel.qml:253
 #, kde-format
 msgid "Send"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:381
+#: contents/ui/chat/Composer.qml:340
 #, kde-format
 msgid "Send this after the current reply finishes"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:381
+#: contents/ui/chat/Composer.qml:340
 #, kde-format
 msgid "Send message"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:392 contents/ui/chat/ImageJobCard.qml:74
+#: contents/ui/chat/Composer.qml:351 contents/ui/chat/ImageJobCard.qml:74
 #: contents/ui/chat/SideChatPanel.qml:260
 #: contents/ui/config/OpenCodeSettings.qml:267 contents/ui/ConfigVoice.qml:270
 #, kde-format
 msgid "Stop"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:394
+#: contents/ui/chat/Composer.qml:353
 #, kde-format
 msgid "Stop the reply"
 msgstr ""
 
-#: contents/ui/chat/Composer.qml:396
+#: contents/ui/chat/Composer.qml:355
 #, kde-format
 msgid "Stop the reply (Esc)"
 msgstr ""
@@ -2604,12 +2563,12 @@ msgid "%1 asks to use %2"
 msgstr ""
 
 #: contents/ui/chat/Notifier.qml:230 contents/ui/chat/PermissionButtons.qml:22
-#: contents/ui/chat/TaskDetail.qml:96
+#: contents/ui/chat/TaskDetail.qml:98
 #, kde-format
 msgid "Allow"
 msgstr ""
 
-#: contents/ui/chat/Notifier.qml:230 contents/ui/chat/TaskDetail.qml:103
+#: contents/ui/chat/Notifier.qml:230 contents/ui/chat/TaskDetail.qml:105
 #, kde-format
 msgid "Deny"
 msgstr ""
@@ -2654,6 +2613,56 @@ msgstr ""
 #: contents/ui/chat/UpdateRestart.qml:50
 #, kde-format
 msgid "Restart Plasma now"
+msgstr ""
+
+#: contents/ui/chat/ComposerTools.qml:39
+#, kde-format
+msgid "Attach files"
+msgstr ""
+
+#: contents/ui/chat/ComposerTools.qml:40
+#, kde-format
+msgid "Attach files (images, PDF, CSV, Word documents)"
+msgstr ""
+
+#: contents/ui/chat/ComposerTools.qml:48
+#, kde-format
+msgid "Paste from clipboard"
+msgstr ""
+
+#: contents/ui/chat/ComposerTools.qml:49
+#, kde-format
+msgid "Paste file or text from clipboard"
+msgstr ""
+
+#: contents/ui/chat/ComposerTools.qml:65
+#, kde-format
+msgid "Attach a screenshot of the current window"
+msgstr ""
+
+#: contents/ui/chat/ComposerTools.qml:66
+#, kde-format
+msgid ""
+"Close this chat for a moment and attach a picture of the window you were in. "
+"Nothing is sent until you send it."
+msgstr ""
+
+#: contents/ui/chat/ComposerTools.qml:77
+#, kde-format
+msgid "Run as background task"
+msgstr ""
+
+#: contents/ui/chat/ComposerTools.qml:78
+#, kde-format
+msgid ""
+"Run this as a background task: it keeps working after you close the chat and "
+"the answer comes back here"
+msgstr ""
+
+#: contents/ui/chat/ComposerTools.qml:110
+#: contents/ui/chat/ComposerTools.qml:112
+#, kde-format
+msgid "More"
 msgstr ""
 
 #: contents/ui/chat/NotifierReply.qml:36
@@ -2984,7 +2993,7 @@ msgstr ""
 #: contents/ui/config/MemoryRow.qml:144
 #: contents/ui/config/ProviderEditor.qml:186
 #: contents/ui/config/TemplatesEditor.qml:174 contents/ui/ConfigTools.qml:333
-#: contents/ui/config/WatchEditor.qml:190 contents/ui/ScheduleDialog.qml:121
+#: contents/ui/config/WatchEditor.qml:190 contents/ui/ScheduleDialog.qml:123
 #, kde-format
 msgid "Save"
 msgstr ""
@@ -3178,17 +3187,19 @@ msgid ""
 "yet."
 msgstr ""
 
-#: contents/ui/chat/RenameRow.qml:31 contents/ui/chat/SessionList.qml:285
+#: contents/ui/chat/RenameRow.qml:31 contents/ui/chat/SessionList.qml:286
 #, kde-format
 msgid "Chat name"
 msgstr ""
 
-#: contents/ui/chat/RenameRow.qml:43 contents/ui/chat/SessionList.qml:321
+#: contents/ui/chat/RenameRow.qml:43 contents/ui/chat/RenameRow.qml:45
+#: contents/ui/chat/SessionList.qml:322
 #, kde-format
 msgid "Save title"
 msgstr ""
 
-#: contents/ui/chat/RenameRow.qml:49 contents/ui/chat/SessionList.qml:352
+#: contents/ui/chat/RenameRow.qml:51 contents/ui/chat/RenameRow.qml:53
+#: contents/ui/chat/SessionList.qml:353
 #, kde-format
 msgid "Cancel rename"
 msgstr ""
@@ -3326,27 +3337,27 @@ msgstr ""
 msgid "No chats yet."
 msgstr ""
 
-#: contents/ui/chat/SessionList.qml:259
+#: contents/ui/chat/SessionList.qml:260
 #, kde-format
 msgid "In project %1"
 msgstr ""
 
-#: contents/ui/chat/SessionList.qml:269
+#: contents/ui/chat/SessionList.qml:270
 #, kde-format
 msgid "Pi chat"
 msgstr ""
 
-#: contents/ui/chat/SessionList.qml:269
+#: contents/ui/chat/SessionList.qml:270
 #, kde-format
 msgid "AG-UI chat"
 msgstr ""
 
-#: contents/ui/chat/SessionList.qml:269
+#: contents/ui/chat/SessionList.qml:270
 #, kde-format
 msgid "ACP chat"
 msgstr ""
 
-#: contents/ui/chat/SessionList.qml:269
+#: contents/ui/chat/SessionList.qml:270
 #, kde-format
 msgid "OpenCode chat"
 msgstr ""
@@ -3804,85 +3815,85 @@ msgstr ""
 msgid "Summarise what changed in this project today and what is left to do."
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:48
+#: contents/ui/chat/TaskDetail.qml:48 contents/ui/chat/TaskDetail.qml:50
 #, kde-format
 msgid "Back to the tasks"
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:59
+#: contents/ui/chat/TaskDetail.qml:61
 #, kde-format
 msgid "Go to chat"
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:62
+#: contents/ui/chat/TaskDetail.qml:64
 #, kde-format
 msgid "Go to the chat this task came from"
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:84
+#: contents/ui/chat/TaskDetail.qml:86
 #, kde-format
 msgid "This task wants to use: %1"
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:98
+#: contents/ui/chat/TaskDetail.qml:100
 #, kde-format
 msgid "Allow this once"
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:105
+#: contents/ui/chat/TaskDetail.qml:107
 #, kde-format
 msgid "Deny this request"
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:119
+#: contents/ui/chat/TaskDetail.qml:121
 #, kde-format
 msgid "Request"
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:127
+#: contents/ui/chat/TaskDetail.qml:129
 #: contents/ui/config/ScheduleDescribeBox.qml:114
 #, kde-format
 msgid "Answer"
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:137
+#: contents/ui/chat/TaskDetail.qml:139
 #, kde-format
 msgid "Notes"
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:140
+#: contents/ui/chat/TaskDetail.qml:142
 #, kde-format
 msgid ""
 "The task reads these notes every time it runs, and can add to them. Only the "
 "newest 8,000 characters are sent."
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:151
+#: contents/ui/chat/TaskDetail.qml:153
 #, kde-format
 msgid "Task notes"
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:156
+#: contents/ui/chat/TaskDetail.qml:158
 #, kde-format
 msgid "Save notes"
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:158
+#: contents/ui/chat/TaskDetail.qml:160
 #, kde-format
 msgid "Save the notes"
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:160 contents/ui/config/TtsOption.qml:155
+#: contents/ui/chat/TaskDetail.qml:162 contents/ui/config/TtsOption.qml:155
 #, kde-format
 msgid "Saved."
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:160
+#: contents/ui/chat/TaskDetail.qml:162
 #, kde-format
 msgid "The notes could not be saved."
 msgstr ""
 
-#: contents/ui/chat/TaskDetail.qml:166
+#: contents/ui/chat/TaskDetail.qml:168
 #, kde-format
 msgid "Log"
 msgstr ""
@@ -3892,12 +3903,12 @@ msgstr ""
 msgid "Background tasks"
 msgstr ""
 
-#: contents/ui/chat/TaskList.qml:67
+#: contents/ui/chat/TaskList.qml:67 contents/ui/chat/TaskList.qml:69
 #, kde-format
 msgid "Close the task list"
 msgstr ""
 
-#: contents/ui/chat/TaskList.qml:75
+#: contents/ui/chat/TaskList.qml:77
 #, kde-format
 msgid ""
 "A task keeps working after you close the chat. Start one with “Run as "
@@ -3905,17 +3916,17 @@ msgid ""
 "to the chat it started from."
 msgstr ""
 
-#: contents/ui/chat/TaskList.qml:84
+#: contents/ui/chat/TaskList.qml:86
 #, kde-format
 msgid "No tasks yet."
 msgstr ""
 
-#: contents/ui/chat/TaskList.qml:110
+#: contents/ui/chat/TaskList.qml:112
 #, kde-format
 msgid "Remove this task, its notes and its log? This can't be undone."
 msgstr ""
 
-#: contents/ui/chat/TaskList.qml:115 contents/ui/config/AgUiSettings.qml:106
+#: contents/ui/chat/TaskList.qml:117 contents/ui/config/AgUiSettings.qml:106
 #: contents/ui/config/OpenCodeSettings.qml:313
 #: contents/ui/config/ProviderRow.qml:93 contents/ui/config/ProviderRow.qml:102
 #: contents/ui/config/SpendingPrices.qml:211
@@ -3927,12 +3938,12 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: contents/ui/chat/TaskList.qml:117
+#: contents/ui/chat/TaskList.qml:119
 #, kde-format
 msgid "Remove the task for good"
 msgstr ""
 
-#: contents/ui/chat/TaskList.qml:122
+#: contents/ui/chat/TaskList.qml:124
 #, kde-format
 msgid "Keep the task"
 msgstr ""
@@ -5226,34 +5237,34 @@ msgid ""
 "Plasma's own buttons keep the desktop colour."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:59 contents/ui/ConfigChat.qml:142
+#: contents/ui/ConfigChat.qml:59 contents/ui/ConfigChat.qml:162
 #, kde-format
 msgid "Default workspace for new chats"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:76
+#: contents/ui/ConfigChat.qml:74
 #, kde-format
 msgid "Earlier messages sent:"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:83
+#: contents/ui/ConfigChat.qml:87
 #, kde-format
 msgid "All (up to 100)"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:89
+#: contents/ui/ConfigChat.qml:93
 #, kde-format
 msgid "Number of earlier messages sent with each request"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:93
+#: contents/ui/ConfigChat.qml:98
 #, kde-format
 msgid ""
 "How much of the conversation the AI sees each time you write. More lets it "
 "remember what was said earlier in the chat; fewer is faster and cheaper."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:94
+#: contents/ui/ConfigChat.qml:99
 #, kde-format
 msgid ""
 "The AI keeps nothing between messages: the earlier messages are sent again "
@@ -5261,34 +5272,34 @@ msgid ""
 "allowance."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:99
+#: contents/ui/ConfigChat.qml:103
 #, kde-format
 msgid "Chat names:"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:100
+#: contents/ui/ConfigChat.qml:109
 #, kde-format
 msgid "Let the model name new chats"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:104
+#: contents/ui/ConfigChat.qml:114
 #, kde-format
 msgid ""
 "After your first message, the AI gives the chat a short title for the chat "
 "list. Turn this off to name chats yourself."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:110
+#: contents/ui/ConfigChat.qml:118
 #, kde-format
 msgid "Questions:"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:111
+#: contents/ui/ConfigChat.qml:125
 #, kde-format
 msgid "Let the AI ask me questions"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:115
+#: contents/ui/ConfigChat.qml:130
 #, kde-format
 msgid ""
 "When it needs a choice or a missing detail, the AI can ask you in the chat "
@@ -5296,41 +5307,41 @@ msgid ""
 "ask in their own way."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:121
+#: contents/ui/ConfigChat.qml:134
 #, kde-format
 msgid "Incognito chats:"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:122
+#: contents/ui/ConfigChat.qml:141
 #, kde-format
 msgid "Ask before leaving one that has messages"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:126
+#: contents/ui/ConfigChat.qml:146
 #, kde-format
 msgid ""
 "An incognito chat (the button next to New chat, or %1) is never saved: when "
 "you leave it, its messages are gone. With this on, you are asked first."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:130
+#: contents/ui/ConfigChat.qml:150
 #, kde-format
 msgid "Default workspace for new chats:"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:147 contents/ui/ConfigChat.qml:149
+#: contents/ui/ConfigChat.qml:167 contents/ui/ConfigChat.qml:169
 #, kde-format
 msgid "Choose a folder"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:160
+#: contents/ui/ConfigChat.qml:180
 #, kde-format
 msgid ""
 "There is no folder here. New chats would get a workspace that doesn't exist, "
 "so OpenCode and Pi couldn't start in it. Choose an existing folder."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:165
+#: contents/ui/ConfigChat.qml:185
 #, kde-format
 msgid ""
 "A folder on your computer that new chats work in, for example a project you "
@@ -5338,34 +5349,34 @@ msgid ""
 "workspace. Each chat can change its own in the bar above the chat."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:166
+#: contents/ui/ConfigChat.qml:186
 #, kde-format
 msgid "The agent modes (OpenCode and Pi) read and change files in this folder."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:171
+#: contents/ui/ConfigChat.qml:191
 #, kde-format
 msgid "Model settings per chat"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:177
+#: contents/ui/ConfigChat.qml:195
 #, kde-format
 msgid "Chats:"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:178
+#: contents/ui/ConfigChat.qml:202
 #, kde-format
 msgid "Let chats have their own model settings"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:179
+#: contents/ui/ConfigChat.qml:203
 #, kde-format
 msgid ""
 "When off, every chat uses the model settings from Settings. A chat's own "
 "settings are kept but ignored."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:184
+#: contents/ui/ConfigChat.qml:209
 #, kde-format
 msgid ""
 "A chat can choose its own provider and model in its Chat info panel. The way "
@@ -5373,53 +5384,53 @@ msgid ""
 "with."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:185
+#: contents/ui/ConfigChat.qml:210
 #, kde-format
 msgid ""
 "Every chat uses the mode, provider and model from Settings. Any model "
 "settings a chat already has are kept, and come back if you turn this on."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:192
+#: contents/ui/ConfigChat.qml:217
 #, kde-format
 msgid "When they differ:"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:193
+#: contents/ui/ConfigChat.qml:218
 #, kde-format
 msgid "This chat's settings win"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:203
+#: contents/ui/ConfigChat.qml:228
 #, kde-format
 msgid "Main settings win"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:211
+#: contents/ui/ConfigChat.qml:236
 #, kde-format
 msgid ""
 "A chat that has its own settings uses them; anything it leaves empty comes "
 "from the main settings."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:212
+#: contents/ui/ConfigChat.qml:237
 #, kde-format
 msgid ""
 "The main settings are used. A chat's own settings only fill in what the main "
 "settings leave empty, such as a model."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:218
+#: contents/ui/ConfigChat.qml:241
 #, kde-format
 msgid "Switching models:"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:219
+#: contents/ui/ConfigChat.qml:248
 #, kde-format
 msgid "Warn that switching models resets the provider's cache"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:223
+#: contents/ui/ConfigChat.qml:253
 #, kde-format
 msgid ""
 "A provider keeps the start of a conversation cached, so later messages cost "
@@ -5428,12 +5439,12 @@ msgid ""
 "the status line above the message box for a few seconds."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:228
+#: contents/ui/ConfigChat.qml:258
 #, kde-format
 msgid "Prompt templates"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:233
+#: contents/ui/ConfigChat.qml:263
 #, kde-format
 msgid ""
 "A template is a message you use often, saved under a short name. In the chat "
@@ -5442,12 +5453,12 @@ msgid ""
 "built-in commands."
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:238
+#: contents/ui/ConfigChat.qml:268
 #, kde-format
 msgid "Insert with /name:"
 msgstr ""
 
-#: contents/ui/ConfigChat.qml:244
+#: contents/ui/ConfigChat.qml:274
 #, kde-format
 msgid ""
 "Add a template with a short name and the text it stands for. Changes are "
@@ -5459,7 +5470,9 @@ msgstr ""
 msgid ""
 "A provider is an AI service, or an AI program on your computer. Add one with "
 "the web address and key its website gives you (a program on your own "
-"computer usually needs none). The default one answers new chats."
+"computer usually needs none). The default one answers new chats. Providers "
+"and keys are saved as soon as you press Save in the list; the other settings "
+"on this page wait for Apply."
 msgstr ""
 
 #: contents/ui/ConfigConnection.qml:120
@@ -6641,7 +6654,8 @@ msgstr ""
 msgid ""
 "Memories are notes you ask the assistant to keep. Only the ones that fit "
 "what you ask (and pinned ones) go with a message. Save one with Remember "
-"under a message or /remember."
+"under a message or /remember. Changes to memories are saved at once; the "
+"number above waits for Apply."
 msgstr ""
 
 #: contents/ui/ConfigMemory.qml:190
@@ -8483,7 +8497,8 @@ msgstr ""
 msgid ""
 "Schedules send their message into the chat at the set times, also when the "
 "widget is closed, while you are logged in. The answer appears in the chat, "
-"with a notification if you want one."
+"with a notification if you want one. A schedule is saved with its own Save "
+"button, at once; Apply and Cancel don't change it."
 msgstr ""
 
 #: contents/ui/ConfigSchedules.qml:143
@@ -10912,7 +10927,7 @@ msgstr ""
 msgid "Edit schedule"
 msgstr ""
 
-#: contents/ui/ScheduleDialog.qml:113
+#: contents/ui/ScheduleDialog.qml:115
 #, kde-format
 msgid "Not saved: %1"
 msgstr ""

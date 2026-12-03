@@ -20,13 +20,13 @@ Each item was checked against the code and renders; fixes are in commits 9157b3a
 | 10 Untranslated string | Correct | Fixed |
 | 10 Paste double-acts | Partly: Ctrl+V did the same, not "unlike" | Both skip `file://`-only text |
 | 10 Read-only implicitWidth | Wrong: `implicitWidth` is writable, set on purpose (FirstRunKey's comment explains the loop it avoids) | — |
-| 10 `moreMenu.itemAt(1)` | Correct index today, just brittle | Left |
+| 10 `moreMenu.itemAt(1)` | Correct index today, just brittle | Found by its submenu now |
 | Inconsistencies: SideChatPanel | Correct | Send key, text size, selectable replies with checked links, PrimaryButton, PC3 scrollbar |
 | Stale ChatOverridesForm comment | Correct | Removed |
 | ModeChooser ACP note | By design: ACP is an opt-in beta; a second "turned off" line breaks the calm-settings rule (and `tst_setting_help`) | — |
 | FirstRunKey CTA | Correct | PrimaryButton |
-| Overlay chrome, ResetRow, tooltips | Real but cosmetic | Not done |
-| UX suggestions 1–6 | Suggestions | 1 done (Chat info overlay), 5 done (code language plain text); 2, 3, 4, 6 open |
+| Overlay chrome, ResetRow, tooltips | Real but cosmetic | Done: tooltips on overlay/rename buttons, `window-close` in the schedule editor, per-row resets on Chat's upper half |
+| UX suggestions 1–6 | Suggestions | All done: 1 Chat info covers a narrow chat; 2 room under the last message while Latest shows; 3 tools fold into a More menu when the input would get under ~18 gridUnit (`chat/ComposerTools.qml`); 4 row actions always shown with touch input; 5 code language plain text; 6 save-at-once hints on Connection, Memory, Schedules |
 
 ---
 

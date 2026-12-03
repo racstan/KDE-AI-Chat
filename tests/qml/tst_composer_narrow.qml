@@ -68,6 +68,12 @@ Item {
             screenshot(root, "composer-wide");
         }
 
+        function test_1b_the_usual_500px_popup_keeps_its_buttons() {
+            composer.width = 500;
+            verify(!composer.narrow, "a few tools still fit beside the input at 500 px");
+            verify(!composer.tools.moreButton.visible);
+        }
+
         function test_2_narrow_folds_the_tools_into_one_menu() {
             composer.width = 360;
             verify(composer.narrow);

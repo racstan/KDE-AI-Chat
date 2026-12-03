@@ -278,7 +278,7 @@ RowLayout {
             // The item that opens "Move to project" (found by its submenu, not by position).
             function projectItem() {
                 for (var i = 0; i < count; i++) {
-                    var item = itemAt(i);
+                    const item = itemAt(i) as T.MenuItem;
                     if (item && item.subMenu === projectMenu)
                         return item;
                 }
