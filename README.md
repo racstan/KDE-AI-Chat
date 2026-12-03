@@ -41,6 +41,7 @@ Short clips: [sending a message](docs/media/send-message.gif) · [search](docs/m
 - **Costs under control.** Fallback models when a provider is down or out of credit, a Spending page with monthly budgets, and prompt caching so long chats cost less.
 - **More in replies.** Charts and diagrams, buttons to pick an answer, side chats for a quick question, and replies straight from a notification.
 - **Your look.** Text size, bubbles, accent colour, an icon or animation in the panel, avatars. See [Customising](docs/customising.md).
+- **Pop-out window (beta).** Move the chat out of the panel into its own window: drag it to any monitor, resize, maximise or minimise it, and pin it above other windows. See [Pop-out window](docs/customising.md#pop-out-window).
 - **Calm by default.** Every new feature is off until you switch it on in **Settings › Features**, and each settings page can be reset to its defaults. See [Features](docs/features.md).
 - **Private by design.** See [Privacy](docs/privacy.md) for what is stored where and what is sent where.
 
@@ -84,6 +85,7 @@ The widget works out of the box. Some features need a small tool; if one is miss
 | :--- | :--- | :--- | :--- | :--- |
 | **Reading PDFs** | `pdftotext` | `sudo apt install poppler-utils` | `sudo pacman -S poppler` | `sudo dnf install poppler-utils` |
 | **Reading Word documents** (better results) | `pandoc` | `sudo apt install pandoc` | `sudo pacman -S pandoc-cli` | `sudo dnf install pandoc` |
+| **Clipboard for quick actions and selected text** | `wl-clipboard` (Wayland) or `xclip` (X11); without them Plasma's own clipboard is used | `sudo apt install wl-clipboard` | `sudo pacman -S wl-clipboard` | `sudo dnf install wl-clipboard` |
 | **Secure key storage** | KDE Wallet (`kwalletd6`) | *Part of Plasma* | *Part of Plasma* | *Part of Plasma* |
 | **Voice (optional)** | Speech Note (Flatpak [net.mkiol.SpeechNote](https://flathub.org/apps/net.mkiol.SpeechNote)) | see [Voice](docs/voice.md) | see [Voice](docs/voice.md) | see [Voice](docs/voice.md) |
 | **Coding agents (optional)** | `opencode` or `pi` | see [Modes](docs/modes.md) | see [Modes](docs/modes.md) | see [Modes](docs/modes.md) |
@@ -120,7 +122,7 @@ The widget works out of the box. Some features need a small tool; if one is miss
 
 - **Translations are partial and unchecked.** About 15% of the texts are translated; the rest shows in English. The translations that exist haven't been checked by people who speak those languages. Completing them is planned for 1.6, and testers are welcome to help.
 - **Tools, skills and permissions of the widget are for direct chats.** OpenCode and Pi chats use OpenCode's or Pi's own tools, skills, MCP servers, extensions and permissions, set up in OpenCode or Pi. With their default settings they may change files in the chat's folder without asking.
-- **Features marked (beta) are new.** ACP and AG-UI agents, background tasks, watching web pages, KDE Connect, side chats, clickable answers and replying from a notification haven't been tried enough with real services yet. Reports are welcome.
+- **Features marked (beta) are new.** ACP and AG-UI agents, background tasks, watching web pages, KDE Connect, side chats, clickable answers, replying from a notification and the pop-out window haven't been tried enough with real services yet. Reports are welcome.
 - **The word being read aloud only glows with system voices.** With Speech Note, the whole sentence being read glows instead, because Speech Note doesn't report which word it is saying.
 - **Dictation is press to start, press to stop.** Holding a key to talk isn't possible, because a Plasma widget can't see when a key is released.
 - **Good voices need Speech Note.** Speech Note is a separate app and a large download. Without it (or until it has a voice), replies are read with the plainer system voice, and dictation needs Speech Note or a speech server of your own.
@@ -150,4 +152,5 @@ Using the widget also means accepting the [terms of use](TERMS.md): no warranty,
 
 ## Credits
 
+- Thanks to everyone who reported problems and ideas, including [@Androboulougouris](https://github.com/Androboulougouris) for the pop-out window idea ([#13](https://github.com/racstan/KDE-AI-Chat/issues/13)).
 - Voice (dictation and read aloud) is powered by [Speech Note](https://github.com/mkiol/dsnote) by Michał Kosciesza.

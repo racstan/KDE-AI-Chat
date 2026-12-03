@@ -52,7 +52,7 @@ How it works and what it needs:
 
 - The request uses the provider and model of the chat you have open, in direct mode (an API provider with its key). If none is set up, the notification says so and has an **Open settings** button; nothing is sent.
 - Only the text you selected (the primary selection) is used. If nothing is selected the action does nothing and says so; unlike "Ask about selected text" it never falls back to the clipboard, because it would send that text to the AI.
-- Copying uses `wl-copy` (Wayland, package `wl-clipboard`), or `xclip` or `xsel` (X11). Without one the notification says it could not copy the result.
+- Copying uses `wl-copy` (Wayland, package `wl-clipboard`), or `xclip` or `xsel` (X11). Without any of them the result goes to Plasma's clipboard (Klipper) over D-Bus; only when that fails too does the notification say it could not copy the result. Reading the selection without these tools uses the clipboard from Klipper instead (Klipper has no primary selection).
 - The text reaches the helper through private files, never a command line, and nothing is logged.
 - The shortcuts are the ones Plasma reads from five small files; change them in System Settings → Keyboard → Shortcuts, under "KDE AI Chat quick action 1" to "5". Switching the feature off removes the files, and the shortcuts with them.
 - **Replacing the selected text in place is not offered.** It would need a background program with the right to type into other apps (a root service such as `ydotool`), or a permission prompt each time on Wayland, and neither is worth it here. Press Ctrl+V to paste the result over your selection.

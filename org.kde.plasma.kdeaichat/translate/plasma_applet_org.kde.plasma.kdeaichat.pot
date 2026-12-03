@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plasma_applet_org.kde.plasma.kdeaichat\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 12:34+0530\n"
+"POT-Creation-Date: 2026-12-03 14:36+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -439,35 +439,55 @@ msgstr ""
 msgid "Show history"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:118
+#: contents/ui/chat/ChatHeader.qml:128
+#, kde-format
+msgid "Unpin (other windows can cover it)"
+msgstr ""
+
+#: contents/ui/chat/ChatHeader.qml:128
+#, kde-format
+msgid "Pin (keep above other windows)"
+msgstr ""
+
+#: contents/ui/chat/ChatHeader.qml:129
 #, kde-format
 msgid "Unpin (close when clicking away)"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:118
+#: contents/ui/chat/ChatHeader.qml:129
 #: contents/ui/config/LayoutSettings.qml:146
 #, kde-format
 msgid "Pin (keep open)"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:127
+#: contents/ui/chat/ChatHeader.qml:138
+#, kde-format
+msgid "Back to the panel"
+msgstr ""
+
+#: contents/ui/chat/ChatHeader.qml:138
+#, kde-format
+msgid "Pop out into its own window"
+msgstr ""
+
+#: contents/ui/chat/ChatHeader.qml:148
 #, kde-format
 msgid "Open Settings"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:137
+#: contents/ui/chat/ChatHeader.qml:158
 #, kde-format
 msgid "%1 History"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:137 contents/ui/chat/ChatSearchPanel.qml:187
+#: contents/ui/chat/ChatHeader.qml:158 contents/ui/chat/ChatSearchPanel.qml:187
 #: contents/ui/chat/SessionList.qml:157 contents/ui/chat/UndoNotice.qml:128
 #: contents/ui/config/WatchEditor.qml:25
 #, kde-format
 msgid "New Chat"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:164
+#: contents/ui/chat/ChatHeader.qml:185
 #: contents/ui/chat/ModeMismatchBanner.qml:31
 #: contents/ui/config/LayoutSettings.qml:170
 #: contents/ui/config/ShortcutsEditor.qml:30
@@ -475,75 +495,75 @@ msgstr ""
 msgid "New chat"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:184
+#: contents/ui/chat/ChatHeader.qml:205
 #: contents/ui/config/ShortcutsEditor.qml:31
 #, kde-format
 msgid "New incognito chat (never saved)"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:196 contents/ui/ChatSettingsDialog.qml:119
+#: contents/ui/chat/ChatHeader.qml:217 contents/ui/ChatSettingsDialog.qml:119
 #: contents/ui/config/LayoutSettings.qml:182
 #, kde-format
 msgid "Chat info"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:211
+#: contents/ui/chat/ChatHeader.qml:232
 #, kde-format
 msgid "More actions"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:289 contents/ui/chat/ChatRowMenu.qml:25
+#: contents/ui/chat/ChatHeader.qml:310 contents/ui/chat/ChatRowMenu.qml:25
 #: contents/ui/chat/SessionList.qml:317
 #, kde-format
 msgid "Rename chat"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:309
+#: contents/ui/chat/ChatHeader.qml:330
 #, kde-format
 msgid "Jump to first message"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:320
+#: contents/ui/chat/ChatHeader.qml:341
 #, kde-format
 msgid "Jump to previous message"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:325
+#: contents/ui/chat/ChatHeader.qml:346
 #, kde-format
 msgid "Jump to next message"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:330
+#: contents/ui/chat/ChatHeader.qml:351
 #, kde-format
 msgid "Jump to latest message"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:341
+#: contents/ui/chat/ChatHeader.qml:362
 #, kde-format
 msgid "Schedule a message…"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:350
+#: contents/ui/chat/ChatHeader.qml:371
 #, kde-format
 msgid "Background tasks (%1 running)…"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:350
+#: contents/ui/chat/ChatHeader.qml:371
 #, kde-format
 msgid "Background tasks…"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:358
+#: contents/ui/chat/ChatHeader.qml:379
 #, kde-format
 msgid "ACP agent sessions…"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:363
+#: contents/ui/chat/ChatHeader.qml:384
 #, kde-format
 msgid "Export chat…"
 msgstr ""
 
-#: contents/ui/chat/ChatHeader.qml:369
+#: contents/ui/chat/ChatHeader.qml:390
 #, kde-format
 msgid "Clear chat"
 msgstr ""
@@ -1607,7 +1627,7 @@ msgid "No model chosen yet"
 msgstr ""
 
 #: contents/ui/chat/EffectiveLine.qml:57 contents/ui/ConfigDesktop.qml:226
-#: contents/ui/ConfigFeatures.qml:293
+#: contents/ui/ConfigFeatures.qml:294
 #, kde-format
 msgid "Change…"
 msgstr ""
@@ -2618,8 +2638,9 @@ msgstr ""
 #: contents/ui/chat/Notifier.qml:167
 #, kde-format
 msgid ""
-"Could not copy the result: no clipboard tool (wl-copy, xclip or xsel) was "
-"found."
+"Could not copy the result: Plasma's clipboard did not answer and no "
+"clipboard tool is installed. Install wl-clipboard (or xclip on X11) and try "
+"again."
 msgstr ""
 
 #: contents/ui/chat/Notifier.qml:169
@@ -5516,7 +5537,7 @@ msgstr ""
 msgid "no key"
 msgstr ""
 
-#: contents/ui/ConfigDesktop.qml:68 contents/ui/ConfigFeatures.qml:128
+#: contents/ui/ConfigDesktop.qml:68 contents/ui/ConfigFeatures.qml:129
 #, kde-format
 msgid "Could not set this up. Try again."
 msgstr ""
@@ -5627,7 +5648,7 @@ msgid ""
 "here, with their keys."
 msgstr ""
 
-#: contents/ui/ConfigDesktop.qml:228 contents/ui/ConfigFeatures.qml:295
+#: contents/ui/ConfigDesktop.qml:228 contents/ui/ConfigFeatures.qml:296
 #, kde-format
 msgid "Change the key of: %1"
 msgstr ""
@@ -5714,7 +5735,7 @@ msgid ""
 "message box so you can check or change it first."
 msgstr ""
 
-#: contents/ui/config/FallbackModels.qml:67 contents/ui/config/Features.js:148
+#: contents/ui/config/FallbackModels.qml:67 contents/ui/config/Features.js:153
 #, kde-format
 msgid "Fallback models"
 msgstr ""
@@ -6010,10 +6031,24 @@ msgstr ""
 
 #: contents/ui/config/Features.js:133
 #, kde-format
-msgid "Reply from a notification"
+msgid "Pop-out window"
 msgstr ""
 
 #: contents/ui/config/Features.js:134
+#, kde-format
+msgid ""
+"Adds a “Pop out” button to the chat’s header that moves the chat into its "
+"own window: drag it anywhere, also to another monitor, resize, maximise or "
+"minimise it like any window. The pin keeps it above other windows. Close it "
+"to put the chat back in the panel."
+msgstr ""
+
+#: contents/ui/config/Features.js:138
+#, kde-format
+msgid "Reply from a notification"
+msgstr ""
+
+#: contents/ui/config/Features.js:139
 #, kde-format
 msgid ""
 "The notification for a finished reply gets a reply box: type your answer "
@@ -6021,12 +6056,12 @@ msgid ""
 "in incognito chats. Turn off to keep the notification to “Open chat”."
 msgstr ""
 
-#: contents/ui/config/Features.js:138
+#: contents/ui/config/Features.js:143
 #, kde-format
 msgid "Spending and budgets"
 msgstr ""
 
-#: contents/ui/config/Features.js:139
+#: contents/ui/config/Features.js:144
 #, kde-format
 msgid ""
 "Keeps a log on this computer of the tokens and cost each reply reports "
@@ -6035,12 +6070,12 @@ msgid ""
 "logged is kept."
 msgstr ""
 
-#: contents/ui/config/Features.js:143
+#: contents/ui/config/Features.js:148
 #, kde-format
 msgid "Context use"
 msgstr ""
 
-#: contents/ui/config/Features.js:144
+#: contents/ui/config/Features.js:149
 #, kde-format
 msgid ""
 "A small circle by the message box shows how much of the model's context the "
@@ -6048,7 +6083,7 @@ msgid ""
 "list is asked once in a while to learn the model's size."
 msgstr ""
 
-#: contents/ui/config/Features.js:149
+#: contents/ui/config/Features.js:154
 #, kde-format
 msgid ""
 "When a direct chat's model can't answer (down, too slow, out of credit), the "
@@ -6056,12 +6091,12 @@ msgid ""
 "reply says which one did."
 msgstr ""
 
-#: contents/ui/config/Features.js:153
+#: contents/ui/config/Features.js:158
 #, kde-format
 msgid "Charts and diagrams"
 msgstr ""
 
-#: contents/ui/config/Features.js:154
+#: contents/ui/config/Features.js:159
 #, kde-format
 msgid ""
 "Shows charts and Mermaid diagrams that a reply contains as pictures, with a "
@@ -6072,12 +6107,12 @@ msgid ""
 msgstr ""
 
 #. i18n.
-#: contents/ui/config/Features.js:203
+#: contents/ui/config/Features.js:208
 #, kde-format
 msgid "%1 (beta)"
 msgstr ""
 
-#: contents/ui/ConfigFeatures.qml:162
+#: contents/ui/ConfigFeatures.qml:163
 #, kde-format
 msgid ""
 "Turn features on or off here. A feature that is off adds nothing to the "
@@ -6085,7 +6120,7 @@ msgid ""
 "options of each feature are on its own page."
 msgstr ""
 
-#: contents/ui/ConfigFeatures.qml:170
+#: contents/ui/ConfigFeatures.qml:171
 #, kde-format
 msgid ""
 "Features marked “Direct chats only” don't apply to OpenCode and Pi chats: "
@@ -6094,47 +6129,47 @@ msgid ""
 "change files in the chat's folder without asking."
 msgstr ""
 
-#: contents/ui/ConfigFeatures.qml:185 contents/ui/ConfigFeatures.qml:186
+#: contents/ui/ConfigFeatures.qml:186 contents/ui/ConfigFeatures.qml:187
 #, kde-format
 msgid "Search features"
 msgstr ""
 
-#: contents/ui/ConfigFeatures.qml:196
+#: contents/ui/ConfigFeatures.qml:197
 #, kde-format
 msgid "No feature matches “%1”."
 msgstr ""
 
-#: contents/ui/ConfigFeatures.qml:256
+#: contents/ui/ConfigFeatures.qml:257
 #, kde-format
 msgid "Direct chats only"
 msgstr ""
 
-#: contents/ui/ConfigFeatures.qml:287
+#: contents/ui/ConfigFeatures.qml:288
 #, kde-format
 msgid "Key in use: %1"
 msgstr ""
 
-#: contents/ui/ConfigFeatures.qml:307
+#: contents/ui/ConfigFeatures.qml:308
 #, kde-format
 msgid "More options: Settings › %1"
 msgstr ""
 
-#: contents/ui/ConfigFeatures.qml:313
+#: contents/ui/ConfigFeatures.qml:314
 #, kde-format
 msgid "Less"
 msgstr ""
 
-#: contents/ui/ConfigFeatures.qml:313
+#: contents/ui/ConfigFeatures.qml:314
 #, kde-format
 msgid "More…"
 msgstr ""
 
-#: contents/ui/ConfigFeatures.qml:315
+#: contents/ui/ConfigFeatures.qml:316
 #, kde-format
 msgid "Show less about: %1"
 msgstr ""
 
-#: contents/ui/ConfigFeatures.qml:315
+#: contents/ui/ConfigFeatures.qml:316
 #, kde-format
 msgid "Show more about: %1"
 msgstr ""

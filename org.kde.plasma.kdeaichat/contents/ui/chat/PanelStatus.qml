@@ -23,7 +23,7 @@ Item {
     // One line for the tooltip, "" when idle.
     readonly property string line: textFor(now)
 
-    readonly property string openChatId: chat && chat.expanded ? String(chat.currentSessionId) : ""
+    readonly property string openChatId: chat && (chat.expanded || (!!chat.popOut && chat.popOut.shown)) ? String(chat.currentSessionId) : ""
 
     // While the AI waits for an approval or an answer the widget asks Plasma for attention, so a
     // widget hidden in the system tray shows itself (audit U49). Otherwise the status stays Active.

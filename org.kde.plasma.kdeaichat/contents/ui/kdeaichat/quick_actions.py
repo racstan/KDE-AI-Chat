@@ -6,7 +6,7 @@ The widget asks the AI (chat/QuickActions.qml) and hands the answer to this modu
 
 The text goes in a private payload file like every helper command, and to the clipboard tool on its
 standard input, never on a command line. Tools: ``wl-copy`` on Wayland, ``xclip`` or ``xsel`` on X11,
-found on PATH (``KDEAICHAT_SELECTION_PATH`` replaces the PATH used: tests use fake tools). Nothing keeps or
+found on PATH, else Klipper over D-Bus (kdeaichat/klipper_clip.py) (``KDEAICHAT_SELECTION_PATH`` replaces the PATH used: tests use fake tools). Nothing keeps or
 logs the text. There is no "replace the selection in place": that needs a daemon with input-injection rights
 or a permission prompt each time, so the result is copied and the user pastes it.
 """
@@ -51,6 +51,11 @@ def copy(text: str) -> str:
                 return command[0]
         except (OSError, subprocess.SubprocessError):
             continue
+    if not path:
+        # No clipboard tool installed (common on Plasma): Klipper takes the text over the session bus.
+        from kdeaichat import klipper_clip
+        if klipper_clip.set_text(text[:MAX_BYTES]):
+            return "klipper"
     return ""
 
 

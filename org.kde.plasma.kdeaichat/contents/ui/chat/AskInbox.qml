@@ -112,7 +112,10 @@ Item {
             return;
         }
         chat.triggerInitialLoad();
-        chat.expanded = true;
+        if (chat.popOut && chat.popOut.open)
+            chat.popOut.present();
+        else
+            chat.expanded = true;
         if (item.newChat === true)
             chat.createSession(true);
         // Files the helper refused (outside home, hidden folders, unreadable): say so, never silently.

@@ -59,7 +59,9 @@ MouseArea {
     onClicked: toggle()
 
     function toggle() {
-        if (chat)
+        if (chat && chat.popOut && chat.popOut.open)
+            chat.popOut.toggle(); // the chat is in its own window (chat/PopOut.qml)
+        else if (chat)
             chat.expanded = !chat.expanded;
     }
 

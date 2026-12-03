@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-03
+
+### Added
+- **Pop-out window (beta).** A **Pop out** button in the chat's header moves the chat out of the panel popup into its own window, a normal desktop window: drag it anywhere, also to another monitor, resize, maximise or minimise it. The pin keeps the window above other windows; unpinned, other windows can cover it. The panel icon shows the window or minimises it, and notifications, KRunner and the other ways of opening the chat bring it up. **Back to the panel**, or closing the window, puts the chat back in the popup. The window opens again where you left it, with its size and pin. Keeping it on top and putting it back in place go through KWin (a short KWin script, loaded and removed at once), since Wayland lets no app do that itself. Turn it on in Settings › Features › Pop-out window (off by default). Thanks to [@Androboulougouris](https://github.com/Androboulougouris) for the idea ([#13](https://github.com/racstan/KDE-AI-Chat/issues/13)).
+
+### Fixed
+- **Clipboard actions work on Plasma without extra tools.** Ask about selected text and the quick actions needed `wl-clipboard` (or `xclip`), which many Plasma systems don't install, so copying the result failed. Without those tools the widget now uses Plasma's own clipboard (Klipper) over D-Bus; the text never goes on a command line. Selecting text still needs `wl-clipboard` to read the selection itself; without it the clipboard is used. Thanks to the KDE Store user who reported it.
+
 ## [1.5.1] - 2026-12-03
 
 ### Changed

@@ -139,18 +139,18 @@ PlasmoidItem {
     Chat.Notifier {
         id: notifier
         chat: root
-        popupOpen: root.expanded
+        popupOpen: root.expanded || root.popOut.shown
         replyEnabled: plasmoid.configuration.notifyOnReply
         errorEnabled: plasmoid.configuration.notifyOnError
         scheduledEnabled: plasmoid.configuration.notifyOnScheduled
         soundEnabled: plasmoid.configuration.playNotificationSound
-        onOpenChat: function(chatId) { root.switchSession(chatId); root.expanded = true; }
+        onOpenChat: function(chatId) { root.switchSession(chatId); if (root.popOut.open) root.popOut.present(); else root.expanded = true; }
         onOpenSettings: root.openSettings()
     }
 
     VoiceManager {
         id: voiceManager
-        popupOpen: root.expanded
+        popupOpen: root.expanded || root.popOut.shown
         onTextRecognized: function(text) {
             if (voiceManager.autoSend) {
                 root.chatInputText = text;
@@ -447,14 +447,12 @@ PlasmoidItem {
 
     Timer {
         id: startupTimer
-
         interval: 1000
         running: true
-        repeat: false
-        onTriggered: {
-            root.triggerInitialLoad();
-        }
+        onTriggered: root.triggerInitialLoad()
     }
+    // The chat in its own window (Settings › Features › Pop-out window, beta).
+    readonly property Chat.PopOut popOut: Chat.PopOut { chat: root }
 
     Timer {
         id: lazyWalletTimer
@@ -544,7 +542,7 @@ PlasmoidItem {
         Loader {
             id: mainContentLoader
             anchors.fill: parent
-            active: root.expanded || root._initialLoadDone
+            active: (root.expanded || root._initialLoadDone) && !root.popOut.open // one chat view: the pop-out window has the other
             source: "FullRepresentationContent.qml"
 
             onStatusChanged: if (status === Loader.Error) console.warn("KDE AI Chat: the chat view failed to load");

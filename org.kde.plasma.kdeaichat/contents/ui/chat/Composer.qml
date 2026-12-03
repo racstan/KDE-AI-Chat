@@ -256,7 +256,7 @@ ColumnLayout {
                 }
             }
             Component.onCompleted: {
-                if (composer.chat.expanded)
+                if (composer.chat.expanded || (composer.chat.popOut && composer.chat.popOut.open))
                     focusTimer.start();
                 msgInput.text = composer.chat.chatInputText;
             }

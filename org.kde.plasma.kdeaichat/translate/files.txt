@@ -66,6 +66,7 @@ contents/ui/chat/OpenCodeConnection.qml
 contents/ui/chat/OpenCodeMode.qml
 contents/ui/chat/OwnModelCheck.qml
 contents/ui/chat/PanelStatus.qml
+contents/ui/chat/PopOut.qml
 contents/ui/chat/PendingFiles.qml
 contents/ui/chat/PermissionButtons.qml
 contents/ui/chat/PermissionDetail.qml

@@ -41,6 +41,7 @@ KCM.SimpleKCM {
     property bool cfg_screenshotEnabled: false
     property bool cfg_kdeConnectEnabled: false
     property bool cfg_panelStatusEnabled: true
+    property bool cfg_popOutEnabled: false
     property bool cfg_notificationReplyEnabled: false
     property bool cfg_watchesEnabled: false
     property bool cfg_backgroundTasksEnabled: false

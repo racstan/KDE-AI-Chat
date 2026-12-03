@@ -1,7 +1,8 @@
 """The text selected in another app, for "Ask about the selected text" (scripts/kdeaichat-ask --selection).
 
 The selection is the *primary selection* (what is highlighted, no Ctrl+C needed): ``wl-paste --primary``
-on Wayland, ``xclip`` or ``xsel`` on X11. When nothing is selected the clipboard is used instead, and the
+on Wayland, ``xclip`` or ``xsel`` on X11; without any of them the clipboard is read from Klipper
+(kdeaichat/klipper_clip.py), Plasma's own clipboard service. When nothing is selected the clipboard is used instead, and the
 caller is told so (``source == "clipboard"``) so it can say it. Nothing here keeps or logs the text: it is
 returned to the caller and goes straight into the ask inbox (kdeaichat/ask_inbox.py).
 Tools are found on PATH; KDEAICHAT_SELECTION_PATH replaces the PATH used (tests use fake tools).
@@ -34,6 +35,12 @@ def _read(primary: bool) -> str:
         except (OSError, subprocess.SubprocessError):
             continue
         text = done.stdout[:MAX_BYTES].decode("utf-8", errors="ignore") if done.returncode == 0 else ""
+        if text.strip():
+            return text
+    if not primary and not os.environ.get("KDEAICHAT_SELECTION_PATH"):
+        # No tool, or it found nothing: Plasma's own clipboard service (kdeaichat/klipper_clip.py).
+        from kdeaichat import klipper_clip
+        text = klipper_clip.get(MAX_BYTES) or ""
         if text.strip():
             return text
     return ""

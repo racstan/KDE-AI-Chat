@@ -164,7 +164,7 @@ Item {
         else if (kind === "noProvider")
             quickSender(title, i18n("No AI provider is set up for direct mode, so nothing was sent. Add one in the settings."), true);
         else if (kind === "noClipboard")
-            quickSender(title, i18n("Could not copy the result: no clipboard tool (wl-copy, xclip or xsel) was found."), false);
+            quickSender(title, i18n("Could not copy the result: Plasma's clipboard did not answer and no clipboard tool is installed. Install wl-clipboard (or xclip on X11) and try again."), false);
         else
             quickSender(title, preview(detail) || i18n("The request failed."), false);
     }

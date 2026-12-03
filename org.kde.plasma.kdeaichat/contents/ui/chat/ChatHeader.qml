@@ -108,16 +108,37 @@ RowLayout {
         onClicked: header.chat.historyOnlyMode = !header.chat.historyOnlyMode
     }
 
+    // In the pop-out window (chat/PopOut.qml) the pin keeps the window above other windows.
+    readonly property var popOut: chat && chat.popOut ? chat.popOut : null
+    readonly property bool inWindow: !!popOut && popOut.open
+
     PC3.ToolButton {
         objectName: "pinButton"
         visible: !header.prefs || header.prefs.showPinButton
-        icon.name: "window-pin"
+        icon.name: header.inWindow ? "window-keep-above" : "window-pin"
         checkable: true
-        checked: !header.chat.hideOnWindowDeactivate
-        onToggled: header.chat.hideOnWindowDeactivate = !checked
-        Accessible.name: checked ? i18n("Unpin (close when clicking away)") : i18n("Pin (keep open)")
+        checked: header.inWindow ? header.popOut.keepAbove : !header.chat.hideOnWindowDeactivate
+        onToggled: {
+            if (header.inWindow)
+                header.popOut.setKeepAbove(checked);
+            else
+                header.chat.hideOnWindowDeactivate = !checked;
+        }
+        Accessible.name: header.inWindow
+            ? (checked ? i18n("Unpin (other windows can cover it)") : i18n("Pin (keep above other windows)"))
+            : (checked ? i18n("Unpin (close when clicking away)") : i18n("Pin (keep open)"))
         QQC2.ToolTip.visible: hovered
         QQC2.ToolTip.text: Accessible.name
+    }
+
+    PC3.ToolButton {
+        objectName: "popOutButton"
+        visible: !!header.popOut && header.popOut.enabled
+        icon.name: header.inWindow ? "window-minimize-pip" : "tab-detach"
+        Accessible.name: header.inWindow ? i18n("Back to the panel") : i18n("Pop out into its own window")
+        QQC2.ToolTip.visible: hovered
+        QQC2.ToolTip.text: Accessible.name
+        onClicked: header.inWindow ? header.popOut.close(true) : header.popOut.popOutNow()
     }
 
     PC3.ToolButton {

@@ -75,6 +75,7 @@ var DEFAULTS = {
     "piProvider": "",
     "piThinking": "",
     "playNotificationSound": true,
+    "popOutEnabled": false,
     "promptTemplates": "[]",
     "provider": "openai",
     "providersJson": "",
