@@ -17,7 +17,7 @@ ColumnLayout {
     property var draft: Draft.newSchedule("")
     // Chat metadata ({value, text, archived}) of this widget, for the chat picker.
     property var sessions: []
-    property ScheduleService service: null
+    property var service: null   // ScheduleService.qml or ScheduleDraftService.qml
     property var configuration: null
     property var wallet: null
     property var xhrFactory: null

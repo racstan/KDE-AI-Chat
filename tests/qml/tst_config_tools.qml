@@ -198,6 +198,12 @@ Item {
             named("keyField").text = "BSA-123456";
             verify(named("saveKeyButton").enabled);
             named("saveKeyButton").clicked();
+            compare(named("keyField").text, "", "the key does not stay in the field");
+            compare(named("keyStatusLabel").text, "The key is saved when you press Apply or OK.");
+            verify(page.unsavedChanges, "Apply lights up");
+            compare(root.helperCalls.filter(function(c) { return c.command === "tools_key_set"; }).length, 0, "KWallet waits for Apply");
+            page.saveConfig();
+            verify(!page.unsavedChanges);
             var set = root.helperCalls.filter(function(c) { return c.command === "tools_key_set"; });
             compare(set.length, 1);
             compare(set[0].payload, {"name": "brave", "key": "BSA-123456"});
@@ -223,6 +229,7 @@ Item {
             tryVerify(function() { return page.keyStatus.brave === true; }, 2000);
             compare(named("keyStatusLabel").text, "A key is saved");
             named("removeKeyButton").clicked();
+            page.saveConfig();
             var set = root.helperCalls.filter(function(c) { return c.command === "tools_key_set"; });
             compare(set[0].payload, {"name": "brave", "key": ""});
             compare(named("keyStatusLabel").text, "The key is removed.");
@@ -231,6 +238,7 @@ Item {
             root.keyResult = "error";
             named("keyField").text = "abc";
             named("saveKeyButton").clicked();
+            page.saveConfig();
             compare(named("keyStatusLabel").text, "KWallet is locked.");
             compare(named("keyField").text, "");
         }

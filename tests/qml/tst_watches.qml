@@ -64,6 +64,11 @@ Item {
                 reply = {"ok": true, "draft": t.draft};
             else if (command === "watch_add")
                 reply = t.addReply || {"ok": true, "watch": payload.watch};
+            else if (command === "watch_validate") {   // Settings' Done: checked, not saved
+                var old = t.watches.filter(function(w) { return w.id === payload.id; })[0] || {};
+                reply = t.addReply || {"ok": true, "watch": Object.assign({}, old, payload.watch)};
+            } else if (command === "watches_apply")
+                reply = {"ok": true, "errors": [], "watches": t.watches};
             else if (command === "watch_check")
                 reply = {"ok": true, "checked": 1, "alerts": 0, "watches": t.watches};
             Qt.callLater(function() { onDone(JSON.stringify(reply), 0, ""); });
@@ -135,14 +140,18 @@ Item {
             compare(called("watch_check")[0].payload, {"id": "w-price"});
             var pause = findChild(rows()[0], "watchEnabled");
             mouseClick(pause);
-            tryVerify(function() { return called("watch_update").length === 1; }, 2000);
-            compare(called("watch_update")[0].payload, {"id": "w-price", "enabled": false});
+            tryVerify(function() { return called("watch_validate").length === 1; }, 2000);
+            compare(called("watch_validate")[0].payload, {"id": "w-price", "watch": {"enabled": false}});
             mouseClick(findChild(rows()[1], "watchRemove"));
             verify(findChild(rows()[1], "watchConfirm").visible);
-            compare(called("watch_remove").length, 0, "asks first");
             mouseClick(findChild(rows()[1], "watchConfirmRemove"));
-            tryVerify(function() { return called("watch_remove").length === 1; }, 2000);
-            compare(called("watch_remove")[0].payload, {"id": "w-page"});
+            tryVerify(function() { return rows().length === 1; }, 2000);
+            // Audit S3: saved on Apply, in one command.
+            compare(called("watch_update").length + called("watch_remove").length + called("watches_apply").length, 0);
+            verify(page.unsavedChanges);
+            page.saveConfig();
+            tryVerify(function() { return called("watches_apply").length === 1; }, 2000);
+            compare(JSON.stringify(called("watches_apply")[0].payload), JSON.stringify({"add": [], "update": [{"id": "w-price", "enabled": false}], "remove": ["w-page"]}));
         }
 
         function test_add_a_text_watch() {
@@ -163,8 +172,11 @@ Item {
             field("watchNeedleField").textEdited();
             verify(field("watchSave").enabled);
             mouseClick(field("watchSave"));
-            tryVerify(function() { return called("watch_add").length === 1; }, 2000);
-            var watch = called("watch_add")[0].payload.watch;
+            tryVerify(function() { return rows().length === 3; }, 2000);
+            compare(called("watch_add").length, 0);
+            page.saveConfig();
+            tryVerify(function() { return called("watches_apply").length === 1; }, 2000);
+            var watch = called("watches_apply")[0].payload.add[0];
             compare(watch.url, "https://shop.example/chair");
             compare(watch.kind, "appears");
             compare(watch.needle, "in stock");
@@ -194,10 +206,13 @@ Item {
             field("watchThresholdField").text = "75";
             field("watchThresholdField").textEdited();
             mouseClick(field("watchSave"));
-            tryVerify(function() { return called("watch_update").length === 1; }, 2000);
-            compare(called("watch_update")[0].payload.id, "w-price");
-            compare(called("watch_update")[0].payload.threshold, "75");
-            compare(called("watch_add").length, 0);
+            tryVerify(function() { return called("watch_validate").length === 1; }, 2000, JSON.stringify(t.calls.map(function(c) { return c.command; })));
+            page.saveConfig();
+            tryVerify(function() { return called("watches_apply").length === 1; }, 2000);
+            var change = called("watches_apply")[0].payload;
+            compare(change.update[0].id, "w-price");
+            compare(change.update[0].threshold, "75");
+            compare(change.add.length, 0);
         }
 
         function test_a_draft_from_the_slash_command_fills_the_form_without_saving() {

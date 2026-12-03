@@ -2,7 +2,8 @@
 // remove. The whole section is hidden while "Watch web pages" is off in Settings › Features (a one-line
 // note is shown; the saved watches are kept). `/watch <address> …` in the chat leaves its values in a draft
 // file (kdeaichat/watch_store.py); this section picks them up when it loads and puts them in the form, and
-// never saves them by itself.
+// never saves them by itself. Changes are a draft (config/WatchDraftService.qml) that the page's Apply/OK
+// saves (saveConfig) and Cancel drops.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -20,6 +21,11 @@ ColumnLayout {
     // Tests replace the helper: run(command, payload, onDone).
     property var runHelper: null
     property alias service: watchService
+    readonly property bool dirty: drafts.dirty
+
+    function saveConfig() {
+        drafts.flush();
+    }
     readonly property bool editing: editor.visible
     property string editingId: ""
 
@@ -41,8 +47,8 @@ ColumnLayout {
     function load() {
         if (!section.featureOn)
             return;
-        watchService.refresh();
-        watchService.takeDraft(function(draft) {
+        drafts.refresh();
+        drafts.takeDraft(function(draft) {
             if (draft)
                 section.openNew(draft);
         });
@@ -58,9 +64,9 @@ ColumnLayout {
                 editor.error = data.error || i18n("The watch could not be saved.");
         };
         if (section.editingId !== "")
-            watchService.update(section.editingId, values, done);
+            drafts.update(section.editingId, values, done);
         else
-            watchService.add(values, done);
+            drafts.add(values, done);
     }
 
     property bool _ready: false
@@ -74,6 +80,11 @@ ColumnLayout {
     WatchService {
         id: watchService
         override: section.runHelper
+    }
+
+    WatchDraftService {
+        id: drafts
+        base: watchService
     }
 
     Kirigami.Separator {
@@ -129,32 +140,32 @@ ColumnLayout {
 
         Kirigami.InlineMessage {
             Layout.fillWidth: true
-            visible: watchService.error !== ""
+            visible: text !== ""
             type: Kirigami.MessageType.Error
-            text: watchService.error
+            text: drafts.error || watchService.error
         }
 
         Kirigami.PlaceholderMessage {
             objectName: "noWatches"
             Layout.fillWidth: true
-            visible: watchService.loaded && watchService.watches.length === 0 && !editor.visible
+            visible: drafts.loaded && drafts.watches.length === 0 && !editor.visible
             icon.name: "view-visible"
             text: i18n("No watches yet")
             explanation: i18n("Add one, or type /watch and an address in a chat.")
         }
 
         Repeater {
-            model: watchService.watches
+            model: drafts.watches
             delegate: WatchRow {
                 required property var modelData
                 objectName: "watchRow"
                 visible: !editor.visible
                 item: modelData
-                checking: watchService.checking[modelData.id] === true
+                checking: drafts.checking[modelData.id] === true
                 onEditRequested: section.openItem(modelData)
-                onRemoveRequested: watchService.remove(modelData.id)
-                onCheckRequested: watchService.check(modelData.id)
-                onEnabledToggled: on => watchService.update(modelData.id, {"enabled": on})
+                onRemoveRequested: drafts.remove(modelData.id)
+                onCheckRequested: drafts.check(modelData.id)
+                onEnabledToggled: on => drafts.update(modelData.id, {"enabled": on})
             }
         }
     }

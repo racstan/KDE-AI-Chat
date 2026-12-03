@@ -15,7 +15,9 @@ QtObject {
     property bool dirty: false
     property int _made: 0
     // The saved list; the copy follows it until the first change.
-    readonly property var _saved: store ? store.list : []
+    // (Only real memories: a broken helper answer must not break the page.)
+    readonly property var _saved: (store && Array.isArray(store.list) ? store.list : [])
+        .filter(function(m) { return !!m && typeof m === "object" && !!m.id; })
 
     on_SavedChanged: if (!dirty) list = _saved.slice()
 

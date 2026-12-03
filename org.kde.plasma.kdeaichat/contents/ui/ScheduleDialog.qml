@@ -17,7 +17,10 @@ import "config/ScheduleDraft.js" as Draft
 ColumnLayout {
     id: dialog
 
-    property Config.ScheduleService service: null
+    // config/ScheduleService.qml, or Settings' config/ScheduleDraftService.qml (same API).
+    property var service: null
+    // Settings keeps the schedule until Apply ("Done"); the chat's editor saves it at once.
+    property string saveText: i18n("Save")
     property var sessions: []
     property var configuration: null
     property var wallet: null
@@ -120,8 +123,8 @@ ColumnLayout {
         Item { Layout.fillWidth: true }
         QQC2.Button {
             objectName: "saveSchedule"
-            text: i18n("Save")
-            icon.name: "document-save"
+            text: dialog.saveText
+            icon.name: dialog.saveText === i18n("Save") ? "document-save" : "dialog-ok"
             enabled: form.rulesValid && !form.previewFailed && !dialog.saving
             onClicked: dialog.save()
         }

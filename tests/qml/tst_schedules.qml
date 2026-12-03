@@ -107,6 +107,11 @@ Item {
                        "warnings": rules.some(function(r) { return r.kind === "monthly"; }) ? ["Months without a day 31 are skipped."] : []};
             } else if (command === "schedule_save")
                 reply = t.saveReply || {"ok": true, "schedule": payload.schedule};
+            else if (command === "schedule_check")   // Settings' Done: checked, not saved
+                reply = t.saveReply || {"ok": true, "schedule": Object.assign({"id": "new-1"}, payload.schedule),
+                                        "summary": "", "nextRuns": [], "warnings": []};
+            else if (command === "schedules_apply")
+                reply = {"ok": true, "errors": [], "saved": payload.save.map(function(x) { return x.id; }), "removed": payload.delete};
             else if (command === "schedule_history")
                 reply = {"ok": true, "runState": {"runCount": 2, "history": [
                     {"at": "2026-10-24T15:00:03", "scheduledFor": "2026-10-24T15:00:00", "status": "ok", "reason": "due"},
@@ -205,10 +210,20 @@ Item {
         function test_switching_a_schedule_saves_only_its_definition() {
             open();
             mouseClick(findChild(rows()[1], "scheduleEnabled"));
-            var saved = lastCall("schedule_save").payload.schedule;
+            var saved = lastCall("schedule_check").payload.schedule;
             compare(saved.id, "report");
             compare(saved.enabled, true);
             verify(saved.summary === undefined && saved.runState === undefined && saved.nextRuns === undefined);
+            // Audit S3: nothing is saved until Apply, then one command.
+            tryVerify(function() { return page.unsavedChanges; });
+            verify(lastCall("schedule_save") === null && lastCall("schedules_apply") === null);
+            page.saveConfig();   // may come while the check still runs: it waits for it
+            tryVerify(function() { return lastCall("schedules_apply") !== null; }, 2000);
+            var applied = lastCall("schedules_apply").payload;
+            compare(applied.save.length, 1);
+            compare(applied.save[0].id, "report");
+            compare(applied.save[0].enabled, true);
+            verify(!page.unsavedChanges);
         }
 
         function test_delete_asks_first() {
@@ -218,7 +233,10 @@ Item {
             verify(findChild(row, "scheduleConfirm").visible);
             verify(lastCall("schedule_delete") === null);
             mouseClick(findChild(row, "scheduleConfirmDelete"));
-            compare(lastCall("schedule_delete").payload.id, "news");
+            compare(rows().length, 2, "gone from the list at once");
+            verify(lastCall("schedule_delete") === null && lastCall("schedules_apply") === null, "saved on Apply only");
+            page.saveConfig();
+            compare(JSON.stringify(lastCall("schedules_apply").payload.delete), JSON.stringify(["news"]));
         }
 
         function test_history_view() {
@@ -266,13 +284,17 @@ Item {
             var summaries = findChildren(ed, "ruleSummary").filter(function(l) { return l.visible; }).map(function(l) { return l.text; });
             compare(JSON.stringify(summaries), JSON.stringify(["Mon 16:00", "Tue–Sun 15:00"]));
             screenshot(page, "schedules-editor-owner");
+            compare(findChild(page, "saveSchedule").text, "Done");
             mouseClick(findChild(page, "saveSchedule"));
-            var saved = lastCall("schedule_save").payload.schedule;
+            var saved = lastCall("schedule_check").payload.schedule;
             compare(saved.name, "Latest news");
             compare(saved.message, "Fetch the latest news");
             compare(saved.rules.length, 2);
             verify(saved.id === undefined);
             tryCompare(page, "view", "list");
+            compare(rows().length, 4, "listed before Apply");
+            page.saveConfig();
+            compare(lastCall("schedules_apply").payload.save[0].name, "Latest news");
         }
 
         function test_each_rule_kind_shows_its_fields() {
@@ -314,7 +336,7 @@ Item {
             ed.setRules([{"kind": "minutes", "everyMinutes": 5}]);
             tryVerify(function() { var e = visibleChild(ed, "previewError"); return e !== null; }, 3000);
             compare(visibleChild(ed, "previewError").text, "Not valid yet: schedules can run at most every 15 minutes");
-            // schedule_save's error: shown, the editor stays open.
+            // schedule_check's error: shown, the editor stays open.
             ed.setRules(owner);
             tryVerify(function() { return findChild(page, "saveSchedule").enabled; }, 3000);
             saveReply = {"ok": false, "error": "write the message to send"};

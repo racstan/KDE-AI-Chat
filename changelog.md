@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-03
+
+### Changed
+- **Settings save on OK or Apply, everywhere.** Providers and their keys, memories, schedules, web-page watches and the web-search key used to be saved the moment you pressed their own Save button, while the rest waited for Apply. Now everything waits: the list buttons say **Done**, Apply lights up, Plasma asks before you leave a page with changes, and **Cancel** really undoes them. Keys still go only to KDE Wallet, written by the helper so that pressing OK (which closes the window at once) can't cut them off.
+- **Settings › Features is shorter and has a search field.** Each feature is one row with the first sentence of its explanation; **More…** shows the rest. The “Direct chats only” tag is calmer.
+- **The error card puts the fix first.** An unknown model or a wrong address (HTTP 404) now says so in plain words with **Change model** and **Settings** as the main buttons; **Try again** is the main button only where trying again can help. Export problems show next to the message box instead of in the chat.
+- **First run is calmer.** No “online” badge and no folder bar before anything is set up; **Skip** is at the top; a KDE Wallet problem can be skipped too. The folder bar only shows where a folder means something (OpenCode, Pi, ACP, or with agent tools or skills).
+- **Settings › Connection** says “New chats use:” and that chats keep the way they were started; a provider without a model opens its editor instead of becoming the default.
+- **Reply from a notification (beta) is off by default**, like every other new feature: turn it on in Settings › Features.
+- **Clearer small things:** the day separator says “Today” without a count, the context count shows its unit (“227 tok”), and delete in the chat can be undone.
+
 ### Added
 - **“Restart Plasma” after an update.** Plasma keeps running the widget it loaded at login until it restarts, while the settings window already shows the new version, so chats could fail in ways the update fixed (for example “could not create a session (HTTP 405)” with OpenCode 2, issue #14). The widget now notices when another version is installed than the one running (checked a minute after start, when you open it and every hour; nothing leaves the computer) and shows one notification with the command (`systemctl --user restart plasma-plasmashell.service`) and a **Restart Plasma now** button. Your chats and settings are kept. It works from this version on: the update to it still needs one restart by hand.
 
@@ -14,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Check setup at the foot of Settings › Connection.** It had nothing of its own; the **Check setup** button on a failed message's error card stays (it checks what that chat needs), and schedule timers are made again whenever the widget starts.
 
 ### Fixed
+- **Keyboard focus** goes back to the message box when a panel (tasks, sessions, schedule, side chat, chat settings) closes; Esc in chat settings no longer closes the whole popup.
+- **The panel icon** can be reached with Tab and pressed with Enter or Space, has a name for screen readers, and stops animating when animations are off. It asks for attention while a reply waits for you.
+- **Touch screens** show the buttons under messages without hovering; renaming a chat can be cancelled.
 - **OpenCode provider and model can be changed while OpenCode isn't running.** Settings › Connection only showed the saved choice until a server answered, so with OpenCode stopped they couldn't be changed. When the address is on this computer and nothing answers, the page now starts OpenCode itself (as a chat does when you send) and shows the lists; when it can't, it says to press Start. The provider list's help says how to add a service (`opencode auth login`).
 - **OpenCode version picker that makes sense with v1 and v2 side by side.** Version is now the first setting of the OpenCode section, reads Automatic / v1 / v2, and on Automatic shows what it found (“Automatic (v2 found)”). **Start** starts the OpenCode of the chosen version: the widget looks through every installed `opencode` (PATH and the usual install folders), says plainly when that version isn't installed, and when the other version already runs at the address it says so and suggests another port instead of claiming a mismatch. Messages everywhere say v1 and v2.
 - **Start with OpenCode v2 no longer ends in “needs its password”.** Start made a password and kept it in KDE Wallet, but the page looked again without reading KDE Wallet; it now reads it first.

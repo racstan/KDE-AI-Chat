@@ -159,6 +159,39 @@ def cmd_schedule_preview(payload: Dict[str, Any]) -> None:
     _out({"ok": True, **_describe(schedule, now, count)})
 
 
+def prepare(store: Dict[str, Any], raw: Dict[str, Any], now: dt.datetime) -> "tuple[Dict[str, Any], Any]":
+    """The checked definition ``raw`` would be saved as, and the one it replaces (None for a new one).
+
+    Raises ValueError with the reason when it can't be saved. Changes nothing.
+    """
+    old = find(store, raw.get("id")) if raw.get("id") else None
+    merged = dict(raw)
+    merged.pop("needsReview", None)
+    merged["createdAt"] = (old or {}).get("createdAt") or iso(now)
+    merged["editedAt"] = (old or {}).get("editedAt") or iso(now)
+    schedule = normalize_schedule(merged, now=now)
+    if timing_changed(old, schedule):
+        schedule["editedAt"] = iso(now)
+    if schedule["enabled"] and not schedule["archived"]:
+        problems = check_lines(schedule_lines(schedule))
+        if not next_occurrences(schedule, now, 1):
+            problems.append("this schedule never runs again")
+        if problems:
+            raise ValueError("; ".join(problems))
+    if old is None and len(store["schedules"]) >= MAX_SCHEDULES:
+        raise ValueError(f"at most {MAX_SCHEDULES} schedules")
+    return schedule, old
+
+
+def put(store: Dict[str, Any], raw: Dict[str, Any], now: dt.datetime) -> Dict[str, Any]:
+    """Puts ``raw`` into ``store`` (in memory; the caller writes it). Raises ValueError."""
+    schedule, old = prepare(store, raw, now)
+    store["schedules"] = [schedule if s is old else s for s in store["schedules"]]
+    if old is None:
+        store["schedules"].append(schedule)
+    return schedule
+
+
 def cmd_schedule_save(payload: Dict[str, Any]) -> None:
     now = now_local()
     raw = payload.get("schedule")
@@ -167,25 +200,7 @@ def cmd_schedule_save(payload: Dict[str, Any]) -> None:
             raise ValueError("schedule is required")
         with schedule_store_lock():
             store = read_store() or _migrate_locked(now)
-            old = find(store, raw.get("id")) if raw.get("id") else None
-            merged = dict(raw)
-            merged.pop("needsReview", None)
-            merged["createdAt"] = (old or {}).get("createdAt") or iso(now)
-            merged["editedAt"] = (old or {}).get("editedAt") or iso(now)
-            schedule = normalize_schedule(merged, now=now)
-            if timing_changed(old, schedule):
-                schedule["editedAt"] = iso(now)
-            if schedule["enabled"] and not schedule["archived"]:
-                problems = check_lines(schedule_lines(schedule))
-                if not next_occurrences(schedule, now, 1):
-                    problems.append("this schedule never runs again")
-                if problems:
-                    raise ValueError("; ".join(problems))
-            if old is None and len(store["schedules"]) >= MAX_SCHEDULES:
-                raise ValueError(f"at most {MAX_SCHEDULES} schedules")
-            store["schedules"] = [schedule if s is old else s for s in store["schedules"]]
-            if old is None:
-                store["schedules"].append(schedule)
+            schedule = put(store, raw, now)
             atomic_write_json(store_path(), store)
             units = _sync(store, now)
     except ValueError as e:

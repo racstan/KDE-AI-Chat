@@ -13,6 +13,7 @@ contents/ui/chat/ChatDeleteConfirm.qml
 contents/ui/chat/ChatHeader.qml
 contents/ui/chat/ChatInfoSummary.qml
 contents/ui/chat/ChatMemoryInfo.qml
+contents/ui/chat/ChatNavigation.qml
 contents/ui/chat/ChatOverridesForm.qml
 contents/ui/chat/ChatPrefs.qml
 contents/ui/chat/ChatRowMenu.qml
@@ -25,6 +26,7 @@ contents/ui/chat/Commands.js
 contents/ui/chat/ComposerPicker.qml
 contents/ui/chat/Composer.qml
 contents/ui/chat/ComposerStatus.qml
+contents/ui/chat/ComposerTools.qml
 contents/ui/chat/ContextList.qml
 contents/ui/chat/ContextRing.qml
 contents/ui/chat/DirectFallback.qml
@@ -59,8 +61,6 @@ contents/ui/chat/ModeMismatchBanner.qml
 contents/ui/chat/ModeSync.qml
 contents/ui/chat/NoticeBanner.qml
 contents/ui/chat/Notifier.qml
-contents/ui/chat/UpdateRestart.qml
-contents/ui/chat/ComposerTools.qml
 contents/ui/chat/NotifierReply.qml
 contents/ui/chat/OpenCodeConnection.qml
 contents/ui/chat/OpenCodeMode.qml
@@ -110,6 +110,7 @@ contents/ui/chat/ThinkingSlot.qml
 contents/ui/chat/ToolBridge.qml
 contents/ui/chat/ToolCard.qml
 contents/ui/chat/UndoNotice.qml
+contents/ui/chat/UpdateRestart.qml
 contents/ui/chat/VisualFrame.qml
 contents/ui/chat/WorkspaceBar.qml
 contents/ui/components/ModelPicker.qml
@@ -154,6 +155,7 @@ contents/ui/config/ResetPage.qml
 contents/ui/config/ResetRow.qml
 contents/ui/config/ScheduleDescribeBox.qml
 contents/ui/config/ScheduleDescriber.qml
+contents/ui/config/ScheduleDraftService.qml
 contents/ui/config/ScheduleEditor.qml
 contents/ui/config/ScheduleFormat.qml
 contents/ui/config/ScheduleHistory.qml
@@ -182,7 +184,9 @@ contents/ui/config/ToolRulesEditor.qml
 contents/ui/ConfigTools.qml
 contents/ui/config/TtsOption.qml
 contents/ui/ConfigVoice.qml
+contents/ui/config/WalletDraft.qml
 contents/ui/config/WatchDraft.js
+contents/ui/config/WatchDraftService.qml
 contents/ui/config/WatchEditor.qml
 contents/ui/config/WatchesSection.qml
 contents/ui/config/WatchRow.qml

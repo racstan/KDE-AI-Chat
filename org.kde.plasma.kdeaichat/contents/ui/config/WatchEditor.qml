@@ -187,8 +187,8 @@ ColumnLayout {
         }
         QQC2.Button {
             objectName: "watchSave"
-            text: i18n("Save")
-            icon.name: "document-save"
+            text: i18n("Done")
+            icon.name: "dialog-ok"
             highlighted: true
             enabled: editor.missing === "" && !editor.saving
             onClicked: editor.saveRequested(Draft.forSave(editor.draft))

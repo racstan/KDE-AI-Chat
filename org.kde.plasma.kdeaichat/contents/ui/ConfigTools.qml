@@ -1,6 +1,7 @@
 // Settings › Tools: what the AI may use in a direct chat: MCP servers ("mcpServers" JSON), web search,
 // reading web pages and agent tools (config/AgentToolsOptions.qml). Every call asks first unless a rule (config/ToolRulesEditor.qml) says otherwise. "Check servers"
-// starts the tool bridge with this page's values. The Brave / Tavily key goes to KWallet, never read back.
+// starts the tool bridge with this page's values. The Brave / Tavily key goes to KWallet on Apply/OK
+// (saveConfig; Cancel drops it), never read back.
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
@@ -38,6 +39,9 @@ KCM.SimpleKCM {
 
     // Which search keys are saved: {brave, tavily}. Never the keys.
     property var keyStatus: ({"brave": false, "tavily": false})
+    // name -> key ("" = remove), waiting for Apply; unsavedChanges lights Apply up.
+    property var pendingKeys: ({})
+    readonly property bool unsavedChanges: Object.keys(pendingKeys).length > 0
     property string keyMessage: ""
     property bool keyMessageIsError: false
     // The result of Check servers: [{name, text, ok}], and whether it is running.
@@ -120,13 +124,27 @@ KCM.SimpleKCM {
         });
     }
 
-    // Saves (or, with remove, deletes) the key of the chosen search service. The field is cleared at once.
+    // Keeps (or, with remove, marks for removal) the key of the chosen search service until Apply.
+    // The field is cleared at once.
     function saveKey(remove) {
-        var name = page.cfg_webSearchProvider;
         if (!page.needsKey || (!remove && keyField.text.trim() === ""))
             return;
-        var key = remove ? "" : keyField.text;
+        var next = Object.assign({}, pendingKeys);
+        next[page.cfg_webSearchProvider] = remove ? "" : keyField.text;
         keyField.text = "";
+        pendingKeys = next;
+        keyMessageIsError = false;
+        keyMessage = remove ? i18n("The key is removed when you press Apply or OK.") : i18n("The key is saved when you press Apply or OK.");
+    }
+
+    // Plasma calls this on Apply/OK. Each key is its own helper run, which finishes even when OK closes the dialog.
+    function saveConfig() {
+        var keys = pendingKeys;
+        pendingKeys = ({});
+        Object.keys(keys).forEach(function(name) { page.writeKey(name, keys[name]); });
+    }
+
+    function writeKey(name, key) {
         helperRunner.run("tools_key_set", {"name": name, "key": key}, function(stdout) {
             var result = {};
             try { result = JSON.parse(String(stdout).trim().split("\n").pop()); } catch (e) { result = {}; }
@@ -330,8 +348,8 @@ KCM.SimpleKCM {
 
                 QQC2.Button {
                     objectName: "saveKeyButton"
-                    text: i18n("Save")
-                    icon.name: "document-save"
+                    text: i18n("Use this key")
+                    icon.name: "dialog-ok"
                     enabled: keyField.text.trim() !== ""
                     onClicked: page.saveKey(false)
                 }
@@ -340,7 +358,8 @@ KCM.SimpleKCM {
                     objectName: "removeKeyButton"
                     text: i18n("Remove")
                     icon.name: "edit-delete"
-                    enabled: page.keyStatus[page.cfg_webSearchProvider] === true
+                    enabled: page.pendingKeys[page.cfg_webSearchProvider] !== undefined ? page.pendingKeys[page.cfg_webSearchProvider] !== ""
+                                                                                         : page.keyStatus[page.cfg_webSearchProvider] === true
                     onClicked: page.saveKey(true)
                 }
             }

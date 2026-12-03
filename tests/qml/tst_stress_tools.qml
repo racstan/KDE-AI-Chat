@@ -134,6 +134,7 @@ Item {
             root.keyReply = "null";
             named("keyField").text = "k";
             named("saveKeyButton").clicked();
+            page.saveConfig();
             compare(page.keyMessageIsError, true);
             root.keyReply = "{\"status\":\"saved\"}";
             named("serversArea").text = "{\"a\":{}}";
@@ -174,6 +175,7 @@ Item {
                 named("keyField").text = k;
                 named("saveKeyButton").clicked();
                 compare(named("keyField").text, "", "the key is cleared from the field at once");
+                page.saveConfig();
                 var call = root.helperCalls.filter(function(c) { return c.command === "tools_key_set"; })[0];
                 verify(call, "helper call");
                 compare(call.payload.key, k);
@@ -190,6 +192,7 @@ Item {
             compare(root.helperCalls.filter(function(c) { return c.command === "tools_key_set"; }).length, 0);
             page.keyStatus = {"brave": false, "tavily": true};
             named("removeKeyButton").clicked();
+            page.saveConfig();
             var call = root.helperCalls.filter(function(c) { return c.command === "tools_key_set"; })[0];
             compare(call.payload.key, "");
             compare(call.payload.name, "tavily");
@@ -200,6 +203,7 @@ Item {
                 root.keyReply = r;
                 named("keyField").text = "k";
                 named("saveKeyButton").clicked();
+                page.saveConfig();
                 wait(30);
                 verify(named("keyStatusLabel").text !== "", r);
                 compare(named("keyStatusLabel").text === "The key is saved.", false, "reply " + JSON.stringify(r) + " must not say saved");

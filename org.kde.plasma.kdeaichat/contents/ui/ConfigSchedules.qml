@@ -1,8 +1,9 @@
 // Settings › Schedules: messages sent into a chat at set times, even with the
 // widget closed (each schedule is a systemd user timer that runs the prompt in
 // the background). Each schedule has its own on/off switch, editor
-// (ScheduleDialog.qml) and history. There is no global switch. Everything here
-// takes effect at once through the helper; nothing is a cfg_ setting.
+// (ScheduleDialog.qml) and history. There is no global switch. Nothing is a
+// cfg_ setting: changes are a draft (config/ScheduleDraftService.qml) that
+// Apply or OK saves (saveConfig) and Cancel drops; unsavedChanges lights up Apply.
 import QtQuick
 import QtCore
 import QtQuick.Controls as QQC2
@@ -47,6 +48,14 @@ KCM.SimpleKCM {
         }
     }
 
+    readonly property bool unsavedChanges: drafts.dirty || watches.dirty
+
+    // Plasma calls this on Apply/OK.
+    function saveConfig() {
+        drafts.flush();
+        watches.saveConfig();
+    }
+
     function edit(item) {
         if (item)
             dialog.openItem(item);
@@ -82,6 +91,11 @@ KCM.SimpleKCM {
         }
     }
 
+    Config.ScheduleDraftService {
+        id: drafts
+        base: scheduleService
+    }
+
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
 
@@ -89,7 +103,8 @@ KCM.SimpleKCM {
             id: dialog
             visible: page.view === "edit"
             Layout.fillWidth: true
-            service: scheduleService
+            service: drafts
+            saveText: i18n("Done")
             sessions: page.sessions
             configuration: page.configuration
             wallet: page.wallet
@@ -125,14 +140,14 @@ KCM.SimpleKCM {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 opacity: 0.7
-                text: i18n("Schedules send their message into the chat at the set times, also when the widget is closed, while you are logged in. The answer appears in the chat, with a notification if you want one. A schedule is saved with its own Save button, at once; Apply and Cancel don't change it.")
+                text: i18n("Schedules send their message into the chat at the set times, also when the widget is closed, while you are logged in. The answer appears in the chat, with a notification if you want one.")
             }
 
             Kirigami.InlineMessage {
                 Layout.fillWidth: true
-                visible: scheduleService.error !== ""
+                visible: text !== ""
                 type: Kirigami.MessageType.Error
-                text: scheduleService.error
+                text: drafts.error || scheduleService.error
             }
 
             Kirigami.InlineMessage {
@@ -146,14 +161,14 @@ KCM.SimpleKCM {
             Kirigami.PlaceholderMessage {
                 objectName: "noSchedules"
                 Layout.fillWidth: true
-                visible: scheduleService.loaded && scheduleService.schedules.length === 0
+                visible: scheduleService.loaded && drafts.schedules.length === 0
                 icon.name: "view-calendar"
                 text: i18n("No schedules yet")
                 explanation: i18n("A schedule sends a message into a chat at set times, e.g. “Fetch the latest news” every weekday at 09:00.")
             }
 
             Repeater {
-                model: scheduleService.schedules
+                model: drafts.schedules
                 delegate: Config.ScheduleRow {
                     required property var modelData
                     objectName: "scheduleRow"
@@ -161,12 +176,13 @@ KCM.SimpleKCM {
                     chatTitle: Draft.chatTitle(page.sessions, modelData.chatId)
                     onEditRequested: page.edit(modelData)
                     onHistoryRequested: page.showHistory(modelData)
-                    onDeleteRequested: scheduleService.remove(modelData.id)
-                    onEnabledToggled: on => scheduleService.setEnabled(modelData, on)
+                    onDeleteRequested: drafts.remove(modelData.id)
+                    onEnabledToggled: on => drafts.setEnabled(modelData, on)
                 }
             }
 
             Config.WatchesSection {
+                id: watches
                 objectName: "watchesSection"
                 Layout.fillWidth: true
                 Layout.topMargin: Kirigami.Units.largeSpacing

@@ -271,7 +271,7 @@ KCM.SimpleKCM {
             }
 
             Config.SettingHelp {
-                text: i18n("Add a template with a short name and the text it stands for. Changes are kept when you press OK or Apply.")
+                text: i18n("Add a template with a short name and the text it stands for.")
             }
         }
 

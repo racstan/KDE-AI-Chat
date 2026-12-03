@@ -143,16 +143,38 @@ def fresh_state(watch: Dict[str, Any], now: float) -> None:
     watch.update(lastValue=None, alertKey=None, failures=0, lastCheckAt=0, nextCheckAt=int(now), lastStatus="", lastText="")
 
 
-def add(raw: Dict[str, Any], now: Optional[float] = None) -> Dict[str, Any]:
+def put_new(store: Dict[str, Any], raw: Dict[str, Any], now: float) -> Dict[str, Any]:
+    """Adds a watch to ``store`` in memory (the caller writes it); raises ValueError."""
     watch = clean(raw)
     watch["id"] = "w-" + secrets.token_hex(5)
-    watch["createdAt"] = int(now or time.time())
-    fresh_state(watch, now or time.time())
+    watch["createdAt"] = int(now)
+    fresh_state(watch, now)
+    if len(store["watches"]) >= MAX_WATCHES:
+        raise ValueError("At most %d watches. Remove one first." % MAX_WATCHES)
+    store["watches"].append(watch)
+    return watch
+
+
+def put_update(store: Dict[str, Any], wid: str, raw: Dict[str, Any], now: float) -> Dict[str, Any]:
+    """Changes a watch in ``store`` in memory (the caller writes it); raises ValueError."""
+    old = next((w for w in store["watches"] if w["id"] == wid), None)
+    if old is None:
+        raise ValueError("That watch no longer exists.")
+    watch = clean(raw, old)
+    if any(watch.get(k) != old.get(k) for k in WATCHING):
+        fresh_state(watch, now)
+    elif watch["enabled"] and not old.get("enabled", True):
+        watch["nextCheckAt"] = int(now)
+    elif watch["intervalMinutes"] != old.get("intervalMinutes"):
+        watch["nextCheckAt"] = min(int(old.get("nextCheckAt") or 0), int(now + watch_rules.next_delay(watch["intervalMinutes"], watch.get("failures", 0))))
+    store["watches"] = [watch if w["id"] == wid else w for w in store["watches"]]
+    return watch
+
+
+def add(raw: Dict[str, Any], now: Optional[float] = None) -> Dict[str, Any]:
     with lock():
         store = read()
-        if len(store["watches"]) >= MAX_WATCHES:
-            raise ValueError("At most %d watches. Remove one first." % MAX_WATCHES)
-        store["watches"].append(watch)
+        watch = put_new(store, raw, now or time.time())
         write(store)
     watch_timer.sync(store)
     return watch
@@ -161,17 +183,7 @@ def add(raw: Dict[str, Any], now: Optional[float] = None) -> Dict[str, Any]:
 def update(wid: str, raw: Dict[str, Any], now: Optional[float] = None) -> Dict[str, Any]:
     with lock():
         store = read()
-        old = next((w for w in store["watches"] if w["id"] == wid), None)
-        if old is None:
-            raise ValueError("That watch no longer exists.")
-        watch = clean(raw, old)
-        if any(watch.get(k) != old.get(k) for k in WATCHING):
-            fresh_state(watch, now or time.time())
-        elif watch["enabled"] and not old.get("enabled", True):
-            watch["nextCheckAt"] = int(now or time.time())
-        elif watch["intervalMinutes"] != old.get("intervalMinutes"):
-            watch["nextCheckAt"] = min(int(old.get("nextCheckAt") or 0), int((now or time.time()) + watch_rules.next_delay(watch["intervalMinutes"], watch.get("failures", 0))))
-        store["watches"] = [watch if w["id"] == wid else w for w in store["watches"]]
+        watch = put_update(store, wid, raw, now or time.time())
         write(store)
     watch_timer.sync(store)
     return watch
