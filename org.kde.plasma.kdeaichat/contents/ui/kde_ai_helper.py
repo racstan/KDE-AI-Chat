@@ -17,7 +17,7 @@ import base64
 from typing import Any, Callable, Dict
 
 from kdeaichat import (acp_bridge, ask_inbox, attachments, backup, screenshot, chats, config_cleanup, desktop_integration, desktop_shortcuts, diagnostics, images, import_chats, kdeconnect, local_servers, maintenance, memory, opencode_server,
-                       panel_icon, pi_bridge, pi_models, privacy, quick_actions, schedule_chat, schedule_job, schedule_store, schedules, skills,
+                       package_info, panel_icon, pi_bridge, pi_models, privacy, quick_actions, schedule_chat, schedule_job, schedule_store, schedules, skills,
                        speechnote, storage, stt_commands, task_approval, task_control, task_run, task_store, tool_bridge, tts, usage, prices, visuals, voice_legacy, watch_check, watch_store)
 
 
@@ -63,7 +63,7 @@ def main() -> None:
 
     commands: Dict[str, Callable[[Dict[str, Any]], None]] = {}
     for module in (acp_bridge, schedules, schedule_store, schedule_job, schedule_chat, stt_commands, maintenance, privacy,
-                   chats, attachments, images, memory, opencode_server, panel_icon, pi_bridge, pi_models, tool_bridge, tts, usage, prices, visuals, voice_legacy,
+                   chats, attachments, images, memory, opencode_server, package_info, panel_icon, pi_bridge, pi_models, tool_bridge, tts, usage, prices, visuals, voice_legacy,
                    diagnostics, config_cleanup, skills, speechnote, local_servers, storage, ask_inbox, desktop_integration, desktop_shortcuts, screenshot, quick_actions, task_approval, task_control, task_run, task_store, watch_check, watch_store, backup, import_chats, kdeconnect):
         commands.update(module.COMMANDS)
     if command not in commands:

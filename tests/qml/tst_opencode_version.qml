@@ -52,7 +52,7 @@ Item {
             compare(findChild(settings, "variantPicker").visible, false);
             var saved = findChild(settings, "openCodeSavedChoice");
             verify(saved.visible);
-            compare(saved.text, "Saved: opencode › beam-free › high. They show here, to check or change, once OpenCode answers.");
+            compare(saved.text, "Saved: opencode › beam-free › high. To change them, start OpenCode (Start above): the lists come from OpenCode.");
             compare(settings.model, "beam-free", "the saved choice is kept, not wiped");
             screenshot(settings, "opencode-v2-chosen-v1-answers");
             root.answer = {"kind": "down"};
@@ -60,6 +60,29 @@ Item {
             settings.refresh();
             compare(findChild(settings, "openCodeProvider").visible, false);
             verify(findChild(settings, "openCodeSavedChoice").visible);
+            root.answer = {"kind": "v2", "version": "2.3.4"};
+        }
+
+        // The owner's report: with OpenCode not running, provider and model could not be changed at all.
+        // A local address that nothing answers at: the page starts OpenCode itself, once per address.
+        function test_a_local_server_that_is_not_running_is_started_once() {
+            var calls = [];
+            var helper = {"run": function(command, payload, done) { calls.push([command, payload.port]); done(JSON.stringify({"status": "error", "message": "OpenCode isn't installed (no `opencode` command found)."}), 0, ""); }};
+            root.answer = {"kind": "down"};
+            var settings = createTemporaryObject(settingsComponent, root, {"provider": "opencode", "model": "beam-free", "helper": helper});
+            verify(settings.local);
+            settings.refresh();
+            compare(calls.length, 1, "started once");
+            compare(calls[0][0], "opencode_server_start");
+            compare(calls[0][1], 1, "on the address's port");
+            verify(settings.status.indexOf("isn't installed") >= 0, settings.status);
+            settings.refresh();
+            compare(calls.length, 1, "not again for the same address");
+            verify(findChild(settings, "openCodeSavedChoice").visible, "the saved choice and how to change it stay");
+            settings.url = "http://192.168.1.5:4096";
+            verify(!settings.local);
+            settings.refresh();
+            compare(calls.length, 1, "a server on another computer is never started");
             root.answer = {"kind": "v2", "version": "2.3.4"};
         }
 

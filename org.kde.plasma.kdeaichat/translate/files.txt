@@ -59,6 +59,7 @@ contents/ui/chat/ModeMismatchBanner.qml
 contents/ui/chat/ModeSync.qml
 contents/ui/chat/NoticeBanner.qml
 contents/ui/chat/Notifier.qml
+contents/ui/chat/UpdateRestart.qml
 contents/ui/chat/NotifierReply.qml
 contents/ui/chat/OpenCodeConnection.qml
 contents/ui/chat/OpenCodeMode.qml

@@ -107,10 +107,13 @@ const tests = {
 
     v2_catalog_and_history_are_converted() {
         const catalog = V2.catalogAsV1({data: [
-            {id: "a/m1", modelID: "m1", providerID: "a", enabled: true, variants: ["low", "high"]},
-            {id: "a/m2", modelID: "m2", providerID: "a", enabled: false},
-            {id: "b/m3", modelID: "m3", providerID: "b", variants: {fast: {}}}]});
-        assert.deepStrictEqual(plain(catalog.providers.map(p => [p.id, Object.keys(p.models)])), [["a", ["m1"]], ["b", ["m3"]]]);
+            // As OpenCode 2.4.3 sends them: `id` is the model's own name, `modelID` its base model (the same
+            // for most, but "-fast" or "-priority" models share one): the id is what a session is created with.
+            {id: "m1", modelID: "m1", providerID: "a", enabled: true, variants: [{id: "low", settings: {}}, {id: "high", settings: {}}]},
+            {id: "m1-fast", modelID: "m1", providerID: "a", enabled: true},
+            {id: "m2", modelID: "m2", providerID: "a", enabled: false},
+            {id: "m3", modelID: "m3", providerID: "b", variants: {fast: {}}}]});
+        assert.deepStrictEqual(plain(catalog.providers.map(p => [p.id, Object.keys(p.models)])), [["a", ["m1", "m1-fast"]], ["b", ["m3"]]]);
         assert.deepStrictEqual(Object.keys(catalog.providers[0].models.m1.variants), ["low", "high"]);
         const history = V2.toHistory([
             {id: "msg_u", type: "user", text: "Make a file", time: {created: 5}},

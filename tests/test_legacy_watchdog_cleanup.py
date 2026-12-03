@@ -83,7 +83,8 @@ def _helper_sources():
     """kde_ai_helper.py and its command modules (kdeaichat/*.py)."""
     package = os.path.dirname(maintenance.__file__)
     paths = [os.path.join(os.path.dirname(package), "kde_ai_helper.py")]
-    paths += [os.path.join(package, name) for name in sorted(os.listdir(package)) if name.endswith(".py")]
+    # package_info.py restarts Plasma only when the user presses "Restart Plasma now" after an update.
+    paths += [os.path.join(package, name) for name in sorted(os.listdir(package)) if name.endswith(".py") and name != "package_info.py"]
     source = ""
     for path in paths:
         with open(path, encoding="utf-8") as f:

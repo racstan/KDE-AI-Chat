@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **“Restart Plasma” after an update.** Plasma keeps running the widget it loaded at login until it restarts, while the settings window already shows the new version, so chats could fail in ways the update fixed (for example “could not create a session (HTTP 405)” with OpenCode 2, issue #14). The widget now notices when another version is installed than the one running (checked a minute after start, when you open it and every hour; nothing leaves the computer) and shows one notification with the command (`systemctl --user restart plasma-plasmashell.service`) and a **Restart Plasma now** button. Your chats and settings are kept. It works from this version on: the update to it still needs one restart by hand.
+
+### Fixed
+- **OpenCode provider and model can be changed while OpenCode isn't running.** Settings › Connection only showed the saved choice until a server answered, so with OpenCode stopped they couldn't be changed. When the address is on this computer and nothing answers, the page now starts OpenCode itself (as a chat does when you send) and shows the lists; when it can't, it says to press Start. The provider list's help says how to add a service (`opencode auth login`).
+- **OpenCode 2 models with the same base model stay apart.** Models such as `gpt-6.2-sol` and `gpt-6.2-sol-fast` were shown as one, and the base one was sent; each now shows and is used as chosen.
+
 ## [1.5.0] - 2026-12-02
 
 ### Added

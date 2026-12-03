@@ -36,6 +36,9 @@ Kirigami.FormLayout {
     property string status: ""
     property string found: ""         // "Found OpenCode 2 (version 2.1.0)." after a check
     property bool busy: false
+    property string _autoStarted: ""  // the address this page already started OpenCode for (once per address)
+    // A server on this computer, which the page may start itself (as a chat does when it sends).
+    readonly property bool local: /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?(\/|$)/i.test(serverRoot())
     // Provider, Model and Variant are shown only from the server's own list: never a saved
     // choice the server hasn't confirmed (none answering, the other version, still checking).
     readonly property bool loaded: providers.length > 0
@@ -78,22 +81,6 @@ Kirigami.FormLayout {
         return match ? Number(match[1]) : 4096;
     }
 
-    function modelIds(entry) {
-        var ids = [];
-        var models = entry && entry.models;
-        if (!models)
-            return ids;
-        var list = Array.isArray(models) ? models : Object.keys(models).map(function(key) {
-            return models[key] && models[key].id ? models[key].id : key;
-        });
-        for (var i = 0; i < list.length; i++) {
-            var id = typeof list[i] === "string" ? list[i] : (list[i] && list[i].id) || "";
-            if (id && ids.indexOf(id) < 0)
-                ids.push(id);
-        }
-        return ids;
-    }
-
     // Picks `providerId` and keeps the model when that provider has it.
     function choose(providerId, preferredModel) {
         var models = modelsByProvider[providerId] || [];
@@ -107,18 +94,10 @@ Kirigami.FormLayout {
     }
 
     function applyProviders(obj) {
-        var list = (obj && obj.providers) || [];
-        var ids = [];
-        var map = {};
-        for (var i = 0; i < list.length; i++) {
-            var id = list[i] && (list[i].id || list[i].name);
-            if (!id || ids.indexOf(id) >= 0)
-                continue;
-            ids.push(id);
-            map[id] = modelIds(list[i]);
-        }
-        modelsByProvider = map;
-        variantsByModel = OpenCodeCatalog.parse(obj).variants;
+        var parsed = OpenCodeCatalog.parse(obj);
+        var ids = parsed.providers.map(function(p) { return p.id; });
+        modelsByProvider = parsed.modelsByProvider;
+        variantsByModel = parsed.variants;
         providers = ids;
         if (ids.length === 0) {
             status = i18n("The server answered but has no providers configured.");
@@ -163,6 +142,9 @@ Kirigami.FormLayout {
                 } else {
                     oc.loadProviders(check);
                 }
+            } else if ((result.kind === "down" || result.kind === "timeout") && oc.local && oc._autoStarted !== oc.serverRoot() && oc.helper) {
+                oc._autoStarted = oc.serverRoot();   // not running yet: start it to load the list, once
+                oc.runServer("opencode_server_start");
             } else {
                 oc.providers = [];
                 oc.status = result.kind === "down" || result.kind === "timeout" ? i18n("No OpenCode server is answering at this address.")
@@ -221,7 +203,9 @@ Kirigami.FormLayout {
             var messages = {"started": i18n("OpenCode started."), "already-running": i18n("OpenCode is already running."),
                             "stopped": i18n("OpenCode stopped.")};
             oc.status = messages[result.status] || result.message || i18n("OpenCode: %1", result.status);
-            if (result.status === "started" || result.status === "already-running")
+            if ((result.status === "started" || result.status === "already-running") && result.password === true && oc.wallet)
+                oc.wallet.load(function() { oc.refresh(); });   // the helper made a password and put it in KWallet
+            else if (result.status === "started" || result.status === "already-running")
                 oc.refresh();
         });
     }
@@ -337,8 +321,8 @@ Kirigami.FormLayout {
         Kirigami.FormData.label: i18n("Provider and model:")
         visible: !oc.loaded
         text: oc.provider || oc.model
-            ? i18n("Saved: %1. They show here, to check or change, once OpenCode answers.", [oc.provider, oc.model, oc.variant].filter(function(x) { return !!x; }).join(" › "))
-            : i18n("They show here once OpenCode answers.")
+            ? i18n("Saved: %1. To change them, start OpenCode (Start above): the lists come from OpenCode.", [oc.provider, oc.model, oc.variant].filter(function(x) { return !!x; }).join(" › "))
+            : i18n("Start OpenCode (Start above) to choose them: the lists come from OpenCode.")
     }
 
     QQC2.ComboBox {
@@ -354,7 +338,7 @@ Kirigami.FormLayout {
 
     SettingHelp {
         visible: oc.loaded
-        text: i18n("The AI service OpenCode uses. The list comes from OpenCode's own settings, where its keys are kept.")
+        text: i18n("The AI service OpenCode uses. The list shows the services OpenCode has keys for; add another one in OpenCode (opencode auth login).")
     }
 
     Components.ModelPicker {

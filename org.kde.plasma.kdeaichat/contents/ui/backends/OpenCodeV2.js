@@ -147,7 +147,7 @@ var api = {
     }
 };
 
-// GET /api/model (Model.Info: providerID, modelID, name, variants, enabled) as the
+// GET /api/model (Model.Info: id, providerID, modelID, name, variants, enabled) as the
 // {providers: [{id, name, models: {id: {variants}}}]} shape OpenCodeCatalog.parse reads.
 // Replies carry no API keys, but only ids, names and variant names are kept anyway.
 function catalogAsV1(json) {
@@ -158,7 +158,7 @@ function catalogAsV1(json) {
         var m = list[i] || {};
         if (m.enabled === false || !m.providerID) continue;
         var provider = String(m.providerID);
-        var id = String(m.modelID || m.id || "");
+        var id = String(m.id || m.modelID || "");   // the id, not the base modelID: "gpt-x-fast" and "gpt-x" are two models
         if (id === "") continue;
         if (!byProvider[provider]) { byProvider[provider] = {"id": provider, "name": provider, "models": {}}; order.push(provider); }
         var names = Array.isArray(m.variants) ? m.variants.map(function(v) { return typeof v === "string" ? v : (v && (v.id || v.name)); })

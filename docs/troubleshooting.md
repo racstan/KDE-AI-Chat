@@ -38,7 +38,7 @@ The chat explains errors in plain words. The error card has a **Copy** button th
 
 Plasma keeps running the widget it loaded when you logged in, while the settings window opens the newly installed files. So right after an update the settings can show new options while the chat still runs the old code. An example: Settings finds OpenCode 2, but an OpenCode chat says "could not create a session (HTTP 405)", which is the old version meeting OpenCode 2.
 
-Restart Plasma once after every update: log out and back in, or run `systemctl --user restart plasma-plasmashell.service`. Your chats, memories, settings and keys are kept.
+Restart Plasma once after every update: log out and back in, or run `systemctl --user restart plasma-plasmashell.service`. Your chats, memories, settings and keys are kept. From version 1.5.1 on, the widget notices an update itself and shows a notification with that command and a **Restart Plasma now** button.
 
 ## Change model button
 

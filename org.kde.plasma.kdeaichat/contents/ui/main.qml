@@ -133,7 +133,7 @@ PlasmoidItem {
     Chat.PiMode { id: piAgent; chat: root }
     Chat.AgUiMode { id: agUiAgent; chat: root }
     Chat.AcpMode { id: acpAgent; chat: root }
-
+    Chat.UpdateRestart { chat: root }   // after an update: "restart Plasma" (chat/UpdateRestart.qml)
     Chat.DirectVariant { id: directVariant; chat: root }
 
     Chat.Notifier {

@@ -1456,7 +1456,7 @@ msgstr ""
 
 #: contents/ui/chat/Composer.qml:392 contents/ui/chat/ImageJobCard.qml:74
 #: contents/ui/chat/SideChatPanel.qml:254
-#: contents/ui/config/OpenCodeSettings.qml:254 contents/ui/ConfigVoice.qml:269
+#: contents/ui/config/OpenCodeSettings.qml:238 contents/ui/ConfigVoice.qml:269
 #, kde-format
 msgid "Stop"
 msgstr ""
@@ -2637,6 +2637,23 @@ msgstr ""
 #: contents/ui/chat/Notifier.qml:330 contents/ui/chat/QuestionCard.qml:91
 #, kde-format
 msgid "Type your answer…"
+msgstr ""
+
+#: contents/ui/chat/UpdateRestart.qml:45
+#, kde-format
+msgid "KDE AI Chat was updated to %1"
+msgstr ""
+
+#: contents/ui/chat/UpdateRestart.qml:46
+#, kde-format
+msgid ""
+"Version %1 is still running. Restart Plasma to use the new version: run %2 "
+"or log out and back in. Your chats and settings are kept."
+msgstr ""
+
+#: contents/ui/chat/UpdateRestart.qml:50
+#, kde-format
+msgid "Restart Plasma now"
 msgstr ""
 
 #: contents/ui/chat/NotifierReply.qml:36
@@ -3899,7 +3916,7 @@ msgid "Remove this task, its notes and its log? This can't be undone."
 msgstr ""
 
 #: contents/ui/chat/TaskList.qml:110 contents/ui/config/AgUiSettings.qml:106
-#: contents/ui/config/OpenCodeSettings.qml:321
+#: contents/ui/config/OpenCodeSettings.qml:305
 #: contents/ui/config/ProviderRow.qml:93 contents/ui/config/ProviderRow.qml:102
 #: contents/ui/config/SpendingPrices.qml:211
 #: contents/ui/config/TemplatesEditor.qml:127
@@ -4449,7 +4466,7 @@ msgid "Saved key removed."
 msgstr ""
 
 #: contents/ui/config/AgUiSettings.qml:39
-#: contents/ui/config/OpenCodeSettings.qml:62
+#: contents/ui/config/OpenCodeSettings.qml:65
 #, kde-format
 msgid "KWallet is not available."
 msgstr ""
@@ -4508,7 +4525,7 @@ msgid "Key"
 msgstr ""
 
 #: contents/ui/config/AgUiSettings.qml:96
-#: contents/ui/config/OpenCodeSettings.qml:311
+#: contents/ui/config/OpenCodeSettings.qml:295
 #: contents/ui/config/TtsOption.qml:131
 #, kde-format
 msgid "Saved in KWallet"
@@ -4569,7 +4586,7 @@ msgid ""
 msgstr ""
 
 #: contents/ui/config/AgUiSettings.qml:158
-#: contents/ui/config/OpenCodeSettings.qml:392
+#: contents/ui/config/OpenCodeSettings.qml:376
 #: contents/ui/config/PiSettings.qml:138
 #, kde-format
 msgid "Status:"
@@ -6223,7 +6240,7 @@ msgid ""
 msgstr ""
 
 #: contents/ui/config/ImageProviderEditor.qml:130
-#: contents/ui/config/OpenCodeSettings.qml:362
+#: contents/ui/config/OpenCodeSettings.qml:346
 #: contents/ui/config/PiSettings.qml:111
 #: contents/ui/config/ProviderEditor.qml:102
 #, kde-format
@@ -6843,194 +6860,194 @@ msgid ""
 "with one."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:61
+#: contents/ui/config/OpenCodeSettings.qml:64
 #, kde-format
 msgid "Password saved in KWallet."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:61
+#: contents/ui/config/OpenCodeSettings.qml:64
 #, kde-format
 msgid "Saved password removed."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:124
+#: contents/ui/config/OpenCodeSettings.qml:103
 #, kde-format
 msgid "The server answered but has no providers configured."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:129
+#: contents/ui/config/OpenCodeSettings.qml:108
 #, kde-format
 msgid "Connected. %1 provider available."
 msgid_plural "Connected. %1 providers available."
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/config/OpenCodeSettings.qml:136
+#: contents/ui/config/OpenCodeSettings.qml:115
 #, kde-format
 msgid "Found OpenCode %1 (version %2)."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:137
+#: contents/ui/config/OpenCodeSettings.qml:116
 #, kde-format
 msgid "Found OpenCode %1."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:142
+#: contents/ui/config/OpenCodeSettings.qml:121
 #, kde-format
 msgid "Enter an http:// or https:// address."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:145
+#: contents/ui/config/OpenCodeSettings.qml:124
 #, kde-format
 msgid "Checking the OpenCode server…"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:154
+#: contents/ui/config/OpenCodeSettings.qml:133
 #, kde-format
 msgid "This server runs OpenCode 2, but OpenCode 1 is chosen above."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:155
+#: contents/ui/config/OpenCodeSettings.qml:134
 #, kde-format
 msgid "This server runs OpenCode 1, but OpenCode 2 is chosen above."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:168
-#: contents/ui/config/OpenCodeSettings.qml:206
+#: contents/ui/config/OpenCodeSettings.qml:150
+#: contents/ui/config/OpenCodeSettings.qml:188
 #, kde-format
 msgid "No OpenCode server is answering at this address."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:181
+#: contents/ui/config/OpenCodeSettings.qml:163
 #, kde-format
 msgid ""
 "OpenCode answered but didn't send its providers in time. Try Check again."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:201
+#: contents/ui/config/OpenCodeSettings.qml:183
 #, kde-format
 msgid "The server sent a reply that isn't JSON."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:205
+#: contents/ui/config/OpenCodeSettings.qml:187
 #, kde-format
 msgid "The server answered with HTTP %1."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:216
+#: contents/ui/config/OpenCodeSettings.qml:198
 #, kde-format
 msgid "Starting OpenCode…"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:216
+#: contents/ui/config/OpenCodeSettings.qml:198
 #, kde-format
 msgid "Stopping OpenCode…"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:221
+#: contents/ui/config/OpenCodeSettings.qml:203
 #, kde-format
 msgid "OpenCode started."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:221
+#: contents/ui/config/OpenCodeSettings.qml:203
 #, kde-format
 msgid "OpenCode is already running."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:222
+#: contents/ui/config/OpenCodeSettings.qml:204
 #, kde-format
 msgid "OpenCode stopped."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:223
+#: contents/ui/config/OpenCodeSettings.qml:205
 #, kde-format
 msgid "OpenCode: %1"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:231
+#: contents/ui/config/OpenCodeSettings.qml:215
 #, kde-format
 msgid "Server address:"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:240
+#: contents/ui/config/OpenCodeSettings.qml:224
 #, kde-format
 msgid ""
 "Where the OpenCode program can be reached on this computer. Keep the "
 "suggested address unless you started OpenCode on another port."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:244
+#: contents/ui/config/OpenCodeSettings.qml:228
 #, kde-format
 msgid "Server:"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:248
+#: contents/ui/config/OpenCodeSettings.qml:232
 #, kde-format
 msgid "Start"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:259
+#: contents/ui/config/OpenCodeSettings.qml:243
 #, kde-format
 msgid ""
 "Stops a server started by this widget. Servers you started yourself keep "
 "running."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:262
+#: contents/ui/config/OpenCodeSettings.qml:246
 #, kde-format
 msgid "Check"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:275
+#: contents/ui/config/OpenCodeSettings.qml:259
 #, kde-format
 msgid ""
 "OpenCode has to be running for these chats. Start runs it in the background; "
 "Check looks whether it answers."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:282
+#: contents/ui/config/OpenCodeSettings.qml:266
 #, kde-format
 msgid "Version:"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:286
+#: contents/ui/config/OpenCodeSettings.qml:270
 #, kde-format
 msgid "Automatic"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:286
+#: contents/ui/config/OpenCodeSettings.qml:270
 #, kde-format
 msgid "OpenCode 1"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:287
+#: contents/ui/config/OpenCodeSettings.qml:271
 #, kde-format
 msgid "OpenCode 2"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:296
+#: contents/ui/config/OpenCodeSettings.qml:280
 #, kde-format
 msgid ""
 "Automatic finds out which OpenCode the server runs. Pick one only if "
 "detection gets it wrong."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:301
+#: contents/ui/config/OpenCodeSettings.qml:285
 #, kde-format
 msgid "Server password:"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:308
+#: contents/ui/config/OpenCodeSettings.qml:292
 #, kde-format
 msgid "Server password"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:311
+#: contents/ui/config/OpenCodeSettings.qml:295
 #, kde-format
 msgid "Only OpenCode 2 needs one"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:331
+#: contents/ui/config/OpenCodeSettings.qml:315
 #, kde-format
 msgid ""
 "OpenCode 2 servers ask for a password: the OPENCODE_PASSWORD the server was "
@@ -7038,48 +7055,51 @@ msgid ""
 "When this widget starts the server itself it makes and keeps one for you."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:337
+#: contents/ui/config/OpenCodeSettings.qml:321
 #, kde-format
 msgid "Provider and model:"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:340
+#: contents/ui/config/OpenCodeSettings.qml:324
 #, kde-format
-msgid "Saved: %1. They show here, to check or change, once OpenCode answers."
+msgid ""
+"Saved: %1. To change them, start OpenCode (Start above): the lists come from "
+"OpenCode."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:341
+#: contents/ui/config/OpenCodeSettings.qml:325
 #, kde-format
-msgid "They show here once OpenCode answers."
+msgid ""
+"Start OpenCode (Start above) to choose them: the lists come from OpenCode."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:347
+#: contents/ui/config/OpenCodeSettings.qml:331
 #: contents/ui/config/PiSettings.qml:87
 #, kde-format
 msgid "Provider:"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:357
+#: contents/ui/config/OpenCodeSettings.qml:341
 #, kde-format
 msgid ""
-"The AI service OpenCode uses. The list comes from OpenCode's own settings, "
-"where its keys are kept."
+"The AI service OpenCode uses. The list shows the services OpenCode has keys "
+"for; add another one in OpenCode (opencode auth login)."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:372
+#: contents/ui/config/OpenCodeSettings.qml:356
 #, kde-format
 msgid ""
 "The AI model new OpenCode chats use. Each chat can choose another one in its "
 "Chat info panel if per-chat model settings are on."
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:377
+#: contents/ui/config/OpenCodeSettings.qml:361
 #: contents/ui/config/ProviderEditor.qml:124
 #, kde-format
 msgid "Variant:"
 msgstr ""
 
-#: contents/ui/config/OpenCodeSettings.qml:387
+#: contents/ui/config/OpenCodeSettings.qml:371
 #: contents/ui/config/PiSettings.qml:133
 #, kde-format
 msgid ""
