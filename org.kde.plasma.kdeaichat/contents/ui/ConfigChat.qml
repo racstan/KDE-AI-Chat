@@ -70,23 +70,28 @@ KCM.SimpleKCM {
             id: chatForm
             Layout.fillWidth: true
 
-            QQC2.SpinBox {
-                wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
-                id: limitSpin
+            Config.ResetRow {
                 Kirigami.FormData.label: i18n("Earlier messages sent:")
-                from: -1
-                to: 99
-                value: Math.max(-1, Math.min(99, page.cfg_contextMessageLimit))
-                onValueModified: page.cfg_contextMessageLimit = value
-                editable: true
-                textFromValue: function(value) {
-                    return value < 0 ? i18n("All (up to 100)") : String(value);
+                changed: page.cfg_contextMessageLimit !== -1
+                onReset: page.cfg_contextMessageLimit = -1
+
+                QQC2.SpinBox {
+                    wheelEnabled: false // the wheel scrolls the page, never changes the number (stress finding 6)
+                    id: limitSpin
+                    from: -1
+                    to: 99
+                    value: Math.max(-1, Math.min(99, page.cfg_contextMessageLimit))
+                    onValueModified: page.cfg_contextMessageLimit = value
+                    editable: true
+                    textFromValue: function(value) {
+                        return value < 0 ? i18n("All (up to 100)") : String(value);
+                    }
+                    valueFromText: function(text) {
+                        var number = parseInt(text, 10);
+                        return isNaN(number) ? -1 : number;
+                    }
+                    Accessible.name: i18n("Number of earlier messages sent with each request")
                 }
-                valueFromText: function(text) {
-                    var number = parseInt(text, 10);
-                    return isNaN(number) ? -1 : number;
-                }
-                Accessible.name: i18n("Number of earlier messages sent with each request")
             }
 
             Config.SettingHelp {
@@ -94,32 +99,47 @@ KCM.SimpleKCM {
                 details: i18n("The AI keeps nothing between messages: the earlier messages are sent again with every new one. Long chats set to \"All\" use more of your provider's allowance.")
             }
 
-            QQC2.CheckBox {
-                id: autoNameCheck
+            Config.ResetRow {
                 Kirigami.FormData.label: i18n("Chat names:")
-                text: i18n("Let the model name new chats")
+                changed: !autoNameCheck.checked
+                onReset: autoNameCheck.checked = true
+
+                QQC2.CheckBox {
+                    id: autoNameCheck
+                    text: i18n("Let the model name new chats")
+                }
             }
 
             Config.SettingHelp {
                 text: i18n("After your first message, the AI gives the chat a short title for the chat list. Turn this off to name chats yourself.")
             }
 
-            QQC2.CheckBox {
-                id: askUserCheck
-                objectName: "askUserCheck"
+            Config.ResetRow {
                 Kirigami.FormData.label: i18n("Questions:")
-                text: i18n("Let the AI ask me questions")
+                changed: !askUserCheck.checked
+                onReset: askUserCheck.checked = true
+
+                QQC2.CheckBox {
+                    id: askUserCheck
+                    objectName: "askUserCheck"
+                    text: i18n("Let the AI ask me questions")
+                }
             }
 
             Config.SettingHelp {
                 text: i18n("When it needs a choice or a missing detail, the AI can ask you in the chat and wait for your answer. Applies to chats with a provider; the agent modes ask in their own way.")
             }
 
-            QQC2.CheckBox {
-                id: incognitoAskCheck
-                objectName: "incognitoAskCheck"
+            Config.ResetRow {
                 Kirigami.FormData.label: i18n("Incognito chats:")
-                text: i18n("Ask before leaving one that has messages")
+                changed: !incognitoAskCheck.checked
+                onReset: incognitoAskCheck.checked = true
+
+                QQC2.CheckBox {
+                    id: incognitoAskCheck
+                    objectName: "incognitoAskCheck"
+                    text: i18n("Ask before leaving one that has messages")
+                }
             }
 
             Config.SettingHelp {
@@ -171,12 +191,17 @@ KCM.SimpleKCM {
                 Kirigami.FormData.label: i18n("Model settings per chat")
             }
 
-            QQC2.Switch {
-                id: perChatSwitch
-                objectName: "perChatSwitch"
+            Config.ResetRow {
                 Kirigami.FormData.label: i18n("Chats:")
-                text: i18n("Let chats have their own model settings")
-                Accessible.description: i18n("When off, every chat uses the model settings from Settings. A chat's own settings are kept but ignored.")
+                changed: perChatSwitch.checked
+                onReset: perChatSwitch.checked = false
+
+                QQC2.Switch {
+                    id: perChatSwitch
+                    objectName: "perChatSwitch"
+                    text: i18n("Let chats have their own model settings")
+                    Accessible.description: i18n("When off, every chat uses the model settings from Settings. A chat's own settings are kept but ignored.")
+                }
             }
 
             Config.SettingHelp {
@@ -212,11 +237,16 @@ KCM.SimpleKCM {
                     : i18n("The main settings are used. A chat's own settings only fill in what the main settings leave empty, such as a model.")
             }
 
-            QQC2.CheckBox {
-                id: warnModelSwitchCheck
-                objectName: "warnModelSwitchCheck"
+            Config.ResetRow {
                 Kirigami.FormData.label: i18n("Switching models:")
-                text: i18n("Warn that switching models resets the provider's cache")
+                changed: !warnModelSwitchCheck.checked
+                onReset: warnModelSwitchCheck.checked = true
+
+                QQC2.CheckBox {
+                    id: warnModelSwitchCheck
+                    objectName: "warnModelSwitchCheck"
+                    text: i18n("Warn that switching models resets the provider's cache")
+                }
             }
 
             Config.SettingHelp {

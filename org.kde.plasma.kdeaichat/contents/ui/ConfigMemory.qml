@@ -179,7 +179,7 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             opacity: 0.75
-            text: i18n("Memories are notes you ask the assistant to keep. Only the ones that fit what you ask (and pinned ones) go with a message. Save one with Remember under a message or /remember.")
+            text: i18n("Memories are notes you ask the assistant to keep. Only the ones that fit what you ask (and pinned ones) go with a message. Save one with Remember under a message or /remember. Changes to memories are saved at once; the number above waits for Apply.")
         }
 
         Kirigami.InlineMessage {

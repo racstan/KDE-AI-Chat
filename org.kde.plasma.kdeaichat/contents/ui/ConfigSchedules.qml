@@ -125,7 +125,7 @@ KCM.SimpleKCM {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 opacity: 0.7
-                text: i18n("Schedules send their message into the chat at the set times, also when the widget is closed, while you are logged in. The answer appears in the chat, with a notification if you want one.")
+                text: i18n("Schedules send their message into the chat at the set times, also when the widget is closed, while you are logged in. The answer appears in the chat, with a notification if you want one. A schedule is saved with its own Save button, at once; Apply and Cancel don't change it.")
             }
 
             Kirigami.InlineMessage {

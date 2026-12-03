@@ -160,7 +160,8 @@ Rectangle {
                 // One line, as plain text: a title is the start of what was typed, so it
                 // can hold markup (rich text ignores elide) or line breaks.
                 readonly property string title: String(modelData.text || "").replace(/\s+/g, " ").trim() || i18n("New Chat")
-                readonly property bool showActions: hover.hovered || activeFocus || editing || renameButton.activeFocus
+                // Always with touch, which has no hover.
+                readonly property bool showActions: hover.hovered || activeFocus || editing || Kirigami.Settings.tabletMode || renameButton.activeFocus
                                                     || archiveButton.activeFocus || deleteButton.activeFocus
 
                 function open() {

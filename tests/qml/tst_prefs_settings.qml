@@ -154,7 +154,8 @@ Item {
 
         function test_4_chat_page_behaviour() {
             open("ConfigChat.qml", Object.assign({"cfg_contextMessageLimit": -1, "cfg_autoNameChats": true, "cfg_promptTemplates": "[]",
-                                                  "cfg_perChatModelSettings": false, "cfg_perChatPriority": "chat"}, cfg(Prefs.behaviourKeys)));
+                                                  "cfg_perChatModelSettings": false, "cfg_perChatPriority": "chat",
+                                                  "cfg_allowAskUser": true, "cfg_incognitoAskBeforeLeaving": true, "cfg_warnModelSwitchCache": true}, cfg(Prefs.behaviourKeys)));
             compare(enabledResets(), 0);
             compare(named("sendKeyCombo").currentValue, "enter");
             compare(named("timeFormatCombo").currentValue, "24h");
@@ -171,6 +172,12 @@ Item {
             mouseClick(resetOf(send));
             compare(page.cfg_sendKey, "enter");
             compare(page.cfg_confirmDeleteChat, true);
+            // The upper half has its own resets too (UI audit).
+            var ask = named("askUserCheck");
+            mouseClick(ask);
+            compare(page.cfg_allowAskUser, false);
+            mouseClick(resetOf(ask));
+            compare(page.cfg_allowAskUser, true);
         }
 
         function test_5_reset_this_page_on_chat_keeps_the_templates() {
@@ -179,8 +186,10 @@ Item {
                                     "cfg_promptTemplates": templates, "cfg_openCodeWorkspaceCwd": "/home/me/project",
                                     "cfg_perChatModelSettings": true, "cfg_perChatPriority": "main",
                                     "cfg_sendKey": "ctrlEnter", "cfg_autoScroll": false, "cfg_timeFormat": "12h",
-                                    "cfg_confirmDeleteChat": true, "cfg_newChatOnOpen": true});
-            compare(enabledResets(), 5);
+                                    "cfg_confirmDeleteChat": true, "cfg_newChatOnOpen": true,
+                                    "cfg_incognitoAskBeforeLeaving": true, "cfg_warnModelSwitchCache": true});
+            // Four on the upper half (messages sent, chat names, questions, per-chat settings) and five below.
+            compare(enabledResets(), 9);
             page.footer.ask();
             page.footer.confirm();
             compare(JSON.parse(page.cfg_promptTemplates).length, 1, "the templates are kept");
@@ -202,7 +211,8 @@ Item {
         function test_6_chat_page_narrow() {
             root.width = 480;
             open("ConfigChat.qml", Object.assign({"cfg_contextMessageLimit": -1, "cfg_autoNameChats": true, "cfg_promptTemplates": "[]",
-                                                  "cfg_perChatModelSettings": false, "cfg_perChatPriority": "chat"}, cfg(Prefs.behaviourKeys)));
+                                                  "cfg_perChatModelSettings": false, "cfg_perChatPriority": "chat",
+                                                  "cfg_allowAskUser": true, "cfg_incognitoAskBeforeLeaving": true, "cfg_warnModelSwitchCache": true}, cfg(Prefs.behaviourKeys)));
             screenshot(page, "prefs-settings-chat-narrow");
         }
     }

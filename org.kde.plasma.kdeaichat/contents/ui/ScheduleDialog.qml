@@ -82,9 +82,11 @@ ColumnLayout {
             text: dialog.isNew ? i18n("New schedule") : i18n("Edit schedule")
         }
         QQC2.ToolButton {
-            icon.name: "dialog-close"
+            icon.name: "window-close"
             display: QQC2.AbstractButton.IconOnly
             text: i18n("Close")
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.text: text
             onClicked: dialog.cancel()
         }
     }

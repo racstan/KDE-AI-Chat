@@ -248,9 +248,9 @@ RowLayout {
 
             // Its item (made by the menu) opens the submenu without Qt's delay.
             property Connections submenuItem: Connections {
-                target: moreMenu.opened ? moreMenu.itemAt(1) : null
+                target: moreMenu.opened ? moreMenu.projectItem() : null
                 function onHoveredChanged() {
-                    const item = moreMenu.itemAt(1) as T.MenuItem;
+                    const item = moreMenu.projectItem() as T.MenuItem;
                     if (item && item.hovered && item.enabled && !projectMenu.opened)
                         item.click();
                 }
@@ -275,6 +275,15 @@ RowLayout {
             // No fade: it is there (and gone) at once.
             enter: null
             exit: null
+            // The item that opens "Move to project" (found by its submenu, not by position).
+            function projectItem() {
+                for (var i = 0; i < count; i++) {
+                    var item = itemAt(i);
+                    if (item && item.subMenu === projectMenu)
+                        return item;
+                }
+                return null;
+            }
 
             PC3.MenuItem {
                 text: i18n("Rename chat")

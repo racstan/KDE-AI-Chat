@@ -127,12 +127,16 @@ Rectangle {
                     icon.name: "view-refresh"
                     enabled: !overlay.busy
                     Accessible.name: i18n("Load the list again")
+                    PC3.ToolTip.visible: hovered
+                    PC3.ToolTip.text: i18n("Load the list again")
                     onClicked: overlay.openList()
                 }
                 PC3.ToolButton {
                     objectName: "acpSessionsClose"
                     icon.name: "window-close"
                     Accessible.name: i18n("Close the session list")
+                    PC3.ToolTip.visible: hovered
+                    PC3.ToolTip.text: i18n("Close the session list")
                     onClicked: overlay.visible = false
                 }
             }
@@ -207,6 +211,8 @@ Rectangle {
                             icon.name: "edit-delete"
                             enabled: !overlay.busy
                             Accessible.name: i18n("Delete the session %1", item.modelData.title)
+                            PC3.ToolTip.visible: hovered
+                            PC3.ToolTip.text: i18n("Delete the session %1", item.modelData.title)
                             onClicked: overlay.deleteAsked = item.modelData.sessionId
                         }
                     }

@@ -79,6 +79,7 @@ Item {
             mouseWheel(view.list, 100, 100, 0, 600);
             wait(20);
             verify(chat.userScrolledUp, "scrolling up stops following");
+            verify(view.list.bottomMargin > 0, "room under the last message for the Latest button");
             var y = view.list.contentY;
             for (var i = 0; i < 300; i++) chat.currentStreamText += "more text " + i + "\n";
             wait(100);
@@ -89,6 +90,7 @@ Item {
             wait(50);
             verify(view.list.atYEnd);
             verify(!chat.userScrolledUp);
+            compare(view.list.bottomMargin, 0, "no gap once following again");
         }
 
         function test_3_changing_one_message_keeps_the_others() {

@@ -65,6 +65,8 @@ Rectangle {
                     objectName: "tasksClose"
                     icon.name: "window-close"
                     Accessible.name: i18n("Close the task list")
+                    PC3.ToolTip.visible: hovered
+                    PC3.ToolTip.text: i18n("Close the task list")
                     onClicked: overlay.visible = false
                 }
             }

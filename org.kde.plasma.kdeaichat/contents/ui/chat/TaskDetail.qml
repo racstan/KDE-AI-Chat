@@ -46,6 +46,8 @@ ColumnLayout {
             objectName: "taskBack"
             icon.name: "go-previous"
             Accessible.name: i18n("Back to the tasks")
+            PC3.ToolTip.visible: hovered
+            PC3.ToolTip.text: i18n("Back to the tasks")
             onClicked: detail.closeRequested()
         }
         Kirigami.Heading {

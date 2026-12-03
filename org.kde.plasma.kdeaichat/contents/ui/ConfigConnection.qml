@@ -116,7 +116,7 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             Layout.maximumWidth: Kirigami.Units.gridUnit * 40
             Layout.alignment: Qt.AlignHCenter
-            text: i18n("A provider is an AI service, or an AI program on your computer. Add one with the web address and key its website gives you (a program on your own computer usually needs none). The default one answers new chats.")
+            text: i18n("A provider is an AI service, or an AI program on your computer. Add one with the web address and key its website gives you (a program on your own computer usually needs none). The default one answers new chats. Providers and keys are saved as soon as you press Save in the list; the other settings on this page wait for Apply.")
             details: i18n("Picture services for /image (such as AI Horde) have their own list; they never answer chats.")
         }
 

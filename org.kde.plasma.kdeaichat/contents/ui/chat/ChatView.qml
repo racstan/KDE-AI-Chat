@@ -46,6 +46,8 @@ Item {
         // The gap between messages, at the density from Settings › Appearance.
         spacing: chatView.chat && chatView.chat.prefs ? chatView.chat.prefs.spaced(Kirigami.Units.largeSpacing) : Kirigami.Units.largeSpacing
         clip: true
+        // While "Latest" shows, room below the last message so the button never covers its text or buttons.
+        bottomMargin: latestButton.visible ? latestButton.height + Kirigami.Units.largeSpacing * 2 : 0
         cacheBuffer: Kirigami.Units.gridUnit * 40
         // No current item: it would keep row 0's delegate alive for nothing.
         currentIndex: -1
@@ -327,6 +329,8 @@ Item {
     }
 
     PC3.Button {
+        id: latestButton
+        objectName: "latestButton"
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Kirigami.Units.largeSpacing
