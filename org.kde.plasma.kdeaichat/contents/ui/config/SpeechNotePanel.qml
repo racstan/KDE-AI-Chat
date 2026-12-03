@@ -135,6 +135,7 @@ ColumnLayout {
         }
 
         SettingHelp {
+            Layout.preferredWidth: 0
             visible: modelCombo.visible
             text: panel.isStt
                 ? i18n("Which of the speech models you downloaded in Speech Note understands you. \"Speech Note's default\" uses the one chosen in Speech Note; each model's name shows its language.")
@@ -158,6 +159,7 @@ ColumnLayout {
         }
 
         SettingHelp {
+            Layout.preferredWidth: 0
             visible: keepReady.visible
             text: i18n("How long Speech Note stays ready after you close the chat, so the next press starts at once. While it is ready its speech model stays in memory (and in the graphics card's memory); \"Only when used\" frees it after about a minute.")
         }

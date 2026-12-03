@@ -182,7 +182,9 @@ KCM.SimpleKCM {
 
             QQC2.ScrollView {
                 Kirigami.FormData.label: i18n("Servers:")
-                Layout.preferredWidth: Kirigami.Units.gridUnit * 28
+                Layout.fillWidth: true
+                Layout.preferredWidth: 0
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 28
                 implicitHeight: Kirigami.Units.gridUnit * 10
 
                 QQC2.TextArea {
@@ -206,6 +208,7 @@ KCM.SimpleKCM {
                 objectName: "serversStatus"
                 Kirigami.FormData.label: i18n("Check:")
                 Layout.fillWidth: true
+                Layout.preferredWidth: 0
                 wrapMode: Text.Wrap
                 text: !page.parsedServers.ok ? i18n("Not valid JSON: %1", page.parsedServers.message)
                     : page.parsedServers.count === 0 ? i18n("Valid. No servers.")
@@ -236,6 +239,9 @@ KCM.SimpleKCM {
                 QQC2.Label {
                     objectName: "checkNothing"
                     visible: page.checkRows.length === 0
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 0
+                    wrapMode: Text.Wrap
                     text: i18n("Nothing to check yet: add a server or turn on a web tool.")
                     opacity: 0.75
                 }
@@ -247,6 +253,7 @@ KCM.SimpleKCM {
                         required property var modelData
                         objectName: "checkRow"
                         Layout.fillWidth: true
+                        Layout.preferredWidth: 0
                         wrapMode: Text.Wrap
                         textFormat: Text.PlainText
                         text: modelData.name + ": " + modelData.text
@@ -282,7 +289,9 @@ KCM.SimpleKCM {
                 Kirigami.FormData.label: i18n("SearXNG address:")
                 Accessible.name: Kirigami.FormData.label
                 visible: page.cfg_webSearchProvider === "searxng"
-                Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+                Layout.fillWidth: true
+                Layout.preferredWidth: 0
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 20
                 placeholderText: "https://searx.example.org"
             }
 
@@ -303,13 +312,16 @@ KCM.SimpleKCM {
             RowLayout {
                 Kirigami.FormData.label: i18n("Search key:")
                 visible: page.needsKey
+                Layout.fillWidth: true
 
                 QQC2.TextField {
                     id: keyField
                     objectName: "keyField"
                     Accessible.name: i18n("Search key")
                     echoMode: TextInput.Password
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 16
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: Kirigami.Units.gridUnit * 6
+                    Layout.maximumWidth: Kirigami.Units.gridUnit * 16
                     placeholderText: page.keyStatus[page.cfg_webSearchProvider] === true ? i18n("A key is saved") : i18n("Paste the key here")
                     // Enter is used here even when nothing is done, so it never presses the dialog's OK (stress finding 12).
                     Keys.onPressed: function(event) { if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { accepted(); event.accepted = true; } }
@@ -343,6 +355,7 @@ KCM.SimpleKCM {
                 Kirigami.FormData.label: i18n("Key:")
                 visible: page.needsKey
                 Layout.fillWidth: true
+                Layout.preferredWidth: 0
                 wrapMode: Text.Wrap
                 text: page.keyMessage !== "" ? page.keyMessage
                     : page.keyStatus[page.cfg_webSearchProvider] === true ? i18n("A key is saved") : i18n("No key is saved")

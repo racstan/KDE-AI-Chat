@@ -89,12 +89,15 @@ KCM.SimpleKCM {
         property string accessibleName
         property int limit: 0
         Layout.fillWidth: true
-        Layout.minimumWidth: Kirigami.Units.gridUnit * 20
-        implicitHeight: Kirigami.Units.gridUnit * 4
+        Layout.preferredWidth: 0
         spacing: 0
         QQC2.ScrollView {
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            // About 3 lines when empty, about 8 when full: longer text scrolls inside the box,
+            // and the counter below is not part of this height.
+            Layout.preferredHeight: Kirigami.Units.gridUnit * 6
+            Layout.minimumHeight: Kirigami.Units.gridUnit * 4
+            Layout.maximumHeight: Kirigami.Units.gridUnit * 10
             QQC2.TextArea {
                 Keys.onTabPressed: nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)
                 Keys.onBacktabPressed: nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)

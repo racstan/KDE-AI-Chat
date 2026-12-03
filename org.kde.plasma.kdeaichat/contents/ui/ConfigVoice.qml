@@ -193,7 +193,8 @@ KCM.SimpleKCM {
                     objectName: "ttsEngineCombo"
                     textRole: "text"
                     valueRole: "value"
-                    Layout.minimumWidth: Kirigami.Units.gridUnit * 16
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: Kirigami.Units.gridUnit * 20
                     model: {
                         var list = probe.available.map(function(id) { return {"value": id, "text": i18n(Engines.engine(id).label)}; });
                         // A saved engine that isn't available now stays visible, marked.
@@ -221,7 +222,7 @@ KCM.SimpleKCM {
 
             Config.SettingHelp {
                 visible: page.voiceTtsOn
-                Layout.maximumWidth: Kirigami.Units.gridUnit * 24
+                Layout.preferredWidth: 0
                 details: i18n("The engine is the program that makes the speech. Speech Note is a separate app with natural voices in many languages; \"System voices\" works without any setup but sounds robotic; a speech server is one you run or pay for.")
                 text: i18n(page.engine.note)
             }
@@ -276,11 +277,14 @@ KCM.SimpleKCM {
                     objectName: "ttsTestResult"
                     text: tester.isPlaying ? (tester.phase === "synthesizing" ? i18n("Making speech…") : i18n("Speaking…")) : page.testResult
                     wrapMode: Text.Wrap
+                    Layout.preferredWidth: 0
+                    Layout.fillWidth: true
                     Layout.maximumWidth: Kirigami.Units.gridUnit * 18
                 }
             }
 
             Config.SettingHelp {
+                Layout.preferredWidth: 0
                 visible: page.voiceTtsOn
                 text: i18n("Plays a short greeting with the settings above, so you can hear them before saving.")
             }
@@ -292,6 +296,7 @@ KCM.SimpleKCM {
             }
 
             Config.SettingHelp {
+                Layout.preferredWidth: 0
                 visible: page.voiceTtsOn
                 text: i18n("Hands-free: each new reply is spoken without pressing the speaker button. Stop it with the stop button or %1.", ShortcutList.keysFor("readAloud", page.chatShortcuts))
             }
