@@ -30,14 +30,18 @@ Short clips: [sending a message](docs/media/send-message.gif) · [search](docs/m
 ## What it does
 
 - **Many AI providers.** OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, Mistral and more, plus local programs such as Ollama and LM Studio. It can find local servers for you. See [Providers](docs/providers.md).
-- **Three ways to chat.** Directly to a provider, through the OpenCode coding agent, or through the Pi coding agent. See [Modes](docs/modes.md).
+- **Tools in direct chats.** Your MCP servers, web search, reading web pages, skills, and agent tools that read and change files in a chat's folder. Every tool use asks you first, and Settings › Tools keeps the rules in one place. See [Tools](docs/tools.md).
+- **Ways to chat.** Directly to a provider, through the OpenCode coding agent, or through the Pi coding agent, each built in. In beta: other coding agents through ACP (Gemini CLI, Goose, Codex …) and web-service agents through AG-UI. See [Modes](docs/modes.md).
 - **Chats that stay organised.** History, search across all chats, projects, incognito chats, quotes, edit and rewind, slash commands, export. See [Chats](docs/chats.md).
 - **Memory and personality.** Tell the AI who you are and what to remember. See [Memory and personality](docs/memory-and-personality.md).
 - **Scheduled messages.** Send a message into a chat at set times, even when the widget is closed. See [Schedules](docs/schedules.md).
 - **Pictures.** Make pictures with `/image` through AI Horde or Pollinations, and see pictures that models send back. See [Pictures](docs/pictures.md).
 - **Voice.** Dictate instead of typing and have replies read aloud. Both are off until you switch them on. See [Voice](docs/voice.md).
 - **Desktop integration.** Ask from KRunner, from Dolphin, or about selected text in any app. See [Desktop integration](docs/desktop-integration.md).
+- **Costs under control.** Fallback models when a provider is down or out of credit, a Spending page with monthly budgets, and prompt caching so long chats cost less.
+- **More in replies.** Charts and diagrams, buttons to pick an answer, side chats for a quick question, and replies straight from a notification.
 - **Your look.** Text size, bubbles, accent colour, an icon or animation in the panel, avatars. See [Customising](docs/customising.md).
+- **Calm by default.** Every new feature is off until you switch it on in **Settings › Features**, and each settings page can be reset to its defaults. See [Features](docs/features.md).
 - **Private by design.** See [Privacy](docs/privacy.md) for what is stored where and what is sent where.
 
 ---
@@ -55,6 +59,9 @@ Short clips: [sending a message](docs/media/send-message.gif) · [search](docs/m
    ```bash
    kpackagetool6 -i /path/to/downloaded-package.plasmoid
    ```
+   To update a copy you already have, use `kpackagetool6 -u` with the new file instead.
+
+**After an update, restart Plasma** (log out and back in, or run `systemctl --user restart plasma-plasmashell.service`). Until then the widget already on your panel keeps running the old version, even though its settings window may show the new one. Your chats, memories, settings and keys are kept.
 
 ### Option 3: From the source code
 ```bash
@@ -88,8 +95,9 @@ The widget works out of the box. Some features need a small tool; if one is miss
 - [Getting started](docs/getting-started.md): your first chat in a few minutes
 - [Features](docs/features.md): switch each optional feature on or off in one place
 - [Providers](docs/providers.md): AI services, local servers, custom providers and API keys
-- [Modes](docs/modes.md): direct, OpenCode and Pi
-- [Tools](docs/tools.md): MCP servers, web search and web pages in direct chats
+- [Modes](docs/modes.md): direct, OpenCode and Pi, plus ACP and AG-UI (beta)
+- [Tools](docs/tools.md): MCP servers, web search, web pages, skills and agent tools in direct chats
+- [Background tasks](docs/tasks.md)
 - [Chats](docs/chats.md): history, search, projects, incognito, commands and more
 - [Memory and personality](docs/memory-and-personality.md)
 - [Schedules](docs/schedules.md)
@@ -110,35 +118,21 @@ The widget works out of the box. Some features need a small tool; if one is miss
 
 ## Known Problems
 
-- **Many keyboard shortcuts can't be changed yet.** The only one you can change is the shortcut that opens the widget; the others are fixed for now. Making them customisable is planned for a future release.
-- **Translations are partial and unchecked.** About 15% of the texts are translated; the rest shows in English. The translations that exist haven't been checked by people who speak those languages. Completing them is planned for 1.5, and testers are welcome to help.
-- **Direct chats have no MCP servers, skills or agent tools yet.** When the widget talks to a provider directly, the AI can only answer and ask you questions. For tools, MCP servers, skills and work on your files, start the chat in the OpenCode or Pi mode, which bring their own (set them up in OpenCode or Pi). Support in direct chats is planned for 1.5 (see below).
+- **Translations are partial and unchecked.** About 15% of the texts are translated; the rest shows in English. The translations that exist haven't been checked by people who speak those languages. Completing them is planned for 1.6, and testers are welcome to help.
+- **Tools, skills and permissions of the widget are for direct chats.** OpenCode and Pi chats use OpenCode's or Pi's own tools, skills, MCP servers, extensions and permissions, set up in OpenCode or Pi. With their default settings they may change files in the chat's folder without asking.
+- **Features marked (beta) are new.** ACP and AG-UI agents, background tasks, watching web pages, KDE Connect, side chats, clickable answers and replying from a notification haven't been tried enough with real services yet. Reports are welcome.
 - **The word being read aloud only glows with system voices.** With Speech Note, the whole sentence being read glows instead, because Speech Note doesn't report which word it is saying.
 - **Dictation is press to start, press to stop.** Holding a key to talk isn't possible, because a Plasma widget can't see when a key is released.
 - **Good voices need Speech Note.** Speech Note is a separate app and a large download. Without it (or until it has a voice), replies are read with the plainer system voice, and dictation needs Speech Note or a speech server of your own.
 - **Pi may forget details in very long chats.** When a Pi chat grows very long (for example after attaching a whole book), Pi shortens its own memory of the conversation, so later answers can miss details and cost more for a while. This is how Pi works, not the widget.
-- **Long chats don't make full use of prompt caching yet.** Many providers can cache the start of a conversation so that it is cheaper to send again, but the widget doesn't ask for it where a provider needs to be asked (such as Anthropic) and doesn't show how much came from the cache. Changing a chat's model also starts the provider's cache over, so the next message can cost more input tokens, and the widget doesn't warn you about that yet. Both are being worked on for 1.5.0.
 
 ---
 
 ## What's planned next
 
-The next version, 1.5, is planned to make direct chats (talking to a provider straight from the widget) much more capable:
-
-- **MCP servers.** Add the MCP servers you already use (or import the usual `mcpServers` settings from Claude Desktop or OpenCode), and the AI can use their tools in your chats. Every tool call asks first: allow once, always, or deny.
-- **Skills.** Folders with a `SKILL.md`, the same format Claude and OpenCode use. The AI sees what each skill is for and reads its instructions only when it needs them.
-- **Agent tools.** In a chat with a workspace folder, the AI can read, list and search the files there, and later edit files and run commands, each one only after you approve it.
-
-Also on the list:
-
-- A mode for agents that speak the Agent Client Protocol (ACP), with a browser for their earlier sessions.
-- Push-to-talk: a shortcut that opens the widget and starts dictation, and stops it when pressed again.
-- A spending page with monthly budgets and alerts per provider.
-- Backup and restore of all chats and settings, and importing ChatGPT and Claude exports.
-- Prompt caching, so long chats cost less, and a warning when changing a chat's model will start the cache over.
-- A fallback model that answers when your provider is down or out of credit.
-- One place to see and change what each agent or MCP server is allowed to do.
-- Customisable keyboard shortcuts.
+- Complete, checked translations.
+- Push-to-talk: a shortcut that opens the widget and starts dictation.
+- An optional notice when a new version is out, for copies installed from a downloaded file.
 
 Plans can change; ideas and requests are welcome in the [issues](https://github.com/racstan/KDE-AI-Chat/issues).
 
