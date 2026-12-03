@@ -86,8 +86,9 @@ ColumnLayout {
                 to: parent.isSpeed ? 2 : 1
                 stepSize: 0.1
                 value: Number(row.value === undefined ? row.option.def : row.value)
-                Layout.fillWidth: true
-                Layout.maximumWidth: Kirigami.Units.gridUnit * 12
+                // Its value sits right after it; it may shrink in a narrow window.
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 12
+                Layout.minimumWidth: Kirigami.Units.gridUnit * 6
                 onMoved: row.set(Math.round(value * 10) / 10)
             }
             QQC2.Label {
