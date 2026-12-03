@@ -1,9 +1,8 @@
 name: CI
 
-# Runs on the local Gitea (act_runner with rootless podman), not GitHub
-# Actions. Runner labels map to local images:
-#   ubuntu-latest -> localhost/act-ubuntu
-#   arch-plasma   -> localhost/act-arch-plasma (ci/arch-plasma/Containerfile)
+# Runs on GitHub Actions (free for this public repository). The QML job runs
+# in an Arch Linux container with the packages of ci/arch-plasma/Containerfile,
+# which has Qt 6, Kirigami and Plasma 6 (Ubuntu only has Plasma 5).
 on:
   push:
   pull_request:
@@ -426,9 +425,18 @@ jobs:
   # Ubuntu only has Plasma 5, so QML checks run on the Arch image with Qt 6,
   # Kirigami and Plasma 6 preinstalled.
   qml:
-    runs-on: arch-plasma
+    runs-on: ubuntu-latest
+    container: archlinux:latest
 
     steps:
+      # Same packages as ci/arch-plasma/Containerfile (keep the two in step).
+      - name: Install Qt 6, Kirigami and Plasma 6
+        run: |
+          pacman -Syu --noconfirm --needed \
+              qt6-declarative kirigami libplasma plasma5support plasma-workspace \
+              kcmutils qqc2-desktop-style \
+              python python-pytest nodejs git
+
       - uses: actions/checkout@v4
 
       # Compiles every shipped QML file offscreen and runs component tests;
@@ -441,7 +449,7 @@ jobs:
 
       - name: Upload QML screenshots
         if: always()
-        uses: actions/upload-artifact@v3  # v4 is not supported by Gitea
+        uses: actions/upload-artifact@v4
         with:
           name: qml-screens
           path: build/qml-screens/

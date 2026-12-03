@@ -96,21 +96,19 @@ pytest -q tests/test_qml.py                 # only the QML suite
 
 ## Checks CI runs
 
-CI runs on a **local Gitea** (http://localhost:3000, repo `rachit/KDE-AI-Chat`) with its `act_runner`, not on GitHub Actions. The workflow is `.gitea/workflows/ci.yml` and runs on every push to Gitea:
+CI runs on **GitHub Actions** (free for this public repository). The workflow is `.github/workflows/ci.yml` and runs on every push and on pull requests to `master`; see the runs with `gh run list` or on the repository's Actions tab.
+
+- `test`: pytest on Python 3.11, 3.12 and 3.13 (`ubuntu-latest`), file sizes and the package manifest.
+- `qml`: QML tests and the qmllint ratchet in an `archlinux:latest` container that installs Qt 6, Kirigami and Plasma 6 (Ubuntu only has Plasma 5). The packages are the same as in `ci/arch-plasma/Containerfile`, which builds the same setup as a local image for running the job on your own computer (below):
 
 ```bash
-git -c http.extraHeader="Authorization: token $(cat ~/.config/gitea-local/api-token)" push gitea <branch>
+podman build -t localhost/act-arch-plasma:latest ci/arch-plasma
 ```
-
-The runner's labels map to local podman images:
-- `ubuntu-latest` → `localhost/act-ubuntu`
-- `arch-plasma` → `localhost/act-arch-plasma`, built from `ci/arch-plasma/Containerfile` with `podman build -t localhost/act-arch-plasma:latest ci/arch-plasma`. Rebuild it to pick up newer Plasma or Qt.
-
 
 | Check | Command | Rule |
 |---|---|---|
 | Tests | `pytest -q` | Must pass on Python 3.11–3.13. |
-| QML tests | `REQUIRE_QML_TESTS=1 pytest -q tests/test_qml.py` | Run on the `arch-plasma` image (Plasma 6), because Ubuntu only has Plasma 5. |
+| QML tests | `REQUIRE_QML_TESTS=1 pytest -q tests/test_qml.py` | Run in the Arch container (Plasma 6), because Ubuntu only has Plasma 5. |
 | qmllint ratchet | `scripts/qmllint_ratchet.py` | Each QML file's warning count may only go down. After fixing warnings, run with `--update` **inside the CI container** (counts depend on Qt and module versions). |
 | File sizes | `scripts/check_file_sizes.py` | Source files are limited to 400 lines; the big files listed in `scripts/file_size_allowlist.json` may only shrink. Use `--update` after splitting a file. |
 | Package | (inline in `ci.yml`) | The built `.plasmoid` contains the required files. |
