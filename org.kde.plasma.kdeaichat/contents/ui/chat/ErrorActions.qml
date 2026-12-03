@@ -38,6 +38,9 @@ ColumnLayout {
             chat.openSettings();
     }
 
+    // When the settings or another model are the fix, that button is the main one, not Try again (audit U23).
+    readonly property bool fixFirst: info.changeModel === true || (info.settings === true && info.kind !== "network")
+
     spacing: Kirigami.Units.smallSpacing
 
     Flow {
@@ -48,22 +51,24 @@ ColumnLayout {
             objectName: "retryButton"
             text: i18n("Try again")
             icon.name: "view-refresh"
+            primary: !actions.fixFirst
             onClicked: actions.retryRequested()
         }
 
-        PC3.Button {
+        PrimaryButton {
             objectName: "settingsButton"
             visible: actions.info.settings === true && actions.info.changeModel !== true
             text: i18n("Open settings")
             icon.name: "configure"
+            primary: actions.fixFirst
             onClicked: actions.settingsRequested()
         }
 
-        PC3.Button {
+        PrimaryButton {
             objectName: "changeModelButton"
             visible: actions.info.changeModel === true
             text: i18n("Change model")
-            icon.name: "configure"
+            icon.name: "document-swap"
             onClicked: actions.changeModel()
         }
 

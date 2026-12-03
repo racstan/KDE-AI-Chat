@@ -6,7 +6,7 @@
 // https://... failed (HTTP 429): ...") into
 //   {kind, text, detail, settings, checkSetup, template, args, extra}
 // kind      auth | missing-key | setup | credit | rate | timeout | network |
-//           model | server | empty | agent-missing | agent-offline | agent-stalled | image | other
+//           model | not-found | server | empty | agent-missing | agent-offline | agent-stalled | image | other
 // text      one or two plain sentences
 // detail    the original message (without a leading warning sign), "" if it
 //           says nothing more than `text`
@@ -34,7 +34,7 @@ function _fill(template, args) {
     });
 }
 
-var CHECKABLE = ["missing-key", "setup", "network", "timeout", "agent-missing", "agent-offline"];
+var CHECKABLE = ["missing-key", "setup", "network", "timeout", "agent-missing", "agent-offline", "not-found"];
 
 function _clean(raw) {
     return String(raw === undefined || raw === null ? "" : raw)
@@ -55,7 +55,7 @@ function _agentName(raw) {
 function _result(kind, template, args, detail, settings, extra, raw) {
     var text = template ? _fill(template, args || []) + (extra || "") : raw;
     return {"kind": kind, "text": text, "detail": detail === text ? "" : detail, "settings": settings === true,
-            "checkSetup": CHECKABLE.indexOf(kind) >= 0, "changeModel": kind === "model", "template": template, "args": args || [], "extra": extra || ""};
+            "checkSetup": CHECKABLE.indexOf(kind) >= 0, "changeModel": kind === "model" || kind === "not-found", "template": template, "args": args || [], "extra": extra || ""};
 }
 
 // `info` (from describe) in the user's language; tr(template, args) is i18n.
@@ -140,6 +140,11 @@ function describe(raw, providerName_) {
 
     if (status >= 500 || /server error|overloaded|bad gateway|service unavailable|internal error/.test(low))
         return _result("server", I18N_NOOP("The provider had a problem on its side. Try again in a moment."), [], msg, false);
+
+    // A bare 404 from the chat request itself (hands-on audit H3): the model id or the server address is
+    // wrong; NVIDIA NIM, for one, answers an unknown model with just "404 page not found".
+    if (status === 404 && /\/(chat\/completions|messages|responses|generatecontent)\b|:generatecontent/i.test(msg))
+        return _result("not-found", I18N_NOOP("The provider doesn't know this model, or the server address is wrong (HTTP 404). Check the model and the address in Settings › Connection."), [], msg, true);
 
     if (/empty response/.test(low))
         return _result("empty", I18N_NOOP("The model sent back nothing. Try again."), [], msg, false);

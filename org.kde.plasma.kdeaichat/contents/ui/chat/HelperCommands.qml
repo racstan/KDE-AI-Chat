@@ -28,6 +28,14 @@ P5Support.DataSource {
             + Sec.quotePath(i18n("Chat session successfully exported to %1", path)) + " #export-notify-" + Date.now());
     }
     readonly property int maxExportChars: 20000000
+    // function(text): an export problem, in the status line above the message box; it is not a message, so
+    // it never goes into the chat or its history (audit U43). Tests replace it.
+    property var exportProblem: function(text) {
+        if (chat.composerRef && typeof chat.composerRef.showNotice === "function")
+            chat.composerRef.showNotice(text);
+        else
+            chat.pushErrorMessage(text);
+    }
 
     property QtObject runnerObject: Store.HelperRunner { id: runner }
 
@@ -37,20 +45,20 @@ P5Support.DataSource {
     }
 
     // Saves export text (built by chat/ExportDialog.qml) through the helper; the text goes to it in a
-    // private file, never on the command line. Errors show in the chat, the notification only on success.
+    // private file, never on the command line. Problems show in the status line, the notification only on success.
     function writeExportFile(filePath, content) {
         var safePath = Sec.validateFilePath(filePath);
         if (!safePath) {
-            chat.pushErrorMessage(i18n("Export cancelled: invalid destination."));
+            exportProblem(i18n("Couldn't export: the chat can't be saved there. Choose another place."));
             return;
         }
         if (String(content).length > maxExportChars) {
-            chat.pushErrorMessage(i18n("This chat is too large to export (over 20 MB of text). Remove older messages or export a shorter conversation."));
+            exportProblem(i18n("This chat is too large to export (over 20 MB of text). Remove older messages or export a shorter conversation."));
             return;
         }
         runHelper("export_chat", {"filePath": safePath, "content": String(content)}, function(stdout, exitCode, stderr) {
             if (exitCode !== 0)
-                chat.pushErrorMessage(i18n("Export failed: %1", (stderr.trim() || stdout.trim() || i18n("the helper exited with code %1", exitCode))));
+                exportProblem(i18n("Export failed: %1", (stderr.trim() || stdout.trim() || i18n("the helper exited with code %1", exitCode))));
             else
                 exportNotifier(safePath);
         });

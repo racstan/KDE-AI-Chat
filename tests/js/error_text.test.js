@@ -79,6 +79,13 @@ assert.strictEqual(E.describe('Request to https://x failed (HTTP 400): {"error":
 // A bare 404 (wrong URL) is not a model error: nothing says model or function.
 d = E.describe("Request to https://x/v1/chatt failed (HTTP 404): Not Found");
 assert.strictEqual(d.kind, "other");
+// A bare 404 from the chat endpoint itself (NIM's answer to an unknown model): model or address is wrong,
+// and the card offers Change model and Check setup (hands-on audit H3).
+d = E.describe("Request to https://integrate.api.nvidia.com/v1/chat/completions failed (HTTP 404): 404 page not found");
+assert.strictEqual(d.kind, "not-found");
+assert.ok(d.changeModel && d.checkSetup && d.settings);
+assert.ok(d.text.indexOf("doesn't know this model") > 0 || d.text.startsWith("The provider doesn't know this model"), d.text);
+assert.strictEqual(E.describe("Request to https://api.anthropic.com/v1/messages failed (HTTP 404): Not Found").kind, "not-found");
 // Keys still win, even when the body mentions the model.
 assert.strictEqual(E.describe("Request to https://x failed (HTTP 401): Invalid API key for model gpt-4").kind, "auth");
 assert.strictEqual(E.describe("Request to https://x failed (HTTP 403): no access to model foo, not found").kind, "auth");

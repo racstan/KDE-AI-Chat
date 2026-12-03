@@ -140,6 +140,7 @@ Item {
             verify(retry.visible && settings.visible);
             compare(retry.text, "Try again");
             compare(settings.text, "Open settings");
+            verify(settings.primary && !retry.primary, "the fix is the main button, not Try again (audit U23)");
             screenshot(root, "cards-error-key");
             mouseClick(settings);
             compare(chat.calls[chat.calls.length - 1].name, "openSettings");
@@ -161,6 +162,7 @@ Item {
             var d = delegateAt(0);
             verify(findChild(d, "retryButton").visible);
             verify(!findChild(d, "settingsButton").visible, "a rate limit isn't fixed in the settings");
+            verify(findChild(d, "retryButton").primary, "waiting and trying again is the fix");
             chat.messages = [{role: "error", content: "OpenCode isn't installed (no `opencode` command found).", time: "10:00"}];
             wait(100);
             d = delegateAt(0);

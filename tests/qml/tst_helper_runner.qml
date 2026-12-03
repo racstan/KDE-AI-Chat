@@ -32,6 +32,11 @@ Item {
     QtObject {
         id: chat
         property var errors: []
+        // Export problems go to the status line above the message box, never into the chat (audit U43).
+        property QtObject composerRef: QtObject {
+            property var notices: []
+            function showNotice(text) { notices = notices.concat([text]); }
+        }
         function getHelperPath() { return root.real; }
         function pushErrorMessage(text) { errors = errors.concat([text]); }
     }
@@ -56,6 +61,7 @@ Item {
 
         function init() {
             chat.errors = [];
+            chat.composerRef.notices = [];
             commands.notified = [];
         }
 
@@ -102,8 +108,8 @@ Item {
             while (text.length < 300000)
                 text += line;
             commands.writeExportFile(path, text);
-            tryVerify(function() { return commands.notified.length + chat.errors.length > 0; }, 20000);
-            compare(chat.errors.length, 0, chat.errors.join("; "));
+            tryVerify(function() { return commands.notified.length + chat.composerRef.notices.length > 0; }, 20000);
+            compare(chat.composerRef.notices.length, 0, chat.composerRef.notices.join("; "));
             compare(commands.notified, [path]);
             var stat = JSON.parse(ask(runner, "stat_file", {"path": path}).stdout);
             verify(stat.size >= 300000, "the file was written: " + stat.size);
@@ -112,22 +118,26 @@ Item {
 
         function test_failed_export_shows_an_error_and_no_notification() {
             commands.writeExportFile("/proc/kdeaichat-no/such/folder/out.md", "text");
-            tryVerify(function() { return chat.errors.length > 0; }, 20000);
-            verify(chat.errors[0].indexOf("Export failed") === 0, chat.errors[0]);
+            tryVerify(function() { return chat.composerRef.notices.length > 0; }, 20000);
+            verify(chat.composerRef.notices[0].indexOf("Export failed") === 0, chat.composerRef.notices[0]);
+            compare(chat.errors.length, 0, "nothing is added to the chat");
             compare(commands.notified.length, 0);
         }
 
         function test_too_big_export_is_refused_with_an_error() {
             var big = "x".repeat(20000001);
             commands.writeExportFile("/tmp/kdeaichat-never.md", big);
-            compare(chat.errors.length, 1);
-            verify(chat.errors[0].indexOf("too large") >= 0);
+            compare(chat.composerRef.notices.length, 1);
+            verify(chat.composerRef.notices[0].indexOf("too large") >= 0);
+            compare(chat.errors.length, 0);
             compare(commands.notified.length, 0);
         }
 
         function test_bad_destination_is_refused() {
             commands.writeExportFile("../x", "text");
-            compare(chat.errors.length, 1);
+            compare(chat.composerRef.notices.length, 1);
+            verify(chat.composerRef.notices[0].indexOf("Couldn't export") === 0);
+            compare(chat.errors.length, 0);
         }
     }
 }
