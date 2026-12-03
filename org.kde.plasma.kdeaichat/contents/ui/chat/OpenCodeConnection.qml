@@ -122,11 +122,11 @@ QtObject {
     function describe(result, baseUrl) {
         var kind = result.kind;
         if (kind === "v2-auth")
-            return i18n("OpenCode 2 at %1 needs its password. Enter it in Settings › Connection › OpenCode (Server password); it is the OPENCODE_PASSWORD the server was started with.", baseUrl);
+            return i18n("OpenCode v2 at %1 needs its password. Enter it in Settings › Connection › OpenCode (Server password); it is the OPENCODE_PASSWORD the server was started with.", baseUrl);
         if (kind === "v2-denied")
-            return i18n("OpenCode 2 at %1 refused the saved password. Check Server password in Settings › Connection › OpenCode.", baseUrl);
+            return i18n("OpenCode v2 at %1 refused the saved password. Check Server password in Settings › Connection › OpenCode.", baseUrl);
         if (kind === "not-api")
-            return i18n("Something answers at %1 with a web page, not OpenCode's API. If this is OpenCode 2, its API could not be read there: check the address, and that the widget is up to date.", baseUrl);
+            return i18n("Something answers at %1 with a web page, not OpenCode's API. If this is OpenCode v2, its API could not be read there: check the address, and that the widget is up to date.", baseUrl);
         if (kind === "http")
             return i18n("%1 answered HTTP %2, which is not an OpenCode server.", baseUrl, result.status);
         if (kind === "timeout")
@@ -157,7 +157,7 @@ QtObject {
                 fail(result);
                 return;
             }
-            connection.runHelper("opencode_server_start", {"port": Number(match[2]), "directory": directory}, function(stdout) {
+            connection.runHelper("opencode_server_start", {"port": Number(match[2]), "directory": directory, "version": connection.forcedVersion}, function(stdout) {
                 var started = {};
                 try { started = JSON.parse(stdout); } catch (e) { started = {}; }
                 if (started.status === "started" || started.status === "already-running")

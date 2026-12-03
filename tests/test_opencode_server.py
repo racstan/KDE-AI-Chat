@@ -95,7 +95,9 @@ def test_a_server_we_did_not_start_is_never_stopped():
 
 
 def test_missing_binary_and_bad_port():
-    with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"PATH": tmp, "HOME": tmp, "XDG_DATA_HOME": tmp}):
+    # No system folders either: a real /usr/bin/opencode would be started (and make a password in the real wallet).
+    with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"PATH": tmp, "HOME": tmp, "XDG_DATA_HOME": tmp}), \
+            patch.object(opencode_server, "CANDIDATES", ()):
         result = _run(opencode_server.cmd_opencode_server_start, {"port": _free_port()})
         assert result["status"] == "error" and "isn't installed" in result["message"]
     try:
@@ -103,3 +105,41 @@ def test_missing_binary_and_bad_port():
         assert False, "privileged port accepted"
     except ValueError:
         pass
+
+
+def _fake(folder, printed):
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, "opencode")
+    with open(path, "w") as f:
+        f.write(f"#!/bin/sh\necho '{printed}'\n")
+    os.chmod(path, 0o755)
+    return path
+
+
+def test_v1_and_v2_side_by_side_each_is_found(tmp_path, monkeypatch):
+    # The owner's setup: v2 from OpenCode's installer first on PATH, v1 from npm after it.
+    v2 = _fake(str(tmp_path / "opencode-bin"), "opencode v2.4.3")
+    v1 = _fake(str(tmp_path / "npm-global"), "1.19.6")
+    monkeypatch.setenv("PATH", os.pathsep.join([os.path.dirname(v2), os.path.dirname(v1), os.path.dirname(v2)]))
+    monkeypatch.setattr(opencode_server, "CANDIDATES", ())
+    assert opencode_server.find_binaries() == [v2, v1], "each program once, in PATH order"
+    assert opencode_server.find_binary() == v2
+    assert opencode_server.find_binary(1) == v1
+    assert opencode_server.find_binary(2) == v2
+
+
+def test_start_says_when_the_chosen_version_is_missing_or_the_other_runs(tmp_path, monkeypatch):
+    _fake(str(tmp_path / "bin"), "opencode v2.4.3")
+    monkeypatch.setenv("PATH", str(tmp_path / "bin"))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    monkeypatch.setattr(opencode_server, "CANDIDATES", ())
+    monkeypatch.setattr(opencode_server.opencode_probe, "wallet_password", lambda: "")
+    monkeypatch.setattr(opencode_server.opencode_probe, "probe", lambda base, password, timeout=2.0: {"kind": "down", "version": ""})
+    reply = _run(opencode_server.cmd_opencode_server_start, {"port": 4300, "version": "1"})
+    assert reply["status"] == "error" and "OpenCode v1 isn't installed: only v2 was found" in reply["message"], reply
+    monkeypatch.setattr(opencode_server.opencode_probe, "probe", lambda base, password, timeout=2.0: {"kind": "v2", "version": "2.4.3"})
+    reply = _run(opencode_server.cmd_opencode_server_start, {"port": 4300, "version": "1"})
+    assert reply["status"] == "other-version" and reply["running"] == 2, reply
+    assert "OpenCode v2 already runs at http://127.0.0.1:4300" in reply["message"] and "127.0.0.1:4301" in reply["message"]
+    assert _run(opencode_server.cmd_opencode_server_start, {"port": 4300, "version": "2"})["status"] == "already-running"
+    assert _run(opencode_server.cmd_opencode_server_start, {"port": 4300})["status"] == "already-running"

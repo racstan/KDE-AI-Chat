@@ -13,7 +13,7 @@ No. A chat keeps the mode it was started in. Changing the mode in Settings only 
 Choose **Other OpenAI-compatible** and enter its address and key. Or use the OpenCode agent, which has its own list of providers; see [Modes](modes.md).
 
 ### Why does the widget say it is "Thinking" for a long time with OpenCode?
-Check that the OpenCode server is running: Settings → Connection, under OpenCode, press **Check** (or **Start**). **Check setup** can also tell you.
+Check that the OpenCode server is running: Settings → Connection, under OpenCode, press **Check** (or **Start**). The **Check setup** button on the error card can also tell you.
 
 ### How do I export a chat?
 Choose **Export chat...** from the More menu in the chat header and pick Markdown, plain text or JSON. See [Chats](chats.md#export).

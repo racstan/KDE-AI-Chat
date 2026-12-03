@@ -55,6 +55,6 @@ When a schedule is due, it runs without the widget, in the chat's own mode.
 
 Memories, tools and attachments are not used in scheduled runs. Nobody can answer a permission request or a question from an agent during a scheduled run, so they are declined and the reply says so. An incognito chat can't be scheduled.
 
-Behind the scenes each schedule is a systemd user timer; there is no background program waiting. If a timer is missing, **Check setup** offers **Recreate timers**.
+Behind the scenes each schedule is a systemd user timer; there is no background program waiting. If a timer is missing, the widget makes it again the next time it starts.
 
 Schedules from older versions are brought over automatically. Ones that lack a chat or a time say "Needs a chat and a time"; open them to finish.

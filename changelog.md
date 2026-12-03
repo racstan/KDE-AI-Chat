@@ -10,8 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **“Restart Plasma” after an update.** Plasma keeps running the widget it loaded at login until it restarts, while the settings window already shows the new version, so chats could fail in ways the update fixed (for example “could not create a session (HTTP 405)” with OpenCode 2, issue #14). The widget now notices when another version is installed than the one running (checked a minute after start, when you open it and every hour; nothing leaves the computer) and shows one notification with the command (`systemctl --user restart plasma-plasmashell.service`) and a **Restart Plasma now** button. Your chats and settings are kept. It works from this version on: the update to it still needs one restart by hand.
 
+### Removed
+- **Check setup at the foot of Settings › Connection.** It had nothing of its own; the **Check setup** button on a failed message's error card stays (it checks what that chat needs), and schedule timers are made again whenever the widget starts.
+
 ### Fixed
 - **OpenCode provider and model can be changed while OpenCode isn't running.** Settings › Connection only showed the saved choice until a server answered, so with OpenCode stopped they couldn't be changed. When the address is on this computer and nothing answers, the page now starts OpenCode itself (as a chat does when you send) and shows the lists; when it can't, it says to press Start. The provider list's help says how to add a service (`opencode auth login`).
+- **OpenCode version picker that makes sense with v1 and v2 side by side.** Version is now the first setting of the OpenCode section, reads Automatic / v1 / v2, and on Automatic shows what it found (“Automatic (v2 found)”). **Start** starts the OpenCode of the chosen version: the widget looks through every installed `opencode` (PATH and the usual install folders), says plainly when that version isn't installed, and when the other version already runs at the address it says so and suggests another port instead of claiming a mismatch. Messages everywhere say v1 and v2.
+- **Start with OpenCode v2 no longer ends in “needs its password”.** Start made a password and kept it in KDE Wallet, but the page looked again without reading KDE Wallet; it now reads it first.
+- **A long status no longer pushes the settings page off the screen.** A long OpenCode, Pi or AG-UI status made every field of the section run past the window's right edge; it now wraps.
 - **OpenCode 2 models with the same base model stay apart.** Models such as `gpt-6.2-sol` and `gpt-6.2-sol-fast` were shown as one, and the base one was sent; each now shows and is used as chosen.
 
 ## [1.5.0] - 2026-12-02

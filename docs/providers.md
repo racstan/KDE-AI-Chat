@@ -3,7 +3,7 @@
 A **provider** is an AI service on the internet, or an AI program on your own computer. You manage them in **Settings → Connection** (right-click the widget and choose **Configure KDE AI Chat...**).
 
 ![Settings, Connection page](media/settings-connection-light.png)
-*Settings → Connection: your providers, local servers and Check setup.*
+*Settings → Connection: your providers and local servers.*
 
 ## Adding a provider
 
@@ -37,7 +37,7 @@ Press **Find local servers**. The widget also does a quiet check each time the p
 
 A server that asks for a key (for example a LiteLLM proxy) says so: enter the key and press Save, and the models are listed after that.
 
-If a local server does not answer, **Check setup** says whether it is not running, too slow or at the wrong address. For Ollama, start it with `ollama serve`.
+If a local server does not answer, the **Check setup** button on the error card says whether it is not running, too slow or at the wrong address. For Ollama, start it with `ollama serve`.
 
 ![Find local servers lists AI programs running on this computer](media/settings-providers-find-light.png)
 *Find local servers lists AI programs running on this computer.*

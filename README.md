@@ -20,7 +20,7 @@ A chat assistant that lives on your **KDE Plasma 6** desktop. Talk to the AI ser
 <tr><td align="center" width="33%"><img src="docs/media/chat-commands-light.png" alt="Slash commands" width="260"><br><sub>Slash commands</sub></td><td align="center" width="33%"><img src="docs/media/chat-ask-dark.png" alt="The AI can ask you" width="260"><br><sub>The AI can ask you</sub></td><td align="center" width="33%"><img src="docs/media/chat-image-light.png" alt="Pictures with /image" width="260"><br><sub>Pictures with /image</sub></td></tr>
 <tr><td align="center" width="33%"><img src="docs/media/chat-settings-light.png" alt="Chat info and per-chat settings" width="260"><br><sub>Chat info and per-chat settings</sub></td><td align="center" width="33%"><img src="docs/media/schedule-editor-dark.png" alt="Scheduled messages" width="260"><br><sub>Scheduled messages</sub></td><td align="center" width="33%"><img src="docs/media/chat-first-run-light.png" alt="First-run setup" width="260"><br><sub>First-run setup</sub></td></tr>
 <tr><td align="center" width="33%"><img src="docs/media/settings-connection-light.png" alt="Providers and local servers" width="260"><br><sub>Providers and local servers</sub></td><td align="center" width="33%"><img src="docs/media/settings-personality-dark.png" alt="Personality and avatars" width="260"><br><sub>Personality and avatars</sub></td><td align="center" width="33%"><img src="docs/media/settings-memory-light.png" alt="Memory" width="260"><br><sub>Memory</sub></td></tr>
-<tr><td align="center" width="33%"><img src="docs/media/settings-voice-speechnote-light.png" alt="Voice with Speech Note" width="260"><br><sub>Voice with Speech Note</sub></td><td align="center" width="33%"><img src="docs/media/settings-desktop-dark.png" alt="KRunner, Dolphin, selected text" width="260"><br><sub>KRunner, Dolphin, selected text</sub></td><td align="center" width="33%"><img src="docs/media/settings-setup-check-light.png" alt="Check setup" width="260"><br><sub>Check setup</sub></td></tr>
+<tr><td align="center" width="33%"><img src="docs/media/settings-voice-speechnote-light.png" alt="Voice with Speech Note" width="260"><br><sub>Voice with Speech Note</sub></td><td align="center" width="33%"><img src="docs/media/settings-desktop-dark.png" alt="KRunner, Dolphin, selected text" width="260"><br><sub>KRunner, Dolphin, selected text</sub></td><td align="center" width="33%"><img src="docs/media/settings-features-reply-light.png" alt="Settings › Features: every extra has a switch" width="260"><br><sub>Every extra has a switch</sub></td></tr>
 </table>
 
 Short clips: [sending a message](docs/media/send-message.gif) · [search](docs/media/search.gif) · [incognito](docs/media/incognito.gif) · [slash commands](docs/media/commands.gif). Every screenshot comes in a light and a dark version in [docs/media](docs/media).
@@ -78,7 +78,7 @@ The first time you open the chat, a short setup card helps you choose where your
 
 ## System dependencies
 
-The widget works out of the box. Some features need a small tool; if one is missing, the widget tells you what to install, and **Settings → Connection → Check setup** lists it too.
+The widget works out of the box. Some features need a small tool; if one is missing, the widget tells you what to install, and the **Check setup** button on an error message lists it too.
 
 | Feature | Tool needed | Debian/Ubuntu | Arch Linux | Fedora |
 | :--- | :--- | :--- | :--- | :--- |

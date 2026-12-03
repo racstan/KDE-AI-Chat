@@ -11,7 +11,7 @@ import shutil
 import signal
 import subprocess
 import time
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from kdeaichat import chats, opencode_probe, procs, schedule_wallet
 
@@ -20,15 +20,38 @@ def _state_path() -> str:
     return os.path.join(chats.data_root(), "opencode-server.json")
 
 
-def find_binary() -> Optional[str]:
-    found = shutil.which("opencode")
-    if found:
-        return found
-    for candidate in ("~/.opencode/bin/opencode", "~/.npm-global/bin/opencode", "~/.local/bin/opencode", "~/.bun/bin/opencode"):
-        path = os.path.expanduser(candidate)
-        if os.access(path, os.X_OK):
+# Where installers put it in the home folder, for a Plasma session whose PATH lacks them (system folders are on PATH).
+CANDIDATES = ("~/.opencode/bin/opencode", "~/.npm-global/bin/opencode", "~/.local/bin/opencode", "~/.bun/bin/opencode")
+
+
+def find_binaries() -> List[str]:
+    """Every installed `opencode`: the ones on PATH in PATH order, then the usual folders (one entry per program).
+    People may have v1 (npm) and v2 (OpenCode's installer) side by side."""
+    found: List[str] = []
+    seen = set()
+    dirs = [d for d in os.environ.get("PATH", "").split(os.pathsep) if d]
+    for path in [os.path.join(d, "opencode") for d in dirs] + [os.path.expanduser(c) for c in CANDIDATES]:
+        if not (os.path.isfile(path) and os.access(path, os.X_OK)):
+            continue
+        real = os.path.realpath(path)
+        if real not in seen:
+            seen.add(real)
+            found.append(path)
+    return found
+
+
+def find_binary(major: int = 0) -> Optional[str]:
+    """The first installed `opencode`, or the first of that major version (1 or 2) when one is asked for."""
+    for path in find_binaries():
+        if not major or opencode_probe.binary_major(path) == major:
             return path
     return None
+
+
+def _wanted(payload: Dict[str, Any]) -> int:
+    """The version chosen in Settings (1 or 2), 0 for Automatic."""
+    value = str(payload.get("version") or "auto")
+    return int(value) if value in ("1", "2") else 0
 
 
 def _port(payload: Dict[str, Any]) -> int:
@@ -74,7 +97,14 @@ def cmd_opencode_server_start(payload: Dict[str, Any]) -> None:
     """Starts `opencode serve` on 127.0.0.1:<port> unless something already answers there."""
     port = _port(payload)
     base = f"http://127.0.0.1:{port}"
+    wanted = _wanted(payload)
     found = opencode_probe.probe(base, opencode_probe.wallet_password())
+    running = 1 if found["kind"] == "v1" else 2 if opencode_probe.is_up(found["kind"]) else 0
+    if wanted and running and running != wanted:
+        print(json.dumps({"status": "other-version", "running": running,
+                          "message": f"OpenCode v{running} already runs at {base}. To use v{wanted} as well, give it its own "
+                                     f"address (another port, such as http://127.0.0.1:{port + 1}) and press Start."}))
+        return
     if opencode_probe.is_up(found["kind"]):
         print(json.dumps({"status": "already-running", "ours": procs.is_ours(_read_state()), "api": found["kind"],
                           "version": found["version"]}))
@@ -82,9 +112,13 @@ def cmd_opencode_server_start(payload: Dict[str, Any]) -> None:
     if found["kind"] in ("not-api", "http"):
         print(json.dumps({"status": "error", "message": opencode_probe.message(found, base)}))
         return
-    binary = find_binary()
+    binary = find_binary(wanted)
     if not binary:
-        print(json.dumps({"status": "error", "message": "OpenCode isn't installed (no `opencode` command found)."}))
+        message = ("OpenCode isn't installed (no `opencode` command found)." if not wanted or not find_binaries() else
+                   f"OpenCode v{wanted} isn't installed: only " + ", ".join(sorted({f"v{opencode_probe.binary_major(b)}" for b in find_binaries()}))
+                   + f" was found. Install v{wanted}" + (" (npm install -g opencode-ai@1)" if wanted == 1 else " (see opencode.ai)")
+                   + " or choose another version.")
+        print(json.dumps({"status": "error", "message": message}))
         return
     directory = os.path.expanduser(str(payload.get("directory") or "~"))
     if not os.path.isdir(directory):

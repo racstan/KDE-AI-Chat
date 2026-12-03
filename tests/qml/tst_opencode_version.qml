@@ -13,10 +13,11 @@ Item {
 
     function i18n(text) {
         for (var i = 1; i < arguments.length; i++)
-            text = text.replace("%" + i, arguments[i]);
+            text = text.split("%" + i).join(arguments[i]);   // every %1, as KI18n does
         return text;
     }
     function i18np(one, many, n) { return (n === 1 ? one : many).replace("%1", n); }
+    function i18nc(context, text) { return i18n.apply(null, Array.prototype.slice.call(arguments, 1)); }
 
     // What the stub probe answers, and what it was asked with.
     property var answer: ({"kind": "v2", "version": "2.3.4"})
@@ -45,8 +46,8 @@ Item {
             root.answer = {"kind": "v1", "version": "1.18.31"};
             var settings = createTemporaryObject(settingsComponent, root, {"version": "2", "provider": "opencode", "model": "beam-free", "variant": "high"});
             settings.refresh();
-            verify(settings.status.indexOf("OpenCode 1") >= 0, settings.status);
-            compare(findChild(settings, "openCodeVersion").currentText, "OpenCode 2", "a saved version shows when the page opens");
+            verify(settings.status.indexOf("OpenCode v1 runs at this address") === 0, settings.status);
+            compare(findChild(settings, "openCodeVersion").currentText, "v2", "a saved version shows when the page opens");
             compare(findChild(settings, "openCodeProvider").visible, false);
             compare(findChild(settings, "openCodeModel").visible, false);
             compare(findChild(settings, "variantPicker").visible, false);
@@ -86,6 +87,35 @@ Item {
             root.answer = {"kind": "v2", "version": "2.3.4"};
         }
 
+        // The owner's report: v2 chosen, Start, then "needs its password". Start made a password and saved it in
+        // KWallet, but the page looked again without reading KWallet. Now it reads it first; Start gets the version.
+        function test_start_reads_the_new_password_and_passes_the_version() {
+            var payloads = [];
+            var helper = {"run": function(command, payload, done) { payloads.push(payload); done(JSON.stringify({"status": "started", "api": "v2", "password": true}), 0, ""); }};
+            var loads = 0;
+            var wallet = {"keys": ({}), "load": function(done) { loads++; done(); }};
+            root.answer = {"kind": "v2", "version": "2.4.3"};
+            var settings = createTemporaryObject(settingsComponent, root, {"helper": helper, "wallet": wallet, "version": "2"});
+            settings.runServer("opencode_server_start");
+            compare(payloads[0].version, "2", "Start starts the chosen version");
+            compare(loads, 1, "KWallet is read again before the next look");
+            settings.version = "auto";
+            root.answer = {"kind": "v2", "version": "2.3.4"};
+        }
+
+        // The owner's report: a long warning pushed the settings window past the screen edge.
+        function test_a_long_status_wraps_instead_of_widening_the_page() {
+            var settings = createTemporaryObject(settingsComponent, root);
+            var before = settings.implicitWidth;
+            settings.status = "OpenCode v2 runs at this address, but v1 is chosen above. Choose Automatic or v2; to use v1 as well, give it its own address (another port, such as http://127.0.0.1:4097) and press Start. ".repeat(3);
+            var label = findChild(settings, "openCodeStatus");
+            verify(label.visible);
+            tryVerify(function() { return label.lineCount > 1; }, 2000, "it wraps");
+            // The overflow itself (every field running past the right edge) only showed in a real settings window
+            // (checked there with before/after screenshots); offscreen, Kirigami's form already limits the width.
+            verify(settings.implicitWidth <= Math.max(before, 900), "the page asks for no more width: " + settings.implicitWidth);
+        }
+
         function test_a_look_that_never_answers_times_out() {
             var connection = createTemporaryObject(connectionComponent, root, {"lookTimeoutMs": 300, "probe": function(options, callback) {}});
             var result = null;
@@ -107,6 +137,23 @@ Item {
             verify(box !== null);
             compare(box.currentText, "Automatic");
             compare(box.count, 3);
+            // A check fills in what it found; choosing a version by hand overrides it.
+            root.answer = {"kind": "v1", "version": "1.19.6"};
+            settings.refresh();
+            compare(box.displayText, "Automatic (v1 found)");
+            verify(!findChild(settings, "openCodePasswordRow").visible, "no password for a v1 server");
+            settings.version = "2";
+            compare(box.displayText, "v2");
+            root.answer = {"kind": "v2", "version": "2.3.4"};
+        }
+
+        // Version comes first in the OpenCode section, before the address.
+        function test_version_is_above_the_address() {
+            var settings = createTemporaryObject(settingsComponent, root);
+            var box = findChild(settings, "openCodeVersion");
+            var address = findChild(settings, "openCodeAddress");
+            verify(address !== null);
+            verify(box.mapToItem(settings, 0, 0).y < address.mapToItem(settings, 0, 0).y);
         }
 
         function test_password_row_hidden_for_opencode_1() {
@@ -116,7 +163,7 @@ Item {
             verify(row.visible && help.visible);
             settings.version = "1";
             verify(!row.visible && !help.visible);
-            compare(findChild(settings, "openCodeVersion").currentText, "OpenCode 1");
+            compare(findChild(settings, "openCodeVersion").currentText, "v1");
             settings.version = "2";
             verify(row.visible && help.visible);
         }
@@ -168,13 +215,14 @@ Item {
         function test_check_names_the_version_and_warns_on_a_mismatch() {
             var settings = createTemporaryObject(settingsComponent, root, {"version": "1", "active": false});
             settings.refresh();
-            compare(settings.status, "This server runs OpenCode 2, but OpenCode 1 is chosen above.");
+            verify(settings.status.indexOf("OpenCode v2 runs at this address, but v1 is chosen above.") === 0, settings.status);
+            compare(settings.detected, "2");
             settings.version = "auto";
             root.answer = {"kind": "v2-auth"};
             settings.refresh();
-            verify(settings.status.indexOf("Found OpenCode 2.") === 0, settings.status);
-            compare(settings.foundText({"actual": "2", "version": "2.3.4"}), "Found OpenCode 2 (version 2.3.4).");
-            compare(settings.foundText({"actual": "1", "version": ""}), "Found OpenCode 1.");
+            verify(settings.status.indexOf("Found OpenCode v2.") === 0, settings.status);
+            compare(settings.foundText({"actual": "2", "version": "2.3.4"}), "Found OpenCode v2 (version 2.3.4).");
+            compare(settings.foundText({"actual": "1", "version": ""}), "Found OpenCode v1.");
             root.answer = {"kind": "v2", "version": "2.3.4"};
         }
     }

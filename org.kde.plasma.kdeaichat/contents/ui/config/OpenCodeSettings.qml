@@ -34,6 +34,7 @@ Kirigami.FormLayout {
     property var variantsByModel: ({})   // "provider/model" -> variant names
     readonly property var variants: Variants.fromOpenCodeNames(variantsByModel[provider + "/" + model])
     property string status: ""
+    property string detected: ""      // "1" or "2": the OpenCode the last check found at the address
     property string found: ""         // "Found OpenCode 2 (version 2.1.0)." after a check
     property bool busy: false
     property string _autoStarted: ""  // the address this page already started OpenCode for (once per address)
@@ -44,6 +45,7 @@ Kirigami.FormLayout {
     readonly property bool loaded: providers.length > 0
     property int _check: 0           // the current check; answers to an older one are dropped
     property var _providersXhr: null
+    readonly property string effective: version === "auto" ? detected : version   // the version in use: "1", "2" or ""
     readonly property bool passwordSaved: !!wallet && !!(wallet.keys || {})["opencode-server"]
 
     property alias openCodeConnection: connection   // for tests (they pass a stub probe)
@@ -112,8 +114,8 @@ Kirigami.FormLayout {
     function foundText(result) {
         if (result.actual !== "1" && result.actual !== "2")
             return "";
-        return result.version ? i18n("Found OpenCode %1 (version %2).", result.actual, result.version)
-                              : i18n("Found OpenCode %1.", result.actual);
+        return result.version ? i18n("Found OpenCode v%1 (version %2).", result.actual, result.version)
+                              : i18n("Found OpenCode v%1.", result.actual);
     }
 
     function refresh() {
@@ -123,18 +125,21 @@ Kirigami.FormLayout {
         }
         status = i18n("Checking the OpenCode server…");
         found = "";
+        detected = "";
         providers = [];
         var check = ++_check;
         connection.detect(serverRoot(), function(result) {
-            if (check !== oc._check)
+            if (!oc || check !== oc._check)
                 return;
             if (connection.mismatch(result)) {
                 oc.providers = [];
-                oc.status = result.actual === "2" ? i18n("This server runs OpenCode 2, but OpenCode 1 is chosen above.")
-                                                  : i18n("This server runs OpenCode 1, but OpenCode 2 is chosen above.");
+                oc.detected = result.actual;
+                oc.status = i18nc("%1 and %2 are v1 or v2", "OpenCode %1 runs at this address, but %2 is chosen above. Choose Automatic or %1; to use %2 as well, give it its own address (another port, such as http://127.0.0.1:4097) and press Start.",
+                                  "v" + result.actual, result.actual === "2" ? "v1" : "v2");
                 return;
             }
             oc.found = oc.foundText(result);
+            oc.detected = result.actual === "1" || result.actual === "2" ? result.actual : "";
             if (result.kind === "v1" || result.kind === "v2" || result.kind === "v2-auth" || result.kind === "v2-denied") {
                 if (result.kind === "v2-auth" || result.kind === "v2-denied") {
                     oc.providers = [];
@@ -173,7 +178,7 @@ Kirigami.FormLayout {
         _providersXhr = xhr;
         _providersGuard.restart();
         xhr.onreadystatechange = function() {
-            if (xhr.readyState !== XMLHttpRequest.DONE || (check !== undefined && check !== oc._check))
+            if (xhr.readyState !== XMLHttpRequest.DONE || !oc || (check !== undefined && check !== oc._check))   // !oc: the page was closed
                 return;
             oc._providersGuard.stop(); oc._providersXhr = null;
             if (xhr.status >= 200 && xhr.status < 300) {
@@ -196,7 +201,9 @@ Kirigami.FormLayout {
             return;
         busy = true;
         status = command === "opencode_server_start" ? i18n("Starting OpenCode…") : i18n("Stopping OpenCode…");
-        helper.run(command, {"port": port()}, function(stdout, exitCode, stderr) {
+        helper.run(command, {"port": port(), "version": version}, function(stdout, exitCode, stderr) {
+            if (!oc)
+                return;   // the page was closed meanwhile
             oc.busy = false;
             var result = {};
             try { result = JSON.parse(stdout); } catch (e) { result = {"status": "error", "message": stderr || stdout}; }
@@ -210,7 +217,29 @@ Kirigami.FormLayout {
         });
     }
 
+    QQC2.ComboBox {
+        id: versionBox
+        objectName: "openCodeVersion"
+        Accessible.name: Kirigami.FormData.label
+        Kirigami.FormData.label: i18n("Version:")
+        Layout.fillWidth: true
+        textRole: "text"
+        valueRole: "value"
+        model: [{"text": i18n("Automatic"), "value": "auto"}, {"text": "v1", "value": "1"}, {"text": "v2", "value": "2"}]
+        displayText: currentIndex === 0 && oc.detected ? i18nc("%1 is v1 or v2", "Automatic (%1 found)", "v" + oc.detected) : currentText
+        currentIndex: Math.max(0, ["auto", "1", "2"].indexOf(oc.version))  // not indexOfValue: -1 before the list is filled
+        onActivated: {
+            oc.version = currentValue;
+            oc.refresh();
+        }
+    }
+
+    SettingHelp {
+        text: i18n("Automatic looks at which OpenCode answers at the address below and shows it here. If you have both v1 and v2, choose one: Start then starts that version.")
+    }
+
     QQC2.TextField {
+        objectName: "openCodeAddress"
         Accessible.name: Kirigami.FormData.label
         Kirigami.FormData.label: i18n("Server address:")
         Layout.fillWidth: true
@@ -259,31 +288,10 @@ Kirigami.FormLayout {
         text: i18n("OpenCode has to be running for these chats. Start runs it in the background; Check looks whether it answers.")
     }
 
-    QQC2.ComboBox {
-        id: versionBox
-        objectName: "openCodeVersion"
-        Accessible.name: Kirigami.FormData.label
-        Kirigami.FormData.label: i18n("Version:")
-        Layout.fillWidth: true
-        textRole: "text"
-        valueRole: "value"
-        model: [{"text": i18n("Automatic"), "value": "auto"}, {"text": i18n("OpenCode 1"), "value": "1"},
-                {"text": i18n("OpenCode 2"), "value": "2"}]
-        currentIndex: Math.max(0, ["auto", "1", "2"].indexOf(oc.version))  // not indexOfValue: -1 before the list is filled
-        onActivated: {
-            oc.version = currentValue;
-            oc.refresh();
-        }
-    }
-
-    SettingHelp {
-        text: i18n("Automatic finds out which OpenCode the server runs. Pick one only if detection gets it wrong.")
-    }
-
     RowLayout {
         objectName: "openCodePasswordRow"
         Kirigami.FormData.label: i18n("Server password:")
-        visible: oc.version !== "1"
+        visible: oc.effective !== "1"
         spacing: Kirigami.Units.smallSpacing
 
         QQC2.TextField {
@@ -292,7 +300,7 @@ Kirigami.FormLayout {
             Accessible.name: i18n("Server password")
             Layout.fillWidth: true
             echoMode: TextInput.Password
-            placeholderText: oc.passwordSaved ? i18n("Saved in KWallet") : i18n("Only OpenCode 2 needs one")
+            placeholderText: oc.passwordSaved ? i18n("Saved in KWallet") : i18n("Only OpenCode v2 needs one")
             enabled: !!oc.wallet
             onEditingFinished: {
                 if (text !== "") {
@@ -311,8 +319,8 @@ Kirigami.FormLayout {
 
     SettingHelp {
         objectName: "openCodePasswordHelp"
-        visible: oc.version !== "1"
-        text: i18n("OpenCode 2 servers ask for a password: the OPENCODE_PASSWORD the server was started with. Type it here once; it is kept in KDE Wallet, never in a file. When this widget starts the server itself it makes and keeps one for you.")
+        visible: oc.effective !== "1"
+        text: i18n("OpenCode v2 servers ask for a password: the OPENCODE_PASSWORD the server was started with. Type it here once; it is kept in KDE Wallet, never in a file. When this widget starts the server itself it makes and keeps one for you.")
     }
 
     // Instead of the three choices while the server hasn't sent its list: what is saved, and why.
@@ -373,8 +381,10 @@ Kirigami.FormLayout {
 
     QQC2.Label {
         textFormat: Text.PlainText
+        objectName: "openCodeStatus"
         Kirigami.FormData.label: i18n("Status:")
         Layout.fillWidth: true
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 28   // a long warning wraps instead of widening the window
         visible: oc.status !== ""
         text: oc.status
         wrapMode: Text.Wrap

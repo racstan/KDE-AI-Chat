@@ -141,12 +141,12 @@ def message(result: Dict[str, Any], base: str) -> str:
     """Plain words for a probe that did not find a usable server (English; the widget translates its own)."""
     kind = result["kind"]
     if kind == "v2-auth":
-        return (f"OpenCode 2 at {base} needs its password. Enter it in Settings > Connection > OpenCode "
+        return (f"OpenCode v2 at {base} needs its password. Enter it in Settings > Connection > OpenCode "
                 "(Server password); it is the OPENCODE_PASSWORD the server was started with.")
     if kind == "v2-denied":
-        return f"OpenCode 2 at {base} refused the saved password. Check it in Settings > Connection > OpenCode."
+        return f"OpenCode v2 at {base} refused the saved password. Check it in Settings > Connection > OpenCode."
     if kind == "not-api":
-        return (f"Something answers at {base} with a web page, not OpenCode's API. If this is OpenCode 2, "
+        return (f"Something answers at {base} with a web page, not OpenCode's API. If this is OpenCode v2, "
                 f"its API is at {base}/api and could not be read; update the widget, or check the address.")
     if kind == "http":
         return f"{base} answered HTTP {result['status']}, which is not an OpenCode server."

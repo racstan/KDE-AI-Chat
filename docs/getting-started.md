@@ -39,7 +39,7 @@ You can also:
 
 ## 4. Check that things work
 
-If something does not work, open **Settings → Connection** and press **Check setup**. It looks at what your settings need on this computer and says how to fix what is missing. It changes nothing by itself. A failed message also shows a **Check setup** button right under the error.
+If something does not work, the error under your message has a **Check setup** button. It looks at what your settings need on this computer and says how to fix what is missing. It changes nothing by itself.
 
 ## Where to go next
 

@@ -1,22 +1,16 @@
 # Troubleshooting
 
-## Start with Check setup
+## Start with Check setup on the error
 
-Open **Settings → Connection** and press **Check setup**. It looks at what your settings need on this computer and says how to fix what is missing. It **changes nothing**. It checks, among other things:
+When a message fails, its error card has a **Check setup** button. It looks at what that chat needs on this computer and says how to fix what is missing, right under the error. It **changes nothing**. It checks, among other things:
 
 - KWallet (off or locked), providers without a key, a wrong address, a missing model;
 - local servers (Ollama, LM Studio and others): not running, too slow, or at the wrong address;
 - OpenCode and Pi: installed, running, answering;
 - `pdftotext` and `pandoc` for attachments;
-- dictation and read aloud, only when they are switched on;
-- schedules whose timer is missing (it offers **Recreate timers**).
+- dictation and read aloud, only when they are switched on.
 
-It shows only what needs doing. If everything is fine, it says "Everything is ready." What passed is behind **Show what passed**.
-
-![Check setup](media/settings-setup-check-light.png)
-*Check setup lists only the problems.*
-
-A failed message also shows a **Check setup** button on its error card, with the result right under it.
+It shows only what needs doing; what passed is behind **Show what passed**. Schedule timers need no check: the widget makes any missing one again each time it starts.
 
 ## Common errors
 

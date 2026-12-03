@@ -28,8 +28,7 @@ Item {
         {"file": "ConfigAppearance.qml", "name": "settings-appearance"},
         {"file": "ConfigDesktop.qml", "name": "settings-desktop"},
         {"file": "ConfigStorage.qml", "name": "settings-storage", "ready": function(p) { return pages.kit.find(p, "storageTotal") !== null; }},
-        {"file": "ConfigSupport.qml", "name": "settings-support"},
-        {"file": "ConfigConnection.qml", "name": "settings-setup-check", "check": true}
+        {"file": "ConfigSupport.qml", "name": "settings-support"}
     ]
 
     // Extra shots (guarded: one that can't be reached is skipped, see TourKit.guard).
@@ -210,13 +209,7 @@ Item {
             if (page.flickable && !entry.prep)
                 page.flickable.contentY = 0;   // every page starts at its first heading
             if (entry.prep) { entry.prep(page, finish); return; }
-            if (!entry.check) { finish(); return; }
-            var button = kit.find(page, "setupCheckButton");
-            if (!button) { kit.fail("the Check setup button was not found"); return; }
-            button.clicked();
-            kit.waitFor("the setup check result", function() { return pages.shown(page, "setupCheckSummary"); }, 30000, function() {
-                kit.later(500, function() { scrollTo(page, byText(page, "Through OpenCode"), 0); finish(); });
-            });
+            finish();
         };
         kit.later(800, function() {
             if (entry.ready)

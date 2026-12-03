@@ -31,7 +31,7 @@ SECONDS_MAX="${DEV_MEDIA_SECONDS:-240}"
 FLOWS=(send-message search incognito commands)
 STATES=(chat-conversation chat-empty chat-history chat-search chat-incognito chat-commands chat-ask chat-settings schedule-editor
         settings-connection settings-chat settings-personality settings-memory settings-schedules settings-voice
-        settings-appearance settings-desktop settings-storage settings-support settings-setup-check)
+        settings-appearance settings-desktop settings-storage settings-support)
 # Extra states: one that can't be reached is skipped (MEDIA_SKIP in the log), which is not an error.
 EXTRAS=(chat-quote chat-edit chat-variants chat-more-menu chat-export chat-workspace chat-opencode chat-pi chat-image
         chat-error chat-mode-notice chat-model-notice chat-remember chat-first-run chat-scheduled chat-long-reply

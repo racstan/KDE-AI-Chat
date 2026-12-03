@@ -161,20 +161,11 @@ Item {
             return section("piSection");
         }
 
-        function test_check_setup_follows_the_page_choice() {
+        // The owner found the Check setup box at the page foot had nothing of its own: it is gone (the error
+        // card's Check setup button stays, with the cause of that error).
+        function test_no_check_setup_box_at_the_page_foot() {
             open();
-            var check = section("setupCheck");
-            verify(check !== null && check.visible, "Check setup is on the page");
-            compare(check.mode, "direct");
-            compare(check.helper, fakeHelper);
-            chooseMode("Through OpenCode");
-            compare(check.mode, "opencode");
-            compare(check.openCodeUrl, "http://127.0.0.1:9/v1");
-            piCommands = [];
-            check.run();
-            tryVerify(function() { return check.checked; }, 3000);
-            compare(piCommands, ["setup_check"]);
-            compare(check.rows[0].code, "check-failed", "the fake's reply isn't a check list");
+            compare(section("setupCheck"), null);
         }
 
         function test_find_local_servers_use_fills_in_a_provider() {

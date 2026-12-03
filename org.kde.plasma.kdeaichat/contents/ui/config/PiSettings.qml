@@ -137,6 +137,7 @@ Kirigami.FormLayout {
         textFormat: Text.PlainText
         Kirigami.FormData.label: i18n("Status:")
         Layout.fillWidth: true
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 28   // a long warning wraps instead of widening the window
         visible: pi.status !== ""
         text: pi.status
         wrapMode: Text.Wrap
