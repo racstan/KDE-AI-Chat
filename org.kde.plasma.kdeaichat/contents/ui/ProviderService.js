@@ -28,6 +28,7 @@ var PRESETS = [
     {"id": "deepseek", "keyUrl": "https://platform.deepseek.com/api_keys", "name": "DeepSeek", "type": "openai-compat", "baseUrl": "https://api.deepseek.com"},
     {"id": "mistral", "keyUrl": "https://console.mistral.ai/api-keys", "name": "Mistral", "type": "openai-compat", "baseUrl": "https://api.mistral.ai/v1"},
     {"id": "xai", "name": "xAI", "type": "openai-compat", "baseUrl": "https://api.x.ai/v1"},
+    {"id": "opencodego", "name": "OpenCode Go", "type": "openai-compat", "baseUrl": "https://opencode.ai/inference/go/v1"},
     {"id": "nvidia", "keyUrl": "https://build.nvidia.com/settings/api-keys", "name": "NVIDIA NIM", "type": "openai-compat", "baseUrl": "https://integrate.api.nvidia.com/v1"},
     {"id": "fireworks", "keyUrl": "https://fireworks.ai/account/api-keys", "name": "Fireworks", "type": "openai-compat", "baseUrl": "https://api.fireworks.ai/inference/v1"},
     {"id": "huggingface", "keyUrl": "https://huggingface.co/settings/tokens", "name": "Hugging Face", "type": "openai-compat", "baseUrl": "https://router.huggingface.co/v1"},
@@ -191,6 +192,22 @@ function legacyProviders(configuration, walletKeys) {
     return list;
 }
 
+// OpenCode Go (both its pay-as-you-go and subscription URLs) refuses a request
+// without `x-opencode-session`, a stable id for each conversation (issue #18).
+function isOpenCodeGo(baseUrl) {
+    return /^https?:\/\/(www\.)?opencode\.ai\/(inference|zen)\/go(\/|$)/i.test(String(baseUrl || ""));
+}
+
+// `headers` with x-opencode-session added for an OpenCode Go URL: `sessionId`
+// (the chat's id), or a new random id for a one-off request. Others: unchanged.
+function withSessionHeader(headers, baseUrl, sessionId) {
+    if (!isOpenCodeGo(baseUrl))
+        return headers;
+    var out = Object.assign({}, headers || {});
+    out["x-opencode-session"] = String(sessionId || "") || ("kdeaichat-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+    return out;
+}
+
 // Runtime settings for a provider id. The API key comes from KWallet, so
 // `apiKey` is always "" here.
 function getProviderConfig(providerId, configuration) {
@@ -205,7 +222,7 @@ function getProviderConfig(providerId, configuration) {
         return {"type": "openai-compat", "baseUrl": "", "apiKey": "", "model": "", "variant": "", "headers": null, "allowEmptyKey": false, "found": false};
     var local = LOCAL_IDS.indexOf(entry.id) >= 0 || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/]|$)/i.test(entry.baseUrl);
     var config = {"type": entry.type, "baseUrl": entry.baseUrl, "apiKey": "", "model": entry.model, "variant": entry.variant || "",
-                  "headers": entry.headers || null, "allowEmptyKey": local, "found": true};
+                  "headers": withSessionHeader(entry.headers || null, entry.baseUrl, ""), "allowEmptyKey": local, "found": true};
     if (entry.type === "image") {
         // AI Horde works without a key (anonymously), the older free Pollinations service too.
         config.service = entry.service;

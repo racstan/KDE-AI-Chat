@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **OpenCode Go provider.** OpenCode Go is now a ready-made entry in **Settings › Connection**. OpenCode Go refused requests from the widget because it wants a session id with each conversation; every chat now sends its own (`x-opencode-session`), also when OpenCode Go was added as “Other OpenAI-compatible” with either of its addresses. Thanks to [@pinduzera](https://github.com/pinduzera) for the request ([#18](https://github.com/racstan/KDE-AI-Chat/issues/18)).
+
 ## [1.5.2] - 2026-12-03
 
 ### Added

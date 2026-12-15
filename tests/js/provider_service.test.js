@@ -8,7 +8,7 @@ const path = require("path");
 const source = fs.readFileSync(path.join(__dirname, "../../org.kde.plasma.kdeaichat/contents/ui/ProviderService.js"), "utf8")
     .replace(/^\s*\.pragma\s+library\s*$/m, "");
 const ctx = {};
-vm.runInNewContext(source + "\nthis.exports = {PRESETS, LEGACY, IMAGE_SERVICES, imageProviders, defaultImageProvider, presetById, parseProviders, serializeProviders, newProviderId, legacyProviders, getProviderConfig, getProviderDisplayName, getSupportedProviders, defaultFirstOrder, sortDefaultFirst, isPlainHttpRemote};", ctx);
+vm.runInNewContext(source + "\nthis.exports = {PRESETS, LEGACY, IMAGE_SERVICES, imageProviders, defaultImageProvider, presetById, parseProviders, serializeProviders, newProviderId, legacyProviders, getProviderConfig, getProviderDisplayName, getSupportedProviders, defaultFirstOrder, sortDefaultFirst, isPlainHttpRemote, isOpenCodeGo, withSessionHeader};", ctx);
 const P = ctx.exports;
 const plain = x => JSON.parse(JSON.stringify(x));
 
@@ -144,6 +144,24 @@ const tests = {
         assert.strictEqual(P.defaultImageProvider({providersJson: json, imageProvider: "gone"}), "h");
         assert.strictEqual(P.defaultImageProvider({providersJson: JSON.stringify([list[0]])}), "");
         assert.strictEqual(P.defaultImageProvider(null), "");
+    },
+
+    openCodeGoSessionHeader() {
+        for (const url of ["https://opencode.ai/inference/go/v1", "https://opencode.ai/zen/go/v1", "https://OpenCode.ai/zen/go"])
+            assert.strictEqual(P.isOpenCodeGo(url), true, url);
+        for (const url of ["https://opencode.ai/zen/v1", "https://api.openai.com/v1", "https://evil.example/opencode.ai/zen/go/v1", "", null])
+            assert.strictEqual(P.isOpenCodeGo(url), false, String(url));
+        const keep = {"X-Title": "t"};
+        assert.strictEqual(P.withSessionHeader(keep, "https://api.openai.com/v1", "s1"), keep, "other providers: unchanged");
+        const h = plain(P.withSessionHeader(keep, "https://opencode.ai/inference/go/v1", "chat-42"));
+        assert.deepStrictEqual(h, {"X-Title": "t", "x-opencode-session": "chat-42"});
+        assert.deepStrictEqual(plain(keep), {"X-Title": "t"}, "the stored headers are not changed");
+        const a = P.withSessionHeader(null, "https://opencode.ai/zen/go/v1", "")["x-opencode-session"];
+        const b = P.withSessionHeader(null, "https://opencode.ai/zen/go/v1", "")["x-opencode-session"];
+        assert.ok(/^kdeaichat-[a-z0-9]+$/.test(a) && a !== b, "a one-off request gets its own id");
+        const json = JSON.stringify([{id: "opencodego", name: "OpenCode Go", type: "openai-compat", baseUrl: "https://opencode.ai/inference/go/v1", model: "kimi-k3"}]);
+        assert.ok(P.getProviderConfig("opencodego", {providersJson: json}).headers["x-opencode-session"]);
+        assert.strictEqual(P.presetById("opencodego").baseUrl, "https://opencode.ai/inference/go/v1");
     },
 
     isPlainHttpRemote() {

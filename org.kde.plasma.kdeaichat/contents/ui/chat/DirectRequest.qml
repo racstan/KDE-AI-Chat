@@ -42,6 +42,7 @@ QtObject {
         var cfg = ProviderService.getProviderConfig(providerId, chat.plasmoid.configuration);
         cfg.providerId = providerId;  // the spending log names the provider (chat/SpendingLog.qml)
         cfg.baseUrl = Sec.validateHttpUrl(cfg.baseUrl);
+        cfg.headers = ProviderService.withSessionHeader(cfg.headers, cfg.baseUrl, sessionId || chat.currentSessionId);
         // Keys come from KWallet. A plaintext value left by an older version is
         // only used while KWallet is unavailable, until it can be migrated.
         var walletKey = String(chat.walletApiKeys[providerId] || "").trim();

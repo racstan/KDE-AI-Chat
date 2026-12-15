@@ -8,7 +8,7 @@ A **provider** is an AI service on the internet, or an AI program on your own co
 ## Adding a provider
 
 1. Open **Settings → Connection** and choose **Add provider**.
-2. Pick a ready-made entry. The address and the type are filled in for you. The list includes OpenAI, Anthropic, OpenRouter, Google Gemini, Groq, DeepSeek, Mistral, xAI, NVIDIA NIM, Fireworks, Hugging Face, Perplexity, MiniMax, Qwen, Moonshot, Cloudflare Workers AI, Ollama, LM Studio, llama.cpp server and LiteLLM proxy. Cloudflare's address has `YOUR_ACCOUNT_ID` in it: replace it with your own account ID.
+2. Pick a ready-made entry. The address and the type are filled in for you. The list includes OpenAI, Anthropic, OpenRouter, Google Gemini, Groq, DeepSeek, Mistral, xAI, OpenCode Go, NVIDIA NIM, Fireworks, Hugging Face, Perplexity, MiniMax, Qwen, Moonshot, Cloudflare Workers AI, Ollama, LM Studio, llama.cpp server and LiteLLM proxy. Cloudflare's address has `YOUR_ACCOUNT_ID` in it: replace it with your own account ID. OpenCode Go uses the pay-as-you-go address; with a Go subscription you can change it to `https://opencode.ai/zen/go/v1`. Each chat sends OpenCode Go its own session id (`x-opencode-session`), which it requires.
 3. Paste your **API key**. The provider's website tells you where to make one (usually under "API keys"). The first-run setup card and the key page links in [SETUP.md](../SETUP.md) help too.
 4. Choose a **Model**. The list is filled in by asking the provider. Press **Refresh** to ask again. Only models you can chat with are listed; turn on **Show all models** to see the others.
 5. Press **Done**, then **Apply** or **OK**: like every other setting, the list and its keys are saved only then, and **Cancel** drops the changes.
