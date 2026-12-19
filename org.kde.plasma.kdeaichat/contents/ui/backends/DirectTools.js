@@ -155,9 +155,16 @@ function createCollector(type) {
     var blocks = {};       // Anthropic: content block index -> block
     var order = [];        // OpenAI: tool calls in order
     var byKey = {};
+    var byIndex = {};      // OpenAI: index -> key of the latest call that came with it
 
     function openAiCall(tc, position) {
         var key = tc.index !== undefined && tc.index !== null ? tc.index : (tc.id ? "id:" + tc.id : "pos:" + position);
+        if (tc.index !== undefined && tc.index !== null) {
+            // Some proxies send two calls with the same index and different ids: the new id starts a new call.
+            var latest = byIndex[tc.index];
+            key = latest !== undefined && !(tc.id && byKey[latest].id && byKey[latest].id !== String(tc.id)) ? latest : (latest !== undefined ? tc.index + "#" + tc.id : tc.index);
+            byIndex[tc.index] = key;
+        }
         if ((tc.index === undefined || tc.index === null) && !tc.id && order.length > 0)
             key = order[order.length - 1].key;   // a bare continuation of the last call
         var call = byKey[key];

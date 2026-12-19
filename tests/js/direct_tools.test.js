@@ -151,6 +151,14 @@ const tests = {
         assert.deepStrictEqual(plain(c.calls()), [{id: "x1", name: "ask_user", args: {question: "Hi"}}]);
     },
 
+    openai_calls_that_share_an_index_but_have_different_ids_stay_two_calls() {
+        const c = T.createCollector("openai");
+        c.stream({choices: [{delta: {tool_calls: [{index: 0, id: "a", function: {name: "read_file", arguments: "{\"path\":\"/a\"}"}}]}}]});
+        c.stream({choices: [{delta: {tool_calls: [{index: 0, id: "b", function: {name: "read_file", arguments: "{\"path\":"}}]}}]});
+        c.stream({choices: [{delta: {tool_calls: [{index: 0, function: {arguments: "\"/b\"}"}}]}}]});
+        assert.deepStrictEqual(plain(c.calls()), [{id: "a", name: "read_file", args: {path: "/a"}}, {id: "b", name: "read_file", args: {path: "/b"}}]);
+    },
+
     openai_call_without_an_id_gets_one_and_bad_json_gives_empty_args() {
         const c = T.createCollector("openai");
         c.stream({choices: [{delta: {tool_calls: [{index: 0, function: {name: "ask_user", arguments: "{not json"}}]}}]});
