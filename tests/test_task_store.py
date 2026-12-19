@@ -139,3 +139,17 @@ def test_commands_print_json(on, capsys):
     assert json.loads(capsys.readouterr().out)["enabled"] is True
     task_store.cmd_task_add({"request": "x", "chatId": "s-incognito-1", "mode": "pi"})
     assert json.loads(capsys.readouterr().out)["ok"] is False
+
+
+def test_update_can_be_limited_to_a_state_so_a_stop_is_never_undone(on):
+    task = make()
+    task_store.claim(task["id"])
+    task_store.update(task["id"], {"state": "stopped", "statusText": "Stopped by you."})
+    # a runner that did not see the stop yet tries to say it is running / waiting again
+    assert task_store.update(task["id"], {"state": "needs_you"}, only_if_state=("running",)) is None
+    assert task_store.update(task["id"], {"state": "running", "statusText": ""}, only_if_state=("needs_you",)) is None
+    assert task_store.get(task["id"])["state"] == "stopped"
+    assert task_store.get(task["id"])["statusText"] == "Stopped by you."
+    running = make(request="Another request to run")
+    task_store.claim(running["id"])
+    assert task_store.update(running["id"], {"state": "needs_you"}, only_if_state=("running",))["state"] == "needs_you"

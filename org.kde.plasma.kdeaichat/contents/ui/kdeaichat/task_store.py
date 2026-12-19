@@ -23,7 +23,7 @@ import re
 import secrets
 import shutil
 import time
-from typing import Any, Dict, Iterator, List, Optional
+from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from kdeaichat import chats
 from kdeaichat.common import atomic_write_json, atomic_write_text
@@ -153,11 +153,13 @@ def create(raw: Dict[str, Any], now: Optional[float] = None) -> Dict[str, Any]:
     return task
 
 
-def update(tid: str, changes: Dict[str, Any], now: Optional[float] = None) -> Optional[Dict[str, Any]]:
-    """Merges ``changes`` (only SETTABLE fields) into the task; None when it no longer exists."""
+def update(tid: str, changes: Dict[str, Any], now: Optional[float] = None,
+           only_if_state: Optional[Tuple[str, ...]] = None) -> Optional[Dict[str, Any]]:
+    """Merges ``changes`` (only SETTABLE fields) into the task; None when it no longer exists, or, with
+    ``only_if_state``, when its state (read under the same lock) is another: a stop the user made is never undone."""
     with lock():
         task = _read_task(tid)
-        if task is None:
+        if task is None or (only_if_state is not None and task.get("state") not in only_if_state):
             return None
         for key in SETTABLE:
             if key in changes:

@@ -72,13 +72,13 @@ class Approver:
         tid = self.task["id"]
         what = label or ("a tool" if kind == "permission" else "a question")
         rid = task_approval.request(tid, what, "The agent asks for permission: " + what, kind)
-        task_store.update(tid, {"state": "needs_you", "statusText": "Waiting for your OK: " + what[:100]})
+        task_store.update(tid, {"state": "needs_you", "statusText": "Waiting for your OK: " + what[:100]}, only_if_state=("running",))
         task_store.log(tid, "needs_you", tool=what[:100])
         if not self.widget_running():
             schedule_notify.send("A task needs your OK", "%s asks for permission (%s)." % (self.task["title"], what[:100]))
         answer = task_approval.wait(tid, rid, self.limits["approvalMinutes"] * 60, stopped=self.stopped, sleep=self.sleep, clock=self.clock)
         if answer in ("allow", "deny"):
-            task_store.update(tid, {"state": "running", "statusText": ""})
+            task_store.update(tid, {"state": "running", "statusText": ""}, only_if_state=("needs_you",))
             return answer == "allow"
         self.abort = ("Stopped by you." if answer == "stopped" else "Stopped: nobody answered the request for %s." % what[:100])
         return False

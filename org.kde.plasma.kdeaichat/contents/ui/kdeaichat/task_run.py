@@ -75,11 +75,9 @@ def record(tid: str, outcome: Outcome) -> Optional[Dict[str, Any]]:
                                "statusText": str(outcome.get("reason") or ""), "error": ""}
     if status == "failed":
         changes.update(error=str(outcome.get("reason") or "The task failed."), statusText="")
-    with task_store.lock():
-        current = task_store.get(tid)
-        if current is None or current.get("state") not in ("running", "needs_you"):
-            return None
-    task = task_store.update(tid, changes)
+    task = task_store.update(tid, changes, only_if_state=("running", "needs_you"))
+    if task is None:
+        return None
     task_store.log(tid, status, text=changes["error"] or changes["statusText"])
     return task
 

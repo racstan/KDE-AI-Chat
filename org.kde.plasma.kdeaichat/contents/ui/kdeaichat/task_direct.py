@@ -185,13 +185,13 @@ def run(task: Dict[str, Any], *, cfg: Dict[str, Any], key: str, model: str, syst
         """(answer, ...) for a tool that is not always allowed: "allow", "deny", "timeout" or "stopped"."""
         summary = json.dumps(call["args"], ensure_ascii=False)
         rid = task_approval.request(tid, call["name"], summary)
-        task_store.update(tid, {"state": "needs_you", "statusText": "Waiting for your OK: " + call["name"]})
+        task_store.update(tid, {"state": "needs_you", "statusText": "Waiting for your OK: " + call["name"]}, only_if_state=("running",))
         task_store.log(tid, "needs_you", tool=call["name"])
         if not widget_running():
             schedule_notify.send("A task needs your OK", "%s wants to use the tool %s." % (task["title"], call["name"]), error=False)
         answer = task_approval.wait(tid, rid, limits["approvalMinutes"] * 60, stopped=stopped, sleep=sleep, clock=clock)
         if answer in ("allow", "deny"):
-            task_store.update(tid, {"state": "running", "statusText": ""})
+            task_store.update(tid, {"state": "running", "statusText": ""}, only_if_state=("needs_you",))
         return answer, rid
 
     while calls < limits["maxCalls"]:
