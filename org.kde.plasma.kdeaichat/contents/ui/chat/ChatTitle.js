@@ -7,7 +7,6 @@
 // Plain JavaScript on purpose (tested with node): no QML globals, no .import.
 // request() takes an XMLHttpRequest factory so tests can fake the network.
 
-var DEFAULT_TITLE = "New Chat";
 var MAX_WORDS = 6;
 var MAX_CHARS = 40;
 
@@ -99,11 +98,6 @@ function _textOf(content) {
 function responseText(isAnthropic, body) {
     var response = JSON.parse(body);
     return isAnthropic ? _textOf(response.content) : _textOf((((response.choices || [])[0] || {}).message || {}).content);
-}
-
-// The title in a response body (JSON text) of the chat/completions or messages API.
-function parseResponse(isAnthropic, body) {
-    return cleanGenerated(responseText(isAnthropic, body));
 }
 
 // A one-shot, non-streaming request: {url, headers, body, isAnthropic}.

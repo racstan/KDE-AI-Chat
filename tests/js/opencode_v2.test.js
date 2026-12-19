@@ -13,7 +13,7 @@ function load(file, names) {
     vm.runInNewContext(src + "\nthis.exports = {" + names.join(",") + "};", ctx);
     return ctx.exports;
 }
-const Probe = load("OpenCodeProbe.js", ["probe", "authHeader", "isUp"]);
+const Probe = load("OpenCodeProbe.js", ["probe", "authHeader"]);
 const V2 = load("OpenCodeV2.js", ["api", "toHistory", "catalogAsV1"]);
 const V2E = load("OpenCodeV2Events.js", ["createEventMapper", "permissionSession"]);
 const OC = load("OpenCodeBackend.js", ["send", "replyPermission", "V1"]);
@@ -65,7 +65,6 @@ const tests = {
     html_health_alone_is_not_healthy() {
         const {result} = probe({"/global/health": [200, HTML], "/api/info": [200, HTML]});
         assert.strictEqual(result.kind, "not-api");
-        assert.ok(!Probe.isUp(result.kind));
         // Plain text or an empty 200 is no OpenCode either.
         assert.strictEqual(probe({"/global/health": [200, "ok"]}).result.kind, "not-api");
     },
@@ -76,7 +75,6 @@ const tests = {
         const denied = probe(routes, Probe.authHeader("wrong"));
         assert.strictEqual(denied.result.kind, "v2-denied");
         assert.ok(denied.seen.every(s => s.auth === Probe.authHeader("wrong")));
-        assert.ok(Probe.isUp("v2-auth") && Probe.isUp("v2-denied"));
     },
 
     probe_nothing_listening_or_other_status() {

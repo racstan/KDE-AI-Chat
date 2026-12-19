@@ -236,8 +236,3 @@ function clampUnit(value) {
     var v = Number(value);
     return isNaN(v) ? 0 : Math.max(-1, Math.min(1, v));
 }
-
-function clampSpeed(value) {
-    var v = Number(value);
-    return isNaN(v) || v <= 0 ? 1 : Math.max(0.5, Math.min(2, v));
-}

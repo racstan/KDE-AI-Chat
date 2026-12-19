@@ -15,7 +15,7 @@ function load(file, expose) {
 }
 const H = load("backends/HordeBackend.js", "clientAgent, clampOptions, buildSubmit, parseSubmit, parseCheck, parseGenerations, parseModels, defaultModel, describeError, generate, modelsRequest, BASE_URL, ANONYMOUS_KEY");
 const P = load("backends/PollinationsBackend.js", "clampOptions, buildRequest, describeError, createPacer, parseModels, generate, FREE_GAP_MS");
-const T = load("backends/ImageHttp.js", "request, bytesOf, retryAfterSeconds, looksLikeImage, randomSeed, clampInt, MAX_IMAGE_BYTES, asciiOf");
+const T = load("backends/ImageHttp.js", "request, bytesOf, retryAfterSeconds, looksLikeImage, MAX_IMAGE_BYTES, asciiOf");
 const X = load("chat/ImageExtract.js", "bytesToBase64");
 const plain = x => JSON.parse(JSON.stringify(x));
 const WEBP = Buffer.concat([Buffer.from("RIFF"), Buffer.from([0x24, 0, 0, 0]), Buffer.from("WEBPVP8 "), Buffer.alloc(32)]);
@@ -414,12 +414,6 @@ const tests = {
         T.request({xhrFactory: net.factory, url: "https://x.example.com/", binary: true}, r => { got = r; });
         assert.strictEqual(got.status, 402);
         assert.strictEqual(got.text, "{\"error\":\"free limit\"}");
-    },
-    random_seed_and_clamp() {
-        assert.strictEqual(T.randomSeed(0.5), 1073741823);
-        assert.strictEqual(T.clampInt("12", 1, 5, 3), 5);
-        assert.strictEqual(T.clampInt("x", 1, 5, 3), 3);
-        assert.strictEqual(T.clampInt(530, 64, 576, 512, 64), 512);
     },
 };
 

@@ -104,17 +104,3 @@ function looksLikeImage(bytes) {
         || (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38)
         || (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50);
 }
-
-// A random seed as the services take it (an integer below 2^31).
-function randomSeed(random) {
-    return Math.floor((random === undefined ? Math.random() : random) * 2147483647);
-}
-
-// A whole number inside [min, max] (a multiple of `step` when given), or `fallback` when it is not a number.
-function clampInt(value, min, max, fallback, step) {
-    var n = Math.round(Number(value));
-    if (!isFinite(n))
-        return fallback;
-    n = Math.max(min, Math.min(max, n));
-    return step > 1 ? Math.max(min, Math.min(max, Math.round(n / step) * step)) : n;
-}

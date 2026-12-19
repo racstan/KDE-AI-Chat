@@ -97,7 +97,3 @@ def remote(wav: str, settings: Dict[str, Any], key: str) -> Dict[str, Any]:
     if key and http_safe.insecure_key_url(url):
         reply["warning"] = http_safe.INSECURE_KEY_WARNING
     return reply
-
-
-def wav_exists(path: str) -> bool:
-    return bool(path) and os.path.isfile(path)

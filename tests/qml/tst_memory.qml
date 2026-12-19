@@ -256,7 +256,7 @@ Item {
             compare(directSent("a").text, "What should I feed my dog?", "this chat has memory off");
             compare(chat.getSessionProperty("a", "memoryUsedIds", null).length, 0, "nothing recorded as used");
             verify(pi.promptBody("p", {content: "dog"}).message.indexOf("Rex") > 0, "other chats still get it");
-            store.setGlobalEnabled(false);
+            config.memoryEnabled = false;
             compare(config.memoryEnabled, false);
             compare(pi.promptBody("p", {content: "dog"}).message, "dog", "memory off everywhere");
         }

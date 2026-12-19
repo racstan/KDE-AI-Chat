@@ -31,7 +31,6 @@ Item {
     property int saveDelay: 400
     // How long the attachment files of a removed chat are kept (the undo notice).
     property int attachmentDeleteDelay: 12000
-    readonly property alias attachmentFiles: attachments
     readonly property alias sideFiles: sideChatFiles  // read with a chat's messages (chat/SessionMessages.qml)
     SideChatFiles { id: sideChatFiles; store: store }
 

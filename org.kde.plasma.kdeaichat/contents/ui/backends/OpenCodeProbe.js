@@ -93,8 +93,3 @@ function probe(options, done) {
         });
     });
 }
-
-// A real OpenCode server answers (even if it wants a password).
-function isUp(kind) {
-    return kind === "v1" || kind === "v2" || kind === "v2-auth" || kind === "v2-denied";
-}

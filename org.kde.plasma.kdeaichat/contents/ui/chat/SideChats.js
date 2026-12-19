@@ -5,8 +5,6 @@
 // `anchorId` is the id of the message it was opened from and `messages` are [{id, role, content, at}] with
 // the roles "user" and "assistant". Pure functions only; chat/SideChats.qml holds the state and sends.
 
-var MAX_CONTEXT_CHARS = 200000;
-
 function _isTalk(message) {
     return !!message && (message.role === "user" || message.role === "assistant");
 }

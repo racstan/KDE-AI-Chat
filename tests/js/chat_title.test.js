@@ -8,7 +8,7 @@ const path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "../../org.kde.plasma.kdeaichat/contents/ui/chat/ChatTitle.js"), "utf8")
     .replace(/^\s*\.pragma\s+library\s*$/m, "");
 const ctx = {};
-vm.runInNewContext(src + "\nthis.exports = {instantTitle, imagePrompt, isDefaultTitle, cleanGenerated, parseResponse, buildRequest, request};", ctx);
+vm.runInNewContext(src + "\nthis.exports = {instantTitle, imagePrompt, isDefaultTitle, cleanGenerated, buildRequest, request};", ctx);
 const T = ctx.exports;
 
 function fakeXhr(status, body, mode) {
@@ -81,13 +81,6 @@ const tests = {
         assert.strictEqual(T.cleanGenerated("<think>hmm the user wants</think>Pdf rotation help"), "Pdf rotation help");
         assert.strictEqual(T.cleanGenerated("<think>still thinking about"), "");
         assert.strictEqual(T.cleanGenerated("<think>only thoughts</think>"), "");
-    },
-    parse_openai_and_anthropic_shapes() {
-        assert.strictEqual(T.parseResponse(false, choice("Hello there")), "Hello there");
-        assert.strictEqual(T.parseResponse(false, choice([{type: "text", text: "Part"}, {type: "text", text: " two"}])), "Part two");
-        assert.strictEqual(T.parseResponse(false, JSON.stringify({choices: [{message: {content: null, reasoning: "long thoughts"}}]})), "");
-        assert.strictEqual(T.parseResponse(true, JSON.stringify({content: [{type: "thinking", thinking: "x"}, {type: "text", text: "Claude title"}]})), "Claude title");
-        assert.throws(() => T.parseResponse(false, "not json"));
     },
     requests_carry_max_tokens_and_auth() {
         const o = T.buildRequest(oa, "q");

@@ -12,7 +12,7 @@ function load(rel, names) {
     vm.runInNewContext(src + "\nthis.exports = {" + names.join(", ") + "};", ctx);
     return ctx.exports;
 }
-const E = load("voice/TtsEngines.js", ["engines", "engine", "optionKeys", "settingsFor", "valueOfType", "speakableText", "chunks", "clampUnit", "clampSpeed", "defaultEngine",
+const E = load("voice/TtsEngines.js", ["engines", "engine", "optionKeys", "settingsFor", "valueOfType", "speakableText", "chunks", "clampUnit", "defaultEngine",
                                          "fallbackEngine", "sentenceChunks", "chunksFor", "plainVoice", "migratedEngine"]);
 const A = load("chat/ReadAloudAction.js", ["toggle", "shortcutTarget"]);
 
@@ -96,8 +96,6 @@ const tests = {
     clamps() {
         assert.strictEqual(E.clampUnit(3), 1);
         assert.strictEqual(E.clampUnit("x"), 0);
-        assert.strictEqual(E.clampSpeed(0), 1);
-        assert.strictEqual(E.clampSpeed(9), 2);
     },
     toggle_reads_and_stops() {
         const calls = [];

@@ -57,11 +57,6 @@ QtObject {
         });
     }
 
-    function setGlobalEnabled(on) {
-        if (configuration)
-            configuration.memoryEnabled = on === true;
-    }
-
     function load(callback) {
         _run("memory_list", {}, function(ok, result) {
             loaded = ok || loaded;
