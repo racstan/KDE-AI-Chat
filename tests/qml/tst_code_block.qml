@@ -55,6 +55,17 @@ Item {
             verify(scroll.availableHeight >= scroll.contentHeight - 1,
                    "the text fits above the scroll bar (" + scroll.availableHeight + " for " + scroll.contentHeight + ")");
             screenshot(root, "code-block-long-line");
+            // Taller than the block too: both bars, still no loop.
+            var many = "";
+            for (var i = 0; i < 40; i++)
+                many += "echo " + longLine(12) + "\n";
+            block.code = many;
+            wait(50);
+            verify(scroll.contentHeight > scroll.availableHeight, "it scrolls down");
+            verify(scroll.contentWidth > scroll.availableWidth, "and sideways");
+            block.code = "short";
+            wait(50);
+            verify(scroll.availableHeight >= scroll.contentHeight - 1, "a short block shows all of it again");
             loader.active = false;
         }
     }

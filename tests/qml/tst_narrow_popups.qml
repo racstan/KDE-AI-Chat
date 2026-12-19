@@ -102,7 +102,7 @@ Item {
             wait(50);
             verifyInside(label, "the KDE Connect message");
             verify(label.lineCount > 1, "it wraps");
-            screenshot(root, "narrow-kdeconnect-message");
+            screenshot(root.Window.window.contentItem, "narrow-kdeconnect-message");
         }
 
         function test_2_regenerate_question_fits() {
@@ -117,7 +117,7 @@ Item {
             verifyInside(label, "the regenerate question");
             verify(label.lineCount > 1, "it wraps");
             verifyInside(inOverlay("regenerateConfirmButton"), "the Regenerate button");
-            screenshot(root, "narrow-regenerate-confirm");
+            screenshot(root.Window.window.contentItem, "narrow-regenerate-confirm");
         }
 
         function test_3_a_long_command_usage_does_not_widen_the_row() {
@@ -131,7 +131,7 @@ Item {
             verify(right <= list.width, "the usage ends inside the list (" + right + " of " + list.width + ")");
             verify(usage.truncated, "it is shortened with …");
             compare(suggestions.describe(suggestions.entries[0]), "Watch a web page for a change, a price or a text");
-            screenshot(root, "narrow-command-usage");
+            screenshot(root.Window.window.contentItem, "narrow-command-usage");
             suggestions.entries = [];
         }
 

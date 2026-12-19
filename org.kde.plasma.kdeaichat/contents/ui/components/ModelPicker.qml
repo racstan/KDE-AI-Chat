@@ -125,7 +125,9 @@ Item {
     QQC2.Popup {
         id: popup
         y: picker.height
-        width: Math.max(picker.width, Kirigami.Units.gridUnit * 22)
+        // Never wider than the window (margins below only move it).
+        width: Math.min(Math.max(picker.width, Kirigami.Units.gridUnit * 22),
+                        picker.Window.width > 0 ? picker.Window.width - Kirigami.Units.smallSpacing * 2 : Infinity)
         height: Kirigami.Units.gridUnit * 18
         // Kept inside the window, also near its right edge or in a narrow page.
         margins: Kirigami.Units.smallSpacing

@@ -88,17 +88,21 @@ Rectangle {
         PC3.ScrollView {
             id: codeScroll
             objectName: "codeScroll"
+            // Each scroll bar is on or off from the text's size alone. Left "as needed", the bars decide
+            // from each other: the horizontal one takes height, so the vertical one appears, takes width,
+            // and they switch each other on and off (a binding loop on every streamed token).
+            readonly property real maxHeight: Kirigami.Units.gridUnit * 18
+            readonly property bool tall: codeText.implicitHeight
+                + (codeText.implicitWidth > width ? QQC2.ScrollBar.horizontal.implicitHeight : 0) > maxHeight
+            readonly property bool wide: codeText.implicitWidth > width - (tall ? QQC2.ScrollBar.vertical.implicitWidth : 0)
             Layout.fillWidth: true
-            // Room for the horizontal scroll bar when a line is wider than the block. Without it the bar
-            // takes height from a block exactly as tall as its text, a vertical bar appears, takes width,
-            // and the two bars switch each other on and off (a binding loop on every streamed token).
-            Layout.preferredHeight: Math.min(codeText.implicitHeight
-                + (codeText.implicitWidth > codeScroll.width ? codeScroll.QQC2.ScrollBar.horizontal.implicitHeight : 0),
-                Kirigami.Units.gridUnit * 18)
+            // With room for the horizontal bar under the last line.
+            Layout.preferredHeight: Math.min(codeText.implicitHeight + (wide ? QQC2.ScrollBar.horizontal.implicitHeight : 0), maxHeight)
             Layout.leftMargin: Kirigami.Units.largeSpacing
             Layout.rightMargin: Kirigami.Units.largeSpacing
             Layout.bottomMargin: Kirigami.Units.smallSpacing
-            QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AsNeeded
+            QQC2.ScrollBar.horizontal.policy: wide ? QQC2.ScrollBar.AlwaysOn : QQC2.ScrollBar.AlwaysOff
+            QQC2.ScrollBar.vertical.policy: tall ? QQC2.ScrollBar.AlwaysOn : QQC2.ScrollBar.AlwaysOff
 
             TextEdit {
                 id: codeText
