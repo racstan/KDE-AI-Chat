@@ -50,6 +50,20 @@ function collect(events, type) {
 }
 
 const tests = {
+    stream_request_answered_with_one_json_body_is_read_as_full_response() {
+        const opts = {type: "openai", baseUrl: "http://x/v1", model: "m", messages: [], stream: true};
+        const body = JSON.stringify({choices: [{message: {content: "Hello from a proxy"}}], usage: {prompt_tokens: 3, completion_tokens: 4}});
+        const r = run(opts, 200, [body.slice(0, 20), body.slice(20)]);
+        r.xhr.play();
+        assert.strictEqual(collect(r.events, "text_delta"), "Hello from a proxy");
+        assert.strictEqual(r.events.filter(e => e.type === "usage").length, 1);
+        assert.strictEqual(r.events[r.events.length - 1].reason, "complete");
+        const bad = run(opts, 200, [JSON.stringify({error: {message: "no streaming for you"}})]);
+        bad.xhr.play();
+        const err = bad.events.find(e => e.type === "error");
+        assert.ok(err && /no streaming for you/.test(err.message));
+        assert.strictEqual(bad.events[bad.events.length - 1].reason, "error");
+    },
     sse_handles_split_lines_crlf_comments_and_multiline_data() {
         const got = [];
         const p = B.createSseParser(m => got.push(m));

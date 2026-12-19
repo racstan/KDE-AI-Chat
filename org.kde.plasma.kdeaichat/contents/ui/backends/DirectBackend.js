@@ -32,21 +32,14 @@ function createSseParser(onMessage) {
     }
 
     function line(text) {
-        if (text === "") {
-            dispatch();
-            return;
-        }
-        if (text.charAt(0) === ":")
-            return;
+        if (text === "") return dispatch();
+        if (text.charAt(0) === ":") return;
         var colon = text.indexOf(":");
         var field = colon < 0 ? text : text.substring(0, colon);
         var value = colon < 0 ? "" : text.substring(colon + 1);
-        if (value.charAt(0) === " ")
-            value = value.substring(1);
-        if (field === "data")
-            dataLines.push(value);
-        else if (field === "event")
-            eventName = value;
+        if (value.charAt(0) === " ") value = value.substring(1);
+        if (field === "data") dataLines.push(value);
+        else if (field === "event") eventName = value;
     }
 
     return {
@@ -63,12 +56,10 @@ function createSseParser(onMessage) {
                     text = text.substring(0, text.length - 1);
                 line(text);
             }
-            if (start > 0)
-                buffer = buffer.substring(start);
+            if (start > 0) buffer = buffer.substring(start);
         },
         "end": function() {
-            if (buffer !== "")
-                line(buffer);
+            if (buffer !== "") line(buffer);
             buffer = "";
             dispatch();
         }
@@ -90,10 +81,8 @@ function rejectsTools(options) {
 var NO_TOOLS_RE = /(does not|doesn't|do not|don't) support (tools|tool use|tool calling|function calling|functions)|(tools?|tool use|tool calling|function calling|functions) (is |are )?not supported|no tool support/i;
 
 function _retryReason(status, text, body) {
-    if (status !== 400 && status !== 422)
-        return "";
-    if (body.stream_options && /stream_options|include_usage/i.test(text))
-        return "stream_options";
+    if (status !== 400 && status !== 422) return "";
+    if (body.stream_options && /stream_options|include_usage/i.test(text)) return "stream_options";
     return body.tools && NO_TOOLS_RE.test(text) ? "tools" : "";
 }
 
@@ -200,6 +189,17 @@ function _emitImages(message, images, emit) {
         emit({"type": "images", "items": items});
 }
 
+function _errorText(error) { return typeof error === "string" ? error : String(error.message || JSON.stringify(error)); }
+
+// A streaming request answered with one JSON body (a proxy that ignores streaming, or an error with status 200)
+// is read as a full response. Returns the error text when the body is an error.
+function _plainBody(type, text, think, emit, collector, images) {
+    var obj = null;
+    try { if (/^\s*\{/.test(text)) obj = JSON.parse(text); } catch (e) {}
+    if (obj && !obj.error) _handleFullResponse(type, obj, think, emit, collector, images);
+    return obj && obj.error ? _errorText(obj.error) : "";
+}
+
 // Turns one parsed streaming JSON message into events. Returns false if the
 // message signals the end of the stream.
 function _handleStreamMessage(type, sse, think, emit, collector, images) {
@@ -211,10 +211,9 @@ function _handleStreamMessage(type, sse, think, emit, collector, images) {
     } catch (e) {
         return true;
     }
-    if (collector)
-        collector.stream(obj);
+    if (collector) collector.stream(obj);
     if (obj.error) {
-        emit({"type": "error", "message": typeof obj.error === "string" ? obj.error : String(obj.error.message || JSON.stringify(obj.error)), "status": 200});
+        emit({"type": "error", "message": _errorText(obj.error), "status": 200});
         return false;
     }
     if (type === "anthropic") {
@@ -349,7 +348,9 @@ function send(options) {
                 consume();
                 if (xhr.readyState === 4) {
                     sse.end();
-                    if (!finished) finish("complete");
+                    var plainError = finished ? "" : _plainBody(options.type, xhr.responseText || "", think, emit, options.collector, options.images);
+                    if (plainError) finish("error", plainError, 200);
+                    else if (!finished) finish("complete");
                 }
                 return;
             }
