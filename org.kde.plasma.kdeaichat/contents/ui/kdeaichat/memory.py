@@ -140,8 +140,13 @@ def normalize(raw: Any) -> Optional[Dict[str, Any]]:
     return memory
 
 
+_unreadable: List[Any] = []   # entries the last load() could not read (a newer version wrote them): _save() writes them back
+
+
 def load() -> List[Dict[str, Any]]:
-    """The stored memories. A file that can't be read raises, so it is never overwritten."""
+    """The stored memories. A file that can't be read raises, so it is never overwritten.
+    Entries that fail validation are not returned, but the next save keeps them (see _unreadable)."""
+    _unreadable.clear()
     path = memory_path()
     if not os.path.exists(path):
         return []
@@ -155,7 +160,9 @@ def load() -> List[Dict[str, Any]]:
     out, seen = [], set()
     for raw in items:
         memory = normalize(raw)
-        if memory and memory["id"] not in seen:
+        if memory is None:
+            _unreadable.append(raw)
+        elif memory["id"] not in seen:
             seen.add(memory["id"])
             out.append(memory)
     return out
@@ -163,7 +170,7 @@ def load() -> List[Dict[str, Any]]:
 
 def _save(memories: List[Dict[str, Any]]) -> None:
     _private_folder()
-    atomic_write_json(memory_path(), {"version": 1, "memories": memories})
+    atomic_write_json(memory_path(), {"version": 1, "memories": list(memories) + list(_unreadable)})
 
 
 def _key(memory: Dict[str, Any]) -> tuple:

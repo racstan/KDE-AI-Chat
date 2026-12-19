@@ -199,3 +199,19 @@ def test_add_skip_invalid_keeps_the_good_items_and_counts_the_bad(data_home, cap
     out = run(capsys, "memory_add", {"items": items, "skipInvalid": True})
     assert len(out["added"]) == 1 and out["skipped"] == 3
     assert [m["text"] for m in out["memories"]] == ["Good"]
+
+
+def test_entries_this_version_cannot_read_survive_a_save(data_home, capsys):
+    run(capsys, "memory_add", {"items": [{"text": "keep me"}]})
+    path = memory.memory_path()
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    newer = {"id": "m-future", "text": "x" * (memory.MAX_TEXT + 5), "scope": "workspace", "extra": [1, 2]}
+    data["memories"].append(newer)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    assert [m["text"] for m in run(capsys, "memory_list")["memories"]] == ["keep me"]
+    run(capsys, "memory_add", {"items": [{"text": "second"}]})
+    with open(path, encoding="utf-8") as f:
+        saved = json.load(f)["memories"]
+    assert newer in saved and [m["text"] for m in saved if m["id"] != "m-future"] == ["keep me", "second"]
