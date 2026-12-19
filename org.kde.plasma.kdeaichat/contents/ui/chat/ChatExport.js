@@ -77,11 +77,13 @@ function _iso(ms) {
 }
 
 // Strips what must not reach a file: control and zero-width characters,
-// carriage returns and <think> blocks (reasoning, which is left out here).
-function clean(text) {
-    return String(text === undefined || text === null ? "" : text)
-        .replace(/\r\n?/g, "\n")
-        .replace(/<think>[\s\S]*?(<\/think>|$)/gi, "").replace(/<\/think>/gi, "")
+// carriage returns and, with `reply` (the text of an assistant message), a <think> block it starts with
+// (reasoning, which is left out here). A <think> in what a person wrote, or in code, stays.
+function clean(text, reply) {
+    var s = String(text === undefined || text === null ? "" : text).replace(/\r\n?/g, "\n");
+    if (reply)
+        s = s.replace(/^\s*<think>[\s\S]*?(<\/think>|$)/i, "");
+    return s
         .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f​-‍⁠﻿]/g, "")
         .replace(/\s+$/, "");
 }
@@ -209,7 +211,7 @@ function _entries(chat, opts) {
             continue;
         var e = {"role": role, "speaker": _speaker(m, names), "when": _when(m), "at": m.at > 0 ? m.at : 0,
                  "model": role === "assistant" ? String(m.model || "") : "",
-                 "text": clean(m.content), "reasoning": opts.includeReasoning ? clean(m.reasoning) : "",
+                 "text": clean(m.content, role === "assistant"), "reasoning": opts.includeReasoning ? clean(m.reasoning) : "",
                  "attachments": _attachments(m), "images": role === "assistant" ? _images(m) : [],
                  "quotes": role === "user" ? _quotes(m, names) : [], "tools": _tools(m),
                  "filesChanged": (m.filesChanged || []).map(function(f) { return _oneLine(f, 300); }),

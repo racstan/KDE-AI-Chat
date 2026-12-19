@@ -46,8 +46,17 @@ assert.ok(m.includes("**Files changed**\n\n- `/home/u/backup.sh`"), m);
 assert.ok(!m.includes("SECRET-FILE-BODY"), "attachment bodies stay out");
 assert.ok(!m.includes("Reasoning") && !m.includes("word-splits $f"), "reasoning is omitted by default");
 assert.ok(!m.includes("permission") && !m.includes("<div"), m);
-assert.ok(!m.includes("<think>") && !m.includes("\u0000"), m);
-assert.ok(m.includes("Thanks, done"), m);
+assert.ok(!m.includes("\u0000"), m);
+// A <think> a person typed stays; only the reasoning an assistant message starts with is cut.
+assert.ok(m.includes("Thanks, <think>x</think>done"), m);
+{
+    const c = {title: "t", messages: [{role: "user", content: "What does <think> do?", at: 1},
+                                      {role: "assistant", content: "<think>hidden</think>It marks reasoning, e.g. `<think>x</think>`.", at: 2},
+                                      {role: "assistant", content: "Use <think> tags like this", at: 3}]};
+    const out = md(c);
+    assert.ok(out.includes("What does <think> do?") && out.includes("It marks reasoning, e.g.") && out.includes("Use <think> tags like this"), out);
+    assert.ok(!out.includes("hidden"), out);
+}
 assert.ok(!/\n{3,}/.test(m) && m.endsWith("\n") && !m.endsWith("\n\n"));
 // Reasoning on request, in a marked section.
 assert.ok(md(fixture, {includeReasoning: true}).includes("**Reasoning**\n\n> The loop word-splits $f."));
