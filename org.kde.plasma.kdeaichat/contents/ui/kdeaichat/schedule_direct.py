@@ -5,6 +5,7 @@ compatible ``/chat/completions``, which also covers Gemini's endpoint, and
 Anthropic ``/messages``); no tools, no streaming. The answer's
 ``<think>...</think>`` part becomes the reasoning, as in the widget.
 """
+import http.client
 import json
 import re
 import urllib.error
@@ -123,6 +124,8 @@ def post(cfg: Dict[str, Any], key: str, model: str, system: str, messages: List[
     except urllib.error.HTTPError as e:
         body = e.read(100000).decode("utf-8", "replace")
         raise RunError(_error_message(e.code, body, req["url"])) from None
+    except http.client.HTTPException as e:  # BadStatusLine, IncompleteRead: the server broke off
+        raise RunError(f"The provider's answer was cut off ({type(e).__name__}).") from None
     except (urllib.error.URLError, OSError) as e:
         reason = getattr(e, "reason", e)
         if "timed out" in str(reason):

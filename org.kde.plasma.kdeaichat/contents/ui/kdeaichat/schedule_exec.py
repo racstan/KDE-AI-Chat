@@ -139,6 +139,8 @@ def run_prompt(schedule: Dict[str, Any], last_success: Optional[str], now: dt.da
         return failed("skipped: " + e.reason, body)
     except RunError as e:
         return failed("error: " + str(e), str(e))
+    except Exception as e:  # an answer in a shape nobody expected must not leave the run "running" forever
+        return failed("error: " + type(e).__name__, f"The run failed unexpectedly ({type(e).__name__}).")
     if not str(result.get("content") or "").strip():
         return failed("error: the reply was empty", "The model sent an empty reply.")
     widget = schedule_notify.plasma_running() and config.get("_configFile", "").endswith("plasma-org.kde.plasma.desktop-appletsrc")

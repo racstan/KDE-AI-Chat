@@ -195,6 +195,44 @@ def test_the_chat_keeps_its_own_mode(chat_env):
     assert used == ["provider", "pi"]
 
 
+def test_an_unexpected_error_ends_the_run_as_an_error(chat_env):
+    chat_env.config(useOpenCode=False)
+    chat_env.add_chat("s-1", [], source="provider")
+
+    def odd(*a):
+        raise TypeError("choices is not a list")
+    status = schedule_exec.run_prompt(dict(SCHEDULE), None, NOW, runners={"provider": odd})
+    assert status == "error: TypeError"
+
+
+def test_the_job_never_leaves_a_run_at_running(chat_env, monkeypatch):
+    def boom(*a):
+        raise RuntimeError("x")
+    monkeypatch.setattr(schedule_job, "_run_prompt", boom)
+    created = dt.datetime(2026, 10, 20, 8, 0)
+    store = schedule_store.empty_store()
+    store["schedules"] = [dict(SCHEDULE, enabled=True, rules=[{"kind": "daily", "times": ["09:00"]}],
+                               createdAt=iso(created), editedAt=iso(created))]
+    os.makedirs(chat_env.sched.data, exist_ok=True)
+    with open(schedule_store.store_path(), "w") as f:
+        json.dump(store, f)
+    decision = schedule_job.run_schedule("news-1", now=NOW + dt.timedelta(seconds=30))
+    state = schedule_runs.load_run_state("news-1")
+    assert decision["status"] == "error: RuntimeError"
+    assert state["history"][-1]["status"] == "error: RuntimeError" and state["runCount"] == 1
+
+
+def test_a_broken_off_http_answer_is_a_run_error():
+    import http.client
+    from kdeaichat import schedule_direct
+
+    def opener(request, timeout=None):
+        raise http.client.IncompleteRead(b"x")
+    cfg = {"type": "openai-compat", "baseUrl": "https://api.test/v1"}
+    with pytest.raises(schedule_direct.RunError):
+        schedule_direct.post(cfg, "k", "m", "", [{"role": "user", "content": "x"}], 100, 5, opener=opener)
+
+
 def test_deliver_twice_adds_once_and_keeps_newer_messages(chat_env):
     chat_env.add_chat("s-1", [{"role": "user", "content": "a"}])
     ref = schedule_chat.find_chat("s-1")

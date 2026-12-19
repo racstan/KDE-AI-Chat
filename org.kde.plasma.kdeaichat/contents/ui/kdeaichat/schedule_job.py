@@ -63,7 +63,10 @@ def run_schedule(sid: str, now=None, run=None) -> Dict[str, Any]:
         if raw is not None:
             save_run_state(sid, state, limit)
     if schedule is not None and decision["action"] == "run":
-        status = _run_prompt(schedule, state, now)
+        try:
+            status = _run_prompt(schedule, state, now)
+        except Exception as e:  # never leave the history at "running"
+            status = "error: " + type(e).__name__
         decision["status"] = status
         with run_state_lock(sid):
             state = load_run_state(sid)
