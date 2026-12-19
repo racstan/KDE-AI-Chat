@@ -344,7 +344,9 @@ RowLayout {
                 spacing: Kirigami.Units.largeSpacing
 
                 PC3.Label {
-                    Layout.maximumWidth: Kirigami.Units.gridUnit * 18
+                    objectName: "regenerateConfirmText"
+                    // Kept inside a narrow panel (about 300 px).
+                    Layout.maximumWidth: Math.min(Kirigami.Units.gridUnit * 18, (confirm.parent ? confirm.parent.width : 400) - Kirigami.Units.largeSpacing * 4)
                     wrapMode: Text.Wrap
                     text: actions.isReply
                         ? i18np("Regenerating removes this reply and the %1 message after it.", "Regenerating removes this reply and the %1 messages after it.", actions.laterMessages)

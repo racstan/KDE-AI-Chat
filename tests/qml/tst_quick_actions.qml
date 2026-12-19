@@ -219,6 +219,10 @@ Item {
             instruction.forceActiveFocus();
             instruction.text = "Make it formal.";
             compare(Actions.parse(page.value)[0].instruction, "Make it formal.");
+            // Tab leaves the instruction (it types no tab character).
+            keyClick(Qt.Key_Tab);
+            verify(!instruction.activeFocus, "Tab moves on");
+            compare(instruction.text, "Make it formal.");
             compare(findChild(page, "quickActionsReset").enabled, true);
             mouseClick(findChild(page, "quickActionsReset"));
             compare(page.value, Actions.defaultsJson);

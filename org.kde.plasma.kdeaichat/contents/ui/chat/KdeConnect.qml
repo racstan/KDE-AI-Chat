@@ -135,7 +135,8 @@ Item {
             PC3.Label {
                 objectName: "kdeConnectMessage"
                 visible: kc.mode === "message"
-                Layout.maximumWidth: Kirigami.Units.gridUnit * 18
+                // Kept inside a narrow panel (about 300 px), like the delete confirmations.
+                Layout.maximumWidth: Math.min(Kirigami.Units.gridUnit * 18, (popup.parent ? popup.parent.width : 400) - Kirigami.Units.largeSpacing * 4)
                 wrapMode: Text.Wrap
                 text: kc.message
             }

@@ -46,6 +46,14 @@ Item {
         color: Kirigami.Theme.backgroundColor
     }
 
+    // Stands in for the header button or the message box that had the focus before the panel opened.
+    QQC2.TextField {
+        id: elsewhere
+        x: 0
+        y: 0
+        width: 100
+    }
+
     Ui.ChatSettingsDialog {
         id: dialog
         rootRef: chat
@@ -294,6 +302,21 @@ Item {
             dialog.forceActiveFocus();
             keyClick(Qt.Key_Escape);
             verify(!dialog.visible);
+        }
+
+        function test_10b_escape_closes_the_panel_opened_from_elsewhere() {
+            dialog.close();
+            elsewhere.forceActiveFocus();
+            verify(elsewhere.activeFocus);
+            dialog.toggleForSession("a");
+            verify(dialog.visible);
+            keyClick(Qt.Key_Escape);
+            verify(!dialog.visible, "Esc closes it without clicking into it first");
+            dialog.close();
+            elsewhere.forceActiveFocus();
+            dialog.openForSession("a");
+            keyClick(Qt.Key_Escape);
+            verify(!dialog.visible, "also when opened for a chat");
         }
 
         function test_11_the_panel_follows_the_current_chat() {

@@ -169,6 +169,12 @@ Item {
             compare(side.anchorId, "m2");
             compare(side.current.messages.length, 0, "a new side chat, nothing saved yet");
             compare(sideChatsOfSession().length, 0);
+            // Tab leaves the question box (it types no tab character).
+            var input = findChild(panel, "sideInput");
+            input.forceActiveFocus();
+            keyClick(Qt.Key_Tab);
+            verify(!input.activeFocus, "Tab moves on");
+            compare(input.text, "");
             findChild(panel, "overlayBack").clicked();
             verify(!panel.visible);
             for (var mode of ["openCodeMode", "piMode", "agUiMode"]) {
