@@ -345,7 +345,6 @@ RowLayout {
 
                 PC3.Label {
                     objectName: "regenerateConfirmText"
-                    // Kept inside a narrow panel (about 300 px).
                     Layout.maximumWidth: Math.min(Kirigami.Units.gridUnit * 18, (confirm.parent ? confirm.parent.width : 400) - Kirigami.Units.largeSpacing * 4)
                     wrapMode: Text.Wrap
                     text: actions.isReply
