@@ -109,7 +109,10 @@ QtObject {
             totalChars += size;
             firstKept = i;
         }
-        return list.slice(firstKept);
+        // The request starts with a user message: Anthropic and some others answer 400 to a first assistant message.
+        var kept = list.slice(firstKept);
+        var firstUser = kept.findIndex(function(m) { return m && m.role === "user"; });
+        return firstUser > 0 ? kept.slice(firstUser) : kept;
     }
 
     // The messages of `sessionId` (not necessarily the chat on screen).
