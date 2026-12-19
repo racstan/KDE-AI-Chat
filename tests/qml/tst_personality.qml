@@ -227,7 +227,7 @@ Item {
             o = chat.calls[chat.calls.length - 1].args[1];
             compare(o.personalityOff, true);
             compare(chat.getSessionProperty("a", "personalityOff", false), true);
-            compare(direct.buildDirectRequestParts("a", "openai").system, "Main instructions.");
+            compare(direct.buildDirectRequestParts("a", "openai").system, "", "the instructions box is part of the Personality settings");
             // Opening again shows it off; turning it on saves false.
             dialog.toggleForSession("a");
             wait(50);
