@@ -81,9 +81,7 @@ function _iso(ms) {
 // (reasoning, which is left out here). A <think> in what a person wrote, or in code, stays.
 function clean(text, reply) {
     var s = String(text === undefined || text === null ? "" : text).replace(/\r\n?/g, "\n");
-    if (reply)
-        s = s.replace(/^\s*<think>[\s\S]*?(<\/think>|$)/i, "");
-    return s
+    return (reply ? s.replace(/^\s*<think>[\s\S]*?(<\/think>|$)/i, "") : s)
         .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f​-‍⁠﻿]/g, "")
         .replace(/\s+$/, "");
 }
