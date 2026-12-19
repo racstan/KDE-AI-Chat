@@ -12,7 +12,7 @@ const load = (file, names) => {
     vm.runInNewContext(fs.readFileSync(UI + file, "utf8").replace(/^\s*\.pragma\s+library\s*$/m, "") + "\nthis.exports = {" + names + "};", ctx);
     return ctx.exports;
 };
-const CU = load("chat/ContextUse.js", "fromUsage, latest, fraction, level, short, percent");
+const CU = load("chat/ContextUse.js", "fromUsage, latest, fraction, level, short, percent, addUsage, startRound");
 const PV = load("ProviderVariants.js", "remember, clear, contextSize, contextSizeOf");
 const PC = load("ProviderCheck.js", "parseModelItems");
 const OC = load("backends/OpenCodeCatalog.js", "parse");
@@ -80,6 +80,32 @@ const tests = {
                        [{"context_length": 0}, 0], [{"context_length": -5}, 0], [{"context_length": 1e12}, 0], [{"context_length": "x"}, 0],
                        [{}, 0], [null, 0], ["id", 0]];
         cases.forEach(([raw, want]) => assert.strictEqual(PV.contextSizeOf(raw), want, JSON.stringify(raw)));
+    },
+    "tool rounds: tokens are added up, the context is the last round": () => {
+        let u = {};
+        [[1000, 50], [1100, 200], [1300, 100]].forEach(([i, o]) => {
+            u = CU.startRound(u);
+            u = CU.addUsage(u, {type: "usage", input: i, output: o, cost: 0.01});
+        });
+        assert.strictEqual(u.input, 3400);
+        assert.strictEqual(u.output, 350);
+        assert.ok(Math.abs(u.cost - 0.03) < 1e-9);
+        assert.deepStrictEqual(plain(CU.fromUsage(u)), {used: 1400, limit: 0});
+    },
+    "usage events of one request overwrite each other (Anthropic)": () => {
+        let u = CU.startRound({});
+        u = CU.addUsage(u, {type: "usage", input: 900, output: 1, cacheRead: 800});
+        u = CU.addUsage(u, {type: "usage", output: 120});
+        u = CU.startRound(u);
+        u = CU.addUsage(u, {type: "usage", input: 1000, output: 1, cacheRead: 900});
+        u = CU.addUsage(u, {type: "usage", output: 40});
+        assert.deepStrictEqual([u.input, u.output, u.cacheRead], [1900, 160, 1700]);
+    },
+    "services that report whole steps add one event per step": () => {
+        let u = CU.startRound({});
+        u = CU.addUsage(u, {type: "usage", input: 10, output: 5, contextUsed: 15});
+        u = CU.addUsage(u, {type: "usage", input: 20, output: 6, contextUsed: 40});
+        assert.deepStrictEqual([u.input, u.output, u.contextUsed], [30, 11, 40]);
     },
 };
 

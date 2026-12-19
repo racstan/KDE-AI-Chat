@@ -142,15 +142,10 @@ QtObject {
             // An image service is working: the reply shows its progress (chat/ImageJobCard.qml) until the pictures come.
             replies.ensureStreamingMessage(model);
             replies.updateMessageAt(chat.currentStreamIndex, function(msg) { msg.imageJob = event.job; });
+        } else if (event.type === "start") {
+            chat.currentStreamUsage = ContextUse.startRound(chat.currentStreamUsage);
         } else if (event.type === "usage") {
-            var usage = Object.assign({}, chat.currentStreamUsage);
-            if (event.input !== undefined) usage.input = event.input;
-            if (event.output !== undefined) usage.output = event.output;
-            if (event.cacheRead !== undefined) usage.cacheRead = event.cacheRead;
-            if (event.cacheWrite !== undefined) usage.cacheWrite = event.cacheWrite;
-            if (event.cost !== undefined) usage.cost = (usage.cost || 0) + event.cost;
-            if (event.contextUsed !== undefined) usage.contextUsed = event.contextUsed;
-            chat.currentStreamUsage = usage;
+            chat.currentStreamUsage = ContextUse.addUsage(chat.currentStreamUsage, event);
         } else if (event.type === "context") {
             // A service's own count of the context in use and the model's context size (Pi).
             chat.currentStreamUsage = Object.assign({}, chat.currentStreamUsage, {"contextUsed": event.used, "limit": event.limit || chat.currentStreamUsage.limit || 0});

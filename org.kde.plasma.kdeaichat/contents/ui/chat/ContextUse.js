@@ -19,6 +19,40 @@ function fromUsage(usage) {
     return {"used": Math.round(used), "limit": limit > 0 && isFinite(limit) ? Math.round(limit) : 0};
 }
 
+// The usage of a reply that took several requests (tool rounds): tokens and cost are added up over
+// the rounds, as the provider counted them. Inside one request the events overwrite each other (Anthropic
+// sends the input first and the final output later). The last request alone tells how full the context is.
+var _SUM_KEYS = ["input", "output", "cacheRead", "cacheWrite"];
+
+// A new request of the reply starts ("start" event): what the last one used is kept in the total.
+function startRound(usage) {
+    var u = Object.assign({}, usage);
+    var prior = Object.assign({}, u._prior);
+    var round = u._round || {};
+    _SUM_KEYS.forEach(function(k) { if (round[k] !== undefined) prior[k] = (prior[k] || 0) + round[k]; });
+    u._prior = prior;
+    u._round = {};
+    return u;
+}
+
+// `usage` with one "usage" event added. A service that sends the numbers of a whole step with
+// contextUsed (OpenCode, Pi) gives one event per step, so each starts a round of its own.
+function addUsage(usage, event) {
+    var u = event.contextUsed !== undefined ? startRound(usage) : Object.assign({}, usage);
+    var round = Object.assign({}, u._round);
+    _SUM_KEYS.forEach(function(k) { if (event[k] !== undefined) round[k] = event[k]; });
+    var prior = u._prior || {};
+    _SUM_KEYS.forEach(function(k) {
+        if (round[k] !== undefined || prior[k] !== undefined) u[k] = (prior[k] || 0) + (round[k] || 0);
+    });
+    u._round = round;
+    u._prior = prior;
+    if (event.cost !== undefined) u.cost = (u.cost || 0) + event.cost;
+    if (event.contextUsed !== undefined) u.contextUsed = event.contextUsed;
+    else if (round.input !== undefined || round.output !== undefined) u.contextUsed = (round.input || 0) + (round.output || 0);
+    return u;
+}
+
 // The numbers of the chat's last reply that has them: {used, limit, model}, or null.
 function latest(messages) {
     for (var i = (messages || []).length - 1; i >= 0; i--) {
