@@ -86,8 +86,15 @@ Rectangle {
         }
 
         PC3.ScrollView {
+            id: codeScroll
+            objectName: "codeScroll"
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.min(codeText.implicitHeight, Kirigami.Units.gridUnit * 18)
+            // Room for the horizontal scroll bar when a line is wider than the block. Without it the bar
+            // takes height from a block exactly as tall as its text, a vertical bar appears, takes width,
+            // and the two bars switch each other on and off (a binding loop on every streamed token).
+            Layout.preferredHeight: Math.min(codeText.implicitHeight
+                + (codeText.implicitWidth > codeScroll.width ? codeScroll.QQC2.ScrollBar.horizontal.implicitHeight : 0),
+                Kirigami.Units.gridUnit * 18)
             Layout.leftMargin: Kirigami.Units.largeSpacing
             Layout.rightMargin: Kirigami.Units.largeSpacing
             Layout.bottomMargin: Kirigami.Units.smallSpacing
