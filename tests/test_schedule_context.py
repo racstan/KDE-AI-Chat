@@ -97,3 +97,9 @@ def test_history_limit_and_variables():
     assert ctx.expand("{{date}} {{ weekday }} {{time}} {{last_run}} {{other}}", now, "2026-10-26T15:00:00") == \
         "2026-10-27 Tuesday 09:05 2026-10-26 15:00 {{other}}"
     assert ctx.expand("since {{last_run}}", now, None) == "since never"
+
+
+def test_history_never_starts_with_an_assistant_message():
+    msgs = [{"role": "user" if i % 2 == 0 else "assistant", "content": str(i)} for i in range(7)]
+    got = ctx.history(msgs, {"contextMessageLimit": 5})
+    assert got[0]["role"] == "user" and [m["content"] for m in got] == ["2", "3", "4", "5", "6"]

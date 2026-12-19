@@ -237,7 +237,10 @@ def history(messages: List[Dict[str, Any]], config: Dict[str, Any]) -> List[Dict
         total += size
         if content:
             out.append({"role": m["role"], "content": content})
-    return list(reversed(out))
+    out.reverse()
+    while out and out[0]["role"] != "user":   # the request starts with a user message (as DirectRequest does)
+        out.pop(0)
+    return out
 
 
 def expand(message: str, now: dt.datetime, last_run: Optional[str]) -> str:
