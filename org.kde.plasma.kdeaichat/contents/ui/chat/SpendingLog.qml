@@ -48,7 +48,7 @@ QtObject {
         });
     }
 
-    // One alert: the composer note only while its chat is the open one, and the desktop notification.
+    // One alert: the chat's notice (or the composer note) only while its chat is the open one, and the desktop notification.
     function announce(alert, sessionId) {
         var name = spending.chat.providerDisplayName ? spending.chat.providerDisplayName(alert.provider) : String(alert.provider);
         var spent = Stats.formatCost(alert.spent);
@@ -56,7 +56,9 @@ QtObject {
         var text = alert.percent >= 100
             ? i18n("%1: this month's budget of %2 is used up (%3 so far). Messages are still sent.", name, budget, spent)
             : i18n("%1: %2% of this month's budget is used (%3 of %4).", name, alert.percent, spent, budget);
-        if (sessionId === spending.chat.currentSessionId && spending.chat.composerRef && typeof spending.chat.composerRef.showNotice === "function")
+        if (sessionId === spending.chat.currentSessionId && spending.chat.noticeRef)
+            spending.chat.noticeRef.say(text, "warning");
+        else if (sessionId === spending.chat.currentSessionId && spending.chat.composerRef && typeof spending.chat.composerRef.showNotice === "function")
             spending.chat.composerRef.showNotice(text);
         spending.notify(i18n("Budget alert"), text);
     }

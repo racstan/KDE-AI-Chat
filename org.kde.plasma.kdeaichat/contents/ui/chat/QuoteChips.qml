@@ -110,7 +110,7 @@ Flow {
                 Accessible.name: i18n("Quoted from %1: %2", chip.speaker, chip.firstLine)
             }
 
-            PC3.ToolButton {
+            IconToolButton {
                 id: closeButton
                 objectName: "quoteChipRemove"
                 anchors.right: parent.right
@@ -118,8 +118,7 @@ Flow {
                 width: Kirigami.Units.iconSizes.smallMedium
                 height: Kirigami.Units.iconSizes.smallMedium
                 icon.name: "dialog-close"
-                display: PC3.AbstractButton.IconOnly
-                Accessible.name: i18n("Remove quote")
+                text: i18n("Remove quote")
                 onClicked: chips.remove(chip.index)
             }
         }

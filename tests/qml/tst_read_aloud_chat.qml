@@ -111,13 +111,7 @@ Item {
         function readButtonOf(index) {
             var actions = findChild(view.list.itemAtIndex(index), "messageActions");
             tryCompare(actions, "built", actions.buttonCount, 3000);
-            var button = null;
-            (function walk(item) {
-                if (button || !item) return;
-                if (item.text === "Read aloud" || item.text === "Read selection aloud" || item.text === "Stop reading") { button = item; return; }
-                for (var i = 0; i < item.children.length; i++) walk(item.children[i]);
-            })(actions);
-            return button;
+            return actions.shownMenuActions("readAloudButton");  // a ⋮ entry (t8)
         }
         function selectWords(block, words) {
             var shown = block.getText(0, block.length);
@@ -133,17 +127,32 @@ Item {
             selectWords(block, "second sentence is longer");
             var delegate = view.list.itemAtIndex(1);
             mouseMove(delegate, delegate.width / 2, 10);
-            var button = readButtonOf(1);
-            compare(button.text, "Read selection aloud");
-            mouseMove(button, button.width / 2, button.height / 2);
-            mouseClick(button);
+            compare(readButtonOf(1).text, "Read selection aloud");
+            var actions = findChild(delegate, "messageActions");
+            var more = findChild(actions, "messageMoreButton");
+            mouseMove(more, more.width / 2, more.height / 2);
+            mouseClick(more);
+            var menu = null;
+            tryVerify(function() { return (menu = actions.openMenu) !== null && menu.opened; }, 2000, "the ⋮ menu opens");
+            var item = null;
+            for (var i = 0; i < menu.count; i++)
+                if (menu.itemAt(i).objectName === "readAloudButtonItem") item = menu.itemAt(i);
+            verify(item, "Read aloud is in the ⋮ menu");
+            compare(item.text, "Read selection aloud");
+            mouseClick(item);
             verify(voice.isPlaying);
             compare(voice.playingText, "second sentence is longer");
             tryCompare(voice, "currentPlayingChunk", "second sentence is longer", 3000);
             compare(chat.playingMessageIndex, 1);
             compare(block.selectedText, "second sentence is longer", "the selection survives the click");
-            compare(button.text, "Stop reading");
-            mouseClick(button);
+            var stop = null;
+            tryVerify(function() { return (stop = findChild(actions, "stopReadingButton")) !== null && stop.visible; }, 2000, "Stop shows");
+            compare(stop.text, "Stop reading");
+            // Built is not yet laid out: wait for the row to settle before clicking it.
+            tryVerify(function() { return stop.width > 0 && stop.height > 0; }, 2000);
+            wait(50);
+            mouseMove(stop, stop.width / 2, stop.height / 2);
+            mouseClick(stop);
             verify(!voice.isPlaying);
             compare(block.selectedText, "second sentence is longer");
         }
@@ -153,7 +162,7 @@ Item {
             mouseMove(delegate, delegate.width / 2, 10);
             var button = readButtonOf(1);
             compare(button.text, "Read aloud");
-            mouseClick(button);
+            button.trigger();
             compare(voice.playingText, reply);
             tryVerify(function() { return !voice.isPlaying; }, 15000, "finishes by itself");
             compare(voice.playingText, "");

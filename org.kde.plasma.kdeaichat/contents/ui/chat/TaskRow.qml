@@ -85,39 +85,35 @@ Rectangle {
             }
         }
 
-        PC3.ToolButton {
+        IconToolButton {
             objectName: "taskOpen"
             icon.name: "document-open"
-            Accessible.name: i18n("Open task")
-            PC3.ToolTip.visible: hovered
-            PC3.ToolTip.text: i18n("Open this task: its answer, notes and log")
+            text: i18n("Open task")
+            toolTip: i18n("Open this task: its answer, notes and log")
             onClicked: row.openRequested()
         }
-        PC3.ToolButton {
+        IconToolButton {
             objectName: "taskStop"
             visible: Logic.canStop(row.task)
             icon.name: "media-playback-stop"
-            Accessible.name: i18n("Stop task")
-            PC3.ToolTip.visible: hovered
-            PC3.ToolTip.text: i18n("Stop this task")
+            text: i18n("Stop task")
+            toolTip: i18n("Stop this task")
             onClicked: row.stopRequested()
         }
-        PC3.ToolButton {
+        IconToolButton {
             objectName: "taskRetry"
             visible: Logic.canRetry(row.task)
             icon.name: "view-refresh"
-            Accessible.name: i18n("Retry task")
-            PC3.ToolTip.visible: hovered
-            PC3.ToolTip.text: i18n("Run this task again; OpenCode and Pi tasks go on in their session")
+            text: i18n("Retry task")
+            toolTip: i18n("Run this task again; OpenCode and Pi tasks go on in their session")
             onClicked: row.retryRequested()
         }
-        PC3.ToolButton {
+        IconToolButton {
             objectName: "taskRemove"
             visible: Logic.canRemove(row.task)
             icon.name: "edit-delete"
-            Accessible.name: i18n("Remove task")
-            PC3.ToolTip.visible: hovered
-            PC3.ToolTip.text: i18n("Remove this task and its notes")
+            text: i18n("Remove task")
+            toolTip: i18n("Remove this task and its notes")
             onClicked: row.removeRequested()
         }
     }

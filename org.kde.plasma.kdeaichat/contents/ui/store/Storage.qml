@@ -137,6 +137,9 @@ Item {
         wallet: walletStore
         chatStore: chats
         runHelper: helper.run
+        // Settings › Personality's old fields, folded once at start (1.6).
+        Component.onCompleted: migratePersonality()
+        onConfigurationChanged: migratePersonality()
     }
 
     Component.onCompleted: {

@@ -7,10 +7,9 @@ import org.kde.plasma.components as PC3
 import ".." as Ui
 import "../config" as Config
 
-Rectangle {
+OverlayPage {
     id: overlay
 
-    property var chat: null
     // Tests replace the helper and the network.
     property var runHelper: null
     property var xhrFactory: null
@@ -25,23 +24,11 @@ Rectangle {
         editorDialog.editor.forceActiveFocus();
     }
 
-    visible: false
-    // Closed: the cursor goes back to the message box (keyboard users keep their place).
-    onVisibleChanged: if (!visible && chat && typeof chat.focusInput === "function") chat.focusInput()
-    // Esc closes it (and not the chat's own Esc shortcut, which would stop a reply underneath).
-    Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape) event.accepted = true; }
-    // Esc is the editor's Cancel: nothing is saved.
-    Keys.onEscapePressed: editorDialog.cancel()
-    color: Kirigami.Theme.backgroundColor
-    Kirigami.Theme.colorSet: Kirigami.Theme.Window
-    Kirigami.Theme.inherit: false
-
-    // Keeps clicks and wheel events away from the chat underneath.
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.AllButtons
-        onWheel: wheel => wheel.accepted = true
-    }
+    // The editor has its own heading and Save / Cancel.
+    showHeader: false
+    // Back (Esc) is the editor's Cancel: nothing is saved.
+    closeOnBack: false
+    onBack: editorDialog.cancel()
 
     Config.ScheduleService {
         id: scheduleService
@@ -50,7 +37,6 @@ Rectangle {
     PC3.ScrollView {
         id: scroll
         anchors.fill: parent
-        anchors.margins: Kirigami.Units.largeSpacing
         contentWidth: availableWidth
 
         Ui.ScheduleDialog {

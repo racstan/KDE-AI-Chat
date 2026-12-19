@@ -66,10 +66,7 @@ Item {
         function quoteButton(index) {
             var actions = actionsOf(index);
             tryCompare(actions, "built", actions.buttonCount, 3000);
-            var button = findChild(actions, "quoteButton");
-            // Built is not yet laid out: a click before that misses it.
-            tryVerify(function() { return !button || (button.visible && button.width > 0); }, 2000);
-            return button;
+            return actions.shownMenuActions("quoteButton");  // a ⋮ entry (t8)
         }
         // Over the message, so its buttons show (a hidden item gets no clicks).
         function hover(index) {
@@ -123,7 +120,7 @@ Item {
             // Built first: building the buttons can move the layout under the pointer.
             var button = quoteButton(1);
             hover(1);
-            mouseClick(button);
+            button.trigger();
             tryCompare(composer.quoteChips, "visible", true);
             compare(chipTexts(), ["Assistant · Use rsync:"]);
             compare(composer.quoteChips.quotes[0].role, "assistant");

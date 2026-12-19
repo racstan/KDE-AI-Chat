@@ -187,7 +187,7 @@ Item {
         function test_8_icon_buttons_have_accessible_names() {
             var names = [];
             function walk(item) {
-                if (item.icon !== undefined && item.icon.name !== undefined && item.text === "")
+                if (item.icon !== undefined && item.icon.name !== undefined && (item.text === "" || item.display === 0 /* IconOnly */))
                     names.push(item);
                 for (var i = 0; i < item.children.length; i++) walk(item.children[i]);
             }

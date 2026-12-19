@@ -92,7 +92,7 @@ Item {
         function rememberButton(index) {
             var actions = actionsOf(index);
             tryCompare(actions, "built", actions.buttonCount, 3000);
-            var button = findChild(actions, "rememberButton");
+            var button = actions.shownMenuActions("rememberButton");  // a ⋮ entry (t8)
             verify(button, "Remember button on message " + index);
             return button;
         }
@@ -102,7 +102,7 @@ Item {
             wait(50);
             mouseMove(delegate, delegate.width / 2, delegate.height / 2);
             tryCompare(actionsOf(index), "opacity", 1, 2000);
-            mouseClick(rememberButton(index));
+            rememberButton(index).trigger();
             // The popup's items are under the window's overlay.
             var popup = QQC2.Overlay.overlay;
             tryVerify(() => findChild(popup, "rememberSave") !== null && findChild(popup, "rememberSave").visible, 2000);

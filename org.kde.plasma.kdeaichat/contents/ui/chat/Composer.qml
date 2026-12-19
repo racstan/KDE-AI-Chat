@@ -287,14 +287,13 @@ ColumnLayout {
             Layout.preferredHeight: Kirigami.Units.gridUnit * 3
             Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
 
-            PC3.ToolButton {
+            IconToolButton {
                 id: recordButton
                 readonly property var voice: composer.chat.voiceManagerRef
                 anchors.fill: parent
                 icon.name: (voice && voice.isRecording) ? "media-playback-stop" : "audio-input-microphone"
-                Accessible.name: (voice && voice.isRecording) ? i18n("Stop recording") : i18n("Record voice")
-                QQC2.ToolTip.visible: hovered
-                QQC2.ToolTip.text: (voice && voice.isRecording) ? i18n("Stop recording") : i18n("Record voice (beta speech-to-text)")
+                text: (voice && voice.isRecording) ? i18n("Stop recording") : i18n("Record voice")
+                toolTip: (voice && voice.isRecording) ? i18n("Stop recording") : i18n("Record voice (beta speech-to-text)")
                 onClicked: {
                     if (voice) {
                         if (voice.isRecording)

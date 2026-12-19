@@ -43,8 +43,10 @@ contents/ui/chat/FirstRunKey.qml
 contents/ui/chat/FirstRun.qml
 contents/ui/chat/FirstRunRow.qml
 contents/ui/chat/FirstRunTest.qml
+contents/ui/chat/HeaderMoreMenu.qml
 contents/ui/chat/HelperCommands.qml
 contents/ui/chat/HistoryRecovery.qml
+contents/ui/chat/IconToolButton.qml
 contents/ui/chat/ImageJobCard.qml
 contents/ui/chat/ImageStore.qml
 contents/ui/chat/ImageViewer.qml
@@ -64,6 +66,7 @@ contents/ui/chat/Notifier.qml
 contents/ui/chat/NotifierReply.qml
 contents/ui/chat/OpenCodeConnection.qml
 contents/ui/chat/OpenCodeMode.qml
+contents/ui/chat/OverlayPage.qml
 contents/ui/chat/OwnModelCheck.qml
 contents/ui/chat/PanelStatus.qml
 contents/ui/chat/PopOut.qml
@@ -95,6 +98,7 @@ contents/ui/chat/Sessions.qml
 contents/ui/chat/SessionTitles.qml
 contents/ui/ChatSettingsDialog.qml
 contents/ui/chat/ShortcutList.js
+contents/ui/chat/ShortcutsPage.qml
 contents/ui/chat/SideChatLink.qml
 contents/ui/chat/SideChatPanel.qml
 contents/ui/chat/SideChats.qml
@@ -140,6 +144,7 @@ contents/ui/config/LayoutSettings.qml
 contents/ui/config/LocalServers.js
 contents/ui/config/LocalServers.qml
 contents/ui/ConfigMemory.qml
+contents/ui/config/McpServerList.qml
 contents/ui/config/MemoryRow.qml
 contents/ui/config/ModeChooser.qml
 contents/ui/config/OpenCodeSettings.qml

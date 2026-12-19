@@ -148,7 +148,7 @@ Item {
             return actions;
         }
 
-        function sideButton(index) { return findChild(actionsOf(index), "sideChatButton"); }
+        function sideButton(index) { return actionsOf(index).shownMenuActions("sideChatButton"); }
 
         function sent() { return root.xhrs.length > 0 ? root.xhrs[root.xhrs.length - 1].sent : null; }
         function texts(body) { return body.messages.map(function(m) { return m.content; }); }
@@ -164,12 +164,12 @@ Item {
             var button = sideButton(1);
             verify(button, "the button is there in a direct chat");
             verify(!panel.visible);
-            button.clicked();
+            button.trigger();
             verify(panel.visible);
             compare(side.anchorId, "m2");
             compare(side.current.messages.length, 0, "a new side chat, nothing saved yet");
             compare(sideChatsOfSession().length, 0);
-            findChild(panel, "sideBackButton").clicked();
+            findChild(panel, "overlayBack").clicked();
             verify(!panel.visible);
             for (var mode of ["openCodeMode", "piMode", "agUiMode"]) {
                 chat[mode] = true;

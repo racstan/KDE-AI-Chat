@@ -9,10 +9,9 @@ import "Tasks.js" as Logic
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
 
-Rectangle {
+OverlayPage {
     id: overlay
 
-    property var chat: null
     property var tasks: null
     property string openTaskId: ""
     // Waiting for the second click of "Remove": the task's id.
@@ -27,51 +26,21 @@ Rectangle {
             tasks.refresh();
     }
 
-    visible: false
-    // Closed: the cursor goes back to the message box (keyboard users keep their place).
-    onVisibleChanged: if (!visible && chat && typeof chat.focusInput === "function") chat.focusInput()
-    // Esc closes it (and not the chat's own Esc shortcut, which would stop a reply underneath).
-    Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape) event.accepted = true; }
+    title: i18n("Background tasks")
+    // The task view has its own Back (to the list) and heading.
+    showHeader: openTaskId === ""
+    closeOnBack: false
     // In a task: back to the list; in the list: closed.
-    Keys.onEscapePressed: { if (openTaskId !== "") openTaskId = ""; else visible = false; }
-    color: Kirigami.Theme.backgroundColor
-    Kirigami.Theme.colorSet: Kirigami.Theme.Window
-    Kirigami.Theme.inherit: false
-
-    // Keeps clicks and wheel events away from the chat underneath.
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.AllButtons
-        onWheel: wheel => wheel.accepted = true
-    }
+    onBack: { if (openTaskId !== "") openTaskId = ""; else visible = false; }
 
     PC3.ScrollView {
         id: scroll
         anchors.fill: parent
-        anchors.margins: Kirigami.Units.largeSpacing
         contentWidth: availableWidth
 
         ColumnLayout {
             width: scroll.availableWidth
             spacing: Kirigami.Units.largeSpacing
-
-            RowLayout {
-                Layout.fillWidth: true
-                visible: overlay.openTaskId === ""
-                Kirigami.Heading {
-                    Layout.fillWidth: true
-                    level: 2
-                    text: i18n("Background tasks")
-                }
-                PC3.ToolButton {
-                    objectName: "tasksClose"
-                    icon.name: "window-close"
-                    Accessible.name: i18n("Close the task list")
-                    PC3.ToolTip.visible: hovered
-                    PC3.ToolTip.text: i18n("Close the task list")
-                    onClicked: overlay.visible = false
-                }
-            }
 
             PC3.Label {
                 Layout.fillWidth: true

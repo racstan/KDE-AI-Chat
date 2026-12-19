@@ -32,13 +32,11 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         PC3.Label { text: i18n("Pi Agent"); font.bold: true; Layout.fillWidth: true }
-        PC3.ToolButton {
+        IconToolButton {
             icon.name: "view-refresh"
             enabled: !pi.busy
             onClicked: pi.refreshRequested()
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.text: i18n("Refresh Pi providers and models")
-            Accessible.name: i18n("Refresh Pi providers and models")
+            text: i18n("Refresh Pi providers and models")
         }
     }
     SettingField {

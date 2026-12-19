@@ -1,7 +1,7 @@
-// Settings › Personality: about you (name, avatar, a few lines about you, the tone
-// and language you want, always/never notes), the AI (its name, personality
-// and avatar) and the extra instructions sent before every chat (the old
-// "System prompt" of the Chat page; same settings). The filled-in fields go
+// Settings › Personality: about you (name, avatar, a few lines about you, the reply
+// language), the AI (its name, its one tone choice, the personality, and avatar) and one
+// box of instructions for every chat (the old "System prompt"; since 1.6 it also holds
+// what was "Always / never", folded in at start by store/Migration.qml). The filled-in fields go
 // at the start of a direct chat's system prompt (chat/Personality.js); the
 // names and avatars show in the chat and in exports. Nothing here is secret.
 import QtQuick
@@ -23,9 +23,10 @@ KCM.SimpleKCM {
 
     property alias cfg_userName: userNameField.text
     property alias cfg_userAbout: aboutArea.text
-    property string cfg_userTone: ""
+    property string cfg_userTone: ""   // gone from the page in 1.6 (folded into the personality)
     property alias cfg_userLanguage: languageField.text
-    property alias cfg_userNotes: notesArea.text
+    // Kept only until the fold at start (store/Migration.qml migratePersonality) empties them.
+    property string cfg_userNotes: ""
     property alias cfg_aiName: aiNameField.text
     property string cfg_aiPersonality: ""
     property alias cfg_aiPersonalityCustom: customArea.text
@@ -54,13 +55,6 @@ KCM.SimpleKCM {
     function setAvatarFile(url) { aiAvatarPicker.setFile(url); }
 
     // The preset labels as literal i18n() calls, so they get extracted.
-    readonly property var toneOptions: [
-        {"text": i18n("No preference"), "value": ""},
-        {"text": i18n("Friendly"), "value": "friendly"},
-        {"text": i18n("Professional"), "value": "professional"},
-        {"text": i18n("Concise"), "value": "concise"},
-        {"text": i18n("Playful"), "value": "playful"}
-    ]
     readonly property var personalityOptions: [
         {"text": i18n("None"), "value": ""},
         {"text": i18n("Friendly"), "value": "friendly"},
@@ -167,22 +161,6 @@ KCM.SimpleKCM {
             text: i18n("A few lines about yourself, so answers fit you: your job, what you know well, what you are working on.")
         }
 
-        QQC2.ComboBox {
-            Accessible.name: Kirigami.FormData.label
-            id: toneCombo
-            objectName: "toneCombo"
-            Kirigami.FormData.label: i18n("Tone you like:")
-            model: page.toneOptions
-            textRole: "text"
-            valueRole: "value"
-            currentIndex: page.indexIn(page.toneOptions, page.cfg_userTone)
-            onActivated: page.cfg_userTone = currentValue
-        }
-
-        Config.SettingHelp {
-            text: i18n("How you like to be spoken to. \"No preference\" leaves it to the AI.")
-        }
-
         QQC2.TextField {
             Accessible.name: Kirigami.FormData.label
             id: languageField
@@ -195,20 +173,6 @@ KCM.SimpleKCM {
 
         Config.SettingHelp {
             text: i18n("The language replies are written in, for example \"English\" or \"Deutsch\". Leave empty to get replies in the language you write in.")
-        }
-
-        Box {
-            id: notesArea
-            limit: Personality.LIMITS.userNotes
-            objectName: "userNotesArea"
-            Kirigami.FormData.label: i18n("Always / never:")
-            Kirigami.FormData.labelAlignment: Qt.AlignTop
-            placeholderText: i18n("Always give sources. Never use emoji.")
-            accessibleName: i18n("Always or never")
-        }
-
-        Config.SettingHelp {
-            text: i18n("Things the AI should always or never do, one per line. How long replies are is set per chat, in its chat settings.")
         }
 
         Item {
@@ -286,14 +250,14 @@ KCM.SimpleKCM {
 
         Item {
             Kirigami.FormData.isSection: true
-            Kirigami.FormData.label: i18n("Extra instructions")
+            Kirigami.FormData.label: i18n("Instructions for every chat")
         }
 
         QQC2.CheckBox {
             id: promptCheck
             objectName: "systemPromptCheck"
             Kirigami.FormData.label: i18n("Instructions:")
-            text: i18n("Send these instructions before every chat")
+            text: i18n("Send these with every chat")
             // help: next
         }
 
@@ -302,12 +266,12 @@ KCM.SimpleKCM {
             objectName: "systemPromptArea"
             enabled: promptCheck.checked
             implicitHeight: Kirigami.Units.gridUnit * 8
-            placeholderText: i18n("Instructions for the model…")
-            accessibleName: i18n("Extra instructions")
+            placeholderText: i18n("Always give sources. Never use emoji.")
+            accessibleName: i18n("Instructions for every chat")
         }
 
         Config.SettingHelp {
-            text: i18n("Anything else the AI should know or do in every chat, in your own words. This is sometimes called the \"system prompt\". Turn it off to keep the text without sending it.")
+            text: i18n("What the AI should always or never do, and anything else it should know, in your own words (this is sometimes called the \"system prompt\"). How long replies are is set per chat. Turn it off to keep the text without sending it.")
         }
     }
 }

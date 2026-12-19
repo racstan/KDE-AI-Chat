@@ -86,13 +86,13 @@ Item {
         function test_2_keyboard_focus_shows_them() {
             var actions = actionsOf(3);
             compare(actions.opacity, 0);
-            var button = actions.children[0].item;
-            verify(button, "first button built");
+            var button = findChild(actions, "copyButton");
+            verify(button, "Copy built");
             button.forceActiveFocus();
             tryVerify(() => button.activeFocus);
             tryCompare(actions, "opacity", 1, 2000);
             verify(actions.focusWithin);
-            actionsOf(0).children[0].item.forceActiveFocus();
+            findChild(actionsOf(0), "copyButton").forceActiveFocus();
             tryCompare(actions, "opacity", 0, 2000);
         }
 
@@ -146,6 +146,28 @@ Item {
             return texts;
         }
 
+        function menuTexts(actions) {
+            return actions.shownMenuActions().map(function(a) { return a.text; });
+        }
+
+        // t8 (audit U18): Copy, one main action and ⋮; the rest is in the menu.
+        function test_6b_calm_row_and_the_menu() {
+            compare(shownTexts(actionsOf(1)), ["Copy", "Regenerate", "More actions"]);
+            compare(shownTexts(actionsOf(0)), ["Copy", "Edit", "More actions"]);
+            compare(menuTexts(actionsOf(1)), ["Edit", "Quote", "Remember", "Delete"]);
+            compare(menuTexts(actionsOf(0)), ["Resend", "Quote", "Remember", "Delete"]);
+            var delegate = view.list.itemAtIndex(1);
+            mouseMove(delegate, delegate.width / 2, delegate.height / 2);
+            tryCompare(actionsOf(1), "opacity", 1, 2000);
+            mouseClick(findChild(actionsOf(1), "messageMoreButton"));
+            tryVerify(() => !!actionsOf(1).openMenu && actionsOf(1).openMenu.opened, 2000);
+            compare(actionsOf(1).openMenu.count, 4);
+            verify(actionsOf(1).shown, "the row stays while its menu is open");
+            screenshot(root, "message-actions-menu");
+            actionsOf(1).openMenu.close();
+            tryVerify(() => actionsOf(1).openMenu === null, 2000);
+        }
+
         function test_6a_an_image_only_reply_offers_only_delete() {
             // Its pictures carry their own enlarge/copy/save/regenerate buttons.
             var withPicture = conversation.slice();
@@ -155,7 +177,8 @@ Item {
             wait(50);
             tryCompare(actionsOf(3), "built", actionsOf(3).buttonCount, 3000);
             verify(actionsOf(3).imageOnly);
-            compare(shownTexts(actionsOf(3)), ["Delete"]);
+            compare(shownTexts(actionsOf(3)), ["More actions"]);
+            compare(menuTexts(actionsOf(3)), ["Delete"]);
             // A reply with text and pictures keeps every button.
             verify(!actionsOf(1).imageOnly);
             verify(shownTexts(actionsOf(1)).indexOf("Copy") >= 0);
@@ -176,7 +199,7 @@ Item {
             var actions = actionsOf(0);
             mouseMove(delegate, delegate.width / 2, delegate.height / 2);
             tryCompare(actions, "opacity", 1, 2000);
-            var edit = actions.children[0].item;
+            var edit = findChild(actions, "editButton");
             compare(edit.text, "Edit");
             mouseClick(edit);
             compare(chat.editingMessageIndex, 0);
@@ -221,11 +244,17 @@ Item {
             verify(replyActions.mapToItem(delegate, 0, 0).x < 40, "a reply's are at the left");
         }
 
+        // A button in the row, or an entry of its ⋮ menu (an Action: trigger() it).
         function buttonNamed(actions, name) {
             for (var i = 0; i < actions.children.length; i++) {
                 var item = actions.children[i].item;
-                if (item && item.text === name)
+                if (item && actions.children[i].visible && item.text === name)
                     return item;
+            }
+            var shown = actions.shownMenuActions();
+            for (var j = 0; j < shown.length; j++) {
+                if (shown[j].text === name)
+                    return shown[j];
             }
             return null;
         }
@@ -245,7 +274,7 @@ Item {
         function test_a_resend_asks_when_later_messages_would_go() {
             var actions = actionsOf(0);
             compare(actions.laterMessages, 3);
-            mouseClick(buttonNamed(actions, "Resend"));
+            buttonNamed(actions, "Resend").trigger();
             var confirm = null;
             tryVerify(() => (confirm = findChild(QQC2.Overlay.overlay, "regenerateConfirmButton")) !== null, 2000);
             compare(confirm.text, "Resend");

@@ -11,6 +11,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "Motion.js" as Motion
 import org.kde.plasma.components as PC3
 import "ErrorText.js" as ErrorText
 import "MessageGroups.js" as MessageGroups
@@ -384,6 +385,7 @@ Item {
                         Layout.maximumWidth: content.width - actions.implicitWidth - Kirigami.Units.largeSpacing
 
                         Behavior on opacity {
+                            enabled: !Motion.reduced(Kirigami.Units)
                             NumberAnimation {
                                 duration: Kirigami.Units.shortDuration
                             }

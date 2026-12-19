@@ -127,11 +127,9 @@ Rectangle {
                     Layout.fillWidth: true
                 }
             }
-            PC3.ToolButton {
+            Chat.IconToolButton {
                 icon.name: "window-close"
-                Accessible.name: i18n("Close chat info")
-                QQC2.ToolTip.visible: hovered
-                QQC2.ToolTip.text: i18n("Close chat info")
+                text: i18n("Close chat info")
                 onClicked: page.close()
             }
         }

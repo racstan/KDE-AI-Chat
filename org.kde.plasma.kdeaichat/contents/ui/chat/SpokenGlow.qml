@@ -5,6 +5,7 @@
 // selection stays as it is. Matching: chat/SpokenText.js.
 import QtQuick
 import org.kde.kirigami as Kirigami
+import "Motion.js" as Motion
 import "SpokenText.js" as SpokenText
 
 Item {
@@ -139,6 +140,7 @@ Item {
         radius: Kirigami.Units.cornerRadius
         color: Qt.alpha(Kirigami.Theme.highlightColor, strength)
         NumberAnimation on opacity {
+            running: !Motion.reduced(Kirigami.Units)
             from: 0
             to: 1
             duration: Kirigami.Units.shortDuration

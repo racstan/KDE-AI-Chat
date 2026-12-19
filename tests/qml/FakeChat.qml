@@ -53,6 +53,7 @@ QtObject {
     signal clearChatInput()
     property string chatInputText: ""
     property var composerRef: null
+    property var noticeRef: null
     property bool expanded: true
     // main.qml's chat/PopOut.qml (the chat in its own window); tests set a stand-in.
     property var popOut: null

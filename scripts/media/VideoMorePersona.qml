@@ -23,10 +23,8 @@ VideoChapter {
                             kit.later(500, function() {
                                 var about = byName(page, "userAboutArea");
                                 typing(function(t) { about.text = t; }, "I build small apps and I'm learning Rust.", 55, function() {
-                                    var tone = byName(page, "toneCombo");
-                                    tap(tone, scratch, function() {
-                                        tone.currentIndex = 1; tone.activated(1);
-                                        kit.later(900, function() {
+                                    kit.later(600, function() {
+                                        kit.later(300, function() {
                                             pages.scrollTo(page, byName(page, "aiNameField"));
                                             kit.later(900, function() {
                                                 typeInto(byName(page, "aiNameField"), "Nova", 160, function() {

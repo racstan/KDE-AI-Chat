@@ -11,6 +11,7 @@
 // up inside the private chats folder, and only then cleared from the config.
 import QtQuick
 import "../ProviderService.js" as ProviderService
+import "../chat/Personality.js" as Personality
 
 QtObject {
     id: migration
@@ -159,6 +160,18 @@ QtObject {
                 });
             });
         });
+    }
+
+    // 1.6: "Tone you like" and "Always / never" fold into the AI's personality and the one
+    // instructions box (chat/Personality.js foldOldFields). Returns true when something changed.
+    function migratePersonality() {
+        var change = configuration ? Personality.foldOldFields(configuration) : null;
+        if (!change)
+            return false;
+        for (var key in change)
+            configuration[key] = change[key];
+        console.info("KDE AI Chat: folded the old personality fields into", Object.keys(change).join(", "));
+        return true;
     }
 
     // Builds the provider list from the pre-1.4.0 provider settings, once.

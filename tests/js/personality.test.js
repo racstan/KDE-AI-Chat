@@ -8,7 +8,7 @@ const path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "../../org.kde.plasma.kdeaichat/contents/ui/chat/Personality.js"), "utf8")
     .replace(/^\s*\.pragma\s+library\s*$/m, "");
 const ctx = {};
-vm.runInNewContext(src + "\nthis.exports = {block, clamp, userLabel, aiLabel, avatar, userAvatar, isImagePath, personalityText, LIMITS, TONE_IDS, PERSONALITY_IDS};", ctx);
+vm.runInNewContext(src + "\nthis.exports = {block, clamp, userLabel, aiLabel, avatar, userAvatar, isImagePath, personalityText, LIMITS, TONE_IDS, PERSONALITY_IDS, foldOldFields};", ctx);
 const P = ctx.exports;
 const plain = x => JSON.parse(JSON.stringify(x));
 
@@ -91,3 +91,16 @@ assert.strictEqual(P.userAvatar({userAvatar: "/home/me/../me.png"}).kind, "", "n
 assert.strictEqual(P.userAvatar({aiAvatar: "face-smile"}).kind, "", "the AI's avatar is not yours");
 assert.strictEqual(P.avatar({userAvatar: "face-smile"}).kind, "", "yours is not the AI's");
 assert.strictEqual(P.userAvatar({}).kind, "");
+
+// 1.6 (t7): the old tone and always/never fields fold into the personality and the one instructions box.
+assert.strictEqual(P.foldOldFields({userTone: "", userNotes: "  "}), null, "nothing to fold");
+assert.strictEqual(P.foldOldFields(null), null);
+assert.deepStrictEqual(plain(P.foldOldFields({userTone: "playful", aiPersonality: ""})),
+                       {userTone: "", userNotes: "", aiPersonality: "witty"}, "a tone becomes the personality");
+assert.deepStrictEqual(plain(P.foldOldFields({userTone: "concise", aiPersonality: "mentor"})),
+                       {userTone: "", userNotes: ""}, "a chosen personality wins");
+assert.deepStrictEqual(plain(P.foldOldFields({userNotes: "Never use emoji.", systemPrompt: "", enableSystemPrompt: false})),
+                       {userTone: "", userNotes: "", systemPrompt: "Never use emoji.", enableSystemPrompt: true}, "notes fill an empty box and are still sent");
+assert.deepStrictEqual(plain(P.foldOldFields({userNotes: "Cite.", systemPrompt: "Be brief.", enableSystemPrompt: true})),
+                       {userTone: "", userNotes: "", systemPrompt: "Cite.\n\nBe brief."}, "notes go on top");
+console.log("personality fold ok");

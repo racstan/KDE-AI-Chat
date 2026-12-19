@@ -46,7 +46,7 @@ Item {
             open();
             var odd = ["", "   ", "a\nb", "\"; rm -rf ~ $(x) `id`", "😀 עברית 日本語 ‮ rtl", "<b>x</b>{{y}}", "\\n\\\\", "\u0000x"];
             var fields = {"userNameField": "cfg_userName", "languageField": "cfg_userLanguage", "aiNameField": "cfg_aiName",
-                          "userAboutArea": "cfg_userAbout", "userNotesArea": "cfg_userNotes", "systemPromptArea": "cfg_systemPrompt"};
+                          "userAboutArea": "cfg_userAbout", "systemPromptArea": "cfg_systemPrompt"};
             for (var name in fields) {
                 var w = named(name);
                 verify(w, name);
@@ -74,9 +74,8 @@ Item {
             // The request clamps About (600), Notes (800), custom personality (800), but the boxes accept anything.
             open({"cfg_aiPersonality": "custom"});
             var big = "x".repeat(10000);
-            page.cfg_userAbout = big; page.cfg_userNotes = big; page.cfg_aiPersonalityCustom = big;
+            page.cfg_userAbout = big; page.cfg_aiPersonalityCustom = big;
             compare(page.cfg_userAbout.length, 600, "the box stops at what is sent");
-            compare(page.cfg_userNotes.length, 800);
             compare(page.cfg_aiPersonalityCustom.length, 800);
             var sent = Personality.block({"userAbout": big, "userNotes": big, "aiPersonality": "custom", "aiPersonalityCustom": big, "userName": "", "userTone": "", "userLanguage": "", "aiName": ""});
             verify(sent.length < 3000, "request block is " + sent.length + " chars");
@@ -84,9 +83,8 @@ Item {
         }
         function test_preset_combos_round_trip_and_unknown_values() {
             open();
-            var tone = named("toneCombo"), pers = named("personalityCombo");
-            for (var i = 0; i < tone.count; i++) { tone.currentIndex = i; tone.activated(i); compare(page.cfg_userTone, tone.currentValue); }
-            for (i = 0; i < pers.count; i++) { pers.currentIndex = i; pers.activated(i); compare(page.cfg_aiPersonality, pers.currentValue); }
+            var pers = named("personalityCombo");
+            for (var i = 0; i < pers.count; i++) { pers.currentIndex = i; pers.activated(i); compare(page.cfg_aiPersonality, pers.currentValue); }
             // custom box only for custom, text kept when switching away and back
             page.cfg_aiPersonalityCustom = "kept";
             pers.currentIndex = pers.indexOfValue("custom"); pers.activated(pers.currentIndex);
@@ -96,8 +94,8 @@ Item {
             compare(page.cfg_aiPersonalityCustom, "kept");
             page.destroy(); page = null; wait(30);
             open({"cfg_userTone": "bogus", "cfg_aiPersonality": "bogus"});
-            compare(page.cfg_userTone, "bogus", "an unknown id is kept, not rewritten");
-            compare(named("toneCombo").currentIndex, 0);
+            compare(page.cfg_aiPersonality, "bogus", "an unknown id is kept, not rewritten");
+            compare(named("personalityCombo").currentIndex, 0);
             compare(named("customPersonalityArea").visible, false);
         }
         function test_system_prompt_switch_enables_box_and_keeps_text() {
@@ -117,7 +115,6 @@ Item {
                 "cfg_aiAvatar": "face-smile", "cfg_userAvatar": "face-glasses", "cfg_enableSystemPrompt": true, "cfg_systemPrompt": "p\n\"q\""};
             open(values);
             for (var k in values) compare(page[k], values[k], k);
-            compare(named("toneCombo").currentValue, "playful");
         }
 
         // ---- avatars ----
@@ -219,7 +216,7 @@ Item {
             wait(300);
             screenshot(page, "stress-personality-narrow");
             // Empty multi-line boxes are at least three lines tall; the page does not run past the right edge.
-            var boxes = ["userAboutArea", "userNotesArea"];
+            var boxes = ["userAboutArea", "systemPromptArea"];
             for (var n = 0; n < boxes.length; n++) {
                 var b = findChild(page, boxes[n]);
                 verify(b, boxes[n]);

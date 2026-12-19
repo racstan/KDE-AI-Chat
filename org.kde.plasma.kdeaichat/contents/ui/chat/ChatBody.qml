@@ -7,6 +7,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "Motion.js" as Motion
 
 Item {
     id: body
@@ -98,7 +99,7 @@ Item {
             clip: true
 
             Behavior on Layout.preferredWidth {
-                enabled: body.sideHistory
+                enabled: body.sideHistory && !Motion.reduced(Kirigami.Units)
                 NumberAnimation {
                     duration: Kirigami.Units.longDuration
                     easing.type: Easing.OutCubic

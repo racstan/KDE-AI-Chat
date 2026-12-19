@@ -47,13 +47,11 @@ Rectangle {
             icon.name: banner.actionIcon
             onClicked: banner.actionTriggered()
         }
-        PC3.ToolButton {
-            Accessible.name: QQC2.ToolTip.text
+        IconToolButton {
+            text: i18n("Dismiss") // qmllint disable unqualified
             visible: banner.dismissible
             icon.name: "dialog-close"
             onClicked: banner.dismissed()
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.text: i18n("Dismiss") // qmllint disable unqualified
         }
     }
 }

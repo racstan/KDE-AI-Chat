@@ -49,6 +49,20 @@ Item {
             wait(20);
         }
 
+        // t10: the one place for short feedback.
+        function test_0_notice_registers_itself_and_says() {
+            compare(chat.noticeRef, notice);
+            notice.say("Chat exported to /tmp/a.md");
+            verify(notice.visible);
+            compare(findChild(notice, "undoText").text, "Chat exported to /tmp/a.md");
+            verify(!findChild(notice, "undoButton").visible, "nothing to undo");
+            verify(!findChild(notice, "noticeIcon").visible);
+            compare(notice.Accessible.name, "Chat exported to /tmp/a.md");
+            notice.say("Export failed: disk full", "error");
+            verify(findChild(notice, "noticeIcon").visible);
+            screenshot(root, "notice-error");
+        }
+
         function test_1_clearing_a_chat_can_be_undone() {
             chat.messages = two;
             verify(!notice.visible, "nothing to undo yet");

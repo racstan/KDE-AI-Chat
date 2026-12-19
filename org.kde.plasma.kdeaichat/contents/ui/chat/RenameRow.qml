@@ -38,19 +38,15 @@ RowLayout {
         Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape) event.accepted = true; }
     }
 
-    PC3.ToolButton {
+    IconToolButton {
         icon.name: "dialog-ok-apply"
-        Accessible.name: i18n("Save title") // qmllint disable unqualified
-        PC3.ToolTip.visible: hovered
-        PC3.ToolTip.text: i18n("Save title") // qmllint disable unqualified
+        text: i18n("Save title") // qmllint disable unqualified
         onClicked: row.save()
     }
 
-    PC3.ToolButton {
+    IconToolButton {
         icon.name: "dialog-cancel"
-        Accessible.name: i18n("Cancel rename") // qmllint disable unqualified
-        PC3.ToolTip.visible: hovered
-        PC3.ToolTip.text: i18n("Cancel rename") // qmllint disable unqualified
+        text: i18n("Cancel rename") // qmllint disable unqualified
         onClicked: row.chat.renamingCurrentChat = false
     }
 }

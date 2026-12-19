@@ -11,10 +11,9 @@ import "TimeFormat.js" as TimeFormat
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
 
-Rectangle {
+OverlayPage {
     id: overlay
 
-    property var chat: null
     property var acp: null
     property var rows: []
     property string cursor: ""
@@ -84,64 +83,32 @@ Rectangle {
         return isNaN(ms) ? "" : TimeFormat.formatDateTime(ms);
     }
 
-    visible: false
-    // Closed: the cursor goes back to the message box (keyboard users keep their place).
-    onVisibleChanged: if (!visible && chat && typeof chat.focusInput === "function") chat.focusInput()
-    // Esc closes it (and not the chat's own Esc shortcut, which would stop a reply underneath).
-    Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape) event.accepted = true; }
-    Keys.onEscapePressed: visible = false
-    color: Kirigami.Theme.backgroundColor
-    Kirigami.Theme.colorSet: Kirigami.Theme.Window
-    Kirigami.Theme.inherit: false
+    title: i18n("Sessions of %1", overlay.acp ? overlay.acp.agentName : i18n("the ACP agent"))
 
-    // Keeps clicks and wheel events away from the chat underneath.
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.AllButtons
-        onWheel: wheel => wheel.accepted = true
-    }
+    headerActions: [
+        PC3.BusyIndicator {
+            running: overlay.busy
+            visible: overlay.busy
+            Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+            Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+        },
+        IconToolButton {
+            objectName: "acpSessionsRefresh"
+            icon.name: "view-refresh"
+            enabled: !overlay.busy
+            text: i18n("Load the list again")
+            onClicked: overlay.openList()
+        }
+    ]
 
     PC3.ScrollView {
         id: scroll
         anchors.fill: parent
-        anchors.margins: Kirigami.Units.largeSpacing
         contentWidth: availableWidth
 
         ColumnLayout {
             width: scroll.availableWidth
             spacing: Kirigami.Units.largeSpacing
-
-            RowLayout {
-                Layout.fillWidth: true
-                Kirigami.Heading {
-                    Layout.fillWidth: true
-                    level: 2
-                    text: i18n("Sessions of %1", overlay.acp ? overlay.acp.agentName : i18n("the ACP agent"))
-                }
-                PC3.BusyIndicator {
-                    running: overlay.busy
-                    visible: overlay.busy
-                    Layout.preferredHeight: Kirigami.Units.iconSizes.medium
-                    Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                }
-                PC3.ToolButton {
-                    objectName: "acpSessionsRefresh"
-                    icon.name: "view-refresh"
-                    enabled: !overlay.busy
-                    Accessible.name: i18n("Load the list again")
-                    PC3.ToolTip.visible: hovered
-                    PC3.ToolTip.text: i18n("Load the list again")
-                    onClicked: overlay.openList()
-                }
-                PC3.ToolButton {
-                    objectName: "acpSessionsClose"
-                    icon.name: "window-close"
-                    Accessible.name: i18n("Close the session list")
-                    PC3.ToolTip.visible: hovered
-                    PC3.ToolTip.text: i18n("Close the session list")
-                    onClicked: overlay.visible = false
-                }
-            }
 
             PC3.Label {
                 Layout.fillWidth: true
@@ -207,14 +174,12 @@ Rectangle {
                             Accessible.name: i18n("Open the session %1 as a chat", item.modelData.title)
                             onClicked: overlay.open(item.modelData)
                         }
-                        PC3.ToolButton {
+                        IconToolButton {
                             objectName: "acpSessionDelete"
                             visible: overlay.canDelete
                             icon.name: "edit-delete"
                             enabled: !overlay.busy
-                            Accessible.name: i18n("Delete the session %1", item.modelData.title)
-                            PC3.ToolTip.visible: hovered
-                            PC3.ToolTip.text: i18n("Delete the session %1", item.modelData.title)
+                            text: i18n("Delete the session %1", item.modelData.title)
                             onClicked: overlay.deleteAsked = item.modelData.sessionId
                         }
                     }

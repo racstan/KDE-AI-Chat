@@ -71,7 +71,12 @@ ColumnLayout {
         return parts.join("\n");
     }
 
+    // Short feedback goes to the chat's one notice (chat/UndoNotice.qml); without one, under the images.
     function say(text, kind) {
+        if (chat && chat.noticeRef) {
+            chat.noticeRef.say(text, kind || "info");
+            return;
+        }
         note = text;
         noteKind = kind || "info";
         noteTimer.restart();

@@ -152,3 +152,28 @@ function block(cfg) {
         parts.push("## Your persona\n" + persona.join("\n"));
     return parts.join("\n\n");
 }
+
+// 1.6 (t7): "Tone you like" and "Always / never" are gone from Settings › Personality.
+// A tone becomes the AI's personality when none is chosen; the always/never lines go on
+// top of the one instructions box (systemPrompt), which is then sent. Nothing is lost:
+// the settings to change, or null when there is nothing to fold.
+var TONE_TO_PERSONALITY = {"friendly": "friendly", "professional": "professional", "concise": "concise", "playful": "witty"};
+function foldOldFields(cfg) {
+    if (!cfg)
+        return null;
+    var tone = String(cfg.userTone || "");
+    var notes = String(cfg.userNotes || "").trim();
+    if (tone === "" && notes === "")
+        return null;
+    var change = {"userTone": "", "userNotes": ""};
+    if (tone !== "" && String(cfg.aiPersonality || "") === "" && TONE_TO_PERSONALITY[tone])
+        change.aiPersonality = TONE_TO_PERSONALITY[tone];
+    if (notes !== "") {
+        var prompt = String(cfg.systemPrompt || "").trim();
+        change.systemPrompt = prompt === "" ? notes : notes + "\n\n" + prompt;
+        // The notes were always sent; an empty box that was off is turned on for them.
+        if (prompt === "")
+            change.enableSystemPrompt = true;
+    }
+    return change;
+}

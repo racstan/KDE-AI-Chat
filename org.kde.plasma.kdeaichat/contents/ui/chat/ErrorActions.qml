@@ -90,14 +90,10 @@ ColumnLayout {
             onClicked: actions.showDetail = !actions.showDetail
         }
 
-        PC3.ToolButton {
+        IconToolButton {
             objectName: "copyErrorButton"
-            display: PC3.AbstractButton.IconOnly
             icon.name: copied.running ? "checkmark" : "edit-copy"
             text: copied.running ? i18n("Copied") : i18n("Copy error")
-            Accessible.name: text
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.text: text
             onClicked: {
                 actions.copyRequested();
                 copied.restart();

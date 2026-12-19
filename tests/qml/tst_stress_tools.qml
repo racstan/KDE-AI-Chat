@@ -280,6 +280,9 @@ Item {
                 var w = named(names[n]);
                 while (w.parent && !(w instanceof QQC2.ScrollView) && names[n] === "serversArea")
                     w = w.parent;
+                // The JSON box shows only with "Edit as JSON…" (t6); the list stands in for it.
+                if (names[n] === "serversArea" && !w.visible)
+                    w = named("mcpServerList");
                 var right = w.mapToItem(page, w.width, 0).x;
                 verify(right <= page.width, names[n] + " ends at " + right + " of " + page.width);
             }

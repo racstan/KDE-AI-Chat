@@ -175,7 +175,8 @@ Item {
             noSecretSettings();
             var named = function(name) { return find(page, function(item) { return item.objectName === name; }); };
             compare(named("userNameField").text, "Rachit");
-            compare(named("toneCombo").currentText, "Friendly");
+            compare(named("toneCombo"), null, "one tone choice: the AI's personality (t7)");
+            compare(named("userNotesArea"), null, "one instructions box (t7)");
             compare(named("personalityCombo").currentText, "Witty");
             compare(named("languageField").placeholderText, "Same as my message");
             compare(named("systemPromptArea").text, "You are a helpful assistant.", "the global prompt moved here");
@@ -190,10 +191,6 @@ Item {
             combo.activated(combo.currentIndex);
             compare(page.cfg_aiPersonality, "custom");
             verify(named("customPersonalityArea").visible);
-            var tone = named("toneCombo");
-            tone.currentIndex = 0;
-            tone.activated(0);
-            compare(page.cfg_userTone, "", "no preference = nothing sent");
             named("userNameField").text = "Ana";
             compare(page.cfg_userName, "Ana");
 
@@ -324,7 +321,6 @@ Item {
                                             "cfg_userNotes": "", "cfg_aiName": "", "cfg_aiPersonality": "", "cfg_aiPersonalityCustom": "",
                                             "cfg_aiAvatar": "", "cfg_enableSystemPrompt": false, "cfg_systemPrompt": ""});
             var named = function(name) { return find(page, function(item) { return item.objectName === name; }); };
-            compare(named("toneCombo").currentText, "No preference");
             compare(named("personalityCombo").currentText, "None");
             compare(named("avatarStatus").text, "None");
             verify(!named("systemPromptArea").enabled);

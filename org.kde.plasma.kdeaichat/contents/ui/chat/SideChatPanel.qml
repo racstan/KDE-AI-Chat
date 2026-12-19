@@ -15,68 +15,39 @@ import "ImageExtract.js" as ImageExtract
 // i18n() comes from Plasma (KLocalizedContext), which qmllint cannot see.
 // qmllint disable unqualified
 
-Rectangle {
+OverlayPage {
     id: panel
     objectName: "sideChatPanel"
 
-    property var chat: null
     readonly property var side: chat ? chat.sideChats : null
     readonly property alias input: sideInput
     property bool confirmingDrop: false
 
     visible: !!side && side.open && side.available
-    color: Kirigami.Theme.backgroundColor
-    Kirigami.Theme.colorSet: Kirigami.Theme.Window
-    Kirigami.Theme.inherit: false
+    title: i18n("Side chat")
+    // Back and Esc close it through SideChats, which owns `open`.
+    closeOnBack: false
+    onBack: panel.side.close()
 
     onVisibleChanged: {
         confirmingDrop = false;
         if (visible && side.current)
             sideInput.forceActiveFocus();
-        else if (!visible && chat && typeof chat.focusInput === "function")
-            chat.focusInput();   // closed: back to the message box
     }
 
-    // Keeps clicks and wheel events away from the chat underneath.
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.AllButtons
-        onWheel: wheel => wheel.accepted = true
-    }
-
-    Keys.onEscapePressed: panel.side.close()
-    // Esc is this panel's: the chat's own Esc shortcut (stop the reply) must not take it first.
-    Keys.onShortcutOverride: event => { if (event.key === Qt.Key_Escape) event.accepted = true; }
+    headerActions: [
+        PC3.Button {
+            objectName: "sideDropButton"
+            visible: !!panel.side && !!panel.side.current
+            icon.name: "edit-delete"
+            text: i18n("Drop")
+            onClicked: panel.confirmingDrop = true
+        }
+    ]
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Kirigami.Units.largeSpacing
         spacing: Kirigami.Units.smallSpacing
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Kirigami.Units.smallSpacing
-
-            PC3.Button {
-                objectName: "sideBackButton"
-                icon.name: "go-previous"
-                text: i18n("Back to chat")
-                onClicked: panel.side.close()
-            }
-            Kirigami.Heading {
-                level: 4
-                text: i18n("Side chat")
-                Layout.fillWidth: true
-                elide: Text.ElideRight
-            }
-            PC3.Button {
-                objectName: "sideDropButton"
-                visible: !!panel.side && !!panel.side.current
-                icon.name: "edit-delete"
-                text: i18n("Drop")
-                onClicked: panel.confirmingDrop = true
-            }
-        }
 
         PC3.Label {
             Layout.fillWidth: true

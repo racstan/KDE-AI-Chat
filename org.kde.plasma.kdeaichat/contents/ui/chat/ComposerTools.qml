@@ -82,34 +82,30 @@ RowLayout {
     Repeater {
         model: tools.actions
 
-        PC3.ToolButton {
+        IconToolButton {
             required property var modelData
 
             objectName: modelData.objectName
             visible: !tools.narrow && modelData.visible
             enabled: modelData.enabled
             icon.name: modelData.icon.name
-            display: QQC2.AbstractButton.IconOnly
             Layout.preferredHeight: Kirigami.Units.gridUnit * 3
             Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
-            Accessible.name: modelData.text
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.text: modelData.tooltip
+            text: modelData.text
+            toolTip: modelData.tooltip
             onClicked: modelData.trigger()
         }
     }
 
-    PC3.ToolButton {
+    IconToolButton {
         id: moreButton
         objectName: "moreToolsButton"
         visible: tools.narrow && tools.anyVisible
         icon.name: "overflow-menu"
-        display: QQC2.AbstractButton.IconOnly
         Layout.preferredHeight: Kirigami.Units.gridUnit * 3
         Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
-        Accessible.name: i18n("More")
+        text: i18n("More")
         QQC2.ToolTip.visible: hovered && !moreMenu.visible
-        QQC2.ToolTip.text: i18n("More")
         onClicked: moreMenu.popup(moreButton, 0, -moreMenu.implicitHeight)
     }
 

@@ -79,12 +79,10 @@ RowLayout {
         }
     }
 
-    PC3.ToolButton {
+    IconToolButton {
         objectName: "workspaceButton"
         icon.name: "folder"
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.text: bar.workspace ? i18n("Workspace: %1", Paths.tilde(bar.workspace, StandardPaths.writableLocation(StandardPaths.HomeLocation))) : i18n("Choose a workspace folder")
-        Accessible.name: QQC2.ToolTip.text
+        text: bar.workspace ? i18n("Workspace: %1", Paths.tilde(bar.workspace, StandardPaths.writableLocation(StandardPaths.HomeLocation))) : i18n("Choose a workspace folder")
         onClicked: {
             if (bar.workspace)
                 folderDialog.currentFolder = "file://" + encodeURI(bar.workspace);
@@ -135,13 +133,11 @@ RowLayout {
     }
 
     // Clears the chat's own folder (a project's folder is changed in the project).
-    PC3.ToolButton {
+    IconToolButton {
         objectName: "workspaceClear"
         visible: bar.workspace !== "" && !bar.fromProject
         icon.name: "edit-clear"
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.text: i18n("Clear the workspace (No workspace)")
-        Accessible.name: QQC2.ToolTip.text
+        text: i18n("Clear the workspace (No workspace)")
         onClicked: bar.choose("")
     }
 
@@ -168,21 +164,17 @@ RowLayout {
         Accessible.name: i18n("Agent profile")
     }
 
-    PC3.ToolButton {
+    IconToolButton {
         visible: bar.chat.openCodeMode
         icon.name: "view-list-details"
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.text: i18n("Reload the agent list from OpenCode")
-        Accessible.name: QQC2.ToolTip.text
+        text: i18n("Reload the agent list from OpenCode")
         onClicked: bar.chat.fetchOpenCodeAgents()
     }
 
-    PC3.ToolButton {
+    IconToolButton {
         visible: bar.chat.openCodeMode
         icon.name: "view-refresh"
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.text: i18n("Sync session history from OpenCode")
-        Accessible.name: QQC2.ToolTip.text
+        text: i18n("Sync session history from OpenCode")
         enabled: !bar.chat.loading && bar.chat.currentOpenCodeSessionId() !== ""
         onClicked: bar.chat.syncOpenCodeSessionHistory()
     }

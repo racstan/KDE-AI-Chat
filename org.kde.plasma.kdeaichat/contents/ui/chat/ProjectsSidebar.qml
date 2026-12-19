@@ -59,13 +59,10 @@ ColumnLayout {
             font: Kirigami.Theme.smallFont
             color: Kirigami.Theme.disabledTextColor
         }
-        PC3.ToolButton {
+        IconToolButton {
             objectName: "newProjectButton"
             icon.name: "folder-new"
-            display: PC3.AbstractButton.IconOnly
-            Accessible.name: i18n("New project")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.text: Accessible.name
+            text: i18n("New project")
             onClicked: sidebar.projects.openEditor("", "")
         }
     }
@@ -170,17 +167,14 @@ ColumnLayout {
                     font: Kirigami.Theme.smallFont
                     Layout.minimumWidth: implicitWidth
                 }
-                PC3.ToolButton {
+                IconToolButton {
                     id: editButton
                     objectName: "editProjectButton"
                     visible: row.isProject && (hover.hovered || row.activeFocus || activeFocus)
                     Layout.preferredHeight: row.height
                     Layout.preferredWidth: row.height
                     icon.name: "document-edit"
-                    display: PC3.AbstractButton.IconOnly
-                    Accessible.name: i18n("Edit project")
-                    QQC2.ToolTip.visible: hovered
-                    QQC2.ToolTip.text: Accessible.name
+                    text: i18n("Edit project")
                     onClicked: sidebar.projects.openEditor(row.modelData.view, "")
                 }
             }

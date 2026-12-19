@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Calmer buttons under messages.** Each message shows Copy, one main action (Regenerate on a reply, Edit on yours) and a ⋮ menu with the rest: read aloud, resend, quote, remember, send to phone, side chat and delete. Stop reading stays in reach while a message is read aloud. On touch screens the buttons are always shown.
+- **One tone choice and one instructions box.** Settings › Personality no longer asks for “Tone you like” next to the AI's personality, and “Always / never” and “Extra instructions” are one box, “Instructions for every chat”. Your old values are folded in when the widget starts: a tone becomes the AI's personality if none was chosen, and your always/never lines go on top of the instructions, which are then sent.
+- **MCP servers as a list.** Settings › Tools shows each MCP server as a row with Edit and Remove, and “Add server” asks for a name and either a program (with arguments and environment) or a web address (with headers). The JSON is still one click away with “Edit as JSON…”, for pasting a Claude Desktop or VS Code config.
+- **One place for short news.** Export results and problems, a copied or saved picture and budget alerts show in the small notice above the message box (the one that offers Undo), instead of in the chat, the status line or under the picture.
+- **Pages over the chat behave the same.** Background tasks, ACP sessions, the schedule editor and side chats share one header with Back and the title; Esc goes back without stopping a reply, Tab can't reach the chat behind, and closing puts the cursor back in the message box.
+- **Shortcuts are shown.** Tooltips of the header buttons and the Jump items of the ⋮ menu show their keys, and a new “Keyboard shortcuts” item in that menu lists them all.
+- **Reduced motion everywhere.** With Plasma's animation speed set to Instant, the panel icon's animation, its badge pulse, the history slide, the message buttons' fade and the read-aloud highlight all stay still.
+- Every icon button has one name for screen readers and its tooltip, which now waits the usual moment before showing; the Pin button keeps one name and reports its state.
+
 ## [1.5.3] - 2026-12-19
 
 ### Added

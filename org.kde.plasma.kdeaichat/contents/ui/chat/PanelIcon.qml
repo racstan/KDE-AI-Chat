@@ -11,6 +11,7 @@
 // played falls back to the normal icon.
 import QtQuick
 import org.kde.kirigami as Kirigami
+import "Motion.js" as Motion
 import org.kde.plasma.workspace.dbus as DBus
 import "PanelIcon.js" as Logic
 
@@ -35,7 +36,7 @@ MouseArea {
     readonly property bool shown: visible && width > 0 && height > 0 && (!Window.window || Window.window.visible)
     readonly property bool playing: Logic.shouldPlay({"mode": mode, "failed": failed, "visible": shown, "locked": screenLocked,
                                                       "hoverOnly": hoverOnly, "hovered": containsMouse,
-                                                      "animationsOff": Kirigami.Units.longDuration === 0})
+                                                      "animationsOff": Motion.reduced(Kirigami.Units)})
     // What is on screen: "icon", "animated" or "video".
     readonly property string showing: mode !== "icon" && !failed ? mode : "icon"
 

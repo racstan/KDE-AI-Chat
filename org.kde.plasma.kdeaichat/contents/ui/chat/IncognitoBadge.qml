@@ -54,14 +54,11 @@ Rectangle {
             font.bold: true
             textFormat: Text.PlainText
         }
-        PC3.ToolButton {
+        IconToolButton {
             id: closeButton
             objectName: "incognitoCloseButton"
             icon.name: "window-close"
-            display: PC3.AbstractButton.IconOnly
-            Accessible.name: i18n("Close incognito chat")
-            QQC2.ToolTip.visible: hovered
-            QQC2.ToolTip.text: Accessible.name
+            text: i18n("Close incognito chat")
             onClicked: badge.chat.incognito.close()
         }
     }

@@ -98,6 +98,9 @@ Chat.AccentArea {
     ColumnLayout {
         id: mainContentColumn
         anchors.fill: parent
+        // A page over the chat (chat/OverlayPage.qml) keeps Tab and clicks off the chat underneath.
+        enabled: !(scheduleOverlay.visible || taskList.visible || acpSessionList.visible || sideChatPanel.visible || shortcutsPage.visible
+                   || (chatSettingsDialog.visible && chatSettingsDialog.fillsWidth))
         anchors.margins: Kirigami.Units.smallSpacing
         anchors.rightMargin: chatSettingsDialog.visible && !chatSettingsDialog.fillsWidth ? chatSettingsDialog.width + Kirigami.Units.smallSpacing : Kirigami.Units.smallSpacing
         spacing: Kirigami.Units.smallSpacing
@@ -117,6 +120,7 @@ Chat.AccentArea {
             onScheduleRequested: scheduleOverlay.openForChat(root.currentSessionId) // qmllint disable unqualified
             onTasksRequested: taskList.openList() // qmllint disable unqualified
             onAcpSessionsRequested: acpSessionList.openList() // qmllint disable unqualified
+            onShortcutsRequested: shortcutsPage.openPage()
         }
 
         Chat.NoticeBanner {
@@ -220,8 +224,17 @@ Chat.AccentArea {
         z: 1002
     }
 
+    // "Keyboard shortcuts" from the ⋮ menu: the list of keys, over the chat.
+    Chat.ShortcutsPage {
+        id: shortcutsPage
+        anchors.fill: parent
+        chat: root // qmllint disable unqualified
+        z: 1002
+    }
+
     // Side chats: a side question about a message, over the chat (chat/SideChats.qml).
     Chat.SideChatPanel {
+        id: sideChatPanel
         anchors.fill: parent
         chat: root // qmllint disable unqualified
         z: 1002

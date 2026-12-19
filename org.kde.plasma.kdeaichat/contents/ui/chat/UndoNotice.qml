@@ -15,6 +15,8 @@ import org.kde.plasma.components as PC3
 
 Rectangle {
     id: notice
+    Accessible.role: Accessible.AlertMessage
+    Accessible.name: text
 
     property var chat: null
     property int timeout: 8000
@@ -31,6 +33,12 @@ Rectangle {
     // The open chat and its messages as last seen, to notice it being emptied.
     property string trackedSession: ""
     property var trackedMessages: []
+
+    // Short feedback with nothing to undo (export done, image copied, a budget alert...):
+    // kind "info" (the default), "warning" or "error". Anyone reaches it as chat.noticeRef.say().
+    function say(message, kind) {
+        show({"kind": "info", "tone": kind || "info"}, message);
+    }
 
     function show(what, message) {
         undoable = what;
@@ -167,6 +175,8 @@ Rectangle {
     }
 
     Component.onCompleted: {
+        if (chat && chat.noticeRef !== undefined)
+            chat.noticeRef = notice;
         if (chat) {
             trackedSession = chat.currentSessionId;
             trackedMessages = chat.messages || [];
@@ -183,6 +193,15 @@ Rectangle {
         anchors.leftMargin: Kirigami.Units.largeSpacing
         anchors.rightMargin: Kirigami.Units.largeSpacing
         spacing: Kirigami.Units.smallSpacing
+
+        Kirigami.Icon {
+            objectName: "noticeIcon"
+            readonly property string tone: notice.undoable && notice.undoable.tone ? notice.undoable.tone : ""
+            visible: tone === "warning" || tone === "error"
+            source: tone === "error" ? "dialog-error" : "dialog-warning"
+            Layout.preferredWidth: Kirigami.Units.iconSizes.small
+            Layout.preferredHeight: Kirigami.Units.iconSizes.small
+        }
 
         PC3.Label {
             objectName: "undoText"
@@ -201,11 +220,10 @@ Rectangle {
             onClicked: notice.undo()
         }
 
-        PC3.ToolButton {
+        IconToolButton {
             objectName: "undoDismiss"
             icon.name: "dialog-close"
-            display: PC3.AbstractButton.IconOnly
-            Accessible.name: i18n("Dismiss")
+            text: i18n("Dismiss")
             onClicked: notice.dismiss()
         }
     }

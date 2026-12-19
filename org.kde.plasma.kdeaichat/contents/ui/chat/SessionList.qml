@@ -101,15 +101,12 @@ Rectangle {
                 font.bold: true
                 elide: Text.ElideRight
             }
-            PC3.ToolButton {
+            IconToolButton {
                 objectName: "newChatInViewButton"
                 visible: sessionList.projects.viewProject !== null
                 icon.name: "list-add"
-                display: PC3.AbstractButton.IconOnly
                 enabled: !sessionList.chat.loading
-                Accessible.name: i18n("New chat in this project")
-                QQC2.ToolTip.visible: hovered
-                QQC2.ToolTip.text: Accessible.name
+                text: i18n("New chat in this project")
                 onClicked: {
                     sessionList.projects.newChat();
                     if (sessionList.closeOnSelect)
@@ -307,16 +304,13 @@ Rectangle {
                     }
 
                     // Actions: only while hovered or focused (or renaming).
-                    PC3.ToolButton {
+                    IconToolButton {
                         id: renameButton
                         objectName: "renameButton"
 
                         visible: row.showActions
                         icon.name: row.editing ? "dialog-ok-apply" : "document-edit"
-                        display: PC3.AbstractButton.IconOnly
-                        Accessible.name: row.editing ? i18n("Save title") : i18n("Rename chat")
-                        QQC2.ToolTip.visible: hovered
-                        QQC2.ToolTip.text: Accessible.name
+                        text: row.editing ? i18n("Save title") : i18n("Rename chat")
                         onClicked: {
                             if (row.editing)
                                 row.chat.saveSessionRename(row.modelData.value);
@@ -325,41 +319,32 @@ Rectangle {
                         }
                     }
 
-                    PC3.ToolButton {
+                    IconToolButton {
                         id: archiveButton
                         objectName: "archiveButton"
 
                         visible: row.showActions && !row.editing
                         icon.name: row.modelData.archived ? "document-revert" : "archive-insert"
-                        display: PC3.AbstractButton.IconOnly
-                        Accessible.name: row.modelData.archived ? i18n("Restore chat") : i18n("Archive chat")
-                        QQC2.ToolTip.visible: hovered
-                        QQC2.ToolTip.text: Accessible.name
+                        text: row.modelData.archived ? i18n("Restore chat") : i18n("Archive chat")
                         onClicked: row.chat.setSessionArchived(row.modelData.value, !row.modelData.archived)
                     }
 
                     // While renaming: Cancel in Archive's place and no Delete, so a quick second click can't delete.
-                    PC3.ToolButton {
+                    IconToolButton {
                         id: cancelRenameButton
                         objectName: "cancelRenameButton"
                         visible: row.showActions && row.editing
                         icon.name: "dialog-cancel"
-                        display: PC3.AbstractButton.IconOnly
-                        Accessible.name: i18n("Cancel rename")
-                        QQC2.ToolTip.visible: hovered
-                        QQC2.ToolTip.text: Accessible.name
+                        text: i18n("Cancel rename")
                         onClicked: row.chat.cancelSessionRename()
                     }
 
-                    PC3.ToolButton {
+                    IconToolButton {
                         id: deleteButton
                         objectName: "deleteButton"
                         visible: row.showActions && !row.editing
                         icon.name: "trash-empty"
-                        display: PC3.AbstractButton.IconOnly
-                        Accessible.name: i18n("Delete chat")
-                        QQC2.ToolTip.visible: hovered
-                        QQC2.ToolTip.text: Accessible.name
+                        text: i18n("Delete chat")
                         onClicked: sessionList.removeChat(row.modelData)
                     }
                 }

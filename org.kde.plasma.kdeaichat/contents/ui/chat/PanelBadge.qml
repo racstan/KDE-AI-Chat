@@ -3,6 +3,7 @@
 // gently; the pulse is off when Plasma's animations are off (Kirigami.Units.longDuration is 0).
 import QtQuick
 import org.kde.kirigami as Kirigami
+import "Motion.js" as Motion
 
 Rectangle {
     id: badge
@@ -15,7 +16,7 @@ Rectangle {
                                   : kind === "error" ? Kirigami.Theme.negativeTextColor
                                   : kind === "working" ? Kirigami.Theme.highlightColor
                                   : Kirigami.Theme.positiveTextColor
-    readonly property bool animated: Kirigami.Units.longDuration > 0
+    readonly property bool animated: !Motion.reduced(Kirigami.Units)
 
     visible: kind !== "idle"
     width: Math.max(Kirigami.Units.smallSpacing * 2 + 2, Math.round(iconSize * 0.34))

@@ -1,4 +1,4 @@
-// Settings › Tools: what the AI may use in a direct chat: MCP servers ("mcpServers" JSON), web search,
+// Settings › Tools: what the AI may use in a direct chat: MCP servers (a list, config/McpServerList.qml, over the "mcpServers" JSON), web search,
 // reading web pages and agent tools (config/AgentToolsOptions.qml). Every call asks first unless a rule (config/ToolRulesEditor.qml) says otherwise. "Check servers"
 // starts the tool bridge with this page's values. The Brave / Tavily key goes to KWallet on Apply/OK
 // (saveConfig; Cancel drops it), never read back.
@@ -11,6 +11,7 @@ import "store" as Store
 import "config" as Config
 import "chat" as Chat
 import "config/ToolsCheck.js" as ToolsCheck
+import "config/McpServers.js" as McpServers
 import "Security.js" as Sec
 
 // i18n() is provided by Plasma at runtime.
@@ -59,10 +60,7 @@ KCM.SimpleKCM {
     readonly property var parsedServers: parse(serversArea.text)
 
     function searchIndex(value) {
-        for (var i = 0; i < page.searchChoices.length; i++)
-            if (page.searchChoices[i].value === value)
-                return i;
-        return 0;
+        return Math.max(0, page.searchChoices.findIndex(function(c) { return c.value === value; }));
     }
 
     // {ok, count, message} for the server text: empty is fine (no servers); otherwise a JSON object,
@@ -86,15 +84,7 @@ KCM.SimpleKCM {
     }
 
     function serverNames() {
-        var raw = String(serversArea.text || "").trim();
-        try {
-            var value = raw === "" ? {} : JSON.parse(raw);
-            if (value && value.mcpServers && typeof value.mcpServers === "object")
-                value = value.mcpServers;
-            return value && typeof value === "object" && !Array.isArray(value) ? Object.keys(value) : [];
-        } catch (e) {
-            return [];
-        }
+        return McpServers.toRows(serversArea.text).rows.map(function(row) { return row.name; });
     }
 
     // Starts the bridge with the values on the page and lists each server with its tool count or its error.
@@ -198,8 +188,23 @@ KCM.SimpleKCM {
                 Kirigami.FormData.label: i18n("MCP servers")
             }
 
-            QQC2.ScrollView {
+            // The servers as a list (t6); the JSON below stays the setting and is one click away.
+            Config.McpServerList {
+                id: serverList
                 Kirigami.FormData.label: i18n("Servers:")
+                Layout.fillWidth: true
+                Layout.preferredWidth: 0
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 28
+                json: serversArea.text
+                onEdited: json => serversArea.text = json
+            }
+
+            Config.SettingHelp {
+                text: i18n("The servers whose tools the AI may use: a program it starts, or a web address. Paste a config from Claude Desktop or VS Code with “Edit as JSON…”. The programs run as you, so only add servers you trust.")
+            }
+
+            QQC2.ScrollView {
+                visible: serverList.showJson || !serverList.valid
                 Layout.fillWidth: true
                 Layout.preferredWidth: 0
                 Layout.maximumWidth: Kirigami.Units.gridUnit * 28
@@ -218,9 +223,6 @@ KCM.SimpleKCM {
                 }
             }
 
-            Config.SettingHelp {
-                text: i18n("The servers whose tools the AI may use, as JSON in the format most MCP programs use: a name for each server with either a command to start it (“command”, “args”, “env”) or a web address (“url”, “headers”). Leave it empty to use none. A server named “files” that runs a command looks like { \"files\": { \"command\": \"npx\", \"args\": [\"-y\", \"@modelcontextprotocol/server-filesystem\", \"/home/me/docs\"] } }. The commands run as you, so only add servers you trust.")
-            }
 
             QQC2.Label {
                 objectName: "serversStatus"

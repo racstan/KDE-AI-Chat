@@ -71,7 +71,7 @@ Item {
             var actions = findChild(delegate, "messageActions");
             verify(actions);
             tryCompare(actions, "built", actions.buttonCount, 3000);
-            return findChild(actions, "sendToPhoneButton");
+            return actions.shownMenuActions("sendToPhoneButton");  // a ⋮ entry (t8)
         }
 
         function test_1_hidden_while_off_and_without_the_binary() {
@@ -89,13 +89,13 @@ Item {
             tryVerify(() => kc.available);
             tryVerify(() => button(1) !== null);
             verify(button(0) !== null, "also on your own message");
-            verify(button(1).Accessible.name !== "");
+            verify(button(1).text !== "");
         }
 
         function test_3_one_phone_gets_it_at_once() {
             configure(true, true, [phone1]);
             tryVerify(() => button(1) !== null);
-            button(1).clicked();
+            button(1).trigger();
             compare(calls.map(c => c.command), ["kdeconnect_installed", "kdeconnect_devices", "kdeconnect_share_text"]);
             compare(calls[2].payload, {"device": "aaa111", "text": "The answer"});
             var label = inPopup("kdeConnectMessage");
@@ -106,7 +106,7 @@ Item {
         function test_4_several_phones_are_offered_a_choice() {
             configure(true, true, [phone1, phone2]);
             tryVerify(() => button(0) !== null);
-            button(0).clicked();
+            button(0).trigger();
             compare(calls.length, 2, "nothing is shared before a phone is chosen");
             tryCompare(kc, "mode", "choose");
             var first = inPopup("kdeConnectDevice-aaa111");
@@ -122,7 +122,7 @@ Item {
         function test_5_no_phone_says_so() {
             configure(true, true, []);
             tryVerify(() => button(1) !== null);
-            button(1).clicked();
+            button(1).trigger();
             tryCompare(inPopup("kdeConnectMessage"), "text", "No phone is connected. Pair one in the KDE Connect app.");
             verify(!calls.some(c => c.command === "kdeconnect_share_text"));
         }
@@ -131,7 +131,7 @@ Item {
             configure(true, true, [phone1]);
             answers["kdeconnect_share_text"] = {"ok": false, "error": "that phone is not connected right now"};
             tryVerify(() => button(1) !== null);
-            button(1).clicked();
+            button(1).trigger();
             tryCompare(inPopup("kdeConnectMessage"), "text", "that phone is not connected right now");
         }
     }

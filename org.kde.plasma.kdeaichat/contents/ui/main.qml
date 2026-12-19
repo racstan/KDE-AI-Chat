@@ -81,9 +81,9 @@ PlasmoidItem {
     property string chatInputText: ""
     property var msgListViewRef: null
     property var composerRef: null
+    property var noticeRef: null // chat/UndoNotice.qml: the one place for short feedback (its say())
     property bool userScrolledUp: false
-    // Token counts reported for the reply being streamed.
-    property var currentStreamUsage: ({})
+    property var currentStreamUsage: ({}) // token counts reported for the reply being streamed
     property int queueCounter: 0
     // Popup size: the live size while chat/ResizeHandle.qml drags (0 otherwise), else the saved one.
     property int livePopupWidth: 0

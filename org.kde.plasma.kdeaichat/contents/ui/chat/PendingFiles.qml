@@ -93,14 +93,12 @@ PC3.ScrollView {
                         font: Kirigami.Theme.smallFont
                     }
 
-                    PC3.ToolButton {
+                    IconToolButton {
                         icon.name: "dialog-close"
                         Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
                         Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
-                        display: PC3.AbstractButton.IconOnly
-                        Accessible.name: i18n("Remove %1", fileChip.modelData.name)
-                        QQC2.ToolTip.visible: hovered
-                        QQC2.ToolTip.text: i18n("Remove file")
+                        text: i18n("Remove %1", fileChip.modelData.name)
+                        toolTip: i18n("Remove file")
                         onClicked: pending.chat.removeAttachedFile(fileChip.index)
                     }
                 }

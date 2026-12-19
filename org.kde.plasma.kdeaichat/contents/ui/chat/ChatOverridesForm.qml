@@ -166,13 +166,11 @@ ColumnLayout {
                     }
                 }
             }
-            PC3.ToolButton {
+            IconToolButton {
                 icon.name: "view-refresh"
                 enabled: !form.draft.busy
                 onClicked: form.draft.refreshModels(true)
-                Accessible.name: i18n("Refresh models") // qmllint disable unqualified
-                QQC2.ToolTip.visible: hovered
-                QQC2.ToolTip.text: i18n("Refresh models")
+                text: i18n("Refresh models") // qmllint disable unqualified
             }
         }
     }
@@ -315,12 +313,10 @@ ColumnLayout {
                     form.edited();
                 }
             }
-            PC3.ToolButton {
+            IconToolButton {
                 icon.name: "folder-open"
                 onClicked: folderDialog.open()
-                Accessible.name: i18n("Choose working folder") // qmllint disable unqualified
-                QQC2.ToolTip.visible: hovered
-                QQC2.ToolTip.text: i18n("Choose working folder")
+                text: i18n("Choose working folder") // qmllint disable unqualified
             }
         }
     }

@@ -22,16 +22,23 @@ P5Support.DataSource {
         runner.helperPath = chat.getHelperPath();
         runner.run(command, payload, onDone);
     }
-    // function(path): the desktop notification after a successful export.
+    // function(path): after a successful export, the chat's notice (chat/UndoNotice.qml) says where the
+    // file went; without one (no open chat view), the desktop notification.
     property var exportNotifier: function(path) {
+        if (chat.noticeRef) {
+            chat.noticeRef.say(i18n("Chat exported to %1", path), "info");
+            return;
+        }
         commands.connectSource("notify-send -i document-export " + Sec.quotePath("KDE AI Chat") + " "
             + Sec.quotePath(i18n("Chat session successfully exported to %1", path)) + " #export-notify-" + Date.now());
     }
     readonly property int maxExportChars: 20000000
-    // function(text): an export problem, in the status line above the message box; it is not a message, so
-    // it never goes into the chat or its history (audit U43). Tests replace it.
+    // function(text): an export problem, in the chat's notice (or else the status line); it is not a message,
+    // so it never goes into the chat or its history (audit U43). Tests replace it.
     property var exportProblem: function(text) {
-        if (chat.composerRef && typeof chat.composerRef.showNotice === "function")
+        if (chat.noticeRef)
+            chat.noticeRef.say(text, "error");
+        else if (chat.composerRef && typeof chat.composerRef.showNotice === "function")
             chat.composerRef.showNotice(text);
         else
             chat.pushErrorMessage(text);

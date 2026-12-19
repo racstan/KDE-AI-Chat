@@ -182,12 +182,10 @@ QQC2.Popup {
                 icon.name: "folder-open"
                 onClicked: folderDialog.open()
             }
-            PC3.ToolButton {
+            IconToolButton {
                 visible: editor.folder !== ""
                 icon.name: "edit-clear"
-                Accessible.name: i18n("No folder")
-                QQC2.ToolTip.visible: hovered
-                QQC2.ToolTip.text: Accessible.name
+                text: i18n("No folder")
                 onClicked: editor.folder = ""
             }
         }

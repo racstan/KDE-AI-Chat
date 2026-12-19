@@ -17,6 +17,8 @@
 # DEV_WORKSPACE=/folder gives the chat that workspace folder (agent tools, workspace skills).
 # DEV_MEMORY="On Saturday I visit my sister." saves that memory (for all chats) through the helper first.
 # DEV_INCOGNITO=1 sends in a new incognito chat and checks afterwards that nothing of it is on disk.
+# DEV_BASE_URL=http://127.0.0.1:9/v1 uses that address instead of the provider's (an unreachable one, for error checks).
+# DEV_WRONG_KEY=1 puts a made-up key in the dev wallet folder instead of copying yours (for the wrong-key error).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -33,7 +35,11 @@ w = dbus.Interface(dbus.SessionBus().get_object("org.kde.kwalletd6", "/modules/k
 app = "org.kde.plasma.kdeaichat"
 h = w.open(w.networkWallet(), dbus.Int64(0), app)
 try:
-    if sys.argv[1] == "copy":
+    if sys.argv[1] == "fake":
+        w.createFolder(h, "KDEAIChat-dev", app)
+        if int(w.writePassword(h, "KDEAIChat-dev", sys.argv[2], "sk-kdeaichat-wrong-key-for-testing-0000", app)) != 0:
+            sys.exit("could not write the made-up key")
+    elif sys.argv[1] == "copy":
         if not w.hasEntry(h, "KDEAIChat", sys.argv[2], app):
             sys.exit("no key for %s in KWallet folder KDEAIChat" % sys.argv[2])
         w.createFolder(h, "KDEAIChat-dev", app)
@@ -66,7 +72,7 @@ raw = re.search(r"^sessions=(.*)$", index, re.M).group(1)
 if raw.startswith('"'):
     raw = raw[1:-1].replace('\\"', '"').replace("\\\\", "\\")
 chat_id = json.loads(raw)[0]["value"]
-entry = {"id": preset["id"], "name": preset["name"], "type": preset["type"], "baseUrl": preset["baseUrl"], "model": model}
+entry = {"id": preset["id"], "name": preset["name"], "type": preset["type"], "baseUrl": os.environ.get("DEV_BASE_URL") or preset["baseUrl"], "model": model}
 if preset.get("headers"):
     entry["headers"] = preset["headers"]
 providers = json.dumps([entry]).replace("\\", "\\\\")
@@ -116,7 +122,7 @@ if [ -n "${DEV_MEMORY:-}" ]; then
     XDG_DATA_HOME="$SANDBOX/data" python3 "$ROOT/org.kde.plasma.kdeaichat/contents/ui/kde_ai_helper.py" memory_add "$payload" >/dev/null
 fi
 
-wallet copy "$PROVIDER"
+if [ "${DEV_WRONG_KEY:-0}" = "1" ]; then wallet fake "$PROVIDER"; else wallet copy "$PROVIDER"; fi
 if [ "${DEV_INTERACTIVE:-0}" = "1" ]; then
     # Nothing is sent: the window stays open for SECONDS_TO_RUN (an X11 window through XWayland, so `import -window`
     # can shoot it); scripts/dev-drive.sh presses its buttons through the in-window driver (DEV_DRIVE).

@@ -50,31 +50,25 @@ RowLayout {
     }
 
     // Pause / resume reading, when the engine can.
-    PC3.ToolButton {
+    IconToolButton {
         objectName: "pauseReading"
         readonly property bool paused: !!status.voice && status.voice.ttsPaused === true
         icon.name: paused ? "media-playback-start" : "media-playback-pause"
         visible: !status.chat.loading && !!status.voice && status.voice.isPlaying === true && status.voice.ttsCanPause === true
                  && status.voiceText !== "Generating speech..." && status.voiceText !== "Starting Speech Note..."
-        display: PC3.AbstractButton.IconOnly
         Layout.preferredHeight: status.height
         Layout.preferredWidth: status.height
-        Accessible.name: paused ? i18n("Go on reading") : i18n("Pause reading")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.text: Accessible.name
+        text: paused ? i18n("Go on reading") : i18n("Pause reading")
         onClicked: paused ? status.voice.resumeTTS() : status.voice.pauseTTS()
     }
 
-    PC3.ToolButton {
+    IconToolButton {
         objectName: "stopReading"
         icon.name: (status.voice && status.voice.callModeActive) ? "call-start" : "media-playback-stop"
         visible: !status.chat.loading && !!status.voice && (status.voice.isPlaying === true || status.voice.callModeActive === true)
-        display: PC3.AbstractButton.IconOnly
         Layout.preferredHeight: status.height
         Layout.preferredWidth: status.height
-        Accessible.name: (status.voice && status.voice.callModeActive) ? i18n("End call mode") : i18n("Stop reading")
-        QQC2.ToolTip.visible: hovered
-        QQC2.ToolTip.text: Accessible.name
+        text: (status.voice && status.voice.callModeActive) ? i18n("End call mode") : i18n("Stop reading")
         onClicked: {
             if (status.voice.callModeActive)
                 status.voice.stopCallMode();
