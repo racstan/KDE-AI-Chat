@@ -220,7 +220,7 @@ Item {
             addAll([{text: "My dog is called Rex", scope: "all"}]);
             var body = pi.promptBody("p", {content: "dog food"});
             compare(body.message, "## Things the user asked you to remember\n- My dog is called Rex\n\n---\n\ndog food");
-            compare(body.instructions, "", "nothing that changes per message: Pi is not restarted");
+            compare(body.instructions, "Main instructions.", "only the instructions box, nothing that changes per message: Pi is not restarted");
             compare(chat.getSessionProperty("p", "memoryUsedIds", []).length, 1);
         }
 
