@@ -39,7 +39,9 @@ QQC2.Popup {
             : entry.name === "image" ? i18n("Make a picture with the default image service")
             : entry.name === "remember" ? i18n("Save a memory for every chat")
             : entry.name === "memories" ? i18n("Send all your memories with this question")
-            : entry.name === "mode" ? i18n("Mode for NEW chats only; this chat keeps its mode") : entry.description;
+            : entry.name === "mode" ? i18n("Mode for NEW chats only; this chat keeps its mode")
+            : entry.name === "watch" ? i18n("Watch a web page for a change, a price or a text")
+            : entry.name === "task" ? i18n("Run a job as a background task") : entry.description;
     }
 
     function next() { current = Math.min(current + 1, entries.length - 1); }
@@ -114,9 +116,14 @@ QQC2.Popup {
                     }
 
                     PC3.Label {
+                        objectName: "suggestionUsage"
                         visible: text !== ""
                         text: item.modelData.usage || ""
                         opacity: 0.7
+                        // A long usage shrinks (with "…") instead of pushing the row wider than a narrow popup.
+                        Layout.fillWidth: true
+                        Layout.maximumWidth: implicitWidth
+                        elide: Text.ElideRight
                     }
 
                     PC3.Label {

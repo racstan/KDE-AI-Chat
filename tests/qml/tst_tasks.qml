@@ -216,6 +216,11 @@ Item {
             tryVerify(() => findChild(list, "taskNotes").text === "my notes");
             verify(!findChild(list, "taskApproval").visible);
             findChild(list, "taskNotes").text = "new notes";
+            // Tab leaves the notes (it types no tab character).
+            findChild(list, "taskNotes").forceActiveFocus();
+            keyClick(Qt.Key_Tab);
+            verify(!findChild(list, "taskNotes").activeFocus, "Tab moves on");
+            compare(findChild(list, "taskNotes").text, "new notes");
             findChild(list, "taskSaveNotes").clicked();
             tryVerify(() => commands().indexOf("task_notes_set") >= 0);
             var saved = root.calls.filter(function(c) { return c.command === "task_notes_set"; })[0].payload;

@@ -145,6 +145,8 @@ ColumnLayout {
     PC3.TextArea {
         id: notes
         objectName: "taskNotes"
+        Keys.onTabPressed: nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)
+        Keys.onBacktabPressed: nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
         Layout.fillWidth: true
         Layout.minimumHeight: Kirigami.Units.gridUnit * 6
         wrapMode: TextEdit.Wrap

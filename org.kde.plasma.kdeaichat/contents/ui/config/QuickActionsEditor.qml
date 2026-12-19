@@ -108,6 +108,8 @@ ColumnLayout {
             QQC2.TextArea {
                 id: instructionArea
                 objectName: "quickActionInstruction-" + (row.index + 1)
+                Keys.onTabPressed: nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)
+                Keys.onBacktabPressed: nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
                 Accessible.name: i18n("Instruction of action %1", row.index + 1)
                 Layout.fillWidth: true
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 4

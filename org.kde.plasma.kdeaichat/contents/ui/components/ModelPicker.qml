@@ -45,6 +45,7 @@ Item {
     readonly property int matchCount: matches.length
     readonly property string countText: i18n("%1 of %2", matchCount, totalCount)
     readonly property bool popupOpen: popup.opened
+    readonly property alias popupItem: popup
     readonly property int highlightedIndex: list.currentIndex
 
     signal picked(string value)
@@ -124,8 +125,12 @@ Item {
     QQC2.Popup {
         id: popup
         y: picker.height
-        width: Math.max(picker.width, Kirigami.Units.gridUnit * 22)
+        // Never wider than the window (margins below only move it).
+        width: Math.min(Math.max(picker.width, Kirigami.Units.gridUnit * 22),
+                        QQC2.Overlay.overlay ? QQC2.Overlay.overlay.width - Kirigami.Units.smallSpacing * 2 : Infinity)
         height: Kirigami.Units.gridUnit * 18
+        // Kept inside the window, also near its right edge or in a narrow page.
+        margins: Kirigami.Units.smallSpacing
         padding: Kirigami.Units.smallSpacing
         closePolicy: QQC2.Popup.CloseOnEscape | QQC2.Popup.CloseOnPressOutside
         onOpened: {

@@ -204,6 +204,9 @@ Item {
             compare(findChild(legacy, "scheduleReview").text, "Brought over from the old scheduler. Needs a chat and a time.");
             verify(!findChild(legacy, "scheduleEnabled").enabled, "a draft can't be switched on before it is finished");
             verify(!findChild(legacy, "scheduleSummary").visible);
+            // The icon-only Edit button has a name for screen readers; the draft's says "Finish…".
+            compare(findChild(news, "scheduleEdit").Accessible.name, "Edit");
+            compare(findChild(legacy, "scheduleEdit").Accessible.name, "Finish…");
             screenshot(page, "schedules-list");
         }
 

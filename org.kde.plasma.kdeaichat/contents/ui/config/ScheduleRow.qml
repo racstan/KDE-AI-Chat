@@ -82,6 +82,7 @@ QQC2.Frame {
             }
             QQC2.ToolButton {
                 objectName: "scheduleEdit"
+                Accessible.name: row.needsReview ? text : i18n("Edit")
                 icon.name: "document-edit"
                 text: row.needsReview ? i18n("Finish…") : ""
                 display: row.needsReview ? QQC2.AbstractButton.TextBesideIcon : QQC2.AbstractButton.IconOnly

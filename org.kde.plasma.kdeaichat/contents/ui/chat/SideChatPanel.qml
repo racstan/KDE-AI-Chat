@@ -204,6 +204,8 @@ OverlayPage {
                 PC3.TextArea {
                     id: sideInput
                     objectName: "sideInput"
+                    Keys.onTabPressed: nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)
+                    Keys.onBacktabPressed: nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
                     Accessible.name: i18n("Side question")
                     placeholderText: i18n("Side question…")
                     wrapMode: TextEdit.Wrap
