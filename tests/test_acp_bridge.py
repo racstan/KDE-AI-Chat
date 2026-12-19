@@ -145,6 +145,22 @@ def test_prompt_streams_updates_and_finishes(bridge):
     assert [m["method"] for m in agent_log(bridge)].count("initialize") == 1
 
 
+def test_two_prompts_at_once_start_one_agent(bridge):
+    results = []
+    barrier = threading.Barrier(4)
+
+    def send():
+        barrier.wait()
+        results.append(bridge.post("/chats/c9/prompt", {"command": "fake-acp", "directory": bridge.ws, "message": "hello"})[0])
+    threads = [threading.Thread(target=send) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(30)
+    assert len(results) == 4 and 202 in results
+    assert [m["method"] for m in agent_log(bridge)].count("initialize") == 1
+
+
 def test_a_known_session_is_resumed_after_a_restart(bridge):
     q = bridge.events("c2")
     bridge.post("/chats/c2/prompt", {"command": "fake-acp", "directory": bridge.ws, "message": "one"})

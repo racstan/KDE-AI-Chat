@@ -51,6 +51,7 @@ ROUTE = re.compile(r"^/chats/([^/]+)/(events|status|prompt|abort|permission|clos
 
 lock = threading.Lock()
 agents = {}          # chat id -> Agent (with .key)
+chat_locks = {}      # chat id -> Lock: one prompt at a time decides whether this chat's agent is started
 helpers = {}         # (argv, directory) -> Agent used for /sessions*
 subscribers = {}     # chat id -> set of queue.Queue
 last_activity = time.monotonic()
@@ -101,6 +102,11 @@ def _blocks(message, images, instructions):
     return blocks
 
 
+def _chat_lock(chat_id):
+    with lock:
+        return chat_locks.setdefault(chat_id, threading.Lock())
+
+
 def prompt(chat_id, payload):
     argv = parse_command(payload.get("command"))
     directory = _directory(payload, chat_id)
@@ -113,38 +119,39 @@ def prompt(chat_id, payload):
         raise ValueError("invalid instructions")
     images = [{"data": str(i.get("data", "")), "mimeType": str(i.get("mimeType", "image/png"))}
               for i in (payload.get("images") or [])[:20] if isinstance(i, dict)]
-    key = (tuple(argv), directory)
-    with lock:
-        agent = agents.get(chat_id)
-        if agent and (agent.key != key or not agent.alive()) and not agent.running:
-            agents.pop(chat_id, None)
-            stale = agent
-            agent = None
-        else:
-            stale = None
-        if agent and agent.running:
-            return 409, {"error": "The agent is still working on this chat."}
-    if stale:
-        stale.stop(quiet=True)
-    fresh = False
-    if agent is None:
-        agent = _start(argv, directory, lambda event: broadcast(chat_id, event))
-        agent.key = key
-        try:
-            opened, _ = agent.open_session(session_id)
-        except AcpError as exc:
-            if not session_id:
-                agent.stop(quiet=True)
-                raise OSError("The agent didn't start a session: %s" % exc) from None
-            # The old session is gone (deleted, or another computer): start a new one.
-            opened, _ = agent.open_session("")
-            broadcast(chat_id, {"type": "session_lost", "sessionId": session_id})
-        fresh = opened != session_id
+    with _chat_lock(chat_id):   # a second prompt waits, then finds the agent running (409) instead of starting another
+        key = (tuple(argv), directory)
         with lock:
-            agents[chat_id] = agent
-        broadcast(chat_id, {"type": "session", "sessionId": opened})
-    agent.prompt(_blocks(message, images, instructions if fresh else ""))
-    return 202, {"ok": True, "sessionId": agent.session_id}
+            agent = agents.get(chat_id)
+            if agent and (agent.key != key or not agent.alive()) and not agent.running:
+                agents.pop(chat_id, None)
+                stale = agent
+                agent = None
+            else:
+                stale = None
+            if agent and agent.running:
+                return 409, {"error": "The agent is still working on this chat."}
+        if stale:
+            stale.stop(quiet=True)
+        fresh = False
+        if agent is None:
+            agent = _start(argv, directory, lambda event: broadcast(chat_id, event))
+            agent.key = key
+            try:
+                opened, _ = agent.open_session(session_id)
+            except AcpError as exc:
+                if not session_id:
+                    agent.stop(quiet=True)
+                    raise OSError("The agent didn't start a session: %s" % exc) from None
+                # The old session is gone (deleted, or another computer): start a new one.
+                opened, _ = agent.open_session("")
+                broadcast(chat_id, {"type": "session_lost", "sessionId": session_id})
+            fresh = opened != session_id
+            with lock:
+                agents[chat_id] = agent
+            broadcast(chat_id, {"type": "session", "sessionId": opened})
+        agent.prompt(_blocks(message, images, instructions if fresh else ""))
+        return 202, {"ok": True, "sessionId": agent.session_id}
 
 
 def _helper(payload):
