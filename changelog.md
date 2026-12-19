@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **OpenCode Go provider.** OpenCode Go is now a ready-made entry in **Settings › Connection**. OpenCode Go refused requests from the widget because it wants a session id with each conversation; every chat now sends its own (`x-opencode-session`), also when OpenCode Go was added as “Other OpenAI-compatible” with either of its addresses. Thanks to [@pinduzera](https://github.com/pinduzera) for the request ([#18](https://github.com/racstan/KDE-AI-Chat/issues/18)).
 
+### Fixed
+- **Editing a reply keeps the rest of the chat.** Editing one of the AI's replies deleted every message after it, with no Undo. The reply now changes in place and the chat stays as it was. Editing your own message still runs the chat again from there, and now offers Undo for the messages it replaces.
+- **Workspace search stays in the folder.** In a direct chat with a workspace folder, the AI's file search could follow a link to a file outside the folder. Such files are now skipped. A search with a pattern that would take forever is stopped after 20 seconds, and very long command output is shortened as it is read.
+- **Tools are not switched off by mistake.** Any error from a provider that mentioned a tool turned tools off for that model until Plasma restarted. Now only a model that says it can't use tools at all gets requests without them, and tools are tried again after 30 minutes.
+- **Token counts add up over tool rounds.** A reply that used tools was counted with only its last round's tokens; Spending now counts every round. The circle by the message box still shows the last round.
+- **Shorter context limits work with every provider.** A context limit could make a request start with an AI message, which Anthropic and some others refuse. Requests, scheduled ones too, now always start with a message from you.
+- **Proxies that ignore streaming.** A server that answered a streaming request with one plain reply (or an error) showed "(empty response)". Its reply or its error now shows.
+- **Smaller fixes.** Export keeps a literal `<think>` written in a message or in code. A tool that writes or runs something is never run twice after a dropped connection. Two tool calls that a proxy sent with the same index stay two calls. A key saved while the wallet reloads is no longer lost. Chat files no longer store each message twice after a scheduled reply or an import. A scheduled run that hits an unexpected error ends as an error instead of showing "running". Two chats starting the tool bridge, or two prompts starting an ACP agent, at once start only one. Stopping a task can't be undone by the run that was stopped. Memories saved by a newer version are kept. An import with a broken date no longer leaves chats that never show in the list.
+
 ## [1.5.2] - 2026-12-03
 
 ### Added
