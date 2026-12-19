@@ -173,6 +173,7 @@ def write_values(path: str, updates: Dict[str, str]) -> None:
     out: List[str] = []
     section = "General"
     has_header = False
+    implicit_keys = False   # keys before the first header (they belong to [General])
     done = set()
 
     def flush() -> None:
@@ -182,13 +183,16 @@ def write_values(path: str, updates: Dict[str, str]) -> None:
     for line in _lines(path):
         match = _SECTION.match(line)
         if match:
-            if section == "General":
+            # A leading "[General]" header opens the section the keys go in: nothing to flush before it.
+            leading = not has_header and not implicit_keys and match.group(1) == "General" and section == "General"
+            if section == "General" and not leading:
                 flush()
             section = match.group(1)
             has_header = has_header or section == "General"
             out.append(line)
             continue
         pair = _key_of(line) if section == "General" else None
+        implicit_keys = implicit_keys or (pair is not None and not has_header)
         if pair and pair[0] in updates:
             out.append(f"{pair[0]}={escape(updates[pair[0]])}")
             done.add(pair[0])
