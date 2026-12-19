@@ -165,6 +165,20 @@ ColumnLayout {
                         Accessible.name: i18n("Server name")
                         onTextEdited: { card.name = text; list.set(card.index, "name", text); }
                     }
+                    // An empty or repeated name is saved under a free one (McpServers.savedNames).
+                    Item { visible: nameHint.visible; implicitWidth: 1; implicitHeight: 1 }
+                    QQC2.Label {
+                        id: nameHint
+                        objectName: "mcpNameHint"
+                        readonly property string saved: (list.revision, McpServers.savedNames(list.rows)[card.index] || "")
+                        visible: saved !== "" && saved !== card.name.trim()
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                        font: Kirigami.Theme.smallFont
+                        color: Kirigami.Theme.neutralTextColor
+                        text: card.name.trim() === "" ? i18n("Needs a name; saved as \"%1\" for now.", saved)
+                                                      : i18n("Another server has this name; saved as \"%1\".", saved)
+                    }
                     QQC2.Label {
                         text: i18n("Runs as:")
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter

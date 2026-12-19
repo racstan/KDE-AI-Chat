@@ -153,6 +153,17 @@ function block(cfg) {
     return parts.join("\n\n");
 }
 
+// What every chat gets from Settings › Personality, in every mode: the block above, then
+// the instructions box when it is on. A chat's "personality off" turns both off.
+function everyChat(cfg, compiledPrompt, off) {
+    if (off)
+        return "";
+    var parts = [block(cfg)];
+    if (cfg && cfg.enableSystemPrompt !== false && compiledPrompt)
+        parts.push(String(compiledPrompt));
+    return parts.filter(function(t) { return t; }).join("\n\n");
+}
+
 // 1.6 (t7): "Tone you like" and "Always / never" are gone from Settings › Personality.
 // A tone becomes the AI's personality when none is chosen; the always/never lines go on
 // top of the one instructions box (systemPrompt), which is then sent. Nothing is lost:
@@ -170,10 +181,17 @@ function foldOldFields(cfg) {
         change.aiPersonality = TONE_TO_PERSONALITY[tone];
     if (notes !== "") {
         var prompt = String(cfg.systemPrompt || "").trim();
-        change.systemPrompt = prompt === "" ? notes : notes + "\n\n" + prompt;
-        // The notes were always sent; an empty box that was off is turned on for them.
-        if (prompt === "")
+        if (prompt !== "" && cfg.enableSystemPrompt === false) {
+            // A box that was switched off with text in it: the notes were sent and that text
+            // was not, which one box can't keep. The notes stay where they are (still sent);
+            // Settings › Personality offers to move them.
+            delete change.userNotes;
+        } else {
+            change.systemPrompt = prompt === "" ? notes : notes + "\n\n" + prompt;
             change.enableSystemPrompt = true;
+        }
     }
+    if (Object.keys(change).length === 1 && change.userTone === "" && tone === "")
+        return null;
     return change;
 }

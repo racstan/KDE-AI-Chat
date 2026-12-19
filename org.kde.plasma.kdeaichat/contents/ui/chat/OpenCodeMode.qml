@@ -197,7 +197,7 @@ QtObject {
     // The system text sent with each prompt: Settings › Personality first
     // (unless this chat turned it off), as in direct chats, then the rest.
     function systemFor(sessionId) {
-        var personality = chat.getSessionProperty(sessionId, "personalityOff", false) === true ? "" : Personality.block(chat.plasmoid.configuration);
+        var personality = Personality.everyChat(chat.plasmoid.configuration, chat.compiledSystemPrompt, chat.getSessionProperty(sessionId, "personalityOff", false) === true);
         return [personality, chat.buildEffectiveSystemPrompt(sessionId)].filter(function(t) { return t; }).join("\n\n");
     }
 

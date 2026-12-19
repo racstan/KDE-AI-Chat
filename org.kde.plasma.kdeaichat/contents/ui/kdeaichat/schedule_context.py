@@ -177,12 +177,11 @@ def chat_block(chat: Dict[str, Any]) -> str:
 
 
 def system_prompt(config: Dict[str, Any], chat: Dict[str, Any], project: Optional[Dict[str, Any]], direct: bool) -> str:
-    """DirectRequest.directSystemPrompt (direct) or buildEffectiveSystemPrompt (OpenCode); memories left out."""
+    """DirectRequest.directSystemPrompt (direct) or OpenCodeMode.systemFor; memories left out."""
     parts: List[str] = []
+    every = chat.get("personalityOff") is not True
+    main = _s(config.get("systemPrompt")).strip()[:100000]
     if chat.get("chatSystemPromptEnabled") is not False:
-        main = _s(config.get("systemPrompt"))[:100000]
-        if config.get("enableSystemPrompt") is not False and main:
-            parts.append(main)
         for block in (project_block(project), chat_block(chat)):
             if block:
                 parts.append(block)
@@ -190,8 +189,11 @@ def system_prompt(config: Dict[str, Any], chat: Dict[str, Any], project: Optiona
         if 0 < length < len(LENGTH_TEXT):
             parts.append("Response length preference: " + LENGTH_TEXT[length])
     rest = "\n\n".join(parts)
-    block = personality_block(config) if direct and chat.get("personalityOff") is not True else ""
-    return block + "\n\n" + rest if block and rest else (block or rest)
+    # Personality.everyChat: the personality (direct only here) and the instructions box,
+    # both under the chat's personalityOff.
+    head = [personality_block(config) if direct and every else "",
+            main if every and config.get("enableSystemPrompt") is not False else ""]
+    return "\n\n".join(p for p in head + [rest] if p)
 
 
 def agent_instructions(chat: Dict[str, Any], project: Optional[Dict[str, Any]]) -> str:

@@ -88,7 +88,7 @@ QtObject {
             "sessionId": String(chat.getSessionProperty(sessionId, "acpSessionId", "") || ""),
             // Settings › Personality (unless this chat turned it off) and the project's instructions: ACP has no
             // system prompt, so they go with the first message of a new session (acp_bridge_server.py).
-            "instructions": [chat.getSessionProperty(sessionId, "personalityOff", false) === true ? "" : Personality.block(chat.plasmoid.configuration),
+            "instructions": [Personality.everyChat(chat.plasmoid.configuration, chat.compiledSystemPrompt, chat.getSessionProperty(sessionId, "personalityOff", false) === true),
                              chat.projects ? chat.projects.instructionsFor(sessionId) : ""].filter(function(t) { return t; }).join("\n\n"),
             "message": chat.memory ? chat.memory.withMemories(sessionId, text) : text,
             "images": images

@@ -134,7 +134,7 @@ QtObject {
             // Settings › Personality (unless this chat turned it off) and the project's
             // instructions, added to Pi's system prompt. Memories go with the message
             // instead (below): instructions that change restart Pi (pi_bridge_server.py).
-            "instructions": [chat.getSessionProperty(sessionId, "personalityOff", false) === true ? "" : Personality.block(chat.plasmoid.configuration),
+            "instructions": [Personality.everyChat(chat.plasmoid.configuration, chat.compiledSystemPrompt, chat.getSessionProperty(sessionId, "personalityOff", false) === true),
                              chat.projects ? chat.projects.instructionsFor(sessionId) : ""].filter(function(t) { return t; }).join("\n\n"),
             // Provider, model and thinking: the main settings or the chat's own (EffectiveConfig.js).
             "provider": eff.provider,

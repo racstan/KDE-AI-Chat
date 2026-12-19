@@ -36,9 +36,15 @@ Rectangle {
 
     // Short feedback with nothing to undo (export done, image copied, a budget alert...):
     // kind "info" (the default), "warning" or "error". Anyone reaches it as chat.noticeRef.say().
+    // While an Undo is offered it waits, so the Undo isn't lost; it shows when that one goes.
     function say(message, kind) {
-        show({"kind": "info", "tone": kind || "info"}, message);
+        var what = {"kind": "info", "tone": kind || "info"};
+        if (undoable && undoable.kind !== "info")
+            _waiting = {"what": what, "message": message};
+        else
+            show(what, message);
     }
+    property var _waiting: null
 
     function show(what, message) {
         undoable = what;
@@ -50,6 +56,10 @@ Rectangle {
         timer.stop();
         undoable = null;
         text = "";
+        var next = _waiting;
+        _waiting = null;
+        if (next)
+            show(next.what, next.message);
     }
 
     function undo() {

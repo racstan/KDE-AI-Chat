@@ -85,10 +85,11 @@ Item {
 
         function test_instructions_go_between_the_main_and_the_chats_own() {
             var prompt = direct.buildEffectiveSystemPrompt("a");
-            verify(prompt.indexOf("Main instructions.") === 0, prompt);
+            verify(prompt.indexOf("--- Project instructions (Work) ---") === 0, prompt);
+            verify(prompt.indexOf("Main instructions.") < 0, "the instructions box goes with the personality (Personality.everyChat)");
             verify(prompt.indexOf("--- Project instructions (Work) ---\nAnswer in French.") > 0, prompt);
             verify(prompt.indexOf("Answer in French.") < prompt.indexOf("Be brief."), "the chat's own come last");
-            compare(direct.buildEffectiveSystemPrompt("none"), "Main instructions.", "no project: unchanged");
+            compare(direct.buildEffectiveSystemPrompt("none"), "", "no project: nothing");
             // OpenCode sends the same system prompt; Pi gets the project's and the chat's own.
             verify(direct.buildEffectiveSystemPrompt("o").indexOf("Answer in French.") > 0);
             var body = pi.promptBody("p", {content: "hi"});

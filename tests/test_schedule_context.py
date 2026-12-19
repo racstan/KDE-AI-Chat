@@ -86,6 +86,10 @@ def test_system_prompt_order_and_switches():
                     "--- End chat-specific instructions ---\n\nResponse length preference: " + ctx.LENGTH_TEXT[2])
     assert ctx.system_prompt(config, dict(chat, chatSystemPromptEnabled=False, personalityOff=True), project, True) == ""
     assert "About the user" not in ctx.system_prompt(config, chat, project, direct=False)
+    own_off = ctx.system_prompt(config, dict(chat, chatSystemPromptEnabled=False), project, True)
+    assert own_off == "## About the user\nName: Ana\n\nMain.", "the chat's own switch leaves the instructions box"
+    assert "Main." not in ctx.system_prompt(config, dict(chat, personalityOff=True), project, True)
+    assert ctx.system_prompt(config, dict(chat, personalityOff=True), project, False).startswith("--- Project")
     assert ctx.agent_instructions(chat, project).startswith("--- Project instructions (Work)")
 
 

@@ -63,6 +63,18 @@ Item {
             screenshot(root, "notice-error");
         }
 
+        function test_0b_a_short_notice_waits_while_undo_is_offered() {
+            chat.messages = two;
+            chat.messages = [];
+            compare(findChild(notice, "undoText").text, "Chat cleared");
+            notice.say("Budget alert");
+            compare(findChild(notice, "undoText").text, "Chat cleared", "the Undo stays");
+            verify(findChild(notice, "undoButton").visible);
+            mouseClick(findChild(notice, "undoButton"));
+            compare(chat.messages.length, 2, "and still works");
+            compare(findChild(notice, "undoText").text, "Budget alert", "then the waiting notice shows");
+        }
+
         function test_1_clearing_a_chat_can_be_undone() {
             chat.messages = two;
             verify(!notice.visible, "nothing to undo yet");

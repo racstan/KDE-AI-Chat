@@ -245,12 +245,36 @@ KCM.SimpleKCM {
             Layout.topMargin: Kirigami.Units.smallSpacing
             wrapMode: Text.Wrap
             color: Kirigami.Theme.disabledTextColor
-            text: i18n("What you fill in here is sent at the start of every chat (direct, OpenCode and Pi), unless a chat turns it off in its chat settings. The names and avatars show in the chat.")
+            text: i18n("What you fill in here is sent at the start of every chat, in every mode, unless a chat turns it off in its chat settings. The names and avatars show in the chat.")
         }
 
         Item {
             Kirigami.FormData.isSection: true
             Kirigami.FormData.label: i18n("Instructions for every chat")
+        }
+
+        // Older "Always / never" notes that the 1.6 fold left alone because the box below was
+        // switched off with text in it (Personality.foldOldFields). They are still sent.
+        Kirigami.InlineMessage {
+            objectName: "oldNotesMessage"
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
+            visible: page.cfg_userNotes.trim() !== ""
+            type: Kirigami.MessageType.Information
+            text: i18n("Your older \"Always / never\" notes are still sent with every chat: %1", page.cfg_userNotes.trim())
+            actions: [
+                Kirigami.Action {
+                    text: i18n("Move them into the instructions")
+                    icon.name: "go-down"
+                    onTriggered: {
+                        var notes = page.cfg_userNotes.trim();
+                        var box = promptArea.text.trim();
+                        promptArea.text = box === "" ? notes : notes + "\n\n" + box;
+                        promptCheck.checked = true;
+                        page.cfg_userNotes = "";
+                    }
+                }
+            ]
         }
 
         QQC2.CheckBox {

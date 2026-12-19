@@ -25,14 +25,17 @@ function toRows(text) {
     var rows = [];
     for (var name in data) {
         var entry = data[name] && typeof data[name] === "object" && !Array.isArray(data[name]) ? data[name] : {};
+        var kind = entry.url !== undefined && entry.command === undefined ? "web" : "program";
+        // The keys the form shows for this kind; everything else (also a program's url) is kept.
+        var owned = kind === "web" ? ["url", "headers"] : ["command", "args", "env"];
         var extra = {};
         for (var key in entry) {
-            if (["command", "args", "env", "url", "headers"].indexOf(key) < 0)
+            if (owned.indexOf(key) < 0)
                 extra[key] = entry[key];
         }
         rows.push({
             "name": name,
-            "kind": entry.url !== undefined && entry.command === undefined ? "web" : "program",
+            "kind": kind,
             "command": String(entry.command || ""),
             "args": joinArgs(Array.isArray(entry.args) ? entry.args : []),
             "env": pairsText(entry.env, "="),
@@ -44,16 +47,41 @@ function toRows(text) {
     return {"ok": true, "rows": rows, "message": ""};
 }
 
-// The rows as the setting's JSON text ("" for none). Rows without a name are left out.
+// The name each row is saved under: its own, or for an empty or repeated name one made
+// unique ("server", "name-2"), so no server is ever dropped or overwritten.
+function savedNames(rows) {
+    var taken = {};
+    var names = [];
+    for (var i = 0; i < (rows || []).length; i++) {
+        var base = String(rows[i].name || "").trim() || "server";
+        var name = base;
+        for (var n = 2; taken[name]; n++)
+            name = base + "-" + n;
+        taken[name] = true;
+        names.push(name);
+    }
+    return names;
+}
+
+// The rows as the setting's JSON text ("" for none).
 function toJson(rows) {
     var out = {};
+    var names = savedNames(rows);
     var count = 0;
     for (var i = 0; i < (rows || []).length; i++) {
         var row = rows[i];
-        var name = String(row.name || "").trim();
-        if (name === "")
-            continue;
+        var name = names[i];
         var entry = {};
+        // The kept keys first, so the form's own fields win. A "type" that says the other
+        // kind (after "Runs as" was switched) would make the server fail, so it goes.
+        var extra = row.extra || {};
+        for (var key in extra) {
+            if (key === "type" && (row.kind === "web") === (String(extra.type) === "stdio"))
+                continue;
+            if (row.kind === "web" && ["command", "args", "env"].indexOf(key) >= 0)
+                continue;
+            entry[key] = extra[key];
+        }
         if (row.kind === "web") {
             entry.url = String(row.url || "").trim();
             var headers = parsePairs(row.headers, ":");
@@ -68,9 +96,6 @@ function toJson(rows) {
             if (Object.keys(env).length > 0)
                 entry.env = env;
         }
-        var extra = row.extra || {};
-        for (var key in extra)
-            entry[key] = extra[key];
         out[name] = entry;
         count++;
     }

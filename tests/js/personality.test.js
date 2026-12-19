@@ -8,7 +8,7 @@ const path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "../../org.kde.plasma.kdeaichat/contents/ui/chat/Personality.js"), "utf8")
     .replace(/^\s*\.pragma\s+library\s*$/m, "");
 const ctx = {};
-vm.runInNewContext(src + "\nthis.exports = {block, clamp, userLabel, aiLabel, avatar, userAvatar, isImagePath, personalityText, LIMITS, TONE_IDS, PERSONALITY_IDS, foldOldFields};", ctx);
+vm.runInNewContext(src + "\nthis.exports = {block, clamp, userLabel, aiLabel, avatar, userAvatar, isImagePath, personalityText, LIMITS, TONE_IDS, PERSONALITY_IDS, foldOldFields, everyChat};", ctx);
 const P = ctx.exports;
 const plain = x => JSON.parse(JSON.stringify(x));
 
@@ -102,5 +102,15 @@ assert.deepStrictEqual(plain(P.foldOldFields({userTone: "concise", aiPersonality
 assert.deepStrictEqual(plain(P.foldOldFields({userNotes: "Never use emoji.", systemPrompt: "", enableSystemPrompt: false})),
                        {userTone: "", userNotes: "", systemPrompt: "Never use emoji.", enableSystemPrompt: true}, "notes fill an empty box and are still sent");
 assert.deepStrictEqual(plain(P.foldOldFields({userNotes: "Cite.", systemPrompt: "Be brief.", enableSystemPrompt: true})),
-                       {userTone: "", userNotes: "", systemPrompt: "Cite.\n\nBe brief."}, "notes go on top");
+                       {userTone: "", userNotes: "", systemPrompt: "Cite.\n\nBe brief.", enableSystemPrompt: true}, "notes go on top");
+assert.strictEqual(P.foldOldFields({userNotes: "Cite.", systemPrompt: "Act as a lawyer.", enableSystemPrompt: false}), null,
+                   "a box that is off with text: the notes stay where they are, still sent, and the box stays off");
+assert.deepStrictEqual(plain(P.foldOldFields({userTone: "playful", userNotes: "Cite.", systemPrompt: "Old.", enableSystemPrompt: false})),
+                       {userTone: "", aiPersonality: "witty"}, "the tone still folds; the notes stay");
+assert.ok(P.block({userNotes: "Cite."}).indexOf("Always / never:\nCite.") >= 0, "kept notes are still sent");
+// Every mode: the personality, then the instructions box when it is on; personalityOff turns both off.
+assert.strictEqual(P.everyChat({userName: "Ana"}, "Main.", false), "## About the user\nName: Ana\n\nMain.");
+assert.strictEqual(P.everyChat({}, "Main.", false), "Main.");
+assert.strictEqual(P.everyChat({enableSystemPrompt: false}, "Main.", false), "", "box off");
+assert.strictEqual(P.everyChat({userName: "Ana"}, "Main.", true), "", "personality off for this chat");
 console.log("personality fold ok");

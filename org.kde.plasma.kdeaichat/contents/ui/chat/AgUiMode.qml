@@ -58,7 +58,7 @@ QtObject {
 
     // Settings › Personality (unless this chat turned it off) and the project's instructions.
     function instructions(sessionId) {
-        return [chat.getSessionProperty(sessionId, "personalityOff", false) === true ? "" : Personality.block(chat.plasmoid.configuration),
+        return [Personality.everyChat(chat.plasmoid.configuration, chat.compiledSystemPrompt, chat.getSessionProperty(sessionId, "personalityOff", false) === true),
                 chat.projects ? chat.projects.instructionsFor(sessionId) : ""].filter(function(t) { return t; }).join("\n\n");
     }
 

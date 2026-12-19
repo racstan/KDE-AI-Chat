@@ -59,9 +59,9 @@ QtObject {
         var enabled = chat.getSessionProperty(sessionId, "chatSystemPromptEnabled", true) !== false;
         if (!enabled)
             return "";
+        // The instructions box (Settings › Personality) is not here: it goes with the
+        // personality in every mode (Personality.everyChat), under the chat's personalityOff.
         var parts = [];
-        if (chat.plasmoid.configuration.enableSystemPrompt !== false && chat.compiledSystemPrompt)
-            parts.push(chat.compiledSystemPrompt);
         // The chat's project: its instructions come after the main ones, before the chat's own.
         var projectBlock = chat.projects ? chat.projects.instructionsBlock(sessionId) : "";
         if (projectBlock)
@@ -83,7 +83,7 @@ QtObject {
     function directSystemPrompt(sessionId) {
         var rest = direct.buildEffectiveSystemPrompt(sessionId);
         var off = chat.getSessionProperty(sessionId, "personalityOff", false) === true;
-        var block = off ? "" : Personality.block(chat.plasmoid.configuration);
+        var block = Personality.everyChat(chat.plasmoid.configuration, chat.compiledSystemPrompt, off);
         return block && rest ? block + "\n\n" + rest : (block || rest);
     }
 

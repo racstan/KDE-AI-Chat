@@ -187,19 +187,22 @@ Item {
             verify(system.indexOf("## About the user\nName: Rachit\n\n## Your persona\nYour name is Nova.") === 0, system);
             verify(system.indexOf("\n\nMain instructions.") > 0, "the extra instructions come after it");
             // OpenCode and Pi get the same block first (in their own requests).
-            compare(chat.buildEffectiveSystemPrompt("o"), "Main instructions.");
+            compare(chat.buildEffectiveSystemPrompt("o"), "");
             var ocText = openCode.systemFor("o");
             verify(ocText.indexOf("## About the user\nName: Rachit") === 0 && ocText.indexOf("Your name is Nova.") > 0, ocText);
             var piText = pi.promptBody("p", {content: "hi"}).instructions;
             verify(piText.indexOf("## About the user\nName: Rachit") === 0, piText);
+            verify(piText.indexOf("\n\nMain instructions.") > 0, "Pi gets the instructions box too");
+            verify(ocText.indexOf("\n\nMain instructions.") > 0, "and OpenCode");
             chat.setSessionProperty("p", "personalityOff", true);
             compare(pi.promptBody("p", {content: "hi"}).instructions, "", "off for this Pi chat");
             // The chat's own instructions off: personality stays (its own switch).
             chat.setSessionProperty("a", "chatSystemPromptEnabled", false);
-            verify(direct.buildDirectRequestParts("a", "openai").system.indexOf("Your name is Nova.") > 0);
+            var withOwnOff = direct.buildDirectRequestParts("a", "openai").system;
+            verify(withOwnOff.indexOf("Your name is Nova.") > 0 && withOwnOff.indexOf("Main instructions.") > 0, withOwnOff);
             chat.setSessionProperty("a", "chatSystemPromptEnabled", true);
             chat.setSessionProperty("a", "personalityOff", true);
-            compare(direct.buildDirectRequestParts("a", "openai").system, "Main instructions.", "off for this chat");
+            compare(direct.buildDirectRequestParts("a", "openai").system, "", "personality and instructions off for this chat");
         }
 
         function test_5_a_chat_turns_it_off_in_its_settings() {
