@@ -85,8 +85,33 @@ QtObject {
     }
 
     // Opens the network wallet and calls work(handle, done). done() closes the
-    // wallet and calls finished(ok).
+    // wallet and calls finished(ok). One at a time: a load that read the list before a
+    // write finished would otherwise replace `keys` without the new key.
+    property var _queue: []
+    property bool _running: false
     function _withWallet(createFolder, work, finished) {
+        _queue.push({"createFolder": createFolder, "work": work, "finished": finished});
+        if (!_running)
+            _runNext();
+    }
+
+    function _runNext() {
+        if (_queue.length === 0) {
+            _running = false;
+            return;
+        }
+        _running = true;
+        var job = _queue.shift();
+        _openWallet(job.createFolder, job.work, function(ok) {
+            try {
+                if (job.finished) job.finished(ok);
+            } finally {
+                _runNext();
+            }
+        });
+    }
+
+    function _openWallet(createFolder, work, finished) {
         busy = true;
         function fail(newStatus) {
             status = newStatus;

@@ -16,8 +16,10 @@ TestCase {
             opened: 0,
             closed: 0
         };
-        fake.call = function(member, args, onReply, onError) {
+        fake.call = function(member, args, onReply0, onError) {
             fake.calls.push(member);
+            // options.async: answers come later, as from D-Bus; the list is read when the call is made.
+            var onReply = options.async ? function(value) { Qt.callLater(function() { onReply0(value); }); } : onReply0;
             switch (member) {
             case "isEnabled": onReply(fake.enabled); break;
             case "networkWallet": onReply("kdewallet"); break;
@@ -74,6 +76,19 @@ TestCase {
         compare(JSON.stringify(w.keys), JSON.stringify({"openai": "sk-1", "custom_abc": "sk-2"}));
         compare(fake.calls.filter(function(c) { return c === "passwordList"; }).length, 1);
         compare(fake.opened, fake.closed);
+    }
+
+    function test_a_load_that_started_before_a_write_does_not_drop_the_new_key() {
+        var fake = makeFake({async: true, folders: {"KDEAIChat": {"openai": "sk-1"}}});
+        var w = makeWallet(fake);
+        var loaded = false, written = null;
+        w.load(function() { loaded = true; });
+        w.writeMany({"mistral": "m-key"}, function(ok) { written = ok; });
+        tryVerify(function() { return loaded && written !== null; });
+        verify(written);
+        compare(JSON.stringify(w.keys), JSON.stringify({"openai": "sk-1", "mistral": "m-key"}));
+        compare(fake.opened, fake.closed);
+        compare(fake.opened, 2, "one wallet open at a time");
     }
 
     function test_load_without_folder_is_ready_and_empty() {
