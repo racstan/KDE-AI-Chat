@@ -483,6 +483,19 @@ Item {
             verify(root.xhrs[1].sent.messages[2].content.indexOf("did not answer") >= 0);
         }
 
+        function test_a_dropped_connection_is_not_retried_for_a_tool_that_writes_or_runs() {
+            root.bridgeHandler = function(path) {
+                if (path === "/tools")
+                    return {"status": 200, "data": {"tools": root.defaultTools, "errors": [], "agentTools": [{"name": "files__read", "kind": "run"}]}};
+                return path === "/call" ? {"status": 0, "data": {}} : null;
+            };
+            callAndWait();
+            press("Allow");
+            compare(callsTo("/call").length, 1, "the command may have run: not sent again");
+            compare(root.helperCalls.length, 1, "the bridge is not restarted");
+            compare(chat.messages[1].tools["call_1"].status, "error");
+        }
+
         function test_a_call_that_times_out_is_not_run_again() {
             root.bridgeHandler = function(path) { return path === "/call" ? {"timeout": true} : null; };
             callAndWait();

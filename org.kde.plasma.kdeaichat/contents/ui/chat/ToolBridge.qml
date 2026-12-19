@@ -264,8 +264,10 @@ QtObject {
                     give(out.output, out.isError);
                     return;
                 }
-                // A timeout is not retried: the tool may have run, and running it again was not approved.
-                var gone = (res.status === 0 && !res.timedOut) || res.status === 401 || res.status === 404;
+                // A timeout is not retried, and neither is a dropped connection for a tool that writes or runs
+                // something: it may have run, and running it again was not approved. 401 and 404 never reached the tool.
+                var mayHaveRun = res.timedOut || (res.status === 0 && bridge.kindOf(name) !== "" && bridge.kindOf(name) !== "read");
+                var gone = (res.status === 0 && !mayHaveRun) || res.status === 401 || res.status === 404;
                 if (!gone || retried) {
                     give(failure(res), true);
                     return;
