@@ -9,6 +9,7 @@ and it only signals a bridge whose pid still runs the recorded command.
 `tools_key_set` / `tools_key_status` keep the Brave and Tavily search keys in
 KWallet (folder "KDEAIChat-tools"). The key is never printed or logged.
 """
+import fcntl
 import json
 import os
 import re
@@ -19,10 +20,11 @@ import time
 import urllib.request
 from typing import Any, Dict
 
-from kdeaichat import chats, procs, schedule_wallet
+from kdeaichat import chats, common, procs, schedule_wallet
 
 SERVER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tool_bridge_server.py")
 KEY_NAMES = ("brave", "tavily")
+LOG_MAX_BYTES = 1024 * 1024
 
 
 def _state_path() -> str:
@@ -53,13 +55,26 @@ def _running() -> Dict[str, Any]:
 
 
 def ensure_bridge() -> Dict[str, Any]:
-    """{status: running|started, port, token}, starting the bridge if needed, or {status: error, message}."""
+    """{status: running|started, port, token}, starting the bridge if needed, or {status: error, message}.
+
+    The check and the start happen under a file lock, so two calls at once (a chat and the settings page)
+    can't each start a bridge."""
+    common.ensure_private_dir(chats.data_root())
+    fd = os.open(os.path.join(chats.data_root(), "tool-bridge.lock"), os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        return _ensure_locked()
+    finally:
+        os.close(fd)  # also releases the lock; the bridge never inherits it (close_fds, O_CLOEXEC)
+
+
+def _ensure_locked() -> Dict[str, Any]:
     state = _running()
     if state:
         return {"status": "running", "port": state["port"], "token": state["token"]}
-    os.makedirs(chats.data_root(), mode=0o700, exist_ok=True)
     log_path = os.path.join(chats.data_root(), "tool-bridge.log")
-    with open(log_path, "ab") as log:
+    with common.private_log(log_path, LOG_MAX_BYTES) as log:
         process = subprocess.Popen([sys.executable, "-I", SERVER, _state_path()], cwd=os.path.expanduser("~"),
                                    stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True, close_fds=True)
     deadline = time.time() + 10

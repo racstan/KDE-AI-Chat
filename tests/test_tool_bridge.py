@@ -119,6 +119,26 @@ def test_state_file_is_private_and_health_needs_no_token(start, tmp_path):
     assert run_command(tool_bridge.cmd_tools_bridge_start)["status"] == "running"
 
 
+def test_two_starts_at_once_give_one_bridge_and_a_private_log(start, tmp_path):
+    start()   # sets up the fake environment; stop it so the next starts race
+    run_command(tool_bridge.cmd_tools_bridge_stop)
+    deadline = time.time() + 10
+    while tool_bridge._running() and time.time() < deadline:
+        time.sleep(0.1)
+    log = tmp_path / "data" / "kdeaichat" / "tool-bridge.log"
+    os.chmod(log, 0o644)
+    results = []
+    threads = [threading.Thread(target=lambda: results.append(tool_bridge.ensure_bridge())) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(30)
+    assert len(results) == 4 and all(r["status"] in ("started", "running") for r in results), results
+    assert sum(1 for r in results if r["status"] == "started") == 1, results
+    assert len({(r["port"], r["token"]) for r in results}) == 1
+    assert stat.S_IMODE(log.stat().st_mode) == 0o600
+
+
 def test_every_route_but_health_needs_the_token(start):
     bridge = start()
     for path in ("/tools", "/call", "/shutdown"):
