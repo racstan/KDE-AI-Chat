@@ -47,10 +47,16 @@ QtObject {
             chat.editingDraft = "";
             return ;
         }
-        chat.invalidateActiveRequest(false);   // really aborts the running request; the queue waits for the new reply
         var role = chat.messages[i].role || "";
         var isQueued = role === "queued";
-        var copy = isQueued ? chat.messages.slice() : chat.messages.slice(0, i + 1).concat(queuedAfter(chat.messages, i));
+        // Only a user edit re-runs the chat: it drops the later turns (with Undo) and stops a running reply.
+        // Any other edit (a reply, a note) changes that message in place and keeps everything after it;
+        // it stops the request only when it is the reply still being written.
+        var rerun = role === "user";
+        var before = chat.messages;
+        if (rerun || i === chat.currentStreamIndex)
+            chat.invalidateActiveRequest(false);   // really aborts the running request; the queue waits for the new reply
+        var copy = rerun ? before.slice(0, i + 1).concat(queuedAfter(before, i)) : before.slice();
         var item = Object.assign({}, copy[i]);
         item.content = chat.editingDraft;
         item.at = Date.now();
@@ -62,8 +68,11 @@ QtObject {
         chat.clearCurrentOpenCodeSessionIfNeeded();
         chat.saveCurrentSessionState(true);
         if (chat.sideChats) chat.sideChats.prune();
+        // The Undo notice (chat/UndoNotice.qml) offers to bring the dropped turns back.
+        if (before.length > copy.length && typeof chat.messagesDropped === "function")
+            chat.messagesDropped(chat.currentSessionId, before);
         // Re-run from edited user prompt so assistant response reflects the new text.
-        if (role === "user") {
+        if (rerun) {
             chat.userScrolledUp = false;
             chat.sendMessageByIndex(i);
         }

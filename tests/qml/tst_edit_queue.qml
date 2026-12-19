@@ -112,7 +112,8 @@ Item {
         function triggerNotificationSound() {}
         function maybeGenerateChatTitle() {}
         function clearCurrentOpenCodeSessionIfNeeded() {}
-        function messagesDropped(id, before) {}
+        property int dropped: 0
+        function messagesDropped(id, before) { dropped++; }
         function sendMessageByIndex(i) { sender.sendMessageByIndex(i); }
         function validateProviderConfig(p, c) { return ""; }
         property bool userScrolledUp: false
@@ -193,6 +194,7 @@ Item {
             chat.currentStreamText = "";
             chat.errors = [];
             chat.sent = 0;
+            chat.dropped = 0;
         }
 
         function roles() { return chat.messages.map(function(m) { return m.role; }).join(","); }
@@ -238,6 +240,49 @@ Item {
             edits.saveEditedMessage();
             checkOneLive();
             compare(chat.messages[0].content, "First, edited");
+        }
+
+        // Editing a finished reply changes it in place: the later turns stay and nothing is re-sent.
+        function test_editing_a_reply_keeps_the_later_messages() {
+            chat.messages = [{"id": "u1", "role": "user", "content": "First", "at": 1},
+                             {"id": "a1", "role": "assistant", "content": "Reply with a typo", "at": 2},
+                             {"id": "u2", "role": "user", "content": "Second", "at": 3},
+                             {"id": "a2", "role": "assistant", "content": "Reply two", "at": 4}];
+            chat.editingMessageIndex = 1;
+            chat.editingDraft = "Reply, fixed";
+            edits.saveEditedMessage();
+            compare(roles(), "user,assistant,user,assistant");
+            compare(chat.messages[1].content, "Reply, fixed");
+            compare(chat.messages[3].content, "Reply two");
+            compare(root.xhrs.length, 0, "nothing re-sent");
+            compare(chat.dropped, 0);
+        }
+
+        // Editing an older reply while a newer one streams does not stop the stream.
+        function test_editing_an_older_reply_keeps_the_stream() {
+            chat.messages = [{"id": "u0", "role": "user", "content": "Zero", "at": 0},
+                             {"id": "a0", "role": "assistant", "content": "Old reply", "at": 0},
+                             {"id": "u1", "role": "user", "content": "First", "at": 1}];
+            streamingWithQueue();
+            chat.editingMessageIndex = 1;
+            chat.editingDraft = "Old reply, fixed";
+            edits.saveEditedMessage();
+            verify(!root.xhrs[0].aborted, "the running reply goes on");
+            verify(chat.loading);
+            compare(chat.messages[1].content, "Old reply, fixed");
+        }
+
+        // Editing an earlier prompt drops the later turns and offers Undo.
+        function test_editing_an_earlier_prompt_offers_undo() {
+            chat.messages = [{"id": "u1", "role": "user", "content": "First", "at": 1},
+                             {"id": "a1", "role": "assistant", "content": "Reply", "at": 2},
+                             {"id": "u2", "role": "user", "content": "Second", "at": 3},
+                             {"id": "a2", "role": "assistant", "content": "Reply two", "at": 4}];
+            chat.editingMessageIndex = 0;
+            chat.editingDraft = "First, edited";
+            edits.saveEditedMessage();
+            compare(chat.dropped, 1);
+            compare(root.xhrs.length, 1, "the edited prompt is re-sent");
         }
 
         function test_retry_after_an_error_keeps_one_request() {

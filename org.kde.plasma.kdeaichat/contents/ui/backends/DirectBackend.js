@@ -13,8 +13,8 @@
 var DEFAULT_MAX_TOKENS = 4096;
 var MAX_RESPONSE_BYTES = 20000000;
 
-// A server that answers 400/422 naming stream_options (token counts) or tools gets the request again
-// without them, and is remembered so that happens once per session.
+// A server that answers 400/422 refusing stream_options (token counts) or tools gets the request again
+// without them, and is remembered (stream_options for the session, tools for TOOLS_REFUSAL_MS).
 var _rejectsStreamOptions = {};
 var _rejectsToolsFor = {};
 
@@ -77,33 +77,30 @@ function createSseParser(onMessage) {
 
 // --- Requests -----------------------------------------------------------------
 
-function _trimSlash(url) {
-    return String(url || "").replace(/\/+$/, "");
-}
+function _trimSlash(url) { return String(url || "").replace(/\/+$/, ""); }
+function _toolsKey(options) { return _trimSlash(options.baseUrl) + "|" + options.model; }
 
-function _toolsKey(options) {
-    return _trimSlash(options.baseUrl) + "|" + options.model;
-}
-
-// True once this model answered a request with tools by refusing them.
+var TOOLS_REFUSAL_MS = 30 * 60 * 1000;
 function rejectsTools(options) {
-    return _rejectsToolsFor[_toolsKey(options)] === true;
+    var since = _rejectsToolsFor[_toolsKey(options)];
+    return typeof since === "number" && Date.now() - since < TOOLS_REFUSAL_MS;
 }
+
+// Only wording saying the model has no tool calling at all, not a bad schema or a too-large tool result.
+var NO_TOOLS_RE = /(does not|doesn't|do not|don't) support (tools|tool use|tool calling|function calling|functions)|(tools?|tool use|tool calling|function calling|functions) (is |are )?not supported|no tool support/i;
 
 function _retryReason(status, text, body) {
     if (status !== 400 && status !== 422)
         return "";
     if (body.stream_options && /stream_options|include_usage/i.test(text))
         return "stream_options";
-    return body.tools && /tool|function/i.test(text) ? "tools" : "";
+    return body.tools && NO_TOOLS_RE.test(text) ? "tools" : "";
 }
 
 // Builds {url, headers, body} for one request.
-// options: {type, baseUrl, apiKey, model, headers, system, messages, maxTokens, stream, streamUsage,
-//           variantSend, tools, plainMessages}  (streamUsage: false: no stream_options.include_usage;
-//           variantSend: the chosen model variant's request fragment, Variants.sendFor, {} for none;
-//           cache: backends/DirectCache.js (prompt-cache marks, optional); tools: DirectTools.toolDefinitions; plainMessages: the messages without tool calls, for a
-//           model that refuses tools)
+// options: {type, baseUrl, apiKey, model, headers, system, messages, maxTokens, stream, streamUsage (false: no
+//   stream_options.include_usage), variantSend (Variants.sendFor, {} for none), cache (DirectCache.js, optional),
+//   tools (DirectTools.toolDefinitions), plainMessages (the messages without tool calls, for a model that refuses tools)}
 function buildRequest(options) {
     var tools = options.tools && options.tools.length > 0 && !rejectsTools(options) ? options.tools : null;
     var history = !tools && options.plainMessages ? options.plainMessages : options.messages;
@@ -194,9 +191,7 @@ function _anthropicUsage(usage) {
 }
 
 // A reply's content is text, or a list of parts (text and images). `images` is chat/ImageExtract.js.
-function _contentText(content, images) {
-    return typeof content === "string" ? content : (images ? images.textOf(content) : JSON.stringify(content));
-}
+function _contentText(c, images) { return typeof c === "string" ? c : (images ? images.textOf(c) : JSON.stringify(c)); }
 
 // {type: "images", items} for the images a message or delta carries (message.images, image parts).
 function _emitImages(message, images, emit) {
@@ -340,7 +335,7 @@ function send(options) {
                     return;
                 var why = retries < 2 ? _retryReason(xhr.status, xhr.responseText || "", request.body) : "";
                 if (why) {
-                    if (why === "tools") _rejectsToolsFor[_toolsKey(options)] = true;
+                    if (why === "tools") _rejectsToolsFor[_toolsKey(options)] = Date.now();
                     else _rejectsStreamOptions[_trimSlash(options.baseUrl)] = true;
                     retries++;
                     request = buildRequest(options);

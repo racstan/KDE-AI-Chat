@@ -155,6 +155,10 @@ def search_files(root, args):
             if name_glob and not fnmatch.fnmatch(name, name_glob):
                 continue
             path = os.path.join(folder, name)
+            # A link may point out of the workspace (link -> ~/.ssh/id_rsa): only files that really live inside.
+            real = os.path.realpath(path)
+            if os.path.commonpath([root, real]) != root:
+                continue
             try:
                 if os.path.getsize(path) > MAX_SEARCH_FILE or not _is_text(path):
                     continue

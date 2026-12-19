@@ -10,7 +10,7 @@ const read = name => fs.readFileSync(path.join(__dirname, "../../org.kde.plasma.
     .replace(/^\s*\.pragma\s+library\s*$/m, "");
 const ctx = {};
 vm.runInNewContext(read("DirectBackend.js") + "\n" + read("DirectStream.js") + "\n" + read("DirectTools.js")
-    + "\nthis.exports = {send, buildRequest, rejectsTools, createThinkSplitter, toolDefinitions, createCollector, askUserQuestion,"
+    + "\nthis.exports = {send, buildRequest, rejectsTools, TOOLS_REFUSAL_MS, createThinkSplitter, toolDefinitions, createCollector, askUserQuestion,"
     + " assistantMessage, resultMessages, historyMessages, hasToolRounds, parseArgs, cleanSchema, describeCall, toolSummary, ASK_USER, MAX_ROUNDS};", ctx);
 const T = ctx.exports;
 const plain = x => JSON.parse(JSON.stringify(x));
@@ -235,6 +235,40 @@ const tests = {
         first.play();
         assert.strictEqual(made, 1);
         assert.ok(events.some(e => e.type === "error"));
+    },
+
+    a_400_that_only_mentions_a_tool_does_not_turn_tools_off() {
+        // A bad tool schema or a too-large tool result is not "this model has no tools".
+        for (const text of ["Invalid schema for function 'search': type missing", "tool_use ids were found without tool_result blocks"]) {
+            const first = fakeXhr(400, [JSON.stringify({error: {message: text}})]);
+            let made = 0;
+            const options = {type: "openai", baseUrl: "https://badschema.test/v1", model: "m", messages: [], tools: [{x: 1}],
+                             xhrFactory: () => { made++; return first; }, onEvent: () => {}, thinkFactory: T.createThinkSplitter};
+            T.send(options);
+            first.play();
+            assert.strictEqual(made, 1, text);
+            assert.strictEqual(T.rejectsTools(options), false, text);
+        }
+    },
+
+    a_model_that_refused_tools_gets_them_again_later() {
+        const first = fakeXhr(400, ['{"error":{"message":"Tool calling is not supported for this model"}}']);
+        const second = fakeXhr(200, [sse({choices: [{delta: {content: "ok"}}]}) + "data: [DONE]\n\n"]);
+        const xhrs = [first, second];
+        const options = {type: "openai", baseUrl: "https://notools3.test/v1", model: "m", messages: [], tools: [{x: 1}],
+                         xhrFactory: () => xhrs.shift(), onEvent: () => {}, thinkFactory: T.createThinkSplitter};
+        const VmDate = vm.runInContext("Date", ctx);  // the backend's own Date
+        const realNow = VmDate.now;
+        try {
+            T.send(options);
+            first.play();
+            assert.strictEqual(T.rejectsTools(options), true);
+            const later = realNow() + T.TOOLS_REFUSAL_MS + 1000;
+            VmDate.now = () => later;
+            assert.strictEqual(T.rejectsTools(options), false);
+        } finally {
+            VmDate.now = realNow;
+        }
     },
 
     ask_user_arguments_are_made_safe() {

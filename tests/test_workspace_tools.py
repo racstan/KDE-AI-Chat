@@ -50,6 +50,15 @@ def test_list_read_search(ws):
     assert err and "regular expression" in out
 
 
+@pytest.mark.skipif(not hasattr(os, "symlink") or os.name == "nt", reason="symlinks")
+def test_search_does_not_follow_links_out_of_the_workspace(ws):
+    os.symlink(ws.parent / "secret.txt", ws / "link.txt")
+    os.symlink(ws / "README.md", ws / "inside.md")
+    out, err = call("search_files", {"pattern": "secret|world"}, ws)
+    assert not err and "top secret" not in out and "link.txt" not in out
+    assert "inside.md:2:" in out  # a link that stays inside is still searched
+
+
 @pytest.mark.parametrize("path", ["../secret.txt", "/etc/passwd", "src/../../secret.txt"])
 def test_paths_outside_the_workspace_are_refused(ws, path):
     for name, args in (("read_file", {"path": path}), ("list_files", {"path": path}),
