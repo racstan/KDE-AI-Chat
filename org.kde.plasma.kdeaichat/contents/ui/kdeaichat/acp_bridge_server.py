@@ -279,8 +279,11 @@ class Handler(BaseHTTPRequestHandler):
         global last_activity
         if not self._authorised():
             return
-        length = int(self.headers.get("Content-Length") or 0)
-        if length > MAX_BODY:
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = -1
+        if length < 0 or length > MAX_BODY:
             return self._reply(413, {"error": "request too large"})
         try:
             payload = json.loads(self.rfile.read(length) or b"{}")

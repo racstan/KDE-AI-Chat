@@ -291,3 +291,16 @@ def test_replaced_pi_exit_is_not_reported_to_the_new_run(bridge):
     while not q.empty():
         seen.append(q.get_nowait()["type"])
     assert "bridge_exit" not in seen, seen
+
+
+def test_a_bad_content_length_is_refused(bridge):
+    import http.client
+    for value in ("-5", "abc"):
+        conn = http.client.HTTPConnection("127.0.0.1", int(bridge.base.rsplit(":", 1)[1]), timeout=10)
+        conn.putrequest("POST", "/chats/c1/prompt")
+        conn.putheader("Authorization", "Bearer " + bridge.token)
+        conn.putheader("Content-Length", value)
+        conn.endheaders()
+        response = conn.getresponse()
+        assert response.status == 413, value
+        conn.close()

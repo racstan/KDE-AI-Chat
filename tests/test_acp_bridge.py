@@ -238,3 +238,15 @@ def test_agents_without_sessions_support_say_so(bridge):
     # The bridge already runs, so the setting goes with the command.
     status, listed = bridge.post("/sessions", {"command": "env FAKE_ACP_CAPS=minimal fake-acp", "directory": bridge.ws})
     assert status == 200 and listed["supported"] is False and listed["sessions"] == []
+
+
+def test_a_bad_content_length_is_refused(bridge):
+    import http.client
+    for value in ("-5", "abc"):
+        conn = http.client.HTTPConnection("127.0.0.1", int(bridge.base.rsplit(":", 1)[1]), timeout=10)
+        conn.putrequest("POST", "/chats/c1/prompt")
+        conn.putheader("Authorization", "Bearer " + bridge.token)
+        conn.putheader("Content-Length", value)
+        conn.endheaders()
+        assert conn.getresponse().status == 413, value
+        conn.close()
