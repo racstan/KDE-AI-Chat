@@ -6,17 +6,22 @@ Reading tools: list_files, read_file, search_files. Changing tools, each only wh
 and after the user allowed that one call: write_file, edit_file, run_command. Outputs are capped.
 """
 import fnmatch
+import json
 import os
 import re
 import signal
 import subprocess
+import sys
 import tempfile
+import threading
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", ".mypy_cache", ".pytest_cache", ".cache", "dist", "build"}
 MAX_LIST = 500
 MAX_READ_CHARS = 100_000
 MAX_SEARCH_HITS = 200
 MAX_SEARCH_FILE = 1_000_000
+MAX_SEARCH_LINE = 2000
+SEARCH_TIMEOUT = 20
 MAX_WRITE = 2_000_000
 MAX_RUN_OUTPUT = 30_000
 RUN_TIMEOUT_DEFAULT = 60
@@ -141,10 +146,28 @@ def read_file(root, args):
 
 
 def search_files(root, args):
+    """The model's regular expression can take forever (``(a+)+$``), and the bridge serves every chat: the search
+    runs in a process of its own (``python workspace_tools.py search``) that is stopped after SEARCH_TIMEOUT seconds."""
     try:
-        pattern = re.compile(str(args.get("pattern") or ""))
+        re.compile(str(args.get("pattern") or ""))
     except re.error as exc:
         raise ToolError("The pattern isn't a valid regular expression: " + str(exc)) from None
+    try:
+        done = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "search"], input=json.dumps({"root": root, "args": args}).encode(),
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=SEARCH_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        raise ToolError(f"The search took longer than {SEARCH_TIMEOUT} seconds and was stopped. Try a simpler pattern.") from None
+    try:
+        reply = json.loads(done.stdout.decode("utf-8", "replace"))
+    except ValueError:
+        raise ToolError("The search failed.") from None
+    if reply.get("error"):
+        raise ToolError(str(reply["error"]))
+    return str(reply.get("text", ""))
+
+
+def _search(root, args):
+    pattern = re.compile(str(args.get("pattern") or ""))
     base = _inside(root, args.get("path"))
     name_glob = str(args.get("glob") or "")
     hits = []
@@ -164,7 +187,7 @@ def search_files(root, args):
                     continue
                 with open(path, encoding="utf-8", errors="replace") as handle:
                     for number, line in enumerate(handle, 1):
-                        if pattern.search(line):
+                        if pattern.search(line[:MAX_SEARCH_LINE]):
                             hits.append(f"{_rel(root, path)}:{number}: {line.strip()[:300]}")
                             if len(hits) >= MAX_SEARCH_HITS:
                                 return "\n".join(hits) + f"\n[stopped at {MAX_SEARCH_HITS} matches]"
@@ -226,24 +249,56 @@ def run_command(root, args):
     # Its own process group, so a timeout stops everything the command started, not only bash.
     proc = subprocess.Popen(["bash", "-c", command], cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, start_new_session=True)
+    out, err = _Tail(), _Tail()
+    readers = [threading.Thread(target=out.drain, args=(proc.stdout,), daemon=True),
+               threading.Thread(target=err.drain, args=(proc.stderr,), daemon=True)]
+    for reader in readers:
+        reader.start()
     try:
-        stdout, stderr = proc.communicate(timeout=timeout)
+        proc.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
         try:
             os.killpg(proc.pid, signal.SIGKILL)
         except OSError:
             pass
-        stdout, stderr = proc.communicate()
-        out = stdout.decode("utf-8", "replace") + stderr.decode("utf-8", "replace")
-        return _cap(out) + f"\n[stopped after {timeout} seconds]"
-    out = stdout.decode("utf-8", "replace")
-    err = stderr.decode("utf-8", "replace")
-    text = out + (("\n[stderr]\n" + err) if err.strip() else "")
+        proc.wait()
+        for reader in readers:
+            reader.join(5)
+        return _cap(out.text() + err.text()) + f"\n[stopped after {timeout} seconds]"
+    for reader in readers:
+        reader.join(5)
+    text = out.text() + (("\n[stderr]\n" + err.text()) if err.text().strip() else "")
     return _cap(text.strip() or "(no output)") + f"\n[exit code {proc.returncode}]"
 
 
+class _Tail:
+    """What a command wrote, kept in bounded memory: the first and the last MAX_RUN_OUTPUT // 2 bytes, and how much was left out."""
+
+    def __init__(self):
+        self.head, self.tail, self.skipped = b"", b"", 0
+
+    def drain(self, pipe):
+        half = MAX_RUN_OUTPUT // 2
+        while True:
+            chunk = pipe.read1(65536) if hasattr(pipe, "read1") else pipe.read(65536)
+            if not chunk:
+                return
+            if len(self.head) < half:
+                take = chunk[:half - len(self.head)]
+                self.head += take
+                chunk = chunk[len(take):]
+            self.tail += chunk
+            if len(self.tail) > half:
+                self.skipped += len(self.tail) - half
+                self.tail = self.tail[-half:]
+
+    def text(self):
+        middle = f"\n[... {self.skipped} characters left out ...]\n" if self.skipped else ""
+        return self.head.decode("utf-8", "replace") + middle + self.tail.decode("utf-8", "replace")
+
+
 def _cap(text):
-    if len(text) <= MAX_RUN_OUTPUT:
+    if len(text) <= MAX_RUN_OUTPUT + 100:   # a note of what was left out may sit on top of the cap
         return text
     return text[:MAX_RUN_OUTPUT // 2] + f"\n[... {len(text) - MAX_RUN_OUTPUT} characters left out ...]\n" + text[-MAX_RUN_OUTPUT // 2:]
 
@@ -269,3 +324,12 @@ def call(name, arguments, workspace):
         return str(exc), True
     except OSError as exc:
         return f"{name} failed: {exc.strerror or exc}", True
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["search"]:
+    # The search child of search_files: {root, args} on stdin, {text} or {error} on stdout.
+    _job = json.load(sys.stdin)
+    try:
+        print(json.dumps({"text": _search(_job["root"], _job["args"])}))
+    except (ToolError, OSError, re.error) as _exc:
+        print(json.dumps({"error": str(_exc)}))

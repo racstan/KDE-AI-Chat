@@ -124,3 +124,32 @@ def test_no_or_missing_workspace(tmp_path):
 def test_output_is_capped(ws):
     out, err = call("run_command", {"command": "head -c 100000 /dev/zero | tr '\\0' a"}, ws, run=True)
     assert len(out) < wt.MAX_RUN_OUTPUT + 200 and "characters left out" in out
+
+
+def test_a_search_pattern_that_never_ends_is_stopped(ws, monkeypatch):
+    monkeypatch.setattr(wt, "SEARCH_TIMEOUT", 2)
+    (ws / "evil.txt").write_text("a" * 60 + "!\n")
+    started = time.time()
+    out, err = call("search_files", {"pattern": "(a+)+$"}, ws)
+    assert err and "stopped" in out and time.time() - started < 10
+    # the bridge goes on: a normal search still works
+    out, err = call("search_files", {"pattern": "hello"}, ws)
+    assert not err and "README.md:2: hello world" in out
+
+
+def test_search_only_reads_the_start_of_a_very_long_line(ws):
+    (ws / "long.txt").write_text("x" * (wt.MAX_SEARCH_LINE + 50) + "needle\n")
+    out, err = call("search_files", {"pattern": "needle"}, ws)
+    assert not err and out == "No matches."
+
+
+def test_a_bad_pattern_is_reported(ws):
+    out, err = call("search_files", {"pattern": "("}, ws)
+    assert err and "valid regular expression" in out
+
+
+def test_a_command_with_endless_output_is_capped_in_memory_and_time(ws):
+    started = time.time()
+    out, err = call("run_command", {"command": "head -c 300000000 /dev/zero | tr '\\0' a; echo done >&2", "timeout_seconds": 60}, ws, run=True)
+    assert not err and "characters left out" in out and len(out) < wt.MAX_RUN_OUTPUT + 400
+    assert "[exit code 0]" in out and out.count("left out") == 1 and time.time() - started < 50
