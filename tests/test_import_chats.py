@@ -172,3 +172,30 @@ def test_a_damaged_index_is_never_replaced(chat_env, tmp_path, capsys):
     import_chats.COMMANDS["import_run"]({"path": as_zip(tmp_path, "c.zip", claude_export()), "directory": chat_env.dir})
     assert out(capsys)["ok"] is False
     assert "broken" in open(os.path.join(chat_env.dir, "index.ini")).read()
+
+
+def test_an_out_of_range_date_is_dropped_and_the_chat_is_listed(chat_env, tmp_path, capsys):
+    data = chatgpt_export()
+    data[0]["mapping"]["u1"]["message"]["create_time"] = 1e30   # a date no calendar can show
+    path = as_zip(tmp_path, "far.zip", data)
+    import_chats.COMMANDS["import_run"]({"path": path, "directory": chat_env.dir})
+    result = out(capsys)
+    assert result["ok"] and result["imported"] == 2
+    assert {s["value"] for s in chat_files.sessions(chat_env.dir)} >= {"imp-chatgpt-conv-1", "imp-chatgpt-conv-3"}
+    assert import_chats._ms(1e30) == 0
+
+
+def test_chats_written_before_a_failure_are_still_listed(chat_env, tmp_path, capsys, monkeypatch):
+    real = import_chats._chat
+    calls = []
+
+    def flaky(conv):
+        calls.append(conv["id"])
+        if len(calls) == 2:
+            raise RuntimeError("boom")
+        return real(conv)
+    monkeypatch.setattr(import_chats, "_chat", flaky)
+    path = as_zip(tmp_path, "g.zip", chatgpt_export())
+    import_chats.COMMANDS["import_run"]({"path": path, "directory": chat_env.dir})
+    assert out(capsys)["ok"] is False
+    assert "imp-chatgpt-conv-1" in {s["value"] for s in chat_files.sessions(chat_env.dir)}

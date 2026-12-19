@@ -89,16 +89,21 @@ def detect(items: List[Any]) -> str:
 
 # ---- one conversation -> (title, created ms, updated ms, [(role, text, at ms, model)]) ----
 
+MAX_MS = 253402300799000   # 9999-12-31: later dates can't be shown (fromtimestamp raises)
+
+
 def _ms(value: Any) -> int:
-    """Epoch seconds (ChatGPT) or an ISO date (Claude) as milliseconds; 0 when unknown."""
+    """Epoch seconds (ChatGPT) or an ISO date (Claude) as milliseconds; 0 when unknown or out of range."""
     try:
         if isinstance(value, (int, float)) and not isinstance(value, bool):
-            return int(value * 1000) if 0 < value < 1e11 else int(value)
-        if isinstance(value, str) and value:
-            return int(dt.datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp() * 1000)
+            ms = int(value * 1000) if 0 < value < 1e11 else int(value)
+        elif isinstance(value, str) and value:
+            ms = int(dt.datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp() * 1000)
+        else:
+            return 0
+        return ms if 0 < ms <= MAX_MS else 0
     except (ValueError, OverflowError, OSError):
-        pass
-    return 0
+        return 0
 
 
 def _note(name: Any) -> str:
@@ -257,18 +262,20 @@ def cmd_import_run(payload: Dict[str, Any]) -> None:
         with chat_files.locked(directory):
             taken = chat_files.known_ids(directory)
             metas: List[Dict[str, Any]] = []
-            for conv in converted:
-                if conv is None:
-                    empty += 1
-                elif conv["id"] in taken:
-                    existing += 1
-                else:
-                    meta, stored = _chat(conv)
-                    chat_files.write_messages(directory, conv["id"], stored)
-                    metas.append(meta)
-                    taken.add(conv["id"])
-                    imported += 1
-            chat_files.add_to_index(directory, metas)
+            try:
+                for conv in converted:
+                    if conv is None:
+                        empty += 1
+                    elif conv["id"] in taken:
+                        existing += 1
+                    else:
+                        meta, stored = _chat(conv)
+                        chat_files.write_messages(directory, conv["id"], stored)
+                        metas.append(meta)
+                        taken.add(conv["id"])
+                        imported += 1
+            finally:   # the chats written so far get their list entries, even when a later one fails
+                chat_files.add_to_index(directory, metas)
     except Exception as e:  # always answer with JSON, never a traceback
         _out({"ok": False, "error": common.plain_error(e, "This file couldn't be read.", "export")})
         return
