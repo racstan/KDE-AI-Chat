@@ -4,7 +4,7 @@
 // permission requests. `chat` is the widget root (main.qml). Needs Settings › Features › ACP agents; while that
 // is off nothing is sent at all.
 import QtQuick
-import "../backends/AcpBackend.js" as AcpBackend
+import "../backends/BridgeBackend.js" as BridgeBackend
 import "../backends/AcpEvents.js" as AcpEvents
 import "../backends/DirectBackend.js" as DirectBackend
 import "../backends/HttpDeadline.js" as HttpDeadline
@@ -161,7 +161,9 @@ QtObject {
             if (event.type === "done")
                 mode.expireCards();
         };
-        chat.activeXhr = AcpBackend.send(options);
+        options.bridgeName = "ACP bridge";
+        options.startTimeoutMs = 180000;  // starting an agent and opening its session can take a while (npx downloads, logins)
+        chat.activeXhr = BridgeBackend.send(options);
     }
 
     // Cards of this agent still waiting can't be answered any more once its reply ended.
@@ -188,7 +190,7 @@ QtObject {
         var option = AcpEvents.optionFor(card.acpOptions || [], approved, always === true);
         var chatId = card.harnessChatId || chat.currentSessionId;
         chat.updateMessageAt(index, function(msg) { msg.status = "answering..."; });
-        AcpBackend.answerPermission(mode.target(), chatId, permissionId, option, function(ok, status) {
+        BridgeBackend.answer(mode.target(), chatId, "permission", {"requestId": permissionId, "optionId": option || null}, function(ok, status) {
             chat.updateMessageAt(chat.findRequestMessage("permission_request", "permissionId", permissionId), function(msg) {
                 msg.status = ok ? (approved ? "allowed" : "denied") : "pending";
             });
@@ -216,11 +218,11 @@ QtObject {
                 done(false, message);
                 return;
             }
-            AcpBackend.sessionsCall(mode.target(), path, Object.assign({"command": mode.command}, body), function(okCall, result) {
+            BridgeBackend.sessionsCall(mode.target(), path, Object.assign({"command": mode.command}, body), function(okCall, result) {
                 if (!okCall && /connection/.test(String(result))) {
                     // The bridge exited while idle: once more with a fresh one.
                     mode.withBridge(true, function(again) {
-                        if (again) AcpBackend.sessionsCall(mode.target(), path, Object.assign({"command": mode.command}, body), done);
+                        if (again) BridgeBackend.sessionsCall(mode.target(), path, Object.assign({"command": mode.command}, body), done);
                         else done(false, result);
                     });
                     return;

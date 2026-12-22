@@ -1,4 +1,4 @@
-// Applies backend events (DirectBackend.js / OpenCodeBackend.js / PiBackend.js)
+// Applies backend events (DirectBackend.js / OpenCodeBackend.js / BridgeBackend.js)
 // to the open chat: the streamed reply, tool and context parts, permission and
 // question cards, token usage, errors and the end of a reply.
 // `chat` is the widget root (main.qml).
@@ -93,7 +93,7 @@ QtObject {
         try { replies.notifierRef.status.track(change, chatId, requestId); } catch (trackErr) { console.error("Panel status failed:", trackErr); }
     }
 
-    // Applies one backend event (DirectBackend.js / OpenCodeBackend.js / PiBackend.js) to the chat.
+    // Applies one backend event (DirectBackend.js / OpenCodeBackend.js / BridgeBackend.js) to the chat.
     function applyBackendEvent(event, model, extra) {
         if (AgentEvents.isReplyEvent(event.type)) {
             replies.ensureStreamingMessage(model);

@@ -1,11 +1,10 @@
 .pragma library
 
-// ACP backend: talks to the ACP bridge (kdeaichat/acp_bridge_server.py), which runs each ACP chat's agent,
-// and reports progress as backend events (backends/AcpEvents.js maps them; DirectBackend.js and PiBackend.js
-// have the shared contract). The transport is PiBackend.js's: an SSE stream per chat, then the prompt.
+// Talks to the bridge that runs a chat's agent (kdeaichat/pi_bridge_server.py or acp_bridge_server.py): an SSE
+// stream per chat, then the prompt. Progress is reported as backend events (DirectBackend.js has the contract).
 //
-// The event mapper (options.createMapper = AcpEvents.createEventMapper; a .js file can't import another),
-// the SSE parser and XMLHttpRequest are passed in, so tests run it in node.
+// The event mapper (options.createMapper: PiEvents.js or AcpEvents.js createEventMapper; a .js file can't
+// import another), the SSE parser and XMLHttpRequest are passed in, so tests run it in node.
 
 function chatPath(chatId, action) {
     return "/chats/" + encodeURIComponent(chatId) + "/" + action;
@@ -39,14 +38,15 @@ function _errorFrom(text) {
 }
 
 // Runs one prompt. options:
-//   baseUrl, token, chatId, agentName, createMapper(emit, name), body ({command, directory, sessionId, instructions, message, images}),
+//   baseUrl, token, chatId, agentName, bridgeName ("ACP bridge"), createMapper(emit, name), body (the bridge's /prompt payload),
+//   startTimeoutMs (default 30000): how long the bridge may take to accept the prompt; set it for slow starters,
 //   xhrFactory(), parserFactory(onMessage) (DirectBackend.createSseParser),
 //   onEvent(event),
 //   timers ({start(ms, fn) -> handle, clear(handle)}; QML has no setTimeout) and stallMs
 //   (default STALL_MS): the watchdog, see below. Without timers there is none.
 // Returns {abort()}.
 //
-// Watchdog (as in PiBackend.js): once the bridge has accepted the prompt, a stallMs timer runs; when
+// Watchdog: once the bridge has accepted the prompt, a stallMs timer runs; when
 // it fires and the agent sent events meanwhile it simply starts again (one timer per
 // stallMs), so a slow model that keeps sending is never cut off. With no event at all the agent never
 // started; when events stopped, /status is asked: still running means a long tool or an open permission card.
@@ -58,6 +58,7 @@ function send(options) {
     var accepted = false;   // the bridge took the prompt
     var gotEvent = false;   // the agent sent something since then
     var name = options.agentName || "The agent";
+    var bridge = options.bridgeName || "bridge";
     var stamp = 0;          // counts events, so a late status answer can tell it is stale
     var armedAt = 0;        // stamp when the timer was started
     var mapper = null;
@@ -113,11 +114,10 @@ function send(options) {
     function prompt() {
         if (started || closed) return;
         started = true;
-        // Starting an agent and opening its session can take a while (npx downloads, logins).
-        _request(options, "POST", chatPath(options.chatId, "prompt"), options.body, 180000, function(status, text) {
+        _request(options, "POST", chatPath(options.chatId, "prompt"), options.body, options.startTimeoutMs || 30000, function(status, text) {
             if (status < 200 || status >= 300)
-                fail(status === 0 ? name + ": lost the connection to the ACP bridge."
-                     : status === -1 ? name + " took too long to start."
+                fail(status === 0 ? name + ": lost the connection to the " + bridge + "."
+                     : status === -1 && options.startTimeoutMs ? name + " took too long to start."
                      : name + ": " + (_errorFrom(text) || "the bridge refused the message (HTTP " + status + ")."));
             else if (!closed) { accepted = true; arm(); }
         });
@@ -145,9 +145,9 @@ function send(options) {
         offset = text.length;
         if (offset > 50000000) { close(); fail(name + ": the event stream grew too large."); }
         if (stream.readyState === 4 && !closed)
-            fail(stream.status === 401 ? name + ": the bridge didn't accept the widget's token." : name + ": the ACP bridge closed the event stream.");
+            fail(stream.status === 401 ? name + ": the bridge didn't accept the widget's token." : name + ": the " + bridge + " closed the event stream.");
     };
-    stream.onerror = function() { fail(name + ": lost the connection to the ACP bridge."); };
+    stream.onerror = function() { fail(name + ": lost the connection to the " + bridge + "."); };
     stream.open("GET", options.baseUrl + chatPath(options.chatId, "events"), true);
     stream.setRequestHeader("Authorization", "Bearer " + options.token);
     stream.send();
@@ -161,14 +161,15 @@ function send(options) {
     };
 }
 
-// Answers a permission card: the agent's option id, or "" (cancelled). done(ok, status).
-function answerPermission(options, chatId, requestId, optionId, done) {
-    _request(options, "POST", chatPath(chatId, "permission"), {"requestId": requestId, "optionId": optionId || null}, 15000, function(status) {
+// Answers a card of the agent: action is the bridge's route ("ui-response" for Pi's dialogs, "permission" for ACP).
+// done(ok, status).
+function answer(options, chatId, action, body, done) {
+    _request(options, "POST", chatPath(chatId, action), body, 15000, function(status) {
         if (done) done(status >= 200 && status < 300, status);
     });
 }
 
-// The session browser: path "/sessions", "/sessions/open" or "/sessions/delete" with {command, directory, ...};
+// The ACP session browser: path "/sessions", "/sessions/open" or "/sessions/delete" with {command, directory, ...};
 // done(ok, result or error text).
 function sessionsCall(options, path, body, done) {
     _request(options, "POST", path, body, 120000, function(status, text) {
