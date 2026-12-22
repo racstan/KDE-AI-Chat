@@ -1,4 +1,4 @@
-// Tests for chat/PanelStatus.js (priority and clearing rules), run by tests/test_panel_status.py.
+// Tests for chat/PanelStatus.js (priority and clearing rules), run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

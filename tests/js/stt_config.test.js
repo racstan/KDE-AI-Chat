@@ -1,4 +1,4 @@
-// Tests for voice/SttConfig.js and voice/SttEngines.js, run by tests/test_stt_config_js.py.
+// Tests for voice/SttConfig.js and voice/SttEngines.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

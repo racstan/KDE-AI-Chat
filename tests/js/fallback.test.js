@@ -1,4 +1,4 @@
-// Tests for chat/Fallback.js (automatic fallback model), run by tests/test_fallback.py.
+// Tests for chat/Fallback.js (automatic fallback model), run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

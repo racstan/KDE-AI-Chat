@@ -1,4 +1,4 @@
-// Tests for chat/SettingsOpen.js, run by tests/test_settings_open_js.py.
+// Tests for chat/SettingsOpen.js, run by tests/test_js.py.
 const fs = require("fs");
 const path = require("path");
 const assert = require("assert");

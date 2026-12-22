@@ -1,4 +1,4 @@
-// Tests for chat/ToolRules.js (Settings › Tools › Tool permissions), run by tests/test_tool_rules.py.
+// Tests for chat/ToolRules.js (Settings › Tools › Tool permissions), run by tests/test_js.py.
 // With an argument (a JSON list of cases) it prints decide() for each instead, for the Python parity check.
 "use strict";
 const fs = require("fs");

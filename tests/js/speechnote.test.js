@@ -1,5 +1,5 @@
 // Tests for voice/SpeechNote.js and the Speech Note entries of voice/TtsEngines.js and
-// voice/SttEngines.js, run by tests/test_speechnote_js.py.
+// voice/SttEngines.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

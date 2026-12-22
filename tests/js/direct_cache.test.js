@@ -1,5 +1,5 @@
 // Tests for backends/DirectCache.js (prompt-cache marks) and the cache token counts in
-// backends/DirectBackend.js usage events, run by tests/test_direct_cache.py.
+// backends/DirectBackend.js usage events, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

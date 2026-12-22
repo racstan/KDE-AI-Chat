@@ -1,4 +1,4 @@
-// Tests for chat/MemoryRecall.js, run by tests/test_memory_recall.py.
+// Tests for chat/MemoryRecall.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

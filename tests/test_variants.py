@@ -1,8 +1,7 @@
-"""Model variants: tests/js/variants.test.js in node, `pi --list-models` parsing, and the
+"""Model variants (Variants.js: tests/js/variants.test.js): `pi --list-models` parsing, and the
 guard against model ids or level lists written into the provider code."""
 import os
 import re
-import subprocess
 import sys
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -10,12 +9,6 @@ UI = os.path.join(ROOT, "org.kde.plasma.kdeaichat", "contents", "ui")
 sys.path.insert(0, UI)
 
 from kdeaichat import pi_models  # noqa: E402
-
-
-def test_variants_in_node():
-    script = os.path.join(os.path.dirname(__file__), "js", "variants.test.js")
-    result = subprocess.run(["node", script], capture_output=True, text=True, timeout=60)
-    assert result.returncode == 0, result.stdout + result.stderr
 
 
 PI_TABLE = """provider      model                 context  max-out  thinking  images

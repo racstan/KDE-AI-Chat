@@ -1,4 +1,4 @@
-// Tests for backends/AgentEvents.js, run by tests/test_agent_events.py.
+// Tests for backends/AgentEvents.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

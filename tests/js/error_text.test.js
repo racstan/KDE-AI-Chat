@@ -1,4 +1,4 @@
-// Tests for chat/ErrorText.js and chat/PromptTemplates.js, run by tests/test_error_text.py.
+// Tests for chat/ErrorText.js and chat/PromptTemplates.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

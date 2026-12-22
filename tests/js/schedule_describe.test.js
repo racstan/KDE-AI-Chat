@@ -1,5 +1,5 @@
 // Tests for config/ScheduleDescribe.js ("Describe when") and the shared
-// one-shot request in chat/ChatTitle.js, run by tests/test_schedule_ui_js.py.
+// one-shot request in chat/ChatTitle.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

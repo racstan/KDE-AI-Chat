@@ -1,4 +1,4 @@
-// Tests for chat/ChatStats.js (the Chat info panel's totals), run by tests/test_chat_stats.py.
+// Tests for chat/ChatStats.js (the Chat info panel's totals), run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

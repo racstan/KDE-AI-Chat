@@ -1,4 +1,4 @@
-// Tests for config/LocalServers.js, run by tests/test_local_servers_js.py.
+// Tests for config/LocalServers.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

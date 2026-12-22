@@ -1,5 +1,5 @@
 // Tests for chat/MessageContent.js (a user message as request content, with
-// quotes), run by tests/test_message_content.py.
+// quotes), run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

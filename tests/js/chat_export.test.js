@@ -1,4 +1,4 @@
-// Tests for chat/ChatExport.js, run by tests/test_chat_export.py (TZ=UTC).
+// Tests for chat/ChatExport.js, run by tests/test_js.py (TZ=UTC).
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

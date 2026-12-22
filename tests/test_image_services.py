@@ -1,17 +1,10 @@
-"""Runs tests/js/image_services.test.js (AI Horde and Pollinations backends, shared HTTP bits) in node."""
+"""The image backends' constants (their behaviour: tests/js/image_services.test.js)."""
 import json
 import os
 import re
-import subprocess
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 PACKAGE = os.path.join(ROOT, "org.kde.plasma.kdeaichat")
-
-
-def test_image_services():
-    script = os.path.join(os.path.dirname(__file__), "js", "image_services.test.js")
-    result = subprocess.run(["node", script], capture_output=True, text=True, timeout=60)
-    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_horde_client_agent_fallback_is_the_metadata_website():

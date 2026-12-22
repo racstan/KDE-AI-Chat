@@ -1,5 +1,5 @@
 // Tests for chat/ImageExtract.js (images in a model's reply) and Security.validateImageUrl,
-// run by tests/test_image_extract.py.
+// run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

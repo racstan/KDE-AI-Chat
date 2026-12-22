@@ -1,5 +1,5 @@
 // Tests for chat/Skills.js (which skills are on, the system prompt block, the load_skill result) and the
-// load_skill tool definition in backends/DirectTools.js, run by tests/test_skills_js.py.
+// load_skill tool definition in backends/DirectTools.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

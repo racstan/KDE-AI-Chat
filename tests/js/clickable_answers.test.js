@@ -1,5 +1,5 @@
 // Tests for backends/ClickableAnswers.js (what the model sends is made safe) and the two tool
-// definitions and history in backends/DirectTools.js, run by tests/test_clickable_answers.py.
+// definitions and history in backends/DirectTools.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

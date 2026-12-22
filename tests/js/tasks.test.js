@@ -1,4 +1,4 @@
-// Tests for chat/Tasks.js (list order, counts, what changed, elapsed time, /task argument), run by tests/test_tasks_js.py.
+// Tests for chat/Tasks.js (list order, counts, what changed, elapsed time, /task argument), run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

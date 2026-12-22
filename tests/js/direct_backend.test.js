@@ -1,4 +1,4 @@
-// Tests for backends/DirectBackend.js, run by tests/test_direct_backend.py.
+// Tests for backends/DirectBackend.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

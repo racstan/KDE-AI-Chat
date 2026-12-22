@@ -1,4 +1,4 @@
-// Tests for config/McpServers.js (t6), run by tests/test_mcp_servers_js.py.
+// Tests for config/McpServers.js (t6), run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

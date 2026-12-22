@@ -1,5 +1,5 @@
 // Tests for OpenCode 2.x support (backends/OpenCodeProbe.js, OpenCodeV2.js, OpenCodeV2Events.js and
-// OpenCodeBackend.send with the 2.x routes), run by tests/test_opencode_v2.py.
+// OpenCodeBackend.send with the 2.x routes), run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

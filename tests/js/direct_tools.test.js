@@ -1,5 +1,5 @@
 // Tests for backends/DirectTools.js and the tool hooks of backends/DirectBackend.js,
-// run by tests/test_direct_tools.py.
+// run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

@@ -1,4 +1,4 @@
-// Tests for ProviderService.js, run by tests/test_provider_service.py.
+// Tests for ProviderService.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

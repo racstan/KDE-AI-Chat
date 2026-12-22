@@ -1,4 +1,4 @@
-// Tests for chat/DisplayPath.js, run by tests/test_display_path_js.py.
+// Tests for chat/DisplayPath.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

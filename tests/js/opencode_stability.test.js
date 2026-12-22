@@ -1,6 +1,6 @@
 // Regression tests for OpenCode mode's agent list, session and event syncing
 // (backends/OpenCodeBackend.js, OpenCodeAgents.js, OpenCodeHistory.js), run
-// by tests/test_opencode_stability.py. Fixtures under tests/fixtures/ were
+// by tests/test_js.py. Fixtures under tests/fixtures/ were
 // recorded from OpenCode 1.18.31.
 "use strict";
 const fs = require("fs");
