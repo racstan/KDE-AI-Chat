@@ -9,7 +9,7 @@ All paths are inside `org.kde.plasma.kdeaichat/`.
 - **Template**: `translate/plasma_applet_org.kde.plasma.kdeaichat.pot` lists every text the widget shows. It is the starting point for a new language.
 - **Translations**: `contents/locale/<language>/LC_MESSAGES/plasma_applet_org.kde.plasma.kdeaichat.po` (for example `contents/locale/de/LC_MESSAGES/`). The `.mo` file next to it is the compiled copy that Plasma reads.
 - `translate/files.txt` lists the source files that contain texts.
-- `translate/do_translate.py` and `translate/do_translate_fast.py` make the machine translations. They need the Python packages `polib` and `deep_translator`.
+- `translate/do_translate.py` makes the machine translations. It needs the Python packages `polib` and `deep_translator`.
 
 ## How to help
 
