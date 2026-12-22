@@ -3,7 +3,8 @@
 // answers Pi's dialogs. `chat` is the widget root (main.qml).
 import QtQuick
 import "../backends/DirectBackend.js" as DirectBackend
-import "../backends/PiBackend.js" as PiBackend
+import "../backends/BridgeBackend.js" as BridgeBackend
+import "../backends/PiEvents.js" as PiEvents
 import "../Variants.js" as Variants
 import "EffectiveConfig.js" as EffectiveConfig
 import "Personality.js" as Personality
@@ -18,7 +19,7 @@ QtObject {
     // Each model's context size in tokens ("provider/model"), from `pi --list-models` (applyDiscovery).
     property var contextSizes: ({})
 
-    // Timers for PiBackend's watchdog (QML has no setTimeout).
+    // Timers for BridgeBackend's watchdog (QML has no setTimeout).
     readonly property var timers: ({
         "start": function(ms, fn) {
             var t = Qt.createQmlObject("import QtQuick; Timer { repeat: false }", mode);
@@ -208,7 +209,10 @@ QtObject {
                 progressed = true;
             chat.applyBackendEvent(event, label, {"harness": "pi", "chatId": sessionId});
         };
-        chat.activeXhr = PiBackend.send(options);
+        options.agentName = "Pi";
+        options.bridgeName = "Pi bridge";
+        options.createMapper = PiEvents.createEventMapper;
+        chat.activeXhr = BridgeBackend.send(options);
     }
 
     function reply(role, idField, requestId, response, doneStatus) {
@@ -217,7 +221,7 @@ QtObject {
             return;
         var chatId = chat.messages[index].harnessChatId || chat.currentSessionId;
         chat.updateMessageAt(index, function(msg) { msg.status = "answering..."; });
-        PiBackend.replyDialog(mode.target(), chatId, requestId, response, function(ok, status) {
+        BridgeBackend.answer(mode.target(), chatId, "ui-response", Object.assign({"id": requestId}, response), function(ok, status) {
             chat.updateMessageAt(chat.findRequestMessage(role, idField, requestId), function(msg) {
                 msg.status = ok ? doneStatus : "pending";
                 if (ok && response.value !== undefined) msg.submittedAnswer = response.value;

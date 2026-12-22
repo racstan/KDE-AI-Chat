@@ -1,4 +1,4 @@
-// Tests for chat/ChatTitle.js (chat names), run by tests/test_chat_title.py.
+// Tests for chat/ChatTitle.js (chat names), run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

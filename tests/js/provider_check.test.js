@@ -1,4 +1,4 @@
-// Tests for ProviderCheck.js, run by tests/test_provider_check.py.
+// Tests for ProviderCheck.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

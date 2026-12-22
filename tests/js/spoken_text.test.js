@@ -1,4 +1,4 @@
-// Tests for chat/SpokenText.js, run by tests/test_spoken_text.py.
+// Tests for chat/SpokenText.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

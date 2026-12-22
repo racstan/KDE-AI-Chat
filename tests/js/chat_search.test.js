@@ -1,4 +1,4 @@
-// Tests for chat/ChatSearch.js (search across all chats), run by tests/test_chat_search.py.
+// Tests for chat/ChatSearch.js (search across all chats), run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

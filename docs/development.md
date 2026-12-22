@@ -87,7 +87,7 @@ pytest tests/test_security.py::test_name -q # one test
 pytest -q tests/test_qml.py                 # only the QML suite
 ```
 
-- **Python and JS:** JS modules are tested by loading the `.js` source into `node` (see `tests/test_provider_service.py`), so `.js` files must stay plain JavaScript with no QML `.import` lines.
+- **Python and JS:** JS modules are tested by loading the `.js` source into `node` (`tests/js/*.test.js`, all run by `tests/test_js.py`), so `.js` files must stay plain JavaScript with no QML `.import` lines.
 - **QML:** `tests/qml/` runs offscreen with Qt 6's test runner.
   - `tst_components_load.qml` compiles every shipped QML file, so a component that would fail to load in Plasma fails here.
   - New component tests extend `HarnessTestCase` to get `screenshot(item, name)`, which saves to `build/qml-screens/`, and a fake `plasmoid.configuration`.
@@ -111,7 +111,7 @@ podman build -t localhost/act-arch-plasma:latest ci/arch-plasma
 | QML tests | `REQUIRE_QML_TESTS=1 pytest -q tests/test_qml.py` | Run in the Arch container (Plasma 6), because Ubuntu only has Plasma 5. |
 | qmllint ratchet | `scripts/qmllint_ratchet.py` | Each QML file's warning count may only go down. After fixing warnings, run with `--update` **inside the CI container** (counts depend on Qt and module versions). |
 | File sizes | `scripts/check_file_sizes.py` | Source files are limited to 400 lines; the big files listed in `scripts/file_size_allowlist.json` may only shrink. Use `--update` after splitting a file. |
-| Package | (inline in `ci.yml`) | The built `.plasmoid` contains the required files. |
+| Package | (inline in `ci.yml`) | The built `.plasmoid` contains every tracked file. |
 
 To reproduce the CI QML job without pushing:
 

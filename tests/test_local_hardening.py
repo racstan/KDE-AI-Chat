@@ -16,7 +16,7 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "org.kde.plasma.kdeaichat", "contents", "ui"))
-from kdeaichat import common, pi_bridge, schedule_migrate, schedule_runs  # noqa: E402
+from kdeaichat import bridge_launch, common, pi_bridge, schedule_migrate, schedule_runs  # noqa: E402
 
 FIXTURES = os.path.join(ROOT, "tests", "fixtures")
 
@@ -63,14 +63,14 @@ def test_the_bridge_log_is_private_and_rotates(pi_env):
     os.chmod(root, 0o755)
     log = os.path.join(root, "pi-bridge.log")
     with open(log, "wb") as f:
-        f.write(b"x" * (pi_bridge.LOG_MAX_BYTES + 10))
+        f.write(b"x" * (bridge_launch.LOG_MAX_BYTES + 10))
     os.chmod(log, 0o644)
     old = os.umask(0)
     try:
         assert pi_bridge.ensure_bridge()["status"] == "started"
     finally:
         os.umask(old)
-    assert os.path.getsize(log + ".1") > pi_bridge.LOG_MAX_BYTES, "the big log was kept as the previous file"
+    assert os.path.getsize(log + ".1") > bridge_launch.LOG_MAX_BYTES, "the big log was kept as the previous file"
     assert os.path.getsize(log) < 10000
     assert mode(log) == 0o600 and mode(log + ".1") == 0o600
     assert mode(root) == 0o700

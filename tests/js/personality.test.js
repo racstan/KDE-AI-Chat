@@ -1,4 +1,4 @@
-// Tests for chat/Personality.js, run by tests/test_personality.py.
+// Tests for chat/Personality.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

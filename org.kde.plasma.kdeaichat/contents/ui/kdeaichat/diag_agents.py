@@ -16,7 +16,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlsplit
 
-from kdeaichat import chats, opencode_probe, opencode_server, pi_bridge, procs
+from kdeaichat import chats, opencode_probe, opencode_server, pi_bridge
 
 TIMEOUT = 3.0
 VERSION_TIMEOUT = 5.0
@@ -183,12 +183,11 @@ def check_pi() -> List[Dict[str, Any]]:
                     else row("pi-program", "pi", "ok", "pi-ok-plain", binary))
     else:
         rows.append(row("pi-program", "pi", "error", "pi-missing"))
-    state = pi_bridge._read_state()
-    if procs.is_ours(state) and pi_bridge._healthy(int(state.get("port") or 0)):
+    if pi_bridge.bridge.running():
         rows.append(row("pi-bridge", "pi", "ok", "pi-bridge-running"))
         return rows
     problem = ""
-    if not os.path.isfile(pi_bridge.SERVER):
+    if not os.path.isfile(pi_bridge.bridge.server):
         problem = "pi_bridge_server.py is missing"
     else:
         root = parent = chats.data_root()

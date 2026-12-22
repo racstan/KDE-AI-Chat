@@ -28,10 +28,8 @@ Idle Pi processes exit after AGENT_IDLE seconds, and the bridge after
 SERVER_IDLE seconds without any. Stdlib only.
 """
 import collections
-import hmac
 import json
 import os
-import queue
 import re
 import secrets
 import shutil
@@ -40,23 +38,19 @@ import subprocess
 import sys
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 # Started with `python -I`: only this file's own folder is added, for pi_files.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pi_files import default_directory, instructions_file, private_write  # noqa: E402
+from bridge_http import ChatHandler, ChatHub, serve, stop_serving  # noqa: E402
+from pi_files import default_directory, instructions_file  # noqa: E402
 
 AGENT_IDLE = float(os.environ.get("KDEAICHAT_PI_AGENT_IDLE", 15 * 60))
 SERVER_IDLE = float(os.environ.get("KDEAICHAT_PI_SERVER_IDLE", 10 * 60))
-MAX_BODY = 40 * 1024 * 1024
-CHAT_ID = re.compile(r"[A-Za-z0-9._:-]{1,128}")
 THINKING = ("", "off", "minimal", "low", "medium", "high", "xhigh", "max")
 ROUTE = re.compile(r"^/chats/([^/]+)/(events|status|prompt|abort|ui-response|close)\Z")
 
-lock = threading.Lock()
-agents = {}          # chat id -> Agent
-subscribers = {}     # chat id -> set of queue.Queue
-last_activity = time.monotonic()
+hub = ChatHub()
+lock, agents, broadcast = hub.lock, hub.agents, hub.broadcast   # agents: chat id -> Agent
 
 
 def pi_env():
@@ -64,13 +58,6 @@ def pi_env():
     extra = [os.path.expanduser(p) for p in ("~/.npm-global/bin", "~/.local/bin", "~/bin")]
     env["PATH"] = os.pathsep.join([env.get("PATH", "")] + extra)
     return env
-
-
-def broadcast(chat_id, event):
-    line = json.dumps(event, separators=(",", ":"))
-    with lock:
-        for q in list(subscribers.get(chat_id, ())):
-            q.put(line)
 
 
 class Agent:
@@ -218,95 +205,19 @@ def prompt(chat_id, payload):
     return 202, {"ok": True}
 
 
-class Handler(BaseHTTPRequestHandler):
-    token = ""
-
-    def log_message(self, *args):
-        pass
-
-    def _reply(self, status, obj):
-        body = json.dumps(obj).encode()
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def _authorised(self):
-        given = self.headers.get("Authorization", "")
-        if hmac.compare_digest(given.encode(), ("Bearer " + self.token).encode()):
-            return True
-        self._reply(401, {"error": "unauthorised"})
-        return False
-
-    def _route(self):
-        match = ROUTE.match(self.path.split("?", 1)[0])
-        if not match or not CHAT_ID.fullmatch(match.group(1)):
-            self._reply(404, {"error": "not found"})
-            return None, None
-        return match.group(1), match.group(2)
-
-    def do_GET(self):
-        global last_activity
-        if self.path == "/health":
-            return self._reply(200, {"ok": True})
-        if not self._authorised():
-            return
-        chat_id, action = self._route()
-        if action == "status":
-            with lock:
-                agent = agents.get(chat_id)
-            alive = bool(agent and agent.alive())
-            return self._reply(200, {"running": alive and agent.running, "alive": alive})
-        if action != "events":
-            return chat_id and self._reply(405, {"error": "use POST"})
-        q = queue.Queue()
-        with lock:
-            subscribers.setdefault(chat_id, set()).add(q)
-            agent = agents.get(chat_id)
-        self.send_response(200)
-        self.send_header("Content-Type", "text/event-stream")
-        self.send_header("Cache-Control", "no-cache")
-        self.end_headers()
-        try:
-            hello = {"type": "bridge_connected", "running": bool(agent and agent.running)}
-            self.wfile.write(("data: " + json.dumps(hello) + "\n\n").encode())
-            self.wfile.flush()
-            while True:
-                try:
-                    line = q.get(timeout=15)
-                    self.wfile.write(("data: " + line + "\n\n").encode("utf-8"))
-                except queue.Empty:
-                    self.wfile.write(b": keepalive\n\n")
-                self.wfile.flush()
-        except OSError:
-            pass
-        finally:
-            with lock:
-                subscribers.get(chat_id, set()).discard(q)
-                last_activity = time.monotonic()
+class Handler(ChatHandler):
+    hub = hub
+    route = ROUTE
 
     def do_POST(self):
-        global last_activity
         if not self._authorised():
             return
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            length = -1
-        if length < 0 or length > MAX_BODY:
-            return self._reply(413, {"error": "request too large"})
-        try:
-            payload = json.loads(self.rfile.read(length) or b"{}")
-        except ValueError:
-            return self._reply(400, {"error": "invalid JSON"})
-        if not isinstance(payload, dict):
-            return self._reply(400, {"error": "expected an object"})
-        last_activity = time.monotonic()
-        if self.path == "/shutdown":
-            self._reply(200, {"ok": True})
-            threading.Thread(target=shutdown, daemon=True).start()
+        payload = self._payload()
+        if payload is None:
             return
+        hub.last_activity = time.monotonic()
+        if self.path == "/shutdown":
+            return self._shut_down(shutdown)
         chat_id, action = self._route()
         if not chat_id:
             return
@@ -334,18 +245,15 @@ class Handler(BaseHTTPRequestHandler):
         self._reply(200, {"ok": True, "running": bool(agent and agent.running)})
 
 
-server = None
-
-
 def shutdown(only_if_idle=False):
     with lock:
-        if only_if_idle and (agents or any(subscribers.values()) or time.monotonic() - last_activity <= SERVER_IDLE):
+        if only_if_idle and not hub.is_idle(SERVER_IDLE):
             return False  # a prompt or a stream arrived since the janitor looked
         running = list(agents.values())
         agents.clear()
     for agent in running:
         agent.stop()
-    server.shutdown()
+    stop_serving()
     return True
 
 
@@ -354,40 +262,16 @@ def janitor():
         time.sleep(min(30, max(1, AGENT_IDLE / 4)))
         now = time.monotonic()
         with lock:
-            idle = [a for a in agents.values() if not a.running and not subscribers.get(a.chat_id)
+            idle = [a for a in agents.values() if not a.running and not hub.subscribers.get(a.chat_id)
                     and now - a.last_active > AGENT_IDLE]
             for agent in idle:
                 agents.pop(agent.chat_id, None)
-            empty = not agents and not any(subscribers.values()) and now - last_activity > SERVER_IDLE
+            empty = hub.is_idle(SERVER_IDLE)
         for agent in idle:
             agent.stop()
         if empty and shutdown(only_if_idle=True):
             return
 
 
-def write_state(path, port, token):
-    private_write(path, json.dumps({"pid": os.getpid(), "port": port, "token": token, "argv": [sys.executable] + sys.argv}))
-
-
-def main():
-    global server
-    state_path = sys.argv[1]
-    Handler.token = secrets.token_urlsafe(32)
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    server.daemon_threads = True
-    write_state(state_path, server.server_address[1], Handler.token)
-    signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=shutdown, daemon=True).start())
-    threading.Thread(target=janitor, daemon=True).start()
-    try:
-        server.serve_forever()
-    finally:
-        try:
-            with open(state_path, encoding="utf-8") as f:
-                if json.load(f).get("pid") == os.getpid():
-                    os.unlink(state_path)
-        except (OSError, ValueError):
-            pass
-
-
 if __name__ == "__main__":
-    main()
+    serve(Handler, shutdown, janitor)

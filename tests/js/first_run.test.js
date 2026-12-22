@@ -1,4 +1,4 @@
-// Tests for chat/FirstRun.js, run by tests/test_first_run_js.py.
+// Tests for chat/FirstRun.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

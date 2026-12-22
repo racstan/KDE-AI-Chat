@@ -1,5 +1,5 @@
 // Tests for chat/Projects.js and the project layer of chat/EffectiveConfig.js,
-// run by tests/test_projects.py.
+// run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

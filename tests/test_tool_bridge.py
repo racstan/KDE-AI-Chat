@@ -123,7 +123,7 @@ def test_two_starts_at_once_give_one_bridge_and_a_private_log(start, tmp_path):
     start()   # sets up the fake environment; stop it so the next starts race
     run_command(tool_bridge.cmd_tools_bridge_stop)
     deadline = time.time() + 10
-    while tool_bridge._running() and time.time() < deadline:
+    while tool_bridge.bridge.running() and time.time() < deadline:
         time.sleep(0.1)
     log = tmp_path / "data" / "kdeaichat" / "tool-bridge.log"
     os.chmod(log, 0o644)

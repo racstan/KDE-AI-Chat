@@ -13,7 +13,6 @@ import os
 import re
 from typing import Any, Dict, Iterator, Tuple
 
-PLUGIN_IDS = ("org.kde.plasma.kdeaichat", "org.kde.plasma.kdeaichat.dev")
 KEY_NAME = re.compile(r"^(apiKey|[A-Za-z]+ApiKey)\Z")
 MAX_FILE_BYTES = 64 * 1024 * 1024
 

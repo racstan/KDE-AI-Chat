@@ -22,29 +22,23 @@ process it started. Search keys are read from KWallet by this process, kept in
 memory and never logged or returned. Stdlib only.
 """
 import concurrent.futures
-import hmac
 import itertools
-import json
 import os
 import re
-import secrets
-import signal
 import sys
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 # Started with `python -I`: only this file's own folder is added, for the sibling modules.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import schedule_wallet  # noqa: E402
 import web_tools  # noqa: E402
 import workspace_tools  # noqa: E402
+from bridge_http import JsonHandler, serve, stop_serving  # noqa: E402
 from mcp_clients import HttpClient, McpError, StdioClient, format_result  # noqa: E402
 from mcp_config import parse_servers  # noqa: E402
-from pi_files import private_write  # noqa: E402
 
 SERVER_IDLE = float(os.environ.get("KDEAICHAT_TOOL_SERVER_IDLE", 10 * 60))
-MAX_BODY = 4 * 1024 * 1024
 MAX_OUTPUT = 100000
 SEARCH_SERVICES = ("none", "searxng", "brave", "tavily")
 
@@ -55,7 +49,6 @@ registry = {}                    # tool name -> (server name, the server's own t
 web_state = {"search": "none", "url": "", "key": "", "fetch": False}
 busy = 0
 last_activity = time.monotonic()
-server = None
 
 
 def log(message):
@@ -238,26 +231,8 @@ def call_tool(name, arguments, workspace=None):
     return 200, {"output": _cap(text), "isError": is_error}
 
 
-class Handler(BaseHTTPRequestHandler):
-    token = ""
-
-    def log_message(self, *args):
-        pass
-
-    def _reply(self, status, obj):
-        body = json.dumps(obj).encode()
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def _authorised(self):
-        given = self.headers.get("Authorization", "")
-        if hmac.compare_digest(given.encode(), ("Bearer " + self.token).encode()):
-            return True
-        self._reply(401, {"error": "unauthorised"})
-        return False
+class Handler(JsonHandler):
+    max_body = 4 * 1024 * 1024
 
     def do_GET(self):
         if self.path == "/health":
@@ -270,22 +245,11 @@ class Handler(BaseHTTPRequestHandler):
         global busy, last_activity
         if not self._authorised():
             return
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            length = -1
-        if length < 0 or length > MAX_BODY:
-            return self._reply(413, {"error": "request too large"})
-        try:
-            payload = json.loads(self.rfile.read(length) or b"{}")
-        except ValueError:
-            return self._reply(400, {"error": "invalid JSON"})
-        if not isinstance(payload, dict):
-            return self._reply(400, {"error": "expected an object"})
-        if self.path == "/shutdown":
-            self._reply(200, {"ok": True})
-            threading.Thread(target=shutdown, daemon=True).start()
+        payload = self._payload()
+        if payload is None:
             return
+        if self.path == "/shutdown":
+            return self._shut_down(shutdown)
         if self.path not in ("/tools", "/call"):
             return self._reply(404, {"error": "not found"})
         with lock:
@@ -316,7 +280,7 @@ def shutdown(only_if_idle=False):
         registry.clear()
     for entry in running:
         _stop(entry)
-    server.shutdown()
+    stop_serving()
     return True
 
 
@@ -327,29 +291,5 @@ def janitor():
             return
 
 
-def write_state(path, port, token):
-    private_write(path, json.dumps({"pid": os.getpid(), "port": port, "token": token, "argv": [sys.executable] + sys.argv}))
-
-
-def main():
-    global server
-    state_path = sys.argv[1]
-    Handler.token = secrets.token_urlsafe(32)
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    server.daemon_threads = True
-    write_state(state_path, server.server_address[1], Handler.token)
-    signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=shutdown, daemon=True).start())
-    threading.Thread(target=janitor, daemon=True).start()
-    try:
-        server.serve_forever()
-    finally:
-        try:
-            with open(state_path, encoding="utf-8") as f:
-                if json.load(f).get("pid") == os.getpid():
-                    os.unlink(state_path)
-        except (OSError, ValueError):
-            pass
-
-
 if __name__ == "__main__":
-    main()
+    serve(Handler, shutdown, janitor)

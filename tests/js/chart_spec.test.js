@@ -1,4 +1,4 @@
-// Tests for chat/ChartSpec.js, run by tests/test_chart_spec.py.
+// Tests for chat/ChartSpec.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

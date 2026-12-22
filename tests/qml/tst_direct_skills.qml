@@ -4,54 +4,9 @@
 // tst_direct_agent_tools.qml: the real request code against a fake provider; the helper is a stand-in.
 import QtQuick
 import QtTest
-import org.kde.kirigami as Kirigami
-import "../../org.kde.plasma.kdeaichat/contents/ui/chat" as Chat
 
-Item {
+DirectChatFixture {
     id: root
-    width: 480
-    height: 360
-
-    function i18n(text) {
-        for (var i = 1; i < arguments.length; i++)
-            text = text.replace("%" + i, arguments[i]);
-        return text;
-    }
-    function i18np(singular, plural, count) {
-        return (count === 1 ? singular : plural).replace("%1", count);
-    }
-
-    // --- Provider: a fake XMLHttpRequest that plays streamed replies -----------------------------
-    property var xhrs: []
-    function makeXhr() {
-        var x = {"readyState": 0, "status": 0, "responseText": "", "sent": null, "aborted": false,
-            "open": function() {}, "setRequestHeader": function() {},
-            "send": function(body) { x.sent = JSON.parse(body); },
-            "abort": function() { x.aborted = true; },
-            "play": function(status, chunks) {
-                x.status = status;
-                for (var i = 0; i < chunks.length; i++) {
-                    x.responseText += chunks[i];
-                    x.readyState = 3;
-                    x.onreadystatechange();
-                }
-                x.readyState = 4;
-                x.onreadystatechange();
-            }};
-        root.xhrs.push(x);
-        return x;
-    }
-
-    function sse(obj) { return "data: " + JSON.stringify(obj) + "\n\n"; }
-    function toolStream(name, args, id) {
-        var json = JSON.stringify(args);
-        return [sse({"choices": [{"delta": {"content": "Let me check. "}}]}),
-                sse({"choices": [{"delta": {"tool_calls": [{"index": 0, "id": id || "call_1", "type": "function", "function": {"name": name, "arguments": json}}]}}]}),
-                sse({"choices": [{"delta": {}, "finish_reason": "tool_calls"}]}), "data: [DONE]\n\n"];
-    }
-    function textStream(text) {
-        return [sse({"choices": [{"delta": {"content": text}}]}), "data: [DONE]\n\n"];
-    }
 
     // --- The helper: finds skills and reads one ----------------------------------------------------
     property var skillCalls: []     // {command, payload}
@@ -67,117 +22,10 @@ Item {
         onDone(JSON.stringify({"status": "error", "message": "no bridge in this test"}));
     }
 
-    QtObject {
-        id: chat
-        property var plasmoid: QtObject { property var configuration: ({"contextRingEnabled": false, "contextMessageLimit": -1, "enableSystemPrompt": false, "disableStreaming": false, "requestTimeout": 0}) }
-        property var sessions: [{"value": "s1", "messages": []}]
-        property string currentSessionId: "s1"
-        property string currentSessionTitle: "Skills"
-        property var messages: []
-        property bool loading: false
-        property var activeXhr: null
-        property int requestGeneration: 0
-        property string activeRequestSessionId: ""
-        property string compiledSystemPrompt: ""
-        property string currentStreamKey: ""
-        property int currentStreamIndex: -1
-        property string currentStreamText: ""
-        property string currentStreamReasoning: ""
-        property string currentStreamExtractedReasoning: ""
-        property bool streamingResponse: false
-        property var currentStreamUsage: ({})
-        property var walletApiKeys: ({})
-        property var wallet: QtObject { property bool usable: true }
-        property string chatInputText: ""
-        property var attachedFiles: []
-        property var promptTemplates: []
-        property int sent: 0
-        property int saves: 0
-        property var errors: []
-        property var streamBuffer: Chat.StreamBuffer { target: chat; maxChars: 2000000 }
-        property var imageStore: QtObject {
-            function hasImages(message) { return false; }
-            function takeInlineImages(sessionId, reply) { return reply; }
-            function addFromReply() {}
-        }
-        signal clearChatInput()
-        onMessagesChanged: {
-            if (chat.currentStreamIndex >= 0)
-                chat.currentStreamIndex = indexOfId(chat.currentStreamKey);
-        }
-        function indexOfId(id) {
-            for (var i = 0; i < messages.length; i++)
-                if (messages[i].id === id) return i;
-            return -1;
-        }
-        function sessionIndexById(id) { return 0; }
-        function switchSession(id) {}
-        function getSessionProperty(id, key, fallback) { return key === "openCodeWorkspaceCwd" ? root.workspace : fallback; }
-        function effectiveConfig(id) { return {"mode": "provider", "variant": "", "direct": {"provider": "p", "model": ""}}; }
-        function requestIsCurrent(s, g) { return sender.requestIsCurrent(s, g); }
-        function applyBackendEvent(e, m, x) { replies.applyBackendEvent(e, m, x); }
-        function updateMessageAt(i, f) { replies.updateMessageAt(i, f); }
-        function findRequestMessage(r, f, id) { return replies.findRequestMessage(r, f, id); }
-        function resetProviderStreamingState() { replies.resetProviderStreamingState(); }
-        function saveCurrentSessionState(t) { saves++; }
-        function pushErrorMessage(t) { errors = errors.concat([t]); }
-        function triggerNotificationSound() {}
-        function maybeGenerateChatTitle() {}
-        function processNextQueuedMessage() {}
-        function invalidateActiveRequest(p) { sender.invalidateActiveRequest(p); }
-        function stopStreaming() { sender.stopStreaming(); }
-        function scrollToBottom() {}
-        function ensureWalletLoaded() {}
-        function attachmentsReadyToSend() { return true; }
-        function cleanupTemporaryAttachment(p) {}
-        function nameChatFromFirstMessage(t) {}
-        property bool openCodeMode: false
-        property bool piMode: false
-        function applySessionSource(s) {}
-        function setCurrentSessionSource() {}
-        function getEffectiveProvider(id) { return "p"; }
-        function getProviderConfig(p, id) { return root.cfg; }
-        function providerDisplayName(id) { return "Provider"; }
-        function doDirectRequest(c, s, g) { sent++; }
-        function respondToPermission(id, approved, always) { edits.respondToPermission(id, approved, always); }
-        function respondToQuestion(id, v, reject) { edits.respondToQuestion(id, v, reject); }
+    Component.onCompleted: {
+        direct.toolBridge.runHelper = root.fakeBridgeHelper;
+        direct.skills.runHelper = root.fakeSkillsHelper;
     }
-    property string workspace: ""
-
-    Chat.ReplyEvents {
-        id: replies
-        chat: chat
-        notifierRef: QtObject {
-            property var needed: []
-            function replyFinished() {}
-            function failed() {}
-            function inputNeeded(chatId, title, message) { needed = needed.concat([message]); }
-            function inputResolved() {}
-        }
-    }
-    Chat.DirectRequest {
-        id: direct
-        chat: chat
-        xhrFactory: root.makeXhr
-        Component.onCompleted: {
-            toolBridge.runHelper = root.fakeBridgeHelper;
-            skills.runHelper = root.fakeSkillsHelper;
-        }
-    }
-    Chat.SendController {
-        id: sender
-        chat: chat
-        notifierRef: QtObject { function failed() {} }
-        directToolsRef: direct.toolRounds
-    }
-    Chat.MessageEdits {
-        id: edits
-        chat: chat
-        directToolsRef: direct.toolRounds
-    }
-    Chat.Notifier { id: notifier }
-
-    readonly property var cfg: ({"type": "openai-compat", "baseUrl": "https://api.test/v1", "apiKey": "k", "model": "test-model", "headers": {}})
 
     HarnessTestCase {
         id: tc

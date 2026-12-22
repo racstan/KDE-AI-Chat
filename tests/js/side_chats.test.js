@@ -1,4 +1,4 @@
-// Tests for chat/SideChats.js (the pure side chat logic), run by tests/test_side_chats.py.
+// Tests for chat/SideChats.js (the pure side chat logic), run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

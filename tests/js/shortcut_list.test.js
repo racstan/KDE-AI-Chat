@@ -1,4 +1,4 @@
-// Tests for chat/ShortcutList.js (the chat shortcuts and their overrides), run by tests/test_shortcut_list_js.py.
+// Tests for chat/ShortcutList.js (the chat shortcuts and their overrides), run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

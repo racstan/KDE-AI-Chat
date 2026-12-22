@@ -1,4 +1,4 @@
-// Tests for backends/AgUiBackend.js, run by tests/test_agui_backend.py. The fixtures are written
+// Tests for backends/AgUiBackend.js, run by tests/test_js.py. The fixtures are written
 // from the AG-UI spec (docs.ag-ui.com), see docs/plan/10-ag-ui.md.
 "use strict";
 const fs = require("fs");

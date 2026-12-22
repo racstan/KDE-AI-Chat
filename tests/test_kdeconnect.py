@@ -72,9 +72,9 @@ class FakeBus:
             self.auth = data.split(b"\r\n")[0]
             conn.sendall(b"OK 0123456789abcdef\r\n")
             data = data.split(b"\r\n", 1)[1]
-            while b"BEGIN\r\n" not in data:
-                data += conn.recv(4096)
-            assert data == b"BEGIN\r\n"  # Hello only follows after BEGIN, in a later write
+            while len(data) < 7:   # no more than BEGIN: Hello may already be waiting behind it
+                data += conn.recv(7 - len(data))
+            assert data == b"BEGIN\r\n"
             hello = read_call(conn)
             assert hello.fields[minidbus.MEMBER] == "Hello"
             conn.sendall(reply(minidbus.METHOD_RETURN, 1, hello.serial, sig="s", body=(":1.7",)))

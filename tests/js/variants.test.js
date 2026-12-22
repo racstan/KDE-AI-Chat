@@ -1,4 +1,4 @@
-// Tests for model variants (reasoning / thinking levels), run by tests/test_variants.py:
+// Tests for model variants (reasoning / thinking levels), run by tests/test_js.py:
 // Variants.js, the variant parsing in ProviderCheck.js, ProviderVariants.js, the request
 // bodies of DirectBackend.js / OpenCodeBackend.js and OpenCodeCatalog.js, on recorded
 // samples in tests/fixtures (OpenRouter's public /models, Anthropic's documented

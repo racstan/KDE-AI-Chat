@@ -1,4 +1,4 @@
-// Tests for chat/ContextUse.js and the context sizes in ProviderVariants.js, run by tests/test_context_use.py,
+// Tests for chat/ContextUse.js and the context sizes in ProviderVariants.js, run by tests/test_js.py,
 // on the recorded /models samples in tests/fixtures.
 "use strict";
 const fs = require("fs");

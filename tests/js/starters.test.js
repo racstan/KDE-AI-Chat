@@ -1,4 +1,4 @@
-// Tests for chat/Starters.js, run by tests/test_starters_js.py.
+// Tests for chat/Starters.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

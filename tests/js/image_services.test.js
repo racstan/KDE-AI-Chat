@@ -1,5 +1,5 @@
 // Tests for backends/HordeBackend.js, PollinationsBackend.js and ImageHttp.js,
-// run by tests/test_image_services.py. No network: a fake XMLHttpRequest and a fake clock.
+// run by tests/test_js.py. No network: a fake XMLHttpRequest and a fake clock.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

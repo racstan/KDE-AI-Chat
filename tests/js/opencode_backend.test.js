@@ -1,4 +1,4 @@
-// Tests for backends/OpenCodeBackend.js, run by tests/test_opencode_backend.py.
+// Tests for backends/OpenCodeBackend.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

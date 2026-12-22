@@ -1,7 +1,7 @@
 .pragma library
 
 // ACP mode: turns the ACP bridge's events (kdeaichat/acp_agent.py: session/update payloads, permission
-// requests, the prompt's end) into the widget's backend events (see DirectBackend.js and PiBackend.js for the
+// requests, the prompt's end) into the widget's backend events (see DirectBackend.js for the
 // shared contract), and the session browser's history replay into chat messages. Checked against the Agent
 // Client Protocol schema (protocol version 1) and opencode, gemini and goose in ACP mode.
 //

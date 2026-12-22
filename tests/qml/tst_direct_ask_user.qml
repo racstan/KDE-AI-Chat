@@ -5,178 +5,19 @@
 // answering: tap an option, type an answer, dismiss, stop, or write something else.
 import QtQuick
 import QtTest
-import org.kde.kirigami as Kirigami
 import "../../org.kde.plasma.kdeaichat/contents/ui/chat" as Chat
 
-Item {
+DirectChatFixture {
     id: root
-    width: 480
-    height: 360
 
-    function i18n(text) {
-        for (var i = 1; i < arguments.length; i++)
-            text = text.replace("%" + i, arguments[i]);
-        return text;
-    }
-
-    property var xhrs: []
-    function makeXhr() {
-        var x = {"readyState": 0, "status": 0, "responseText": "", "sent": null, "aborted": false,
-            "open": function() {}, "setRequestHeader": function() {},
-            "send": function(body) { x.sent = JSON.parse(body); },
-            "abort": function() { x.aborted = true; },
-            "play": function(status, chunks) {
-                x.status = status;
-                for (var i = 0; i < chunks.length; i++) {
-                    x.responseText += chunks[i];
-                    x.readyState = 3;
-                    x.onreadystatechange();
-                }
-                x.readyState = 4;
-                x.onreadystatechange();
-            }};
-        root.xhrs.push(x);
-        return x;
-    }
-
-    function sse(obj) { return "data: " + JSON.stringify(obj) + "\n\n"; }
-    function askStream(args, id) {
-        var json = JSON.stringify(args);
-        var cut = Math.floor(json.length / 2);
-        return [sse({"choices": [{"delta": {"content": "I need one detail. "}}]}),
-                sse({"choices": [{"delta": {"tool_calls": [{"index": 0, "id": id || "call_1", "type": "function", "function": {"name": "ask_user", "arguments": json.substring(0, cut)}}]}}]}),
-                sse({"choices": [{"delta": {"tool_calls": [{"index": 0, "function": {"arguments": json.substring(cut)}}]}}]}),
-                sse({"choices": [{"delta": {}, "finish_reason": "tool_calls"}]}), "data: [DONE]\n\n"];
-    }
-    function textStream(text) {
-        return [sse({"choices": [{"delta": {"content": text}}]}), "data: [DONE]\n\n"];
-    }
-
-    // The widget root, as far as these modules use it.
-    QtObject {
-        id: chat
-        property var plasmoid: QtObject { property var configuration: ({"contextRingEnabled": false, "contextMessageLimit": -1, "enableSystemPrompt": false, "disableStreaming": false, "requestTimeout": 0}) }
-        property var sessions: [{"value": "s1", "messages": []}]
-        property string currentSessionId: "s1"
-        property string currentSessionTitle: "Pick a thing"
-        property var messages: []
-        property bool loading: false
-        property var activeXhr: null
-        property int requestGeneration: 0
-        property string activeRequestSessionId: ""
-        property string compiledSystemPrompt: ""
-        property string currentStreamKey: ""
-        property int currentStreamIndex: -1
-        property string currentStreamText: ""
-        property string currentStreamReasoning: ""
-        property string currentStreamExtractedReasoning: ""
-        property bool streamingResponse: false
-        property var currentStreamUsage: ({})
-        property var walletApiKeys: ({})
-        property var wallet: QtObject { property bool usable: true }
-        property string chatInputText: ""
-        property var attachedFiles: []
-        property var promptTemplates: []
-        property int sent: 0
-        property int saves: 0
-        property var errors: []
-        property var streamBuffer: Chat.StreamBuffer { target: chat; maxChars: 2000000 }
-        // No pictures in these replies (chat/ImageStore.qml is tested in tst_image_store.qml).
-        property var imageStore: QtObject {
-            function hasImages(message) { return false; }
-            function takeInlineImages(sessionId, reply) { return reply; }
-            function addFromReply() {}
-        }
-        signal clearChatInput()
-        onMessagesChanged: {
-            if (chat.currentStreamIndex >= 0)
-                chat.currentStreamIndex = indexOfId(chat.currentStreamKey);
-        }
-        function indexOfId(id) {
-            for (var i = 0; i < messages.length; i++)
-                if (messages[i].id === id) return i;
-            return -1;
-        }
-        function sessionIndexById(id) { return 0; }
-        function switchSession(id) {}
-        function getSessionProperty(id, key, fallback) { return fallback; }
-        function effectiveConfig(id) { return {"mode": "provider", "variant": "", "direct": {"provider": "p", "model": ""}}; }
-        function requestIsCurrent(s, g) { return sender.requestIsCurrent(s, g); }
-        function applyBackendEvent(e, m, x) { replies.applyBackendEvent(e, m, x); }
-        function updateMessageAt(i, f) { replies.updateMessageAt(i, f); }
-        function findRequestMessage(r, f, id) { return replies.findRequestMessage(r, f, id); }
-        function resetProviderStreamingState() { replies.resetProviderStreamingState(); }
-        function saveCurrentSessionState(t) { saves++; }
-        function pushErrorMessage(t) { errors = errors.concat([t]); }
-        function triggerNotificationSound() {}
-        function maybeGenerateChatTitle() {}
-        function processNextQueuedMessage() {}
-        function invalidateActiveRequest(p) { sender.invalidateActiveRequest(p); }
-        function stopStreaming() { sender.stopStreaming(); }
-        function scrollToBottom() {}
-        function ensureWalletLoaded() {}
-        function attachmentsReadyToSend() { return true; }
-        function cleanupTemporaryAttachment(p) {}
-        function nameChatFromFirstMessage(t) {}
-        property bool openCodeMode: false
-        property bool piMode: false
-        function applySessionSource(s) {}
-        function setCurrentSessionSource() {}
-        function getEffectiveProvider(id) { return "p"; }
-        function getProviderConfig(p, id) { return root.cfg; }
-        function providerDisplayName(id) { return "Provider"; }
-        function doDirectRequest(c, s, g) { sent++; }
-        function respondToQuestion(id, v, reject) { edits.respondToQuestion(id, v, reject); }
-        function questionOptionSelected(id, q, l) { return edits.questionOptionSelected(id, q, l); }
-        function toggleQuestionOption(id, q, l, m) { edits.toggleQuestionOption(id, q, l, m); }
-        function submitQuestionAnswer(id, q, f) { edits.submitQuestionAnswer(id, q, f); }
-    }
-
-    Chat.ReplyEvents {
-        id: replies
-        chat: chat
-        notifierRef: QtObject {
-            id: notice
-            function replyFinished() {}
-            function failed() {}
-            property var needed: []
-            function inputNeeded(chatId, title, message) { needed = needed.concat([message.role + ":" + message.questionId]); }
-            function inputResolved() {}
-        }
-    }
-    Chat.DirectRequest {
-        id: direct
-        chat: chat
-        xhrFactory: root.makeXhr
-    }
-    Chat.SendController {
-        id: sender
-        chat: chat
-        notifierRef: QtObject { function failed() {} }
-        directToolsRef: direct.toolRounds
-    }
-    Chat.MessageEdits {
-        id: edits
-        chat: chat
-        directToolsRef: direct.toolRounds
-    }
-
-    readonly property var cfg: ({"type": "openai-compat", "baseUrl": "https://api.test/v1", "apiKey": "k", "model": "test-model", "headers": {}})
-
-    // The newest question card message.
-    readonly property var questionMessage: {
-        var list = chat.messages;
-        for (var i = list.length - 1; i >= 0; i--)
-            if (list[i].role === "question_request") return list[i];
-        return ({});
-    }
+    readonly property var questionMessage: newest("question_request")
 
     Chat.QuestionCard {
         id: card
         x: 10
         y: 10
         width: 400
-        chat: chat
+        chat: root.chat
         message: root.questionMessage
     }
 
@@ -222,7 +63,7 @@ Item {
         function askAndWait(args) {
             start();
             compare(root.xhrs.length, 1);
-            root.xhrs[0].play(200, root.askStream(args));
+            root.xhrs[0].play(200, root.toolStream("ask_user", args, "", "I need one detail. "));
             compare(root.questionMessage.status, "pending");
         }
 
@@ -247,7 +88,8 @@ Item {
             verify(chat.loading, "the request waits for the answer");
             // With the popup closed this is what sends the "Input needed" notification.
             compare(notice.needed.length, 1);
-            verify(notice.needed[0].indexOf("question_request:ask-") === 0);
+            compare(notice.needed[0].role, "question_request");
+            verify(notice.needed[0].questionId.indexOf("ask-") === 0);
             verify(findButton(card, "Red"));
             tc.screenshot(root, "direct-ask-user-pending");
         }
@@ -364,7 +206,7 @@ Item {
         function test_an_unknown_tool_gets_an_error_result_and_the_request_goes_on() {
             start();
             root.xhrs[0].play(200, [
-                sse({"choices": [{"delta": {"tool_calls": [{"index": 0, "id": "c1", "function": {"name": "nope", "arguments": "{}"}}]}}]}),
+                root.sse({"choices": [{"delta": {"tool_calls": [{"index": 0, "id": "c1", "function": {"name": "nope", "arguments": "{}"}}]}}]}),
                 "data: [DONE]\n\n"]);
             compare(root.xhrs.length, 2);
             verify(root.xhrs[1].sent.messages[2].content.indexOf("Unknown tool") >= 0);

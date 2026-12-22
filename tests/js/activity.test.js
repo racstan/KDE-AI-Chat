@@ -1,4 +1,4 @@
-// Tests for chat/Activity.js, run by tests/test_activity.py.
+// Tests for chat/Activity.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

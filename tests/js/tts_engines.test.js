@@ -1,4 +1,4 @@
-// Tests for voice/TtsEngines.js and chat/ReadAloudAction.js, run by tests/test_tts_engines_js.py.
+// Tests for voice/TtsEngines.js and chat/ReadAloudAction.js, run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

@@ -1,4 +1,4 @@
-// Tests for chat/EffectiveConfig.js (which mode/provider/model a chat uses), run by tests/test_effective_config.py.
+// Tests for chat/EffectiveConfig.js (which mode/provider/model a chat uses), run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");

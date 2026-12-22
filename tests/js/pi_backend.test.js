@@ -1,4 +1,4 @@
-// Tests for backends/PiBackend.js, run by tests/test_pi_backend.py. The
+// Tests for backends/PiEvents.js and backends/BridgeBackend.js (Pi mode), run by tests/test_js.py. The
 // fixtures are real `pi --mode rpc` output (Pi 0.84, local Ollama qwen3:8b).
 "use strict";
 const fs = require("fs");
@@ -13,7 +13,10 @@ function load(file, names) {
     vm.runInNewContext(src + "\nthis.exports = {" + names.join(",") + "};", ctx);
     return ctx.exports;
 }
-const PI = load("PiBackend.js", ["chatPath", "createEventMapper", "send", "replyDialog"]);
+const PI = load("PiEvents.js", ["createEventMapper"]);
+const BB = load("BridgeBackend.js", ["send", "answer"]);
+// As chat/PiMode.qml sends a prompt.
+const send = options => BB.send(Object.assign({agentName: "Pi", bridgeName: "Pi bridge", createMapper: PI.createEventMapper}, options));
 const DB = load("DirectBackend.js", ["createSseParser"]);
 const plain = x => JSON.parse(JSON.stringify(x));
 const fixture = name => fs.readFileSync(path.join(__dirname, "../fixtures", name), "utf8")
@@ -122,7 +125,7 @@ const tests = {
                 }};
         }
         const events = [];
-        const handle = PI.send({baseUrl: "http://127.0.0.1:5000", token: "tok", chatId: "chat 1", body: {message: "hi", directory: "/w"},
+        const handle = send({baseUrl: "http://127.0.0.1:5000", token: "tok", chatId: "chat 1", body: {message: "hi", directory: "/w"},
                                 xhrFactory, parserFactory: DB.createSseParser, onEvent: e => events.push(plain(e))});
         assert.deepStrictEqual(events, [{type: "start"}]);
         assert.strictEqual(stream.url, "http://127.0.0.1:5000/chats/chat%201/events");
@@ -153,7 +156,7 @@ const tests = {
                 this.onreadystatechange();
             }});
         const events = [];
-        PI.send({baseUrl: "http://b", token: "t", chatId: "c", body: {}, xhrFactory, parserFactory: DB.createSseParser,
+        send({baseUrl: "http://b", token: "t", chatId: "c", body: {}, xhrFactory, parserFactory: DB.createSseParser,
                  onEvent: e => events.push(plain(e))});
         stream.readyState = 3; stream.responseText = 'data: {"type":"bridge_connected"}\n\n';
         stream.onreadystatechange();
@@ -166,8 +169,8 @@ const tests = {
         const xhrFactory = () => ({open(m, u) { this.u = u; }, setRequestHeader() {},
             send(body) { sent.push({u: this.u, body: JSON.parse(body)}); this.readyState = 4; this.status = 200; this.onreadystatechange(); }});
         let ok = null;
-        PI.replyDialog({baseUrl: "http://b", token: "t", xhrFactory}, "c", "d1", {value: "No"}, r => { ok = r; });
-        PI.replyDialog({baseUrl: "http://b", token: "t", xhrFactory}, "c", "d2", {cancelled: true});
+        BB.answer({baseUrl: "http://b", token: "t", xhrFactory}, "c", "ui-response", {id: "d1", value: "No"}, r => { ok = r; });
+        BB.answer({baseUrl: "http://b", token: "t", xhrFactory}, "c", "ui-response", {id: "d2", cancelled: true});
         assert.strictEqual(ok, true);
         assert.deepStrictEqual(plain(sent), [{u: "http://b/chats/c/ui-response", body: {id: "d1", value: "No"}},
                                              {u: "http://b/chats/c/ui-response", body: {id: "d2", cancelled: true}}]);
@@ -191,7 +194,7 @@ function watchdogRig(statusAnswer) {
         return x;
     };
     const events = [];
-    PI.send({baseUrl: "http://b", token: "t", chatId: "c", body: {}, xhrFactory, parserFactory: DB.createSseParser, stallMs: 60000,
+    send({baseUrl: "http://b", token: "t", chatId: "c", body: {}, xhrFactory, parserFactory: DB.createSseParser, stallMs: 60000,
              onEvent: e => events.push(plain(e)),
              timers: {start(ms, fn) { const t = {fn, ms, live: true}; timers.push(t); return t; }, clear(t) { t.live = false; }}});
     let text = "";

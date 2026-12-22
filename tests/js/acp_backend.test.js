@@ -1,4 +1,4 @@
-// Tests for backends/AcpEvents.js and backends/AcpBackend.js (ACP mode), run by tests/test_acp_backend.py.
+// Tests for backends/AcpEvents.js and backends/BridgeBackend.js (ACP mode), run by tests/test_js.py.
 "use strict";
 const fs = require("fs");
 const vm = require("vm");
@@ -13,7 +13,7 @@ function load(file, names) {
     return ctx.exports;
 }
 const EV = load("AcpEvents.js", ["createEventMapper", "permissionEvent", "optionFor", "historyMessages", "contentText"]);
-const BE = load("AcpBackend.js", ["send", "answerPermission", "sessionsCall"]);
+const BE = load("BridgeBackend.js", ["send", "answer", "sessionsCall"]);
 const DB = load("DirectBackend.js", ["createSseParser"]);
 const plain = x => JSON.parse(JSON.stringify(x));
 const upd = (u, replay) => ({type: "update", update: u, replay: !!replay});
@@ -128,11 +128,11 @@ const tests = {
         stream.onreadystatechange();
         assert.deepStrictEqual(events[1], {type: "text_delta", delta: "Yo"});
         let answered = null;
-        BE.answerPermission(opts, "c 1", "p1", "a", ok => { answered = ok; });
+        BE.answer(opts, "c 1", "permission", {requestId: "p1", optionId: "a"}, ok => { answered = ok; });
         assert.strictEqual(requests[1].url, "http://b/chats/c%201/permission");
         assert.deepStrictEqual(requests[1].body, {requestId: "p1", optionId: "a"});
         assert.strictEqual(answered, true);
-        BE.answerPermission(opts, "c 1", "p2", "", () => {});
+        BE.answer(opts, "c 1", "permission", {requestId: "p2", optionId: null}, () => {});
         assert.deepStrictEqual(requests[2].body, {requestId: "p2", optionId: null});
         handle.abort();
         assert.strictEqual(requests[3].url, "http://b/chats/c%201/abort");

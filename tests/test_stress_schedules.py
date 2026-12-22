@@ -87,8 +87,9 @@ def test_save_many_schedules_then_delete_all(sched_env, capsys):
     assert left == [], "timers left after deleting every schedule: %s" % left
 
 
-def test_save_beyond_the_maximum_is_refused_cleanly(sched_env, capsys):
-    cap = schedule_store.MAX_SCHEDULES
+def test_save_beyond_the_maximum_is_refused_cleanly(sched_env, capsys, monkeypatch):
+    cap = 12   # filling the real 500 took a minute
+    monkeypatch.setattr(schedule_store, "MAX_SCHEDULES", cap)
     out = None
     for i in range(cap + 3):
         out = call("schedule_save", {"schedule": dict(BASE, id="s-%d" % i)}, capsys)
