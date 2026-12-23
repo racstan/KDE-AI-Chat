@@ -140,8 +140,12 @@ Kirigami.FormLayout {
             }
             oc.found = oc.foundText(result);
             oc.detected = result.actual === "1" || result.actual === "2" ? result.actual : "";
-            if (result.kind === "v1" || result.kind === "v2" || result.kind === "v2-auth" || result.kind === "v2-denied") {
-                if (result.kind === "v2-auth" || result.kind === "v2-denied") {
+            var refused = result.kind === "v2-auth" || result.kind === "v2-denied";
+            if (refused && oc.local && oc._autoStarted !== oc.serverRoot() && oc.helper) {
+                oc._autoStarted = oc.serverRoot();   // the helper knows the password of a server it started without KWallet
+                oc.runServer("opencode_server_start");
+            } else if (result.kind === "v1" || result.kind === "v2" || result.kind === "v2-auth" || result.kind === "v2-denied") {
+                if (refused) {
                     oc.providers = [];
                     oc.status = oc.found + " " + connection.describe(result, serverRoot());
                 } else {
@@ -209,6 +213,7 @@ Kirigami.FormLayout {
             try { result = JSON.parse(stdout); } catch (e) { result = {"status": "error", "message": stderr || stdout}; }
             var messages = {"started": i18n("OpenCode started."), "already-running": i18n("OpenCode is already running."),
                             "stopped": i18n("OpenCode stopped.")};
+            if (command === "opencode_server_start") connection.takeAnswer(oc.serverRoot(), result);
             oc.status = messages[result.status] || result.message || i18n("OpenCode: %1", result.status);
             if ((result.status === "started" || result.status === "already-running") && result.password === true && oc.wallet)
                 oc.wallet.load(function() { oc.refresh(); });   // the helper made a password and put it in KWallet

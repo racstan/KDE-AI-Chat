@@ -17,7 +17,8 @@ docs/plan/08-opencode-v2.md.
   unreachable anything else (host name, TLS, reset)
 
 2.x servers use HTTP Basic: user ``opencode``, password from the server's
-``OPENCODE_SERVER_PASSWORD`` (also ``OPENCODE_PASSWORD`` from 2.4). The password is kept in KWallet (entry ``opencode-server``)
+``OPENCODE_SERVER_PASSWORD`` (also ``OPENCODE_PASSWORD`` from 2.4). The password is kept in KWallet (entry ``opencode-server``;
+without KWallet, opencode_server.py keeps the one of its own server)
 and only ever sent in the Authorization header, never on a command line.
 """
 import base64

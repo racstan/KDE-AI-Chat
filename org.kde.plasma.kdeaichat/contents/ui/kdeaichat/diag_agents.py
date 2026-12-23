@@ -136,7 +136,7 @@ def check_opencode(raw_url: str, timeout: float = TIMEOUT, password: Optional[st
         return [row("opencode-server", "opencode", "error", "opencode-bad-url", raw_url)]
     binary = opencode_server.find_binary()
     version = _version([binary]) if binary else ""
-    found = opencode_probe.probe(url, opencode_probe.wallet_password() if password is None else password, timeout)
+    found = opencode_probe.probe(url, opencode_server.server_password(url) if password is None else password, timeout)
     kind = found["kind"]
     if kind in ("v1", "v2"):
         shown = found["version"] or version

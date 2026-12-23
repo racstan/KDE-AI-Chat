@@ -34,8 +34,28 @@ QtObject {
     // What OpenCodeBackend.send takes as `api`: the 2.x routes, or nothing for 1.x.
     readonly property var api: v2 ? OpenCodeV2.api : null
 
-    function password() {
-        return String((walletKeys || {})["opencode-server"] || "");
+    // The password of a server the helper started while KWallet couldn't keep it: {url, password}, for that address only.
+    property var ownServer: ({})
+
+    function password(url) {
+        var own = connection.ownServer;
+        return own.password && own.url === (url || connection.checkedUrl) ? own.password : String((walletKeys || {})["opencode-server"] || "");
+    }
+
+    // Takes the answer of the helper's opencode_server_start for the server at baseUrl.
+    function takeAnswer(baseUrl, answer) {
+        connection.ownServer = answer.serverPassword ? {"url": baseUrl, "password": String(answer.serverPassword)} : {};
+    }
+
+    function _isLocal(baseUrl) { return /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\]):(\d+)/i.exec(baseUrl); }
+    function _refused(result) { return result.kind === "v2-auth" || result.kind === "v2-denied"; }
+    function _askHelper(baseUrl, directory, done) {
+        connection.runHelper("opencode_server_start", {"port": Number(connection._isLocal(baseUrl)[2]), "directory": directory, "version": connection.forcedVersion}, function(stdout) {
+            var answer = {};
+            try { answer = JSON.parse(stdout) || {}; } catch (e) { answer = {}; }
+            connection.takeAnswer(baseUrl, answer);
+            done(answer);
+        });
     }
 
     // The Authorization header value for the server ("" when there is no password).
@@ -78,7 +98,7 @@ QtObject {
 
     function detect(baseUrl, done) {
         var forced = connection.forcedVersion;
-        var auth = forced === "1" ? "" : OpenCodeProbe.authHeader(connection.password());
+        var auth = forced === "1" ? "" : OpenCodeProbe.authHeader(connection.password(baseUrl));
         var entry = {"deadline": Date.now() + connection.lookTimeoutMs, "finished": false, "finish": null};
         entry.finish = function(result) {
             if (entry.finished)
@@ -115,7 +135,16 @@ QtObject {
         if (connection.kind !== "" && connection.checkedUrl === baseUrl)
             done();
         else
-            connection.detect(baseUrl, function() { done(); });
+            connection.detect(baseUrl, function(result) {
+                // A server that wants a password: it may be one the helper started before Plasma was restarted.
+                if (!connection._refused(result) || !connection._isLocal(baseUrl) || !connection.runHelper || connection.ownServer.url === baseUrl)
+                    done();
+                else
+                    connection._askHelper(baseUrl, "", function(answer) {
+                        if (answer.serverPassword) connection.detect(baseUrl, function() { done(); });
+                        else done();
+                    });
+            });
     }
 
     // Plain words for a look that did not find a usable server.
@@ -152,14 +181,11 @@ QtObject {
             if (reload) connection.reloadKeys(look); else look();
         }
         function notRunning(result) {
-            var match = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\]):(\d+)/i.exec(baseUrl);
-            if (!match || !connection.runHelper) {
+            if (!connection._isLocal(baseUrl) || !connection.runHelper) {
                 fail(result);
                 return;
             }
-            connection.runHelper("opencode_server_start", {"port": Number(match[2]), "directory": directory, "version": connection.forcedVersion}, function(stdout) {
-                var started = {};
-                try { started = JSON.parse(stdout); } catch (e) { started = {}; }
+            connection._askHelper(baseUrl, directory, function(started) {
                 if (started.status === "started" || started.status === "already-running")
                     afterStart(started);
                 else
@@ -170,9 +196,9 @@ QtObject {
             connection.detect(baseUrl, function(result) {
                 if (result.kind === "v1" || result.kind === "v2")
                     finish(true, "");
-                else if ((result.kind === "v2-auth" || result.kind === "v2-denied") && !retried && connection.reloadKeys)
+                else if (connection._refused(result) && !retried && connection.reloadKeys)
                     connection.reloadKeys(function() { look(true); });   // the wallet may not have been read yet
-                else if (result.kind === "down" || result.kind === "timeout" || result.kind === "unreachable")
+                else if (result.kind === "down" || result.kind === "timeout" || result.kind === "unreachable" || connection._refused(result))
                     notRunning(result);
                 else
                     fail(result);

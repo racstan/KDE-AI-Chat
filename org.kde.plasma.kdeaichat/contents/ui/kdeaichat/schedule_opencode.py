@@ -67,7 +67,7 @@ class Server:
     def __init__(self, base: str, directory: str):
         self.process: Optional[subprocess.Popen] = None
         self.base = base
-        self.password = opencode_probe.wallet_password()
+        self.password = opencode_server.server_password(base)
         found = opencode_probe.probe(base, self.password)
         if opencode_probe.is_up(found["kind"]):
             if found["kind"] not in ("v1", "v2"):
