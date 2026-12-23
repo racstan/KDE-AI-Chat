@@ -249,6 +249,16 @@ Item {
             compare(chat.memory.blockFor("a"), "", "without the mark only matches go");
         }
 
+        function test_a_memory_used_earlier_in_the_chat_goes_with_later_messages() {
+            addAll([{text: "My dog is called Rex", scope: "all"}, {text: "I drink green tea", scope: "all"}]);
+            chat.currentSessionId = "a";
+            chat.messages = [{role: "user", content: "what is my dog called"}];
+            verify(chat.memory.blockFor("a").indexOf("Rex") > 0);
+            chat.messages = [{role: "user", content: "capital of Peru"}];
+            var block = chat.memory.blockFor("a");
+            verify(block.indexOf("Rex") > 0 && block.indexOf("tea") < 0, block);
+        }
+
         function test_off_switches_send_nothing() {
             addAll([{text: "My dog is called Rex", scope: "all", pinned: true}]);
             verify(directSent("a").text.indexOf("Rex") > 0);

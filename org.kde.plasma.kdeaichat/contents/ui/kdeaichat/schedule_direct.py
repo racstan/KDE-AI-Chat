@@ -8,6 +8,7 @@ Anthropic ``/messages``); no tools, no streaming. The answer's
 import http.client
 import json
 import re
+import secrets
 import urllib.error
 import urllib.request
 from typing import Any, Dict, List, Optional
@@ -19,6 +20,11 @@ MAX_RESPONSE_BYTES = 20_000_000
 
 class RunError(Exception):
     """A run that failed with a message for the user (never contains the key)."""
+
+
+def is_opencode_go(base_url: str) -> bool:
+    """OpenCode Go refuses a request without ``x-opencode-session`` (issue #18)."""
+    return bool(re.match(r"^https?://(www\.)?opencode\.ai/(inference|zen)/go(/|$)", base_url or "", re.I))
 
 
 def build_request(cfg: Dict[str, Any], key: str, model: str, system: str,
@@ -44,6 +50,8 @@ def build_request(cfg: Dict[str, Any], key: str, model: str, system: str,
             body["usage"] = {"include": True}
     if tools:
         body["tools"] = tools   # background tasks (task_direct.py): the shapes of DirectTools.toolDefinitions
+    if is_opencode_go(base):    # as ProviderService.js withSessionHeader: a stable id for each conversation
+        headers["x-opencode-session"] = str(cfg.get("sessionId") or "") or "kdeaichat-" + secrets.token_hex(8)
     for name, value in (cfg.get("headers") or {}).items():
         if value:
             headers[str(name)] = str(value)

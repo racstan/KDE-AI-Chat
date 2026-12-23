@@ -250,6 +250,32 @@ const tests = {
         assert.strictEqual(V2.api.endEvent({data: [{type: "idle"}].concat(messages)}, "ses_1").type, "session.execution.succeeded");
     },
 
+    cached_tokens_count_live_and_in_history() {
+        const out = [];
+        const m = V2E.createEventMapper("ses_1", e => out.push(plain(e)), createInner);
+        const tokens = {input: 88, output: 14, reasoning: 0, cache: {read: 5340, write: 3}};
+        m.handle({type: "session.step.ended", data: {sessionID: "ses_1", assistantMessageID: "msg_a", tokens, cost: 0}});
+        const usage = out.find(e => e.type === "usage");
+        assert.strictEqual(usage.cacheRead, 5340);
+        assert.strictEqual(usage.contextUsed, 88 + 14 + 5340 + 3);
+        const parts = V2.toHistory([{id: "msg_a", type: "assistant", tokens, content: []}])[0].parts;
+        assert.deepStrictEqual(plain(parts[0].tokens.cache), {read: 5340, write: 3});
+    },
+
+    a_rejected_tool_is_not_an_error() {
+        const out = [];
+        const m = V2E.createEventMapper("ses_1", e => out.push(plain(e)), createInner);
+        const ev = (type, data) => m.handle({type, data: Object.assign({sessionID: "ses_1"}, data)});
+        const error = {type: "aborted", message: "Step interrupted"};
+        ev("session.execution.started", {});
+        ev("session.step.failed", {assistantMessageID: "msg_a", error});
+        ev("session.execution.interrupted", {});
+        assert.ok(!out.some(e => e.type === "error"));
+        assert.strictEqual(out[out.length - 1].type, "done");
+        assert.strictEqual(V2.toHistory([{id: "msg_a", type: "assistant", error, content: []}])[0].info.error, undefined);
+        assert.strictEqual(V2.toHistory([{id: "msg_a", type: "assistant", error: {type: "x", message: "no credits"}, content: []}])[0].info.error.message, "no credits");
+    },
+
     history_asks_for_the_newest_messages_and_puts_them_in_order() {
         assert.ok(V2.api.historyPath("s").includes("order=desc"));
         const history = V2.api.history({data: [{id: "m2", type: "assistant", content: [{type: "text", text: "yes"}]}, {id: "m1", type: "user", text: "ok?"}]});

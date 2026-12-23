@@ -35,6 +35,9 @@ def insecure_key_url(url: str) -> bool:
     return not (host in ("localhost", "::1") or host.startswith("127."))
 
 
+USER_AGENT = "KDE-AI-Chat"
+
+
 class _KeepKeysHome(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
         sent = _credentials(req.headers) + _credentials(req.unredirected_hdrs)
@@ -50,7 +53,11 @@ class _KeepKeysHome(urllib.request.HTTPRedirectHandler):
 
 
 def build_opener() -> urllib.request.OpenerDirector:
-    return urllib.request.build_opener(_KeepKeysHome)
+    opener = urllib.request.build_opener(_KeepKeysHome)
+    # Python's own name ("Python-urllib/3.x") is blocked by servers behind Cloudflare (HTTP 403, "error code: 1010"),
+    # OpenCode Go among them. A request that names itself keeps its name.
+    opener.addheaders = [("User-Agent", USER_AGENT)]
+    return opener
 
 
 def urlopen(request: Any, timeout: Optional[float] = None):  # type: ignore[no-untyped-def]

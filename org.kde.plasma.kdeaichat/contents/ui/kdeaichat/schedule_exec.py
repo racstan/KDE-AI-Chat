@@ -54,6 +54,7 @@ def _run_direct(config, chat, project, eff, prompt) -> Dict[str, Any]:
     if not key and not cfg["allowEmptyKey"]:
         raise RunError(f"there is no API key for \"{provider}\" in KWallet.")
     turns = ctx.history(chat["messages"] + [{"role": "user", "content": prompt}], config)
+    cfg["sessionId"] = chat.get("value", "")
     result = schedule_direct.send(cfg, key, model, ctx.system_prompt(config, chat, project, direct=True), turns,
                                   ctx.max_tokens(chat), _direct_timeout(config))
     result["model"] = model

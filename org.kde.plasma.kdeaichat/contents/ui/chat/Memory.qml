@@ -162,12 +162,18 @@ QtObject {
     function forRequest(sessionId) {
         var id = sessionId || (chat ? chat.currentSessionId : "");
         var messages = _messages(id);
+        var session = chat && _session(id);
+        var previous = session ? chat.getSessionProperty(id, "memoryUsedIds", []) : [];
+        // Used earlier in this chat: they stay. What /memories sent is for one message only and doesn't count.
+        var kept = session ? chat.getSessionProperty(id, "memoryKeptIds", []) : [];
+        var all = _wantsAll(messages);
         var chosen = activeFor(id)
-            ? MemoryRecall.recall(applicableFor(id), MemoryRecall.queryFor(messages), budget, _wantsAll(messages))
+            ? MemoryRecall.recall(applicableFor(id), MemoryRecall.queryFor(messages), budget, all, kept)
             : {"block": "", "ids": []};
-        var previous = chat && _session(id) ? chat.getSessionProperty(id, "memoryUsedIds", []) : [];
-        if (_session(id) && JSON.stringify(previous || []) !== JSON.stringify(chosen.ids))
+        if (session && JSON.stringify(previous || []) !== JSON.stringify(chosen.ids))
             chat.setSessionProperty(id, "memoryUsedIds", chosen.ids);
+        if (session && !all && JSON.stringify(kept || []) !== JSON.stringify(chosen.ids))
+            chat.setSessionProperty(id, "memoryKeptIds", chosen.ids);
         return chosen;
     }
 

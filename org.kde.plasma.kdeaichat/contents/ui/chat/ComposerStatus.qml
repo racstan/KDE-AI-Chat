@@ -21,7 +21,15 @@ RowLayout {
     readonly property string voiceText: voice && voice.statusText ? voice.statusText : ""
     readonly property bool busy: !!chat && (chat.loading || (voiceText !== "" && voiceText !== "Reading aloud..." && voiceText !== "Paused" && !voice.callModeActive))
     readonly property bool isNewChat: !!chat && (chat.messages || []).length === 0
+    // The reply can't go on before you answer the card in the chat.
+    readonly property bool waitingForYou: {
+        var list = chat ? chat.messages || [] : [];
+        var last = list.length > 0 ? list[list.length - 1] : null;
+        return !!last && (last.role === "permission_request" || last.role === "question_request") && last.status === "pending";
+    }
     readonly property string text: {
+        if (chat.loading && status.waitingForYou)
+            return i18n("Waiting for your answer. Esc stops it.");
         if (chat.loading)
             return chat.currentStreamIndex >= 0 ? i18n("Writing… Esc stops it.") : i18n("Thinking… Esc stops it.");
         if (voiceText !== "")
@@ -43,7 +51,7 @@ RowLayout {
     PC3.BusyIndicator {
         objectName: "statusSpinner"
         // A reply that has started shows its own spinner in the message.
-        running: status.busy && !(status.chat.loading && status.chat.currentStreamIndex >= 0)
+        running: status.busy && !status.waitingForYou && !(status.chat.loading && status.chat.currentStreamIndex >= 0)
         visible: running
         Layout.preferredWidth: Kirigami.Units.iconSizes.small
         Layout.preferredHeight: Kirigami.Units.iconSizes.small

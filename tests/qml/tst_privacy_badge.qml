@@ -82,6 +82,15 @@ Item {
             compare(label(), "OpenCode agent");
         }
 
+        function test_a_card_waiting_for_you_says_so() {
+            chat.messages = [{"role": "user", "content": "x"}, {"role": "permission_request", "status": "pending"}];
+            chat.loading = true;
+            compare(status.text, "Waiting for your answer. Esc stops it.");
+            chat.messages = [{"role": "user", "content": "x"}, {"role": "permission_request", "status": "allowed"}];
+            compare(status.text, "Thinking… Esc stops it.");
+            chat.loading = false;
+        }
+
         function test_shown_in_a_chat_with_messages_too() {
             chat.messages = [{"role": "user", "content": "hi"}];
             wait(30);

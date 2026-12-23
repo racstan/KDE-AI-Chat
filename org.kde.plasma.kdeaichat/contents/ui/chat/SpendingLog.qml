@@ -34,8 +34,10 @@ QtObject {
         var config = (spending.chat.plasmoid && spending.chat.plasmoid.configuration) || ({});
         if (config.spendingEnabled === false)
             return;  // Settings › Features › Spending and budgets is off: no log, no alerts
+        // The log's input includes the cached part. OpenCode and Pi count that part apart from the input.
+        var cached = u.mode === "opencode" || u.mode === "pi" ? (Number(u.cacheRead) || 0) + (Number(u.cacheWrite) || 0) : 0;
         var entry = {"at": Date.now(), "provider": String(u.provider), "model": String(u.model || ""), "mode": String(u.mode || ""),
-                     "input": Number(u.input) || 0, "output": Number(u.output) || 0, "cacheRead": Number(u.cacheRead) || 0,
+                     "input": (Number(u.input) || 0) + cached, "output": Number(u.output) || 0, "cacheRead": Number(u.cacheRead) || 0,
                      "cost": typeof u.cost === "number" && isFinite(u.cost) && u.cost >= 0 ? u.cost : null};
         spending.runHelper("usage_add", {"entry": entry, "budgets": Spending.parseBudgets(config.spendingBudgets),
                                          "alertPercent": config.spendingAlertPercent,

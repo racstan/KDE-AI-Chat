@@ -27,7 +27,7 @@ def message_text(task: Dict[str, Any]) -> str:
     answer = str(task.get("result") or "").strip()
     if answer:
         parts.append(answer[:MAX_ANSWER] + ("\n\n_The answer was shortened; open the task for the rest._" if len(answer) > MAX_ANSWER else ""))
-    parts.append("_Open the task in the Tasks list for its notes and log._")
+    parts.append("*Open the task in the Tasks list for its notes and log.*")
     return "\n\n".join(parts)
 
 

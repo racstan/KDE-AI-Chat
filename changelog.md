@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Background tasks and schedules work with OpenCode Go.** Its server refused them (HTTP 403) because they didn't name the widget or carry a session id, as live chats do.
+- **“Check now” on a web page watch no longer reports a failure** after a check that went well, and the background check no longer ends as failed.
+- **Memories stay for the whole chat.** One used earlier in a chat still goes with later messages, so the AI no longer takes back what it said from it.
+- **OpenCode 2: tokens are counted in full.** Cached tokens were left out of the context count. Settings › Spending now also counts them for OpenCode and Pi.
+- **OpenCode 2: rejecting a tool no longer shows “Something went wrong”.**
+- Longer and Shorter no longer pile up in your message: the newest one replaces the last.
+- The line above the message box says “Waiting for your answer” while a permission or question card waits for you.
+- A second press on a permission card no longer changes an answer already given.
+- A model that isn't included in your plan offers “Change model”.
+- Charts also draw from two other common formats that models write.
+- Lists in Settings › Appearance show their full text.
+
 ## [1.6.0] - 2026-12-23
 
 ### Changed

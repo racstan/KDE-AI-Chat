@@ -208,3 +208,10 @@ def test_draft_is_taken_once(sched_env, capsys):
     assert json.loads(capsys.readouterr().out)["draft"] == {"url": "https://x.example/", "kind": "appears", "needle": "hi"}
     watch_store.cmd_watch_draft_take({})
     assert json.loads(capsys.readouterr().out)["draft"] is None
+
+
+def test_check_command_answers_with_json(tmp_path, monkeypatch, capsys):
+    """The command itself, as "Check now" and the timer run it."""
+    monkeypatch.setattr(watch_check, "run_checks", lambda ident: {"ok": True, "checked": 1, "alerts": 0, "watches": []})
+    watch_check.cmd_watch_check({"id": "w-1"})
+    assert json.loads(capsys.readouterr().out) == {"ok": True, "checked": 1, "alerts": 0, "watches": []}

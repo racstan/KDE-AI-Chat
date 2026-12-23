@@ -206,7 +206,7 @@ def _say(value: Dict[str, Any]) -> None:
 
 def _run(action) -> None:  # type: ignore[no-untyped-def]
     try:
-        _say(dict(ok=True, **action()))
+        _say({"ok": True, **action()})   # a check brings its own "ok"
     except (ValueError, OSError) as e:
         _say({"ok": False, "error": str(e)})
 

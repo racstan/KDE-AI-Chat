@@ -116,7 +116,12 @@ QtObject {
         var copy = before.slice(0, lastUserIdx + 1).concat(queuedAfter(before, lastUserIdx));
         if (promptModifier) {
             var item = Object.assign({}, copy[lastUserIdx]);
-            item.content = item.content + "\n\n" + promptModifier;
+            // Longer or Shorter again: the new wish takes the place of the last one.
+            var last = String(item.regenerateWish || "");
+            var text = String(item.content || "");
+            if (last && text.slice(-last.length) === last) text = text.slice(0, -last.length);
+            item.regenerateWish = "\n\n" + promptModifier;
+            item.content = text + item.regenerateWish;
             item.at = Date.now();
             item.time = TimeFormat.nowTime(item.at);
             copy[lastUserIdx] = item;

@@ -167,6 +167,7 @@ def run(task: Dict[str, Any], *, cfg: Dict[str, Any], key: str, model: str, syst
     """Runs the loop; returns {"status": "done" | "stopped" | "failed", "text", "reason"} and keeps the task's counters."""
     tid = task["id"]
     kind = cfg["type"]
+    cfg = dict(cfg, sessionId=tid)
     tools = tool_definitions(kind, bridge.tools)
     messages: List[Dict[str, Any]] = [{"role": "user", "content": task["request"]}]
     deadline = clock() + limits["maxMinutes"] * 60

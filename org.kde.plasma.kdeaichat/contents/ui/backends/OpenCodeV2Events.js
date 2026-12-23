@@ -93,7 +93,7 @@ function createEventMapper(sessionId, emit, createInner) {
         } else if (type === "session.step.ended" && d.tokens) {
             ensureAssistant(sid, d.assistantMessageID);
             send("message.part.updated", {"sessionID": sid, "part": {"id": d.assistantMessageID ? d.assistantMessageID + ":usage" : "step-" + (++steps), "messageID": d.assistantMessageID, "type": "step-finish",
-                                           "cost": d.cost || 0, "tokens": {"input": d.tokens.input || 0, "output": d.tokens.output || 0, "reasoning": d.tokens.reasoning || 0}}});
+                                           "cost": d.cost || 0, "tokens": {"input": d.tokens.input || 0, "output": d.tokens.output || 0, "reasoning": d.tokens.reasoning || 0, "cache": d.tokens.cache}}});
         } else if (type === "permission.asked") {
             permissionSessions[String(d.id || "")] = sid;
             send("permission.asked", d);
@@ -104,6 +104,8 @@ function createEventMapper(sessionId, emit, createInner) {
             send("session.status", {"sessionID": sid, "status": {"type": "busy"}});
         } else if (type === "session.status") {
             send("session.status", {"sessionID": sid, "status": d.status || {}});
+        } else if (type === "session.step.failed" && d.error && d.error.type === "aborted") {
+            busy[sid] = true;  // you rejected a tool or stopped the reply: nothing went wrong
         } else if (type === "session.execution.failed" || type === "session.step.failed") {
             busy[sid] = true;
             send("session.error", {"sessionID": sid, "error": {"message": _message(d.error, "the request failed.")}});

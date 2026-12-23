@@ -218,6 +218,12 @@ DirectToolsFixture {
             compare(callsTo("/call").length, 0);
         }
 
+        function test_a_second_press_never_changes_an_answered_card() {
+            chat.messages = [{"id": "p1", "role": "permission_request", "permissionId": "old-2", "status": "allowed", "content": "", "at": 1}];
+            direct.toolRounds.respondToPermission("old-2", true, false);
+            compare(chat.messages[0].status, "allowed");
+        }
+
         function test_an_unknown_tool_lists_what_is_available() {
             start();
             root.xhrs[0].play(200, root.toolStream("nope", {}, "c1"));

@@ -258,6 +258,18 @@ TestCase {
         chat.messages = [];
     }
 
+    // Longer, then Shorter: the second wish takes the place of the first in your message.
+    function test_a_new_wish_replaces_the_last_one() {
+        chat.messages = [{"role": "user", "content": "What is rsync?", "at": 1}, {"role": "assistant", "content": "a", "at": 2}];
+        edits.regenerateResponse(1, "Longer please.");
+        compare(chat.messages[0].content, "What is rsync?\n\nLonger please.");
+        chat.messages = chat.messages.concat([{"role": "assistant", "content": "b", "at": 3}]);
+        edits.regenerateResponse(1, "Shorter please.");
+        compare(chat.messages[0].content, "What is rsync?\n\nShorter please.");
+        chat.sent = 0;
+        chat.messages = [];
+    }
+
     // A chat started with "/image <prompt>" is named after the prompt, not the command.
     function test_image_chat_title() {
         chat.sessions = [];
