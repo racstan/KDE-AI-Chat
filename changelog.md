@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-23
+
 ### Fixed
 - **Background tasks and schedules work with OpenCode Go.** Its server refused them (HTTP 403) because they didn't name the widget or carry a session id, as live chats do.
 - **“Check now” on a web page watch no longer reports a failure** after a check that went well, and the background check no longer ends as failed.
