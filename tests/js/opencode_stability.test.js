@@ -18,7 +18,7 @@ function load(file, names) {
 const OC = load("OpenCodeBackend.js", ["send"]);
 OC.createEventMapper = load("OpenCodeEvents.js", ["createEventMapper"]).createEventMapper;
 const DB = load("DirectBackend.js", ["createSseParser"]);
-const Agents = load("OpenCodeAgents.js", ["normalize", "comboModel", "indexOf"]);
+const Agents = load("OpenCodeAgents.js", ["normalize", "resolve", "comboModel", "indexOf"]);
 const History = load("OpenCodeHistory.js", ["toMessages"]);
 const AgentEvents = load("AgentEvents.js", ["applyToReply"]);
 const plain = x => JSON.parse(JSON.stringify(x));
@@ -42,11 +42,12 @@ function fakeServer(route) {
     srv.xhrFactory = () => ({
         readyState: 0, status: 0, responseText: "",
         open(method, url) { this.method = method; this.url = url; },
-        setRequestHeader() {},
+        headers: {},
+        setRequestHeader(name, value) { this.headers[name] = value; },
         abort() { this.aborted = true; },
         send(body) {
             this.body = body ? JSON.parse(body) : null;
-            if (this.method === "GET" && /\/event(\?|$)/.test(this.url)) { srv.streams.push(this); return; }
+            if (this.method === "GET" && /\/events?(\?|$)/.test(this.url)) { srv.streams.push(this); return; }
             srv.requests.push(this);
             const answer = route(this.method, this.url, this.body);
             if (answer) srv.answer(this, answer.status, answer.text);
@@ -206,6 +207,54 @@ const tests = {
                                    ev("ses_new", "session.status", {status: {type: "busy"}}),
                                    ev("ses_new", "session.idle", {})]);
         assert.deepStrictEqual(events[events.length - 1], {type: "done", reason: "complete"});
+    },
+
+    events_through_the_relay_end_the_stream_after_each_reply() {
+        const srv = fakeServer(() => ({status: 200, text: "{}"}));
+        let relay = {baseUrl: "http://127.0.0.1:5000", token: "tok"};
+        const extra = {relay: done => done(relay), auth: "Basic x"};
+        const ids = [];
+        for (let i = 0; i < 3; i++) {
+            const {events} = start(srv, "ses_A", extra);
+            const stream = srv.streams[i];
+            assert.strictEqual(stream.url, "http://127.0.0.1:5000/events");
+            assert.strictEqual(stream.headers.Authorization, "Bearer tok");
+            assert.strictEqual(stream.headers["X-Target"], "http://127.0.0.1:4096/event?directory=%2Fw");
+            assert.strictEqual(stream.headers["X-Target-Authorization"], "Basic x");
+            srv.write(stream, [CONNECTED, ev("ses_A", "session.status", {status: {type: "busy"}}), ev("ses_A", "session.status", {status: {type: "idle"}})]);
+            assert.strictEqual(events[events.length - 1].type, "done");
+            const close = srv.requests[srv.requests.length - 1];
+            assert.strictEqual(close.url, "http://127.0.0.1:5000/streams/close");
+            assert.strictEqual(close.headers.Authorization, "Bearer tok");
+            assert.deepStrictEqual(close.body, {id: stream.headers["X-Stream-Id"]});
+            ids.push(close.body.id);
+        }
+        assert.strictEqual(new Set(ids).size, 3, "each stream has its own id");
+        relay = null;   // it could not be started
+        start(srv, "ses_A", extra);
+        assert.strictEqual(srv.streams[3].url, "http://127.0.0.1:4096/event?directory=%2Fw");
+        assert.strictEqual(srv.streams[3].headers.Authorization, "Basic x");
+    },
+
+    stopping_while_the_relay_starts_opens_no_stream() {
+        const srv = fakeServer(() => ({status: 200, text: "{}"}));
+        let ready = null;
+        const {events, handle} = start(srv, "ses_A", {relay: done => { ready = done; }});
+        handle.abort();
+        ready({baseUrl: "http://r", token: "t"});
+        assert.strictEqual(srv.streams.length, 0);
+        assert.strictEqual(events[events.length - 1].reason, "aborted");
+    },
+
+    agents_of_2x_are_sent_by_id_and_shown_by_name() {
+        const list = Agents.normalize({data: [{id: "build", name: "Build", mode: "primary", hidden: false}, {id: "plan", name: "Plan", mode: "primary"},
+                                              {id: "explore", name: "Explore", mode: "subagent"}]});
+        assert.deepStrictEqual(plain(list), [{text: "Build", value: "build"}, {text: "Plan", value: "plan"}]);
+        assert.strictEqual(Agents.resolve(list, "Build"), "build", "a name saved by an older version");
+        assert.strictEqual(Agents.resolve(list, "plan"), "plan");
+        assert.strictEqual(Agents.resolve(list, "gone"), "gone");
+        assert.strictEqual(Agents.resolve([], "Build"), "Build");
+        assert.strictEqual(Agents.resolve([{text: "Plan", value: "x"}, {text: "y", value: "Plan"}], "Plan"), "Plan", "a real id wins");
     },
 
     stopping_while_the_session_is_created_opens_no_stream() {

@@ -8,6 +8,7 @@
 // directory matters: agents defined in the workspace (.opencode/agent/*.md,
 // its opencode.json) are only listed for it. Subagents and hidden agents
 // (compaction, title, summary) can't run a chat, so they are left out.
+// OpenCode 2.x gives each agent an id ("build") next to its name ("Build") and takes only the id.
 
 // Built-in helper agents; only used to filter entries that don't say their mode.
 var HELPER_AGENTS = ["compaction", "explore", "general", "summary", "title"];
@@ -26,14 +27,17 @@ function _selectable(name, entry) {
 // payload: the /agent answer (an array), or an object holding one under
 // agents/agent/data/items, or a {name: spec} map. Returns [{text, value}].
 function normalize(payload) {
-    var names = [];
+    var names = [];   // what is sent: the id, or on 1.x the name
+    var labels = {};
     function add(entry, keyName) {
-        var name = typeof entry === "string" ? entry : (entry && (entry.name || entry.id || entry.value || entry.text));
+        var name = typeof entry === "string" ? entry : (entry && (entry.id || entry.name || entry.value || entry.text));
         name = name || keyName || "";
         if (typeof name !== "string" || name === "" || name.length > 128 || names.indexOf(name) >= 0 || names.length >= 100)
             return;
-        if (_selectable(name, entry))
-            names.push(name);
+        if (!_selectable(name, entry))
+            return;
+        names.push(name);
+        labels[name] = entry && typeof entry.name === "string" && entry.name !== "" ? entry.name.substring(0, 128) : name;
     }
     function read(value) {
         if (!value)
@@ -62,8 +66,18 @@ function normalize(payload) {
     read(payload);
     var result = [];
     for (var n = 0; n < names.length; n++)
-        result.push({"text": names[n], "value": names[n]});
+        result.push({"text": labels[names[n]], "value": names[n]});
     return result;
+}
+
+// The agent to send for a saved one: up to 1.5.3 an agent's name was saved, which OpenCode 2.x refuses.
+function resolve(list, saved) {
+    var found = "";
+    for (var i = 0; i < (list || []).length; i++) {
+        if (list[i].value === saved) return saved;
+        if (!found && list[i].text === saved) found = list[i].value;
+    }
+    return found || saved;
 }
 
 // What the agent selector lists for a chat whose agent is `current`: the

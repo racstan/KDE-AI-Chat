@@ -68,9 +68,9 @@ QQC2.Popup {
     readonly property var agentOptions: {
         var options = [];
         if (mode === "opencode") {
-            var agents = draft.names(chat ? chat.openCodeAgentsList : [], "").slice(1);
+            var agents = (chat ? chat.openCodeAgentsList : []) || [];
             for (var j = 0; j < agents.length; j++)
-                options.push({"value": agents[j], "text": agents[j]});
+                options.push({"value": agents[j].value, "text": agents[j].text});
         }
         return options;
     }

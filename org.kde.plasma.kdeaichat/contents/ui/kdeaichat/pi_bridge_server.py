@@ -22,6 +22,7 @@ Routes:
   POST /chats/<id>/abort
   POST /chats/<id>/ui-response   {id, value | confirmed | cancelled}
   POST /chats/<id>/close         stops that chat's Pi process
+  POST /streams/close            {id}: ends the event stream opened with that X-Stream-Id
   POST /shutdown
 
 Idle Pi processes exit after AGENT_IDLE seconds, and the bridge after
@@ -218,6 +219,8 @@ class Handler(ChatHandler):
         hub.last_activity = time.monotonic()
         if self.path == "/shutdown":
             return self._shut_down(shutdown)
+        if self.path == "/streams/close":
+            return self._close_stream(payload)
         chat_id, action = self._route()
         if not chat_id:
             return

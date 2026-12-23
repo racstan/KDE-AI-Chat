@@ -5,7 +5,6 @@
 import QtQuick
 import "../backends/AgentEvents.js" as AgentEvents
 import "../backends/DirectBackend.js" as DirectBackend
-import "../backends/OpenCodeAgents.js" as OpenCodeAgents
 import "../backends/OpenCodeBackend.js" as OpenCodeBackend
 import "../backends/OpenCodeCatalog.js" as OpenCodeCatalog
 import "../backends/OpenCodeEvents.js" as OpenCodeEvents
@@ -20,8 +19,8 @@ QtObject {
     id: mode
 
     property var chat: null
-    property int _agentsRequest: 0
-    property var _agentWaiters: []
+    readonly property OpenCodeAgentList agentList: OpenCodeAgentList { chat: mode.chat; connection: mode.connection }
+    readonly property OpenCodeRelay relay: OpenCodeRelay { chat: mode.chat }
     // Each model's context size in tokens ("provider/model"), from the server's catalog.
     property var contextSizes: ({})
     property Component _timer: Component { Timer {} }
@@ -109,18 +108,28 @@ QtObject {
                 chat.applyBackendEvent({"type": "done", "reason": "error"}, "OpenCode");
                 return;
             }
-            if (chat.openCodeAgentsList.length === 0)
-                mode.fetchAgents();
-            // A variant is only sent when the server offers it for the model, so
-            // the catalogue is needed once per session when a variant is set.
-            if (chat.effectiveConfig(sessionId).variant !== "" && Object.keys(chat.openCodeVariants).length === 0)
-                mode.fetchCatalog(function() {
-                    if (chat.requestIsCurrent(sessionId, generation))
-                        mode.sendOpenCodePrompt(sessionId, generation, target);
-                });
-            else
-                mode.sendOpenCodePrompt(sessionId, generation, target);
+            // A saved agent is checked against the server's list (agentList), so the first message waits for it.
+            var loaded = chat.openCodeAgentsList.length > 0;
+            var wait = !loaded && chat.effectiveConfig(sessionId).agent !== "";
+            if (!loaded)
+                mode.fetchAgents(wait ? function() { mode._sendTo(sessionId, generation, target); } : null);
+            if (!wait)
+                mode._sendTo(sessionId, generation, target);
         });
+    }
+
+    function _sendTo(sessionId, generation, target) {
+        if (!chat.requestIsCurrent(sessionId, generation))
+            return;
+        // A variant is only sent when the server offers it for the model, so
+        // the catalogue is needed once per session when a variant is set.
+        if (chat.effectiveConfig(sessionId).variant !== "" && Object.keys(chat.openCodeVariants).length === 0)
+            mode.fetchCatalog(function() {
+                if (chat.requestIsCurrent(sessionId, generation))
+                    mode.sendOpenCodePrompt(sessionId, generation, target);
+            });
+        else
+            mode.sendOpenCodePrompt(sessionId, generation, target);
     }
 
     // The variants OpenCode offers for a model, as Variants.js entries.
@@ -219,7 +228,7 @@ QtObject {
                 "parts": mode.withMemories(sessionId, mode.openCodeParts(source[source.length - 1] || {})),
                 "providerId": providerId,
                 "modelId": modelId,
-                "agent": eff.agent,
+                "agent": mode.agentList.resolved(eff.agent),
                 "variantSend": mode.variantSend(eff),
                 "useAgentModel": chat.getSessionProperty(sessionId, "openCodeUseAgentModel", chat.openCodeUseAgentModel) === true,
                 "system": mode.systemFor(sessionId)
@@ -229,6 +238,7 @@ QtObject {
             "mapperFactory": mode.mapperFactory,
             "api": target.api,
             "auth": target.auth,
+            "relay": function(done) { mode.relay.ready(done); },
             "later": function(fn, ms) { mode.later(fn, ms); },
             "onEvent": function(event) {
                 if (event.type === "session")
@@ -277,67 +287,9 @@ QtObject {
         });
     }
 
-    // Loads the agents that can run the open chat, for its workspace folder
-    // (OpenCode also lists the folder's own agents). A failed load keeps the
-    // list there was; a newer load replaces an older one still running.
-    function fetchAgents(callback) {
-        if (callback)
-            mode._agentWaiters = mode._agentWaiters.concat([callback]);
-        var request = ++mode._agentsRequest;
-        var directory = String(chat.openCodeWorkspaceCwd || "").trim();
-        var baseUrl = chat.openCodeBaseUrl();
-        function finish(list) {
-            if (request !== mode._agentsRequest)
-                return;
-            if (list !== null) {
-                chat.openCodeAgentsList = list;
-                chat.openCodeAgentsDirectory = directory;
-            }
-            var waiters = mode._agentWaiters;
-            mode._agentWaiters = [];
-            for (var i = 0; i < waiters.length; i++)
-                waiters[i]();
-        }
-        if (!baseUrl) {
-            finish(null);
-            return;
-        }
-        mode.connection.known(baseUrl, function() { mode._fetchAgentsFrom(baseUrl, directory, finish); });
-    }
-
-    function _fetchAgentsFrom(baseUrl, directory, done) {
-        var answered = false, finish = function(list) { if (!answered) { answered = true; done(list); } };
-        var api = mode.connection.api || OpenCodeBackend.V1;
-        var xhr = HttpDeadline.create();
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState !== XMLHttpRequest.DONE)
-                return;
-            var list = null;
-            if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText.length < 2000000) {
-                try { list = OpenCodeAgents.normalize(JSON.parse(xhr.responseText)); } catch (e) { list = null; }
-            }
-            finish(list);
-        };
-        xhr.ontimeout = function() { finish(null); };
-        try {
-            xhr.open("GET", api.url(baseUrl, api.agentsPath, directory), true);
-            xhr.timeout = 5000;
-            if (mode.connection.auth()) xhr.setRequestHeader("Authorization", mode.connection.auth());
-            xhr.send();
-        } catch (e) {
-            finish(null);
-        }
-    }
-
-    // The agent picked above the chat: stored where the open chat takes its
-    // agent from (its own settings or the main ones), so it is the one used.
-    function chooseAgent(value) {
-        if (EffectiveConfig.agentOwner(chat.plasmoid.configuration, mode._openSession()) === "chat")
-            chat.setSessionProperty(chat.currentSessionId, "openCodeAgent", value);
-        else
-            chat.plasmoid.configuration.openCodeAgent = value;
-        chat.applySessionSource(mode._openSession());
-    }
+    // The agents OpenCode offers and the one picked above the chat (OpenCodeAgentList.qml).
+    function fetchAgents(callback) { mode.agentList.fetch(callback); }
+    function chooseAgent(value) { mode.agentList.choose(value); }
 
     // Replaces the open chat's messages with its OpenCode session's history.
     function syncHistory() {

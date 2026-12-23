@@ -20,6 +20,7 @@ Routes:
   POST /sessions                {command, directory, cursor} -> {sessions, nextCursor, canDelete, canOpen, agent}
   POST /sessions/open           {command, directory, sessionId} -> {sessionId, updates}: the session's history
   POST /sessions/delete         {command, directory, sessionId}
+  POST /streams/close           {id}: ends the event stream opened with that X-Stream-Id
   POST /shutdown
 
 Idle agents exit after AGENT_IDLE seconds, and the bridge after SERVER_IDLE seconds without any. Stdlib only.
@@ -207,6 +208,8 @@ class Handler(ChatHandler):
         path = self.path.split("?", 1)[0]
         if path == "/shutdown":
             return self._shut_down(shutdown)
+        if path == "/streams/close":
+            return self._close_stream(payload)
         handlers = {"/sessions": sessions, "/sessions/open": open_history, "/sessions/delete": delete_session}
         if path in handlers:
             try:

@@ -1,4 +1,4 @@
-"""Starting and stopping a loopback bridge: shared by pi_bridge.py, acp_bridge.py and tool_bridge.py.
+"""Starting and stopping a loopback bridge: shared by pi_bridge.py, acp_bridge.py, opencode_bridge.py and tool_bridge.py.
 
 A bridge is one of our own small HTTP servers (<file>_server.py). It writes {pid, port, token, argv} to a
 private state file and exits when idle, so starting one means: use the running one, or start it and wait

@@ -37,6 +37,13 @@ function _errorFrom(text) {
     try { return String(JSON.parse(text).error || ""); } catch (e) { return ""; }
 }
 
+// Ends an event stream of one of our bridges. Qt 6.12's abort() leaves the connection open, so the bridge is told to
+// end it (kdeaichat/bridge_http.py).
+function _endStream(options, stream, streamId) {
+    try { stream.abort(); } catch (e) {}
+    _request(options, "POST", "/streams/close", {"id": streamId}, 10000, function() {});
+}
+
 // Runs one prompt. options:
 //   baseUrl, token, chatId, agentName, bridgeName ("ACP bridge"), createMapper(emit, name), body (the bridge's /prompt payload),
 //   startTimeoutMs (default 30000): how long the bridge may take to accept the prompt; set it for slow starters,
@@ -54,6 +61,7 @@ var STALL_MS = 60000;
 
 function send(options) {
     var stream = null;
+    var streamId = Date.now().toString(36) + "-" + Math.random().toString(36).substring(2);
     var timer = null;
     var accepted = false;   // the bridge took the prompt
     var gotEvent = false;   // the agent sent something since then
@@ -73,7 +81,7 @@ function send(options) {
         if (closed) return;
         closed = true;
         stopTimer();
-        if (stream) { try { stream.abort(); } catch (e) {} }
+        if (stream) _endStream(options, stream, streamId);
     }
     function stopTimer() {
         if (timer !== null && options.timers) options.timers.clear(timer);
@@ -150,6 +158,7 @@ function send(options) {
     stream.onerror = function() { fail(name + ": lost the connection to the " + bridge + "."); };
     stream.open("GET", options.baseUrl + chatPath(options.chatId, "events"), true);
     stream.setRequestHeader("Authorization", "Bearer " + options.token);
+    stream.setRequestHeader("X-Stream-Id", streamId);
     stream.send();
 
     return {
