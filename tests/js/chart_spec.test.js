@@ -7,7 +7,7 @@ const path = require("path");
 
 const file = path.join(__dirname, "../../org.kde.plasma.kdeaichat/contents/ui/chat/ChartSpec.js");
 const ctx = {};
-vm.runInNewContext(fs.readFileSync(file, "utf8").replace(/^\s*\.pragma\s+library\s*$/m, "") + "\nthis.exports = {parse, axis, short, slices, color};", ctx);
+vm.runInNewContext(fs.readFileSync(file, "utf8").replace(/^\s*\.pragma\s+library\s*$/m, "") + "\nthis.exports = {INSTRUCTION, parse, axis, short, slices, color};", ctx);
 const C = ctx.exports;
 const plain = x => JSON.parse(JSON.stringify(x));
 const spec = o => JSON.stringify(o);
@@ -55,6 +55,11 @@ const tests = {
         const r = C.parse(spec({"type": "pie", "labels": ["a", "b"], "series": [{"values": [1, 3]}, {"values": [9, 9]}]}));
         assert.strictEqual(r.spec.series.length, 1);
         assert.deepStrictEqual(plain(C.slices(r.spec).map(s => s.fraction)), [0.25, 0.75]);
+    },
+    the_instruction_shows_a_chart_that_draws() {
+        const example = /\{.*\}/.exec(C.INSTRUCTION)[0];
+        assert.strictEqual(C.parse(example).ok, true);
+        assert.ok(C.INSTRUCTION.length < 350, "it goes with every message");
     },
     the_shapes_models_write_are_read_too() {
         const rows = C.parse(spec({"type": "bar", "title": "Fruit", "data": [{"category": "Apples", "value": 3}, {"category": "Pears", "value": 5}]}));

@@ -9,6 +9,7 @@ A feature that is off adds nothing to the chat: its buttons and shortcuts are go
 | Memory | on | Settings → Memory |
 | Clickable answers | off | none ([details](tools.md#clickable-answers)) |
 | Side chats | off | none ([details](chats.md#side-chats)) |
+| Charts and diagrams | on | none. In direct chats the AI is told the chart format, about 80 tokens with each message (not when all your instructions are off) |
 | Spending and budgets | off | Settings → Spending: tokens and cost per provider used this month (direct, OpenCode and Pi chats; AG-UI chats are not counted), with optional monthly budgets |
 | Read web pages | off | Settings → Tools |
 | Watch web pages | off | Settings → Schedules → Watches ([details](watches.md)) |
