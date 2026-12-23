@@ -9,6 +9,12 @@
 // parse() never throws: {ok: true, spec} with a cleaned copy, or {ok: false, error}. An invalid spec
 // is shown as a normal code block. Nothing from the text is evaluated.
 
+// What a direct chat's AI is told while Charts and diagrams is on (DirectRequest.qml directSystemPrompt).
+// It goes with every message, so it stays short.
+var INSTRUCTION = 'When the user asks for a chart, write a ```chart code block holding only JSON in this form: '
+    + '{"type": "bar", "title": "Sales", "labels": ["2024", "2025"], "series": [{"name": "Shop", "values": [3, 5]}]}. '
+    + 'type is bar, line or pie; every series has one number per label.';
+
 var MAX_SERIES = 12;
 var MAX_POINTS = 200;
 var MAX_TEXT = 120;

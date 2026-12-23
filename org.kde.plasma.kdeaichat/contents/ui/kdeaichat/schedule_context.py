@@ -14,7 +14,7 @@ Python versions of the widget's rules, kept small and tested against the JS
 - ``expand``: the prompt variables {{date}}, {{time}}, {{weekday}}, {{last_run}}.
 
 Not included headless: memories (MemoryRecall needs the widget's recall
-logic), tools, and the direct model's variant (reasoning level), which needs
+logic), tools, the chart format, and the direct model's variant (reasoning level), which needs
 the model catalogue.
 """
 import datetime as dt

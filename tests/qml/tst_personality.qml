@@ -25,7 +25,7 @@ Item {
                                    aiName: "", aiPersonality: "", aiPersonalityCustom: "", aiAvatar: ""})
 
     function configWith(extra) {
-        return {configuration: Object.assign({provider: "openai", enableSystemPrompt: true, perChatModelSettings: false,
+        return {configuration: Object.assign({visualsEnabled: false, provider: "openai", enableSystemPrompt: true, perChatModelSettings: false,
             providersJson: JSON.stringify([{id: "openai", name: "OpenAI", type: "openai-compat", baseUrl: "", model: "gpt-4o"}])},
             nobody, extra || {})};
     }
@@ -178,6 +178,17 @@ Item {
             chat.plasmoid = root.configWith({userAvatar: "/home/me/notes.txt"});
             wait(50);
             verify(!header(0, "senderAvatar").visible, "not an image file: no avatar");
+        }
+
+        function test_4b_the_chart_format_goes_last_while_charts_are_on() {
+            chat.plasmoid = root.configWith({visualsEnabled: true});
+            var system = direct.buildDirectRequestParts("a", "openai").system;
+            verify(system.indexOf("Main instructions.\n\nWhen the user asks for a chart") === 0, system);
+            verify(openCode.systemFor("o").indexOf("chart") < 0, "direct chats only");
+            chat.plasmoid = root.configWith({visualsEnabled: true, enableSystemPrompt: false});
+            compare(direct.buildDirectRequestParts("a", "openai").system, "", "no system message only for charts");
+            chat.plasmoid = root.configWith({});
+            compare(direct.buildDirectRequestParts("a", "openai").system, "Main instructions.");
         }
 
         function test_4_every_mode_gets_the_block_first() {

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Charts draw when you ask for one.** In direct chats the AI is now told which chart format the widget draws, line charts included. This adds about 80 tokens to each message; turn off Charts and diagrams in Settings › Features to leave it out.
+
 ## [1.6.1] - 2026-12-23
 
 ### Fixed
