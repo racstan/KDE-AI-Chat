@@ -120,6 +120,6 @@ podman run --rm -v "$PWD":/src:Z -w /src -e REQUIRE_QML_TESTS=1 localhost/act-ar
   pytest -q tests/test_qml.py && python scripts/qmllint_ratchet.py --qmllint /usr/lib/qt6/bin/qmllint'
 ```
 
-## Plans
+## Design notes
 
-The rebuild plan, with per-area audits, is in [docs/plan/](plan/README.md).
+How the larger parts were designed: [schedules](plan/05-scheduling-design.md), [OpenCode 2](plan/08-opencode-v2.md), [prompt caching](plan/09-prompt-caching.md), [background tasks](plan/09-topics.md) and [AG-UI](plan/10-ag-ui.md).

@@ -1,6 +1,6 @@
 # Phase 5 design note: schedules with several timing rules
 
-Scope: data model, systemd mapping, migration and editor UI for Phase 5 (docs/plan/05-scheduling.md).
+Scope: data model, systemd mapping, migration and editor UI for Phase 5.
 Research only; nothing in the repo was changed. systemd here is 261 (`systemd-analyze --version`).
 
 ## 1. What obsidian-ai-scheduler does (and what to take)

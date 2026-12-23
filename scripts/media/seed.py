@@ -138,7 +138,7 @@ for c in CHAT_LIST:
 shutil.copy(os.path.join(ROOT, "scripts", "media", "lighthouse.png"), os.path.join(CHATS, "demo-picture.png"))   # chat-image
 
 # The animated avatar of the video (an owner-supplied GIF, never committed): copied into the sandbox when it exists.
-AVATAR = os.environ.get("DEV_MEDIA_AVATAR", "/home/home/Desktop/oie_14175751vZSQRLEn.gif")
+AVATAR = os.environ.get("DEV_MEDIA_AVATAR", "")
 if os.path.isfile(AVATAR):
     os.makedirs(os.path.join(DATA, "avatars"), exist_ok=True)
     shutil.copy(AVATAR, os.path.join(DATA, "avatars", "beagle.gif"))

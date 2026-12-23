@@ -1,4 +1,4 @@
-// Fixes from docs/plan/ui-ux-audit.md, offscreen: the accent button's text comes from the
+// Interface fixes, offscreen: the accent button's text comes from the
 // selection colours (#1), the rename row shows the chat's current name each time it opens and
 // Esc cancels it (#7), and Esc closes the task list overlay (#8).
 import QtQuick
