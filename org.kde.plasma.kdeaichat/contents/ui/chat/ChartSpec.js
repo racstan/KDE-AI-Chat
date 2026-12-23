@@ -3,6 +3,9 @@
 // The `chart` code block of a reply: a small JSON spec checked here, drawn by chat/ChartCanvas.qml.
 //   {"type": "bar" | "line" | "pie", "title": "…", "labels": ["a", "b"],
 //    "series": [{"name": "…", "values": [1, 2]}]}
+// Models also write two other shapes, which are read as well (_fromData): Chart.js's
+// {"data": {"labels": […], "datasets": [{"label": "…", "data": [1, 2]}]}} and rows,
+// {"data": [{"category": "a", "value": 1}]}.
 // parse() never throws: {ok: true, spec} with a cleaned copy, or {ok: false, error}. An invalid spec
 // is shown as a normal code block. Nothing from the text is evaluated.
 
@@ -18,6 +21,30 @@ function _text(value, fallback) {
     if (typeof value !== "string" && typeof value !== "number")
         return null;
     return String(value).substring(0, MAX_TEXT);
+}
+
+// {labels, series} from `data` in one of the other shapes, or null.
+function _fromData(data) {
+    if (Array.isArray(data)) {
+        var first = data[0];
+        if (!first || typeof first !== "object")
+            return null;
+        var keys = Object.keys(first);
+        var numbers = keys.filter(function(k) { return typeof first[k] === "number"; });
+        var name = keys.filter(function(k) { return typeof first[k] === "string"; })[0];
+        // Rows with only numbers: the first column names the row (a year, say).
+        if (name === undefined && numbers.length > 1)
+            name = numbers.shift();
+        if (name === undefined || numbers.length === 0)
+            return null;
+        return {"labels": data.map(function(row) { return row ? row[name] : null; }),
+                "series": numbers.map(function(k) {
+                    return {"name": numbers.length > 1 ? k : "", "values": data.map(function(row) { return row ? row[k] : null; })};
+                })};
+    }
+    if (!data || !Array.isArray(data.datasets))
+        return null;
+    return {"labels": data.labels, "series": data.datasets.map(function(d) { return d ? {"name": d.label, "values": d.data} : null; })};
 }
 
 function parse(source) {
@@ -36,6 +63,9 @@ function parse(source) {
     var title = _text(raw.title, "");
     if (title === null)
         return {"ok": false, "error": "bad title"};
+    var other = raw.series === undefined ? _fromData(raw.data) : null;
+    if (other)
+        raw = {"type": raw.type, "labels": other.labels, "series": other.series};
     if (!Array.isArray(raw.series) || raw.series.length < 1 || raw.series.length > MAX_SERIES)
         return {"ok": false, "error": "need 1 to " + MAX_SERIES + " series"};
     var series = [];

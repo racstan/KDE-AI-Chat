@@ -1,5 +1,6 @@
 """kdeaichat/http_safe.py: redirects never carry a key to another origin; the image downloader's redirect guard."""
 import http.server
+import io
 import json
 import os
 import sys
@@ -177,3 +178,27 @@ def test_tts_and_stt_use_the_safe_opener(two_servers, monkeypatch, tmp_path):
     monkeypatch.setattr(tts.schedule_wallet, "read_key", lambda entry: KEY)
     result = tts.synthesize({"engine": "remote", "text": "hi", "options": {"voiceTtsRemoteUrl": f"{base_a}/to?c=302&u={base_b}/echo#"}})
     assert result["ok"] is False and KEY not in json.dumps(result)
+
+
+def test_requests_name_themselves():
+    """Cloudflare blocks "Python-urllib" (HTTP 403, error 1010), OpenCode Go's server for one."""
+    assert dict(http_safe.build_opener().addheaders) == {"User-Agent": "KDE-AI-Chat"}
+
+
+@pytest.mark.parametrize("base,expected", [("https://opencode.ai/inference/go/v1", "s-1"), ("https://opencode.ai/zen/go/v1/", "s-1"),
+                                           ("https://opencode.ai/zen/v1", None), ("https://opencode.ai.evil.example/zen/go/v1", None)])
+def test_background_requests_to_opencode_go_carry_a_session(base, expected):
+    from kdeaichat import schedule_direct
+    seen = []
+
+    class Reply(io.BytesIO):
+        status = 200
+        headers = {}
+
+    def opener(request, timeout=None):
+        seen.append({k.lower(): v for k, v in request.header_items()})
+        return Reply(b'{"choices": [{"message": {"content": "ok"}}]}')
+
+    cfg = {"type": "openai", "baseUrl": base, "headers": {}, "sessionId": "s-1"}
+    schedule_direct.post(cfg, "k", "m", "", [{"role": "user", "content": "x"}], 100, 5, opener=opener)
+    assert seen[0].get("x-opencode-session") == expected

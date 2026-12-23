@@ -257,7 +257,10 @@ QtObject {
         var p = rounds.pending;
         if (!p || p.kind !== "permission" || p.permissionId !== permissionId) {
             // Left over from an earlier run (the widget was restarted): nothing is waiting for it.
-            rounds._finishPermission(permissionId, "denied");
+            // A card that already has its answer keeps it.
+            var at = chat.findRequestMessage("permission_request", "permissionId", permissionId);
+            if (at >= 0 && chat.messages[at].status === "pending")
+                rounds._finishPermission(permissionId, "denied");
             return;
         }
         rounds.pending = null;

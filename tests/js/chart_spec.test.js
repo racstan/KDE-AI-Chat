@@ -56,6 +56,17 @@ const tests = {
         assert.strictEqual(r.spec.series.length, 1);
         assert.deepStrictEqual(plain(C.slices(r.spec).map(s => s.fraction)), [0.25, 0.75]);
     },
+    the_shapes_models_write_are_read_too() {
+        const rows = C.parse(spec({"type": "bar", "title": "Fruit", "data": [{"category": "Apples", "value": 3}, {"category": "Pears", "value": 5}]}));
+        assert.deepStrictEqual(plain(rows.spec), {"type": "bar", "title": "Fruit", "labels": ["Apples", "Pears"], "series": [{"name": "", "values": [3, 5]}]});
+        const years = C.parse(spec({"type": "line", "data": [{"year": 2024, "a": 1, "b": 2}, {"year": 2025, "a": 3, "b": 4}]}));
+        assert.deepStrictEqual(plain(years.spec.labels), ["2024", "2025"]);
+        assert.deepStrictEqual(plain(years.spec.series), [{"name": "a", "values": [1, 3]}, {"name": "b", "values": [2, 4]}]);
+        const chartjs = C.parse(spec({"type": "pie", "data": {"labels": ["a", "b"], "datasets": [{"label": "Share", "data": [1, 3]}]}}));
+        assert.deepStrictEqual(plain(chartjs.spec.series), [{"name": "Share", "values": [1, 3]}]);
+        for (const data of [[], [null], [1, 2], [{"a": "x"}], {"datasets": [null]}, {"labels": ["a"]}, "x", [{"n": "a", "v": 1}, null], [{"n": "a", "v": 1}, {"n": "b", "v": "2"}]])
+            assert.strictEqual(C.parse(spec({"type": "bar", data})).ok, false, JSON.stringify(data));
+    },
     axis_is_round() {
         assert.deepStrictEqual(plain(C.axis(C.parse(spec(bar)).spec, true)), {"min": 0, "max": 5, "step": 1, "ticks": [0, 1, 2, 3, 4, 5]});
         const a = C.axis({"series": [{"values": [12, 87]}]}, false);

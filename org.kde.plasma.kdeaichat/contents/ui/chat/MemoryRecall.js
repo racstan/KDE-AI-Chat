@@ -130,8 +130,9 @@ function _byCreated(a, b) {
 // doesn't fit in what is left of the budget is skipped; a budget of 0 (or
 // less) means no limit. block is "" when nothing is chosen. With `all` (the
 // /memories command) the memories that don't match come too, after the
-// matches, oldest first.
-function recall(memories, query, budget, all) {
+// matches, oldest first. `keep` holds the ids sent earlier in this chat: they stay,
+// after the matches, or the AI would take back what it said from them.
+function recall(memories, query, budget, all, keep) {
     var limit = budget === undefined ? DEFAULT_BUDGET : Number(budget) || 0;
     if (limit <= 0)
         limit = Infinity;
@@ -140,7 +141,7 @@ function recall(memories, query, budget, all) {
     var ranked = list.map(function(m, i) { return {"memory": m, "score": score[i]}; });
     var pinned = ranked.filter(function(r) { return r.memory.pinned === true; })
         .sort(function(a, b) { return _byCreated(a.memory, b.memory); });
-    var matched = ranked.filter(function(r) { return r.memory.pinned !== true && (r.score > 0 || all === true); })
+    var matched = ranked.filter(function(r) { return r.memory.pinned !== true && (r.score > 0 || all === true || (keep || []).indexOf(_s(r.memory.id)) >= 0); })
         .sort(function(a, b) { return b.score - a.score || _byCreated(a.memory, b.memory); });
     var chosen = [];
     var used = HEADING.length;

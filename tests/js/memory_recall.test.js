@@ -76,6 +76,14 @@ const tests = {
         assert.deepStrictEqual(plain(tight.ids), [pinned.id, dog.id], "still within the budget, matches before the rest");
     },
 
+    a_memory_used_earlier_in_the_chat_stays() {
+        const dog = mem("My dog is called Pixel"), tea = mem("I drink green tea");
+        const keep = [dog.id];
+        assert.deepStrictEqual(plain(R.recall([dog, tea], "capital of Peru", 2000, false, keep).ids), [dog.id]);
+        assert.deepStrictEqual(plain(R.recall([dog, tea], "green tea please", 2000, false, keep).ids), [tea.id, dog.id], "a match comes first");
+        assert.strictEqual(R.recall([tea], "capital of Peru", 2000, false, keep).block, "", "a deleted memory is gone");
+    },
+
     recall_is_deterministic() {
         const list = [mem("alpha beta"), mem("beta alpha"), mem("alpha"), mem("beta gamma", {pinned: true})];
         const first = plain(R.recall(list, "alpha beta"));

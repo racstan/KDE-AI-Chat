@@ -88,8 +88,8 @@ function toHistory(messages) {
             }
             if (m.tokens)
                 parts.push({"id": m.id + ":usage", "messageID": m.id, "type": "step-finish", "cost": m.cost || 0,
-                            "tokens": {"input": m.tokens.input || 0, "output": m.tokens.output || 0, "reasoning": m.tokens.reasoning || 0}});
-            out.push({"info": {"id": m.id, "role": "assistant", "time": time, "error": m.error ? {"message": (m.error || {}).message} : undefined},
+                            "tokens": {"input": m.tokens.input || 0, "output": m.tokens.output || 0, "reasoning": m.tokens.reasoning || 0, "cache": m.tokens.cache}});
+            out.push({"info": {"id": m.id, "role": "assistant", "time": time, "error": m.error && m.error.type !== "aborted" ? {"message": m.error.message} : undefined},
                       "parts": parts});
         }
     }

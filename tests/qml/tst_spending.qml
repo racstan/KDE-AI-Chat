@@ -298,6 +298,15 @@ Item {
             compare(sent.alertPercent, 80);
         }
 
+        // OpenCode and Pi count cached tokens apart from the input; a provider's input already holds them.
+        function test_6b_cached_tokens_are_part_of_the_logged_input() {
+            log.recordReply({"provider": "go", "model": "m", "mode": "opencode", "input": 88, "output": 14, "cacheRead": 5340, "cacheWrite": 3}, "s-1");
+            log.recordReply({"provider": "go", "model": "m", "mode": "pi", "input": 10, "output": 1, "cacheRead": 90}, "s-1");
+            log.recordReply({"provider": "go", "model": "m", "mode": "direct", "input": 100, "output": 1, "cacheRead": 90}, "s-1");
+            compare(helper.calls.map(function(c) { return c.payload.entry.input; }).join(","), "5431,100,100");
+            compare(helper.calls[0].payload.entry.cacheRead, 5340);
+        }
+
         function test_7_an_alert_for_another_chat_is_a_notification_only() {
             log.recordReply({"provider": "openrouter", "mode": "direct", "input": 1, "output": 1, "cost": 9}, "s-2");
             tryVerify(() => notifications.alerts.length === 1, 2000);

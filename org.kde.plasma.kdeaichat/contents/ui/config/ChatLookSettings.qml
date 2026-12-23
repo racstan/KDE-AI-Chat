@@ -113,6 +113,7 @@ Kirigami.FormLayout {
         QQC2.ComboBox {
             Accessible.name: i18n("Spacing")
             objectName: "densityCombo"
+            implicitContentWidthPolicy: QQC2.ComboBox.WidestTextWhenCompleted
             model: form.densities
             textRole: "text"
             valueRole: "value"
@@ -133,6 +134,7 @@ Kirigami.FormLayout {
         QQC2.ComboBox {
             Accessible.name: i18n("Message style")
             objectName: "chatStyleCombo"
+            implicitContentWidthPolicy: QQC2.ComboBox.WidestTextWhenCompleted
             model: form.styles
             textRole: "text"
             valueRole: "value"
@@ -153,6 +155,7 @@ Kirigami.FormLayout {
         QQC2.ComboBox {
             Accessible.name: i18n("Code colours")
             objectName: "codeThemeCombo"
+            implicitContentWidthPolicy: QQC2.ComboBox.WidestTextWhenCompleted
             model: form.codeThemes
             textRole: "text"
             valueRole: "value"

@@ -306,7 +306,7 @@ KCM.SimpleKCM {
         }
 
         Config.SettingHelp {
-            text: i18n("An alert shows when a provider's month reaches this share of its budget, and again when it reaches the full budget. Each alert shows once per provider, month and level, in the chat's status line and as a desktop notification if reply notifications are on. Sending is never stopped.")
+            text: i18n("An alert shows when a provider's month reaches this share of its budget, and again when it reaches the full budget. Each alert shows once per provider, month and level, above the chat's message box and as a desktop notification if reply notifications are on. Sending is never stopped.")
         }
 
         Kirigami.Separator {
