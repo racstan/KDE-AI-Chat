@@ -60,7 +60,8 @@ function _files(body) {
 }
 
 // A 2.x message list (oldest first) in the 1.x history shape [{info, parts}],
-// so history sync and the reply catch-up reuse the 1.x code.
+// so history sync and the reply catch-up reuse the 1.x code. Part ids are the ones OpenCodeV2Events.js gives the
+// same parts of the live stream (text and reasoning are counted separately), so a catch-up repeats nothing.
 function toHistory(messages) {
     var out = [];
     for (var i = 0; Array.isArray(messages) && i < messages.length; i++) {
@@ -70,12 +71,12 @@ function toHistory(messages) {
             out.push({"info": {"id": m.id, "role": "user", "time": time},
                       "parts": [{"id": m.id + ":text", "messageID": m.id, "type": "text", "text": String(m.text || "")}]});
         } else if (m.type === "assistant") {
-            var parts = [];
+            var parts = [], counts = {"text": 0, "reasoning": 0};
             for (var j = 0; j < (m.content || []).length; j++) {
                 var c = m.content[j] || {};
                 var id = m.id + ":" + j;
                 if (c.type === "text" || c.type === "reasoning") {
-                    parts.push({"id": id, "messageID": m.id, "type": c.type, "text": String(c.text || "")});
+                    parts.push({"id": m.id + ":" + c.type + ":" + counts[c.type]++, "messageID": m.id, "type": c.type, "text": String(c.text || "")});
                 } else if (c.type === "tool") {
                     var s = c.state || {};
                     var failed = s.status === "error";
@@ -93,6 +94,20 @@ function toHistory(messages) {
         }
     }
     return out;
+}
+
+// How the last turn ended, as the event the mapper missed; null while it runs. An "idle" entry closes each turn;
+// the list of running sessions can't tell, it may be empty between two steps of a reply.
+function endEvent(json, sessionId) {
+    var list = _data(json);
+    for (var i = 0; Array.isArray(list) && i < list.length; i++) {   // newest first
+        var m = list[i] || {};
+        if (m.type === "idle")
+            return {"type": m.error ? "session.execution.failed" : "session.execution.succeeded", "data": {"sessionID": sessionId, "error": m.error}};
+        if (m.type === "user")
+            return null;
+    }
+    return null;
 }
 
 // What send() asks of an API flavour; the 1.x one is in OpenCodeBackend.js.
@@ -126,6 +141,7 @@ var api = {
     "eventsPath": "/event",
     "historyPath": function(sessionId) { return "/session/" + encodeURIComponent(sessionId) + "/message?order=desc&limit=200"; },   // the newest ones, newest first
     "history": function(json) { var d = _data(json); return Array.isArray(d) ? toHistory(d.slice().reverse()) : null; },
+    "endEvent": endEvent,
     "permissionsPath": "/permission/request",
     "permissionEvents": function(json) {
         var list = _data(json);

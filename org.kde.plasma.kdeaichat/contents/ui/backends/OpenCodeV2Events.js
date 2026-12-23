@@ -92,7 +92,7 @@ function createEventMapper(sessionId, emit, createInner) {
             tool(sid, d, {"status": "error", "input": {}, "error": _message(d.error, "the tool failed.")});
         } else if (type === "session.step.ended" && d.tokens) {
             ensureAssistant(sid, d.assistantMessageID);
-            send("message.part.updated", {"sessionID": sid, "part": {"id": "step-" + (++steps), "messageID": d.assistantMessageID, "type": "step-finish",
+            send("message.part.updated", {"sessionID": sid, "part": {"id": d.assistantMessageID ? d.assistantMessageID + ":usage" : "step-" + (++steps), "messageID": d.assistantMessageID, "type": "step-finish",
                                            "cost": d.cost || 0, "tokens": {"input": d.tokens.input || 0, "output": d.tokens.output || 0, "reasoning": d.tokens.reasoning || 0}}});
         } else if (type === "permission.asked") {
             permissionSessions[String(d.id || "")] = sid;
