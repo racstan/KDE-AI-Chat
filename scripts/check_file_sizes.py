@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""File-size guard: keep source files small (see docs/plan/modularisation.md).
+"""File-size guard: keep source files small.
 
 A QML, JS or Python file in the widget package may have at most LIMIT lines,
 unless it is listed in scripts/file_size_allowlist.json. Listed files may not

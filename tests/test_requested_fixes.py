@@ -91,7 +91,7 @@ def test_settings_pages_exist_and_cut_settings_are_gone():
     for source in sources:
         assert os.path.isfile(os.path.join(package, "ui", source)), source
 
-    # Cut in Phase 4 (docs/plan/07-cut-list.md): no setting and no reader left.
+    # Cut in Phase 4: no setting and no reader left.
     entries = {elem.attrib.get("name") for elem in ET.parse(MAIN_XML).getroot().iter() if elem.tag.endswith("entry")}
     cut = ("uiLanguage", "appearanceMode", "showInteractiveGuides", "desktopSelectionEnabled")
     for name in cut:

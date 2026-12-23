@@ -18,8 +18,8 @@ RAW = "https://raw.githubusercontent.com/racstan/KDE-AI-Chat/master"
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
-# (section, [doc file stems]) in sidebar order. Developer reference notes
-# (Kirigami and Qt layout guides, plan/) stay in the repository only.
+# (section, [doc file stems]) in sidebar order. The design notes
+# in plan/ stay in the repository only.
 SECTIONS = [
     ("Using the widget", ["getting-started", "providers", "modes", "chats", "tools",
                           "memory-and-personality", "pictures", "schedules", "voice",
