@@ -1,10 +1,16 @@
-"""The loopback HTTP server the Pi, ACP and tool bridges share. Stdlib only; imported by plain name
+"""The loopback HTTP server the Pi, ACP, OpenCode and tool bridges share. Stdlib only; imported by plain name
 (the bridges run with `python -I`, which adds only their own folder).
 
 Every request but /health needs `Authorization: Bearer <token>`; the port and token go to a private state file.
 JsonHandler is the common request handling; ChatHub and ChatHandler add one agent per chat with its
 events streamed as server-sent events (Pi and ACP).
+
+Qt 6.12's XMLHttpRequest.abort() leaves the connection open, and Qt allows six per server, so an event stream
+the widget is done with has to be ended from this side: the widget names each stream (X-Stream-Id) and says
+`POST /streams/close {id}`. The stream then ends with HTTP/1.1's end marker and the connection stays for the next
+request: closing it instead made about 1 in 50 messages fail that Qt was just sending on it.
 """
+import collections
 import hmac
 import json
 import os
@@ -23,9 +29,45 @@ CHAT_ID = re.compile(r"[A-Za-z0-9._:-]{1,128}")
 _server = None
 
 
+class OpenStreams:
+    """The event streams the widget can end, by the id it gave them."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._ends = {}                                  # stream id -> function that ends it
+        self._closed = collections.deque(maxlen=200)     # closed before they were opened, or just now
+
+    def add(self, stream_id, end):
+        """False when the widget already closed it (its close overtook the request)."""
+        with self._lock:
+            if stream_id and stream_id in self._closed:
+                return False
+            self._ends[stream_id or id(end)] = end
+            return True
+
+    def remove(self, stream_id, end):
+        with self._lock:
+            self._ends.pop(stream_id or id(end), None)
+
+    def close(self, stream_id):
+        with self._lock:
+            self._closed.append(stream_id)
+            end = self._ends.pop(stream_id, None)
+        if end:
+            end()
+
+    def __len__(self):
+        with self._lock:
+            return len(self._ends)
+
+
+streams = OpenStreams()
+
+
 class JsonHandler(BaseHTTPRequestHandler):
     token = ""
     max_body = 40 * 1024 * 1024
+    protocol_version = "HTTP/1.1"
 
     def log_message(self, *args):
         pass
@@ -38,10 +80,23 @@ class JsonHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _start_stream(self, content_type="text/event-stream", status=200):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Transfer-Encoding", "chunked")
+        self.end_headers()
+
+    def _send_part(self, data):
+        """One piece of the stream; b"" ends it."""
+        self.wfile.write(b"%x\r\n%s\r\n" % (len(data), data))
+        self.wfile.flush()
+
     def _authorised(self):
         given = self.headers.get("Authorization", "")
         if hmac.compare_digest(given.encode(), ("Bearer " + self.token).encode()):
             return True
+        self.close_connection = True    # its body was not read
         self._reply(401, {"error": "unauthorised"})
         return False
 
@@ -52,6 +107,7 @@ class JsonHandler(BaseHTTPRequestHandler):
         except ValueError:
             length = -1
         if length < 0 or length > self.max_body:
+            self.close_connection = True
             self._reply(413, {"error": "request too large"})
             return None
         try:
@@ -63,6 +119,10 @@ class JsonHandler(BaseHTTPRequestHandler):
             self._reply(400, {"error": "expected an object"})
             return None
         return payload
+
+    def _close_stream(self, payload):
+        streams.close(str(payload.get("id") or "")[:128])
+        self._reply(200, {"ok": True})
 
     def _shut_down(self, shutdown):
         self._reply(200, {"ok": True})
@@ -115,26 +175,32 @@ class ChatHandler(JsonHandler):
         if action != "events":
             return chat_id and self._reply(405, {"error": "use POST"})
         q = queue.Queue()
+        stream_id = self.headers.get("X-Stream-Id", "")[:128]
+
+        def end():
+            q.put(None)
+        if not streams.add(stream_id, end):
+            return self._reply(410, {"error": "the stream was closed"})
         with hub.lock:
             hub.subscribers.setdefault(chat_id, set()).add(q)
             agent = hub.agents.get(chat_id)
-        self.send_response(200)
-        self.send_header("Content-Type", "text/event-stream")
-        self.send_header("Cache-Control", "no-cache")
-        self.end_headers()
         try:
+            self._start_stream()
             hello = {"type": "bridge_connected", "running": bool(agent and agent.running)}
-            self.wfile.write(("data: " + json.dumps(hello) + "\n\n").encode())
-            self.wfile.flush()
+            self._send_part(("data: " + json.dumps(hello) + "\n\n").encode())
             while True:
                 try:
-                    self.wfile.write(("data: " + q.get(timeout=15) + "\n\n").encode("utf-8"))
+                    line = q.get(timeout=15)
+                    if line is None:
+                        break
+                    self._send_part(("data: " + line + "\n\n").encode("utf-8"))
                 except queue.Empty:
-                    self.wfile.write(b": keepalive\n\n")
-                self.wfile.flush()
+                    self._send_part(b": keepalive\n\n")
+            self._send_part(b"")
         except OSError:
-            pass
+            self.close_connection = True
         finally:
+            streams.remove(stream_id, end)
             with hub.lock:
                 hub.subscribers.get(chat_id, set()).discard(q)
                 hub.last_activity = time.monotonic()

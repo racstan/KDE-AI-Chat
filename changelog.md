@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Reduced motion everywhere.** With Plasma's animation speed set to Instant, the panel icon's animation, its badge pulse, the history slide, the message buttons' fade and the read-aloud highlight all stay still.
 - Every icon button has one name for screen readers and its tooltip, which now waits the usual moment before showing; the Pin button keeps one name and reports its state.
 
+### Fixed
+- **OpenCode 2 chats find their agent.** With OpenCode 2, every message failed with `Agent not found: "Build"`: the widget sent the agent's name instead of its id. It now sends the id, still shows the name, and corrects agents already saved by name. Thanks to [@ArthurPierce23](https://github.com/ArthurPierce23) for the report ([#19](https://github.com/racstan/KDE-AI-Chat/issues/19)).
+- **Chats keep working after many replies.** After five or six replies through OpenCode, Pi or an ACP agent, new messages failed until Plasma was restarted, because recent Qt versions keep a stopped connection open. Each reply's connection is now really closed. Thanks to [@ArthurPierce23](https://github.com/ArthurPierce23) for the detailed report ([#20](https://github.com/racstan/KDE-AI-Chat/issues/20)).
+- **Long OpenCode 2 chats load their newest messages.** Loading a long chat from OpenCode 2 fetched its first 200 messages instead of its last.
+
 ## [1.5.3] - 2026-12-19
 
 ### Added

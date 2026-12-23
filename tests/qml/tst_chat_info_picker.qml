@@ -263,7 +263,7 @@ Item {
         function test_11_opencode_chat_picks_a_model_of_its_provider_and_an_agent() {
             setup(openCodeChat());
             chat.openCodeModelsList = ["openrouter/auto", "openrouter/free", "anthropic/claude-x"];
-            chat.openCodeAgentsList = ["build", "plan"];
+            chat.openCodeAgentsList = [{text: "build", value: "build"}, {text: "plan", value: "plan"}];
             open();
             tryVerify(function() { return rows().length === 2; }, 3000, "only the models of openrouter");
             windowShot("composer-picker-opencode");
@@ -344,7 +344,7 @@ Item {
         function test_1c_opencode_variants_are_chips_next_to_the_agents() {
             setup(openCodeChat());
             chat.openCodeModelsList = ["openrouter/auto", "openrouter/free"];
-            chat.openCodeAgentsList = ["build", "plan"];
+            chat.openCodeAgentsList = [{text: "build", value: "build"}, {text: "plan", value: "plan"}];
             chat.openCodeVariants = {"openrouter/auto": ["low", "high"]};
             open();
             tryVerify(function() { return rows().length === 2; }, 3000);

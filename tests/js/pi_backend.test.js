@@ -144,6 +144,8 @@ const tests = {
         handle.abort();
         assert.strictEqual(requests[1].url, "http://127.0.0.1:5000/chats/chat%201/abort");
         assert.ok(stream.aborted);
+        assert.strictEqual(requests[2].url, "http://127.0.0.1:5000/streams/close", "Qt's abort keeps the connection: the bridge ends it");
+        assert.deepStrictEqual(requests[2].body, {id: stream.headers["X-Stream-Id"]});
         assert.deepStrictEqual(events[events.length - 1], {type: "done", reason: "aborted"});
     },
 
@@ -216,7 +218,7 @@ const WATCHDOG = {
         assert.ok(/^Pi stopped responding/.test(last[0].message), last[0].message);
         assert.deepStrictEqual(last[1], {type: "done", reason: "error"});
         assert.ok(!/bridge/.test(last[0].message), "must not trigger the bridge-restart retry");
-        assert.deepStrictEqual(r.calls.pop(), ["POST", "/chats/c/close"]);
+        assert.deepStrictEqual(r.calls.filter(c => c[1] !== "/streams/close").pop(), ["POST", "/chats/c/close"]);
         assert.strictEqual(r.live().length, 0);
     },
 

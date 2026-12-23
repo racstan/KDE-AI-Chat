@@ -145,6 +145,38 @@ Item {
             compare(chat.agentFetches, before + 1);
         }
 
+        // OpenCode 2.x answers an empty list while it opens the folder.
+        function test_an_empty_list_is_asked_for_again() {
+            var real = openCode.agentList.ask, asked = 0, got = null;
+            openCode.agentList.retryMs = 10;
+            openCode.agentList.ask = function(baseUrl, directory, done) { asked++; done(asked < 3 ? [] : agents); };
+            openCode.agentList._load("http://h:1", "/w", 5, function(found) { got = found; });
+            tryVerify(function() { return got !== null; });
+            compare(asked, 3);
+            compare(got, agents);
+            asked = -100;   // never any: it stops asking
+            got = null;
+            openCode.agentList._load("http://h:1", "/w", 5, function(found) { got = found; });
+            tryVerify(function() { return got !== null; });
+            compare(asked, -95);
+            compare(got, []);
+            openCode.agentList.ask = real;
+        }
+
+        // Up to 1.5.3 OpenCode 2's agent was saved by name ("Build"); the server takes only its id.
+        function test_saved_names_become_ids() {
+            cfg.perChatModelSettings = true;
+            cfg.openCodeAgent = "Build";
+            chat.setSessionProperty("a", "openCodeAgent", "Plan");
+            chat.openCodeAgentsList = [{text: "Build", value: "build"}, {text: "Plan", value: "plan"}];
+            openCode.agentList._correctSaved();
+            compare(cfg.openCodeAgent, "build");
+            compare(session("a").openCodeAgent, "plan");
+            open("a");
+            compare(combo().currentText, "Plan");
+            compare(openCode.agentList.resolved("Build"), "build");
+        }
+
         function test_failed_load_keeps_the_list_and_answers() {
             var answered = false;
             openCode.fetchAgents(function() { answered = true; });

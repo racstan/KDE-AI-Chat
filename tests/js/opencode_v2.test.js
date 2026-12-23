@@ -227,6 +227,12 @@ const tests = {
         assert.strictEqual(requests[3].url, "http://h:1/api/session/ses_old/interrupt");
     },
 
+    history_asks_for_the_newest_messages_and_puts_them_in_order() {
+        assert.ok(V2.api.historyPath("s").includes("order=desc"));
+        const history = V2.api.history({data: [{id: "m2", type: "assistant", content: [{type: "text", text: "yes"}]}, {id: "m1", type: "user", text: "ok?"}]});
+        assert.deepStrictEqual(plain(history).map(m => m.info.id), ["m1", "m2"]);
+    },
+
     reply_permission_v2_uses_session_and_decision() {
         const sent = [];
         const xhrFactory = () => ({open(m, u) { this.m = m; this.u = u; }, setRequestHeader(k, v) { this.h = (this.h || "") + k + "=" + v + ";"; },

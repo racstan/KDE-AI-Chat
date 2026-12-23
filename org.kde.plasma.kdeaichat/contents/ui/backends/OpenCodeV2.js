@@ -124,8 +124,8 @@ var api = {
         return {"path": "/session/" + encodeURIComponent(options.sessionId) + "/prompt", "body": body};
     },
     "eventsPath": "/event",
-    "historyPath": function(sessionId) { return "/session/" + encodeURIComponent(sessionId) + "/message?order=asc&limit=200"; },
-    "history": function(json) { var d = _data(json); return Array.isArray(d) ? toHistory(d) : null; },
+    "historyPath": function(sessionId) { return "/session/" + encodeURIComponent(sessionId) + "/message?order=desc&limit=200"; },   // the newest ones, newest first
+    "history": function(json) { var d = _data(json); return Array.isArray(d) ? toHistory(d.slice().reverse()) : null; },
     "permissionsPath": "/permission/request",
     "permissionEvents": function(json) {
         var list = _data(json);

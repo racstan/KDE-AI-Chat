@@ -111,7 +111,9 @@ function _json(status, text, fallback) {
 //   xhrFactory(), parserFactory(onMessage) (DirectBackend.createSseParser),
 //   mapperFactory(sessionId, emit) (OpenCodeEvents.createEventMapper),
 //   onEvent(event), later(fn, ms) (runs fn after ms; default: right away),
-//   maxReconnects (default 5)
+//   maxReconnects (default 5),
+//   relay(done) (done({baseUrl, token}) or done(null)): the event relay to read the events through
+//   (kdeaichat/opencode_bridge_server.py); without one they are read from OpenCode directly
 // A lost event stream is reopened (the reply goes on on the server) and the
 // reply caught up from the session's messages. A session the server doesn't
 // know any more (HTTP 404) is replaced by a new one, once.
@@ -135,12 +137,19 @@ function send(options) {
         if (!closed) options.onEvent(event);
         if (event.type === "done") close();
     }
+    // Qt 6.12's abort() leaves the connection open, and it allows six per server: the relay ends it for good.
+    function endStream() {
+        var old = stream;
+        stream = null;
+        if (!old) return;
+        try { old.xhr.abort(); } catch (e) {}
+        if (old.relay)
+            _request(options.xhrFactory, "POST", old.relay.baseUrl + "/streams/close", {"id": old.id}, 10000, function() {}, "Bearer " + old.relay.token);
+    }
     function close() {
         if (closed) return;
         closed = true;
-        var old = stream;
-        stream = null;
-        if (old) { try { old.abort(); } catch (e) {} }
+        endStream();
     }
     function fail(message) {
         if (closed) return;
@@ -229,9 +238,7 @@ function send(options) {
     }
     function lost() {
         if (closed || (mapper && mapper.isFinished())) return;
-        var old = stream;
-        stream = null;
-        if (old) { try { old.abort(); } catch (e) {} }
+        endStream();
         if (reconnects >= maxReconnects) {
             fail("OpenCode: lost the connection to the server's event stream.");
             return;
@@ -240,11 +247,15 @@ function send(options) {
         later(function() { if (!closed) openStream(); }, 500 * Math.pow(2, reconnects - 1));
     }
     function openStream() {
+        if (!options.relay) { readStream(null); return; }
+        options.relay(function(relay) { if (!closed && !stream) readStream(relay); });
+    }
+    function readStream(relay) {
         var offset = 0;
         var xhr = options.xhrFactory();
         var resumed = started;
         var parser = options.parserFactory(function(message) {
-            if (closed || stream !== xhr) return;
+            if (closed || !stream || stream.xhr !== xhr) return;
             var obj;
             try { obj = JSON.parse(message.data); } catch (e) { return; }
             var type = (obj.payload || obj).type;
@@ -256,17 +267,24 @@ function send(options) {
                 mapper.handle(obj);
             }
         });
-        stream = xhr;
+        stream = {"xhr": xhr, "relay": relay, "id": Date.now().toString(36) + "-" + Math.random().toString(36).substring(2)};
+        var current = function() { return !closed && stream !== null && stream.xhr === xhr; };
         xhr.onreadystatechange = function() {
-            if (closed || stream !== xhr || (xhr.readyState !== 3 && xhr.readyState !== 4)) return;
+            if (!current() || (xhr.readyState !== 3 && xhr.readyState !== 4)) return;
             var text = xhr.responseText || "";
             parser.push(text.substring(offset));
             offset = text.length;
-            if (stream === xhr && (xhr.readyState === 4 || offset > 50000000)) lost();
+            if (current() && (xhr.readyState === 4 || offset > 50000000)) lost();
         };
-        xhr.onerror = function() { if (stream === xhr) lost(); };
-        xhr.open("GET", api.url(options.baseUrl, api.eventsPath, directory), true);
-        if (auth) xhr.setRequestHeader("Authorization", auth);
+        xhr.onerror = function() { if (current()) lost(); };
+        var target = api.url(options.baseUrl, api.eventsPath, directory);
+        xhr.open("GET", relay ? relay.baseUrl + "/events" : target, true);
+        if (relay) {
+            xhr.setRequestHeader("Authorization", "Bearer " + relay.token);
+            xhr.setRequestHeader("X-Stream-Id", stream.id);
+            xhr.setRequestHeader("X-Target", target);
+        }
+        if (auth) xhr.setRequestHeader(relay ? "X-Target-Authorization" : "Authorization", auth);
         xhr.send();
     }
     function begin() {
