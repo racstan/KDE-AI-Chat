@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **OpenCode 2 chats find their agent.** With OpenCode 2, every message failed with `Agent not found: "Build"`: the widget sent the agent's name instead of its id. It now sends the id, still shows the name, and corrects agents already saved by name. Thanks to [@ArthurPierce23](https://github.com/ArthurPierce23) for the report ([#19](https://github.com/racstan/KDE-AI-Chat/issues/19)).
 - **Chats keep working after many replies.** After five or six replies through OpenCode, Pi or an ACP agent, new messages failed until Plasma was restarted, because recent Qt versions keep a stopped connection open. Each reply's connection is now really closed. Thanks to [@ArthurPierce23](https://github.com/ArthurPierce23) for the detailed report ([#20](https://github.com/racstan/KDE-AI-Chat/issues/20)).
 - **Long OpenCode 2 chats load their newest messages.** Loading a long chat from OpenCode 2 fetched its first 200 messages instead of its last.
+- **A reply picked up again shows once.** When the connection to OpenCode 2 broke during a reply, the widget caught up but showed the beginning twice, counted the tokens twice, and could stop too early in a reply with several steps.
 
 ## [1.5.3] - 2026-12-19
 

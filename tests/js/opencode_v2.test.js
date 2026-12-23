@@ -227,6 +227,29 @@ const tests = {
         assert.strictEqual(requests[3].url, "http://h:1/api/session/ses_old/interrupt");
     },
 
+    a_catch_up_repeats_nothing_and_knows_when_the_reply_ended() {
+        const out = [];
+        const m = V2E.createEventMapper("ses_1", e => out.push(plain(e)), createInner);
+        const ev = (type, data) => m.handle({type, data: Object.assign({sessionID: "ses_1", assistantMessageID: "msg_a"}, data)});
+        ev("session.execution.started", {});
+        ev("session.reasoning.delta", {ordinal: 0, delta: "hm"});
+        ev("session.text.delta", {ordinal: 0, delta: "one two"});
+        ev("session.step.ended", {tokens: {input: 5, output: 2, reasoning: 0}});
+        const messages = [{id: "msg_a", type: "assistant", tokens: {input: 5, output: 2, reasoning: 0}, content: [{type: "reasoning", text: "hm yes"},
+                              {type: "text", text: "one two three"}, {type: "text", text: "second"}]}, {id: "msg_u", type: "user", text: "q"}, {id: "old", type: "idle"}];
+        m.replay(V2.api.history({data: messages}));
+        ev("session.text.delta", {ordinal: 1, delta: " part"});
+        const all = t => out.filter(e => e.type === t).map(e => e.delta).join("");
+        assert.strictEqual(all("text_delta"), "one two threesecond part");
+        assert.strictEqual(all("reasoning_delta"), "hm yes");
+        assert.strictEqual(out.filter(e => e.type === "usage").length, 1);
+        assert.strictEqual(V2.api.endEvent({data: messages}, "ses_1"), null, "the idle entry is an earlier turn's");
+        m.handle(V2.api.endEvent({data: [{type: "idle", error: {message: "no credits"}}].concat(messages)}, "ses_1"));
+        assert.ok(out.some(e => e.type === "error" && e.message.includes("no credits")));
+        assert.strictEqual(out[out.length - 1].type, "done");
+        assert.strictEqual(V2.api.endEvent({data: [{type: "idle"}].concat(messages)}, "ses_1").type, "session.execution.succeeded");
+    },
+
     history_asks_for_the_newest_messages_and_puts_them_in_order() {
         assert.ok(V2.api.historyPath("s").includes("order=desc"));
         const history = V2.api.history({data: [{id: "m2", type: "assistant", content: [{type: "text", text: "yes"}]}, {id: "m1", type: "user", text: "ok?"}]});

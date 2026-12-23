@@ -214,7 +214,14 @@ function send(options) {
                 if (!closed && m === mapper) done(status, text);
             });
         };
+        var messages = null;
         function finishWithStatus() {
+            if (messages && api.endEvent) {
+                var end = api.endEvent(messages, sessionId);
+                if (end) m.handle(end);
+                else m.syncStatus(true);
+                return;
+            }
             get(api.statusPath, function(s3, t3) {
                 var states = _json(s3, t3, null);
                 if (states && typeof states === "object")
@@ -222,7 +229,8 @@ function send(options) {
             });
         }
         get(api.historyPath(sessionId), function(status, text) {
-            var history = api.history(_json(status, text, null));
+            messages = _json(status, text, null);
+            var history = api.history(messages);
             if (history) m.replay(history);
             get(api.permissionsPath, function(s1, t1) {
                 var asked = api.permissionEvents(_json(s1, t1, null));
