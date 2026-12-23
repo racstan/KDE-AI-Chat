@@ -111,6 +111,21 @@ def _new_server_password(binary: str) -> Tuple[str, bool]:
         return fresh, False
 
 
+def _stop_unusable(port: int) -> bool:
+    """Stops our own server on ``port`` when nobody knows its password, so a new one can take its place.
+    Up to 1.5.3 a server started without KWallet was left like that, and it outlives an update."""
+    state = _read_state()
+    if state.get("port") != port or not procs.is_ours(state):
+        return False
+    os.kill(int(state["pid"]), signal.SIGTERM)
+    deadline = time.time() + 5
+    while time.time() < deadline:
+        if opencode_probe.probe(f"http://127.0.0.1:{port}", "", timeout=1.0)["kind"] == "down":
+            return True
+        time.sleep(0.1)
+    return False
+
+
 def cmd_opencode_server_start(payload: Dict[str, Any]) -> None:
     """Starts `opencode serve` on 127.0.0.1:<port> unless something already answers there.
 
@@ -126,6 +141,8 @@ def cmd_opencode_server_start(payload: Dict[str, Any]) -> None:
                           "message": f"OpenCode v{running} already runs at {base}. To use v{wanted} as well, give it its own "
                                      f"address (another port, such as http://127.0.0.1:{port + 1}) and press Start."}))
         return
+    if found["kind"] in ("v2-auth", "v2-denied") and _stop_unusable(port):
+        found = {"kind": "down", "version": "", "status": 0}
     if opencode_probe.is_up(found["kind"]):
         own = own_password(base)
         print(json.dumps({"status": "already-running", "ours": procs.is_ours(_read_state()), "api": found["kind"],

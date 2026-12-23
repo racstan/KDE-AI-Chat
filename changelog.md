@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-23
+
 ### Changed
 - **Calmer buttons under messages.** Each message shows Copy, one main action (Regenerate on a reply, Edit on yours) and a ⋮ menu with the rest: read aloud, resend, quote, remember, send to phone, side chat and delete. Stop reading stays in reach while a message is read aloud. On touch screens the buttons are always shown.
 - **One tone choice and one instructions box.** Settings › Personality no longer asks for “Tone you like” next to the AI's personality, and “Always / never” and “Extra instructions” are one box, “Instructions for every chat”. Your old values are folded in when the widget starts: a tone becomes the AI's personality if none was chosen, and your always/never lines go on top of the instructions, which are then sent.
@@ -22,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Chats keep working after many replies.** After five or six replies through OpenCode, Pi or an ACP agent, new messages failed until Plasma was restarted, because recent Qt versions keep a stopped connection open. Each reply's connection is now really closed. Thanks to [@ArthurPierce23](https://github.com/ArthurPierce23) for the detailed report ([#20](https://github.com/racstan/KDE-AI-Chat/issues/20)).
 - **Long OpenCode 2 chats load their newest messages.** Loading a long chat from OpenCode 2 fetched its first 200 messages instead of its last.
 - **A reply picked up again shows once.** When the connection to OpenCode 2 broke during a reply, the widget caught up but showed the beginning twice, counted the tokens twice, and could stop too early in a reply with several steps.
-- **OpenCode 2 starts without KWallet.** With KWallet off or locked, the widget started OpenCode 2 and then said it needs its password. The password made for that server is now kept in a private file only you can read, until the widget stops the server. API keys are still kept only in KWallet.
+- **OpenCode 2 starts without KWallet.** With KWallet off or locked, the widget started OpenCode 2 and then said it needs its password. The password made for that server is now kept in a private file only you can read, until the widget stops the server. A server left over from 1.5.3 that nobody has the password for is replaced. API keys are still kept only in KWallet.
 
 ## [1.5.3] - 2026-12-19
 

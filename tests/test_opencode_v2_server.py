@@ -220,6 +220,36 @@ def test_without_kwallet_the_password_stays_with_our_server(opencode2, tmp_path,
             pass
 
 
+def test_our_server_with_a_lost_password_is_replaced(opencode2, tmp_path, monkeypatch):
+    """Up to 1.5.3, a server started without KWallet ran with a password nobody knew, also after an update."""
+    def write_key(entry, value, folder=None):
+        raise schedule_wallet.WalletUnavailable("wallet unavailable")
+    monkeypatch.setattr(schedule_wallet, "write_key", write_key)
+    port = _free_port()
+    first = _run(opencode_server.cmd_opencode_server_start, {"port": port, "directory": str(tmp_path)})
+    path = opencode_server._state_path()
+    state = json.load(open(path))
+    pids = [first["pid"]]
+    try:
+        del state["password"]
+        json.dump(state, open(path, "w"))
+        second = _run(opencode_server.cmd_opencode_server_start, {"port": port, "directory": str(tmp_path)})
+        pids.append(second.get("pid"))
+        assert second["status"] == "started" and second["pid"] != first["pid"], second
+        assert opencode_probe.probe(f"http://127.0.0.1:{port}", second["serverPassword"])["kind"] == "v2"
+        # Someone's own server is never stopped, whatever its password.
+        json.dump({"pid": os.getpid(), "port": port, "argv": ["opencode", "serve"]}, open(path, "w"))
+        third = _run(opencode_server.cmd_opencode_server_start, {"port": port})
+        assert third["status"] == "already-running" and third["ours"] is False
+        assert opencode_probe.probe(f"http://127.0.0.1:{port}", second["serverPassword"])["kind"] == "v2"
+    finally:
+        for pid in filter(None, pids):
+            try:
+                os.kill(pid, 9)
+            except OSError:
+                pass
+
+
 def test_start_refuses_a_port_with_a_web_page(web_page, tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
     result = _run(opencode_server.cmd_opencode_server_start, {"port": int(web_page.rsplit(":", 1)[1])})
