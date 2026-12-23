@@ -18,6 +18,8 @@ The widget itself collects nothing: no analytics, no telemetry, no account. It s
 
 If KWallet is off, locked or refuses access, the widget cannot read your keys and tells you why in the chat. Turn KWallet on in System Settings → KDE Wallet.
 
+The password of an OpenCode 2 server that the widget starts itself also goes in KWallet. Without KWallet it is kept in `~/.local/share/kdeaichat/opencode-server.json`, readable only by you, until the widget stops that server. It only opens that server on your own computer.
+
 ![Settings → Storage: what is kept where, and how much space it takes](media/settings-storage-light.png)
 *Settings → Storage: what is kept where, and how much space it takes.*
 

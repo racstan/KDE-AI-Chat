@@ -136,30 +136,37 @@ def _run(fn, payload):
     return json.loads(out.getvalue())
 
 
-def test_start_a_2x_server_hands_it_a_password_through_the_environment_only(tmp_path, monkeypatch):
+@pytest.fixture
+def opencode2(tmp_path, monkeypatch):
+    """An `opencode` 2.4 on PATH (the mock server behind it) and an empty data folder."""
     bindir = tmp_path / "bin"
     bindir.mkdir()
     fake = bindir / "opencode"
     fake.write_text(f"""#!{sys.executable}
-import os, sys
+import os, runpy, sys
 if "--version" in sys.argv:
     print("opencode v2.4.3")   # how 2.4 and later say it
     sys.exit(0)
 port = sys.argv[sys.argv.index("--port") + 1]
 # OpenCode 2.0 reads only OPENCODE_SERVER_PASSWORD.
 os.environ.update(MOCK_OPENCODE_VERSION="2", MOCK_OPENCODE_PASSWORD=os.environ.get("OPENCODE_SERVER_PASSWORD", ""))
-os.execv({sys.executable!r}, [{sys.executable!r}, {MOCK!r}, port])
+sys.argv = [{MOCK!r}, port]    # in this process: the widget knows its server by its command line
+runpy.run_path({MOCK!r}, run_name="__main__")
 """)
     fake.chmod(0o755)
+    monkeypatch.setenv("PATH", str(bindir) + os.pathsep + os.environ["PATH"])
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+
+
+def test_start_a_2x_server_hands_it_a_password_through_the_environment_only(opencode2, tmp_path, monkeypatch):
     stored = {}
     monkeypatch.setattr(schedule_wallet, "write_key", lambda entry, value, folder=None: stored.update({entry: value}) or True)
     monkeypatch.setattr(opencode_probe, "wallet_password", lambda: stored.get(opencode_probe.WALLET_ENTRY, ""))
-    monkeypatch.setenv("PATH", str(bindir) + os.pathsep + os.environ["PATH"])
-    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
     port = _free_port()
     started = _run(opencode_server.cmd_opencode_server_start, {"port": port, "directory": str(tmp_path)})
     try:
         assert started["status"] == "started" and started["api"] == "v2" and started["password"] is True, started
+        assert "serverPassword" not in started, "KWallet has it"
         password = stored["opencode-server"]
         assert len(password) >= 20
         state = open(opencode_server._state_path()).read()
@@ -167,6 +174,45 @@ os.execv({sys.executable!r}, [{sys.executable!r}, {MOCK!r}, port])
         assert opencode_probe.probe(f"http://127.0.0.1:{port}")["kind"] == "v2-auth"   # the server wants it
         assert opencode_probe.probe(f"http://127.0.0.1:{port}", password)["kind"] == "v2"
         assert _run(opencode_server.cmd_opencode_server_start, {"port": port})["status"] == "already-running"
+    finally:
+        try:
+            os.kill(started["pid"], 9)
+        except (OSError, KeyError):
+            pass
+
+
+@pytest.mark.parametrize("wallet", ["off", "refuses"])
+def test_without_kwallet_the_password_stays_with_our_server(opencode2, tmp_path, monkeypatch, wallet):
+    def write_key(entry, value, folder=None):
+        if wallet == "off":
+            raise schedule_wallet.WalletUnavailable("wallet unavailable")
+        return False
+    monkeypatch.setattr(schedule_wallet, "write_key", write_key)
+    port = _free_port()
+    url = f"http://127.0.0.1:{port}"
+    os.makedirs(os.path.dirname(opencode_server._state_path()))
+    with open(opencode_server._state_path(), "w") as f:      # an older record anyone could read
+        f.write("{}")
+    os.chmod(opencode_server._state_path(), 0o644)
+    started = _run(opencode_server.cmd_opencode_server_start, {"port": port, "directory": str(tmp_path)})
+    assert started["status"] == "started" and started["password"] is False, started
+    password = started["serverPassword"]
+    try:
+        assert len(password) >= 20 and opencode_probe.probe(url)["kind"] == "v2-auth"
+        assert opencode_probe.probe(url, password)["kind"] == "v2"
+        assert os.stat(opencode_server._state_path()).st_mode & 0o777 == 0o600
+        assert not any(password in part for part in json.load(open(opencode_server._state_path()))["argv"])
+        # After Plasma was restarted the widget asks again; schedules and Check setup look it up themselves.
+        again = _run(opencode_server.cmd_opencode_server_start, {"port": port})
+        assert again["status"] == "already-running" and again["api"] == "v2" and again["serverPassword"] == password
+        assert opencode_server.server_password(url + "/v1") == password
+        assert diag_agents.check_opencode(url)[0]["code"].startswith("opencode-running-2")
+        # Never for another server.
+        for other in (f"http://127.0.0.1:{port + 1}", f"http://192.168.1.5:{port}", f"http://example.com:{port}", "http://127.0.0.1:bad"):
+            assert opencode_server.server_password(other) == ""
+        assert _run(opencode_server.cmd_opencode_server_stop, {})["status"] == "stopped"
+        assert not os.path.exists(opencode_server._state_path())
+        assert opencode_server.server_password(url) == ""
     finally:
         try:
             os.kill(started["pid"], 9)

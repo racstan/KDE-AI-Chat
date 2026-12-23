@@ -5,6 +5,7 @@ import QtQuick
 import QtTest
 import "../../org.kde.plasma.kdeaichat/contents/ui/chat" as Chat
 import "../../org.kde.plasma.kdeaichat/contents/ui/config" as Config
+import "../../org.kde.plasma.kdeaichat/contents/ui/backends/OpenCodeProbe.js" as Probe
 
 Item {
     id: root
@@ -114,6 +115,57 @@ Item {
             // The overflow itself (every field running past the right edge) only showed in a real settings window
             // (checked there with before/after screenshots); offscreen, Kirigami's form already limits the width.
             verify(settings.implicitWidth <= Math.max(before, 900), "the page asks for no more width: " + settings.implicitWidth);
+        }
+
+        // A server the helper started while KWallet was off: it alone knows the password.
+        function ownServerProbe(options, callback) {
+            root.lastOptions = options;
+            callback(options.auth === "" ? {"kind": "v2-auth"} : options.auth === Probe.authHeader("own") ? {"kind": "v2", "version": "2.6.7"} : {"kind": "v2-denied"});
+        }
+        function test_without_kwallet_the_helper_gives_the_password() {
+            var calls = 0;
+            var helper = function(command, payload, done) { calls++; done(JSON.stringify({"status": "already-running", "serverPassword": "own"})); };
+            var noWallet = {"probe": ownServerProbe, "walletKeys": ({}), "runHelper": helper, "reloadKeys": function(done) { done(); }};
+            var connection = createTemporaryObject(connectionComponent, root, noWallet);
+            var answers = [];
+            connection.ensure("http://127.0.0.1:1", "/w", function(ok, message) { answers.push(ok); });
+            compare(answers, [true]);
+            compare(calls, 1);
+            compare(connection.auth(), Probe.authHeader("own"));
+            connection.ensure("http://127.0.0.1:1", "/w", function(ok, message) { answers.push(ok); });
+            compare(calls, 1, "known from now on");
+            // The agent and model lists load before the first message, right after Plasma started.
+            var early = createTemporaryObject(connectionComponent, root, noWallet);
+            var listed = false;
+            early.known("http://127.0.0.1:1", function() { listed = early.auth() === Probe.authHeader("own"); });
+            verify(listed);
+            // Only for that server: another address gets nothing of it, and one on another computer never asks the helper.
+            calls = 0;
+            connection.ensure("http://192.168.1.5:4096", "/w", function(ok, message) { answers.push(ok); });
+            compare(root.lastOptions.auth, "");
+            compare(calls, 0);
+            compare(answers, [true, true, false]);
+        }
+
+        // Someone's own server with a password the widget doesn't know: asked for once, then the plain message.
+        function test_an_unknown_password_is_still_asked_for() {
+            var calls = 0, text = "";
+            var helper = function(command, payload, done) { calls++; done(JSON.stringify({"status": "already-running"})); };
+            var connection = createTemporaryObject(connectionComponent, root, {"probe": ownServerProbe, "walletKeys": ({}), "runHelper": helper});
+            connection.ensure("http://127.0.0.1:1", "/w", function(ok, message) { text = ok ? "ok" : message; });
+            compare(calls, 1);
+            verify(text.indexOf("needs its password") > 0, text);
+        }
+
+        function test_the_settings_page_connects_without_kwallet() {
+            var calls = 0;
+            var helper = {"run": function(command, payload, done) { calls++; done(JSON.stringify({"status": "already-running", "serverPassword": "own"}), 0, ""); }};
+            var settings = createTemporaryObject(settingsComponent, root, {"helper": helper, "wallet": {"keys": ({}), "load": function(done) { done(); }}});
+            settings.openCodeConnection.probe = ownServerProbe;
+            settings.refresh();
+            compare(calls, 1);
+            compare(settings.openCodeConnection.kind, "v2");
+            verify(settings.status.indexOf("needs its password") < 0, settings.status);
         }
 
         function test_a_look_that_never_answers_times_out() {
