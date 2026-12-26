@@ -2,6 +2,8 @@
 // not offered. On, each call is a side request with only its task, several run at once, their results go back in the
 // order of the calls, they use only tools that run without asking, and Stop ends them all. Same harness as
 // tst_direct_agent_tools.qml: the real request code against a fake provider and tool bridge.
+// i18n() is provided by the fixture.
+// qmllint disable unqualified
 import QtQuick
 import QtTest
 import "../../org.kde.plasma.kdeaichat/contents/ui/chat" as Chat

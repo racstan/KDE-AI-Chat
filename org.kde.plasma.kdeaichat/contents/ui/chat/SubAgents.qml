@@ -102,7 +102,7 @@ QtObject {
 
     function _pump() {
         while (agents._running.length < agents.maxParallel && agents._queue.length > 0) {
-            var job = agents._queue[0];
+            const job = agents._queue[0];
             agents._queue = agents._queue.slice(1);
             agents._running = agents._running.concat([job]);
             agents._step(job);
@@ -115,25 +115,25 @@ QtObject {
         if (!agents._alive(job))
             return;
         try {
-            var ctx = job.ctx;
-            var round = ++job.round;
-            var last = round >= agents.maxRounds;
+            const ctx = job.ctx;
+            const round = ++job.round;
+            const last = round >= agents.maxRounds;
             job.onProgress(round === 1 ? job.title : i18n("%1 · step %2", job.title, round));
-            var tools = last ? [] : DirectTools.toolDefinitions(ctx.apiType, {"tools": agents.toolsFor(ctx.sessionId)});
-            var messages = !last ? job.messages : [{"role": "user", "content": job.task + "\n\nResults of your tool calls so far:\n\n"
+            const tools = last ? [] : DirectTools.toolDefinitions(ctx.apiType, {"tools": agents.toolsFor(ctx.sessionId)});
+            const messages = !last ? job.messages : [{"role": "user", "content": job.task + "\n\nResults of your tool calls so far:\n\n"
                 + job.notes.join("\n\n") + "\n\nYou can't use any more tools. Answer now from what you have."}];
-            var collector = last ? null : DirectTools.createCollector(ctx.apiType);
-            var options = agents.request.wireOptions({"cfg": ctx.cfg, "sessionId": ctx.sessionId, "model": ctx.model, "apiType": ctx.apiType,
+            const collector = last ? null : DirectTools.createCollector(ctx.apiType);
+            const options = agents.request.wireOptions({"cfg": ctx.cfg, "sessionId": ctx.sessionId, "model": ctx.model, "apiType": ctx.apiType,
                                                       "system": agents.systemPrompt, "messages": messages, "plain": null, "tools": tools,
                                                       "variantSend": ctx.variantSend}, collector);
-            var text = "", error = "", cutOff = false, asked = null, usage = null;
+            let text = "", error = "", cutOff = false, asked = null, usage = null;
             options.onEvent = function(event) {
                 if (!agents._alive(job))
                     return;
                 if (event.type === "text_delta") {
                     text += event.delta;
                 } else if (event.type === "usage") {
-                    var u = Object.assign({}, usage || {});
+                    const u = Object.assign({}, usage || {});
                     ["input", "output", "cacheRead", "cacheWrite"].forEach(function(k) { if (event[k] !== undefined) u[k] = event[k]; });
                     if (event.cost !== undefined) u.cost = (u.cost || 0) + event.cost;
                     usage = u;
@@ -153,7 +153,7 @@ QtObject {
                         agents._answer(job, text, cutOff);
                 }
             };
-            var handle = DirectBackend.send(options);
+            const handle = DirectBackend.send(options);
             // A request that failed at once may already be over, with the next one started.
             if (!job.over && job.round === round)
                 job.xhr = handle;
