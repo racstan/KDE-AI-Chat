@@ -87,6 +87,26 @@ Item {
             compare(composer.input.text, "", "the input is cleared after sending");
         }
 
+        function test_3b_long_text_scrolls() {
+            var box = find("composerScroll");
+            var lines = [];
+            for (var i = 0; i < 40; i++)
+                lines.push("line " + i);
+            composer.input.text = lines.join("\n");
+            tryVerify(() => composer.input.height > box.height, 1000, "the text is taller than the box");
+            verify(box.height <= Kirigami.Units.gridUnit * 7 + 1, "the box stops growing");
+            composer.input.cursorPosition = 0;
+            tryCompare(box.contentItem, "contentY", 0);
+            mouseWheel(box, box.width / 2, box.height / 2, 0, -240);
+            tryVerify(() => box.contentItem.contentY > 0, 1000, "the wheel scrolls the text");
+            wait(500);  // the wheel scrolls smoothly: let it finish, or it goes on into the next tests
+            composer.input.cursorPosition = composer.input.text.length;
+            tryVerify(() => box.contentItem.contentY >= composer.input.height - box.height - 2, 1000, "the box follows the cursor");
+            screenshot(root, "composer-long-text");
+            composer.input.text = "";
+            tryCompare(box.contentItem, "contentY", 0);
+        }
+
         function test_4_send_button_sends() {
             var send = findSend(composer);
             verify(send, "send button found");

@@ -178,6 +178,8 @@ QtObject {
                 ["input", "output", "cacheRead", "cacheWrite"].forEach(function(k) { if (event[k] !== undefined) u[k] = event[k]; });
                 if (event.cost !== undefined) u.cost = (u.cost || 0) + event.cost;
                 side.usage = u;
+            } else if (event.type === "cut_off") {
+                side.errorText = side.directRef.cutOffText(options.maxTokens);
             } else if (event.type === "error") {
                 side.errorText = String(event.message || "");
             } else if (event.type === "done") {

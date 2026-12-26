@@ -168,7 +168,7 @@ var appearancePageDefaults = {
     "playNotificationSound": true, "chatShortcuts": ""
 };
 var chatPageDefaults = {
-    "contextMessageLimit": -1, "autoNameChats": true, "allowAskUser": true,
+    "contextMessageLimit": -1, "replyLimit": 0, "autoNameChats": true, "allowAskUser": true,
     "openCodeWorkspaceCwd": "", "perChatModelSettings": false, "perChatPriority": "chat",
     "warnModelSwitchCache": true, "incognitoAskBeforeLeaving": true
 };

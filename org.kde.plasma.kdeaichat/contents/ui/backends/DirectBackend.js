@@ -6,6 +6,7 @@
 //   {type: "usage", input, output, cost?, cacheRead?, cacheWrite?}   as the provider reported it, never an estimate
 //   {type: "images", items}                images the model sent (options.images = chat/ImageExtract.js; items: see it)
 //   {type: "tool_calls", calls, thinking}   the model asked for tools (DirectTools.js), before "done"
+//   {type: "cut_off"}                       the reply stopped at a token limit, before "done"
 //   {type: "error", message, status}        the request failed; "done" follows
 //   {type: "done", reason}                  "complete" | "aborted" | "error"
 // Self-contained on purpose (no QML globals, no .import): tests run it in node with a fake XMLHttpRequest.
@@ -87,7 +88,7 @@ function _retryReason(status, text, body) {
 }
 
 // Builds {url, headers, body} for one request.
-// options: {type, baseUrl, apiKey, model, headers, system, messages, maxTokens, stream, streamUsage (false: no
+// options: {type, baseUrl, apiKey, model, headers, system, messages, maxTokens (-1: none sent), stream, streamUsage (false: no
 //   stream_options.include_usage), variantSend (Variants.sendFor, {} for none), cache (DirectCache.js, optional),
 //   tools (DirectTools.toolDefinitions), plainMessages (the messages without tool calls, for a model that refuses tools)}
 function buildRequest(options) {
@@ -99,29 +100,25 @@ function buildRequest(options) {
     var body, url;
     if (options.type === "anthropic") {
         url = _trimSlash(options.baseUrl || "https://api.anthropic.com/v1");
-        if (!/\/messages$/.test(url))
-            url += "/messages";
+        if (!/\/messages$/.test(url)) url += "/messages";
         headers["x-api-key"] = options.apiKey || "";
         headers["anthropic-version"] = "2023-06-01";
         body = {"model": options.model, "max_tokens": maxTokens, "messages": history, "stream": options.stream !== false};
-        if (options.system)
-            body.system = options.system;
+        if (options.system) body.system = options.system;
     } else {
         url = _trimSlash(options.baseUrl) + "/chat/completions";
-        if (options.apiKey)
-            headers["Authorization"] = "Bearer " + options.apiKey;
+        if (options.apiKey) headers["Authorization"] = "Bearer " + options.apiKey;
         var messages = history.slice();
-        if (options.system)
-            messages.unshift({"role": "system", "content": options.system});
+        if (options.system) messages.unshift({"role": "system", "content": options.system});
         body = {"model": options.model, "messages": messages, "max_tokens": maxTokens, "stream": options.stream !== false};
+        if (options.maxTokens < 0) delete body.max_tokens;
         if (body.stream && options.streamUsage !== false && !_rejectsStreamOptions[_trimSlash(options.baseUrl)])
             body.stream_options = {"include_usage": true};
         // OpenRouter reports the real cost of the request in its usage block.
         if (/^https?:\/\/([^/]*\.)?openrouter\.ai(\/|$)/i.test(String(options.baseUrl || "")))
             body.usage = {"include": true};
     }
-    if (tools)
-        body.tools = tools;
+    if (tools) body.tools = tools;
     // The variant's fragment is merged in, but the request's own fields always win over it. Anthropic
     // wants max_tokens above a thinking budget: the room for the answer is added on top of the budget.
     body = Object.assign({}, options.variantSend || {}, body);
@@ -131,8 +128,7 @@ function buildRequest(options) {
         if (Object.prototype.hasOwnProperty.call(extra, name) && extra[name])
             headers[name] = String(extra[name]);
     }
-    if (options.cache)
-        body = options.cache.apply(body, options);
+    if (options.cache) body = options.cache.apply(body, options);
     return {"url": url, "headers": headers, "body": body};
 }
 
@@ -191,6 +187,12 @@ function _emitImages(message, images, emit) {
 
 function _errorText(error) { return typeof error === "string" ? error : String(error.message || JSON.stringify(error)); }
 
+// Reports a reply that stopped at a token limit (OpenAI: finish_reason, Anthropic: stop_reason).
+function _emitCutOff(obj, emit) {
+    var why = ((obj.choices && obj.choices[0]) || {}).finish_reason || obj.stop_reason || (obj.delta && obj.delta.stop_reason);
+    if (why === "length" || why === "max_tokens") emit({"type": "cut_off"});
+}
+
 // A streaming request answered with one JSON body (a proxy that ignores streaming, or an error with status 200)
 // is read as a full response. Returns the error text when the body is an error.
 function _plainBody(type, text, think, emit, collector, images) {
@@ -216,6 +218,7 @@ function _handleStreamMessage(type, sse, think, emit, collector, images) {
         emit({"type": "error", "message": _errorText(obj.error), "status": 200});
         return false;
     }
+    _emitCutOff(obj, emit);
     if (type === "anthropic") {
         if (obj.type === "message_start" && obj.message && obj.message.usage)
             emit(_anthropicUsage(obj.message.usage));
@@ -244,6 +247,7 @@ function _handleStreamMessage(type, sse, think, emit, collector, images) {
 // Events for a complete (non-streaming) JSON response.
 function _handleFullResponse(type, obj, think, emit, collector, images) {
     if (collector) collector.full(obj);
+    _emitCutOff(obj, emit);
     if (type === "anthropic") {
         var blocks = obj.content || [];
         for (var i = 0; i < blocks.length; i++) {

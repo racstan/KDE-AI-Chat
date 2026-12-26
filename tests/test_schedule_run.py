@@ -86,7 +86,7 @@ def test_direct_run_appends_to_the_chat_and_notifies(chat_env, provider):
     req = server.requests[0]
     assert req["path"] == "/v1/chat/completions" and req["headers"]["authorization"] == "Bearer " + KEY
     body = req["body"]
-    assert body["model"] == "test/model-1" and body["stream"] is False and body["max_tokens"] == 4096
+    assert body["model"] == "test/model-1" and body["stream"] is False and "max_tokens" not in body  # a server on this computer: no limit
     system = body["messages"][0]
     assert system["role"] == "system" and system["content"].startswith("## About the user\nName: Ana")
     assert "Be brief." in system["content"] and "Answer in English." in system["content"]

@@ -191,7 +191,7 @@ Item {
             compare(view.list.selectedIndex, 0, "a short text does not scroll");
             composer.input.forceActiveFocus();
             composer.input.text = Array(40).join("a long line\n");
-            tryVerify(() => composer.input.contentHeight > composer.input.height, 1000);
+            tryVerify(() => composer.input.contentHeight > findChild(composer, "composerScroll").height, 1000);
             view.list.clearSelection();
             keyClick(Qt.Key_PageUp);
             compare(view.list.selectedIndex, -1, "a text taller than the box keeps PageUp");

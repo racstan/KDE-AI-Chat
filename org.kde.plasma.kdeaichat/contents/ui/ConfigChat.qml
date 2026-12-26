@@ -30,6 +30,7 @@ KCM.SimpleKCM {
     // Not an alias: a value saved outside the box's range (1000 from an old config) stays as it is
     // until the box is changed (stress finding 32).
     property int cfg_contextMessageLimit: -1
+    property int cfg_replyLimit: 0
     property alias cfg_autoNameChats: autoNameCheck.checked
     property alias cfg_allowAskUser: askUserCheck.checked
     property alias cfg_incognitoAskBeforeLeaving: incognitoAskCheck.checked
@@ -97,6 +98,36 @@ KCM.SimpleKCM {
             Config.SettingHelp {
                 text: i18n("How much of the conversation the AI sees each time you write. More lets it remember what was said earlier in the chat; fewer is faster and cheaper.")
                 details: i18n("The AI keeps nothing between messages: the earlier messages are sent again with every new one. Long chats set to \"All\" use more of your provider's allowance.")
+            }
+
+            Config.ResetRow {
+                Kirigami.FormData.label: i18n("Longest reply:")
+                changed: page.cfg_replyLimit !== 0
+                onReset: page.cfg_replyLimit = 0
+
+                QQC2.SpinBox {
+                    objectName: "replyLimitSpin"
+                    wheelEnabled: false
+                    from: 0
+                    to: 1000000
+                    stepSize: 1024
+                    value: Math.max(0, Math.min(1000000, page.cfg_replyLimit))
+                    onValueModified: page.cfg_replyLimit = value
+                    editable: true
+                    textFromValue: function(value) {
+                        return value <= 0 ? i18n("Automatic") : String(value);
+                    }
+                    valueFromText: function(text) {
+                        var number = parseInt(text, 10);
+                        return isNaN(number) ? 0 : number;
+                    }
+                    Accessible.name: i18n("The most tokens one reply may have")
+                }
+            }
+
+            Config.SettingHelp {
+                text: i18n("The most tokens one reply may have in direct chats, thinking included (1000 tokens are about 750 words). Raise it if long replies stop too early.")
+                details: i18n("Automatic sets no limit for a model on your computer or your own network, and 4096 tokens for online providers. A limit above what the model supports can make an online provider refuse the request. A chat's own Response length comes before this.")
             }
 
             Config.ResetRow {

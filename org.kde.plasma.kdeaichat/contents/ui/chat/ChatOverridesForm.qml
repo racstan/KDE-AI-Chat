@@ -380,7 +380,7 @@ ColumnLayout {
     SettingField {
         visible: form.draft.mode !== "opencode"
         label: i18n("Response length")
-        help: i18n("How long the answers in this chat should be. \"Default\" lets the model decide.") // qmllint disable unqualified
+        help: i18n("How long the answers in this chat should be. \"Default\" uses Longest reply from Settings › Chat.") // qmllint disable unqualified
 
         PC3.ComboBox {
             Accessible.name: i18n("Response length") // qmllint disable unqualified

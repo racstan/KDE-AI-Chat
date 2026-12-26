@@ -301,6 +301,10 @@
     <entry name="contextMessageLimit" type="Int">
       <default>-1</default>
     </entry>
+    <!-- The most tokens a direct reply may have; 0 = Automatic (chat/ReplyLimit.js). -->
+    <entry name="replyLimit" type="Int">
+      <default>0</default>
+    </entry>
 
     <!-- Memories on or off for every chat (the memories themselves are in
          ~/.local/share/kdeaichat/memory.json, never here). -->

@@ -13,6 +13,8 @@ import "../backends/DirectTools.js" as DirectTools
 import "MessageContent.js" as MessageContent
 import "ImageExtract.js" as ImageExtract
 import "Personality.js" as Personality
+import "Privacy.js" as Privacy
+import "ReplyLimit.js" as ReplyLimit
 import "ChartSpec.js" as ChartSpec
 import "../backends/HttpDeadline.js" as HttpDeadline
 import "../ProviderCheck.js" as ProviderCheck
@@ -90,10 +92,15 @@ QtObject {
         return text && chat.plasmoid.configuration.visualsEnabled !== false ? text + "\n\n" + ChartSpec.INSTRUCTION : text;
     }
 
-    function responseMaxTokens(sessionId, defaultValue) {
-        var selected = Number(chat.getSessionProperty(sessionId, "responseLength", 0)) || 0;
-        var limits = [defaultValue || 0, 512, 1024, 4096, 8192];
-        return selected >= 0 && selected < limits.length ? limits[selected] : (defaultValue || 0);
+    function responseMaxTokens(sessionId, apiType, baseUrl) {
+        return ReplyLimit.limitFor(chat.getSessionProperty(sessionId, "responseLength", 0), chat.plasmoid.configuration.replyLimit,
+                                   apiType, Privacy.placeOf(baseUrl));
+    }
+
+    // What a reply that stopped at a token limit says about it (maxTokens: the limit sent, below 0 for none).
+    function cutOffText(maxTokens) {
+        return maxTokens > 0 ? i18n("This reply was cut off at the limit of %1 tokens. To allow more, change “Longest reply” in Settings › Chat, or this chat's Response length.", maxTokens)
+            : i18n("The server cut this reply off: it reached its own limit, or the model's context is full.");
     }
 
     function limitContextMessages(messageRoles) {
@@ -278,6 +285,16 @@ QtObject {
                 toolCalls = event;
                 return;
             }
+            if (event.type === "cut_off") {
+                // Kept with the reply, and shown above the message box. Once is enough for one reply.
+                if (!ctx.cutOff) {
+                    ctx.cutOff = true;
+                    chat.applyBackendEvent({"type": "notice", "level": "warning", "message": direct.cutOffText(options.maxTokens)}, ctx.model);
+                    if (chat.composerRef)
+                        chat.composerRef.showNotice(direct.cutOffText(options.maxTokens));
+                }
+                return;
+            }
             if (event.type === "done" && event.reason === "complete" && toolCalls) {
                 direct.toolRounds.run(ctx, toolCalls);
                 return;
@@ -308,7 +325,7 @@ QtObject {
             "plainMessages": ctx.plain,
             "tools": ctx.tools,
             "collector": collector,
-            "maxTokens": direct.responseMaxTokens(ctx.sessionId, DirectBackend.DEFAULT_MAX_TOKENS),
+            "maxTokens": direct.responseMaxTokens(ctx.sessionId, ctx.apiType, ctx.cfg.baseUrl),
             "variantSend": ctx.variantSend,
             "images": ImageExtract,
             "cache": DirectCache,

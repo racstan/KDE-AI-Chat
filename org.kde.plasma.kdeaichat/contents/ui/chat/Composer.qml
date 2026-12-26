@@ -122,7 +122,7 @@ ColumnLayout {
         if (empty && is("browseDown"))
             return list.browse(1);
         // With text, the first/latest message keys keep scrolling the input when it overflows.
-        var scrolls = !empty && msgInput.contentHeight > msgInput.height - msgInput.topPadding - msgInput.bottomPadding;
+        var scrolls = !empty && msgInput.contentHeight > inputScroll.height - msgInput.topPadding - msgInput.bottomPadding;
         if (!scrolls && is("firstMessage"))
             return list.jumpFirst();
         if (!scrolls && is("latestMessage"))
@@ -202,82 +202,90 @@ ColumnLayout {
             onChatInfoRequested: composer.chatInfoRequested()
         }
 
-        PC3.TextArea {
-            objectName: "composerInput"
-            // Tab and Shift+Tab leave the box (they never type a tab).
-            // Tab picks the highlighted template; otherwise Tab and Shift+Tab leave the box (they never type a tab).
-            Keys.onTabPressed: function(event) {
-                if (!(suggestions.active && suggestions.handleKey(Qt.Key_Tab)))
-                    nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason);
-                event.accepted = true;
-            }
-            Keys.onBacktabPressed: nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
-            id: msgInput
-
+        // The box grows with its text up to 7 grid units; longer text scrolls (#21).
+        PC3.ScrollView {
+            id: inputScroll
+            objectName: "composerScroll"
             Layout.fillWidth: true
             Layout.minimumHeight: Kirigami.Units.gridUnit * 3
             Layout.maximumHeight: Kirigami.Units.gridUnit * 7
-            Layout.preferredHeight: Math.min(Layout.maximumHeight, Math.max(Layout.minimumHeight, contentHeight + topPadding + bottomPadding))
-            wrapMode: Text.WordWrap
-            clip: true
-            enabled: true
-            placeholderText: i18n("Message")
-            Accessible.name: i18n("Message")
-            focus: true
+            Layout.preferredHeight: Math.min(Layout.maximumHeight, Math.max(Layout.minimumHeight, msgInput.contentHeight + msgInput.topPadding + msgInput.bottomPadding))
+            contentWidth: availableWidth
+            QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
 
-            onActiveFocusChanged: {
-                if (activeFocus) {
-                    composer.chat.ensureWalletLoaded();
-                    if (composer.chat.msgListViewRef && composer.chat.msgListViewRef.clearSelection)
-                        composer.chat.msgListViewRef.clearSelection();
+            PC3.TextArea {
+                objectName: "composerInput"
+                // Tab and Shift+Tab leave the box (they never type a tab).
+                // Tab picks the highlighted template; otherwise Tab and Shift+Tab leave the box (they never type a tab).
+                Keys.onTabPressed: function(event) {
+                    if (!(suggestions.active && suggestions.handleKey(Qt.Key_Tab)))
+                        nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason);
+                    event.accepted = true;
                 }
-            }
-            // Mirrored into chat.chatInputText so the widget's functions can read/clear it
-            onTextChanged: {
-                composer.chat.chatInputText = text;
-                runner.track(text);
-            }
-            Keys.onPressed: function(event) {
-                if (suggestions.active && suggestions.handleKey(event.key)) {
-                    event.accepted = true;
-                } else if (event.key === Qt.Key_Escape && composer.chat.voiceManagerRef && composer.chat.voiceManagerRef.isRecording) {
-                    composer.chat.voiceManagerRef.cancelRecording();
-                    event.accepted = true;
-                } else if (composer.browseKey(event)) {
-                    event.accepted = true;
-                } else if (composer.prefs ? composer.prefs.sendsMessage(event)
-                           : (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier)) {
-                    event.accepted = true;
-                    if (!runner.run(msgInput.text))
-                        composer.chat.sendMessage();
-                } else if (event.key === Qt.Key_V && (event.modifiers & Qt.ControlModifier)) {
-                    composer.chat.checkClipboardForAttachments();
-                    event.accepted = /^(\s*file:\/\/\S+\s*)+$/.test(composer.chat.readClipboardText() || "");  // copied files: attached only
+                Keys.onBacktabPressed: nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
+                id: msgInput
+
+                wrapMode: Text.WordWrap
+                enabled: true
+                placeholderText: i18n("Message")
+                Accessible.name: i18n("Message")
+                focus: true
+
+                onActiveFocusChanged: {
+                    if (activeFocus) {
+                        composer.chat.ensureWalletLoaded();
+                        if (composer.chat.msgListViewRef && composer.chat.msgListViewRef.clearSelection)
+                            composer.chat.msgListViewRef.clearSelection();
+                    }
                 }
-            }
-            Component.onCompleted: {
-                if (composer.chat.expanded || (composer.chat.popOut && composer.chat.popOut.open))
-                    focusTimer.start();
-                msgInput.text = composer.chat.chatInputText;
-            }
-            // The text size from Settings › Appearance; the theme's font otherwise.
-            Binding on font {
-                when: !!composer.prefs && composer.prefs.fontFactor !== 1
-                value: composer.prefs ? composer.prefs.scaledFont(Kirigami.Theme.defaultFont) : Kirigami.Theme.defaultFont
-            }
+                // Mirrored into chat.chatInputText so the widget's functions can read/clear it
+                onTextChanged: {
+                    composer.chat.chatInputText = text;
+                    runner.track(text);
+                }
+                Keys.onPressed: function(event) {
+                    if (suggestions.active && suggestions.handleKey(event.key)) {
+                        event.accepted = true;
+                    } else if (event.key === Qt.Key_Escape && composer.chat.voiceManagerRef && composer.chat.voiceManagerRef.isRecording) {
+                        composer.chat.voiceManagerRef.cancelRecording();
+                        event.accepted = true;
+                    } else if (composer.browseKey(event)) {
+                        event.accepted = true;
+                    } else if (composer.prefs ? composer.prefs.sendsMessage(event)
+                               : (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier)) {
+                        event.accepted = true;
+                        if (!runner.run(msgInput.text))
+                            composer.chat.sendMessage();
+                    } else if (event.key === Qt.Key_V && (event.modifiers & Qt.ControlModifier)) {
+                        composer.chat.checkClipboardForAttachments();
+                        event.accepted = /^(\s*file:\/\/\S+\s*)+$/.test(composer.chat.readClipboardText() || "");  // copied files: attached only
+                    }
+                }
+                Component.onCompleted: {
+                    if (composer.chat.expanded || (composer.chat.popOut && composer.chat.popOut.open))
+                        focusTimer.start();
+                    msgInput.text = composer.chat.chatInputText;
+                }
+                // The text size from Settings › Appearance; the theme's font otherwise.
+                Binding on font {
+                    when: !!composer.prefs && composer.prefs.fontFactor !== 1
+                    value: composer.prefs ? composer.prefs.scaledFont(Kirigami.Theme.defaultFont) : Kirigami.Theme.defaultFont
+                }
 
-            TemplateSuggestions {
-                id: suggestions
-                objectName: "templateSuggestions"
-                entries: Commands.suggest(msgInput.text, composer.chat.promptTemplates || [], runner.context)
-                onChosen: (entry) => runner.complete(entry)
-                onActivated: (entry) => runner.activate(entry, msgInput.text)
-            }
+                TemplateSuggestions {
+                    id: suggestions
+                    objectName: "templateSuggestions"
+                    parent: inputScroll  // above the box, wherever its text is scrolled to
+                    entries: Commands.suggest(msgInput.text, composer.chat.promptTemplates || [], runner.context)
+                    onChosen: (entry) => runner.complete(entry)
+                    onActivated: (entry) => runner.activate(entry, msgInput.text)
+                }
 
-            Connections {
-                target: msgInput
-                function onTextChanged() {
-                    suggestions.dismissed = false;
+                Connections {
+                    target: msgInput
+                    function onTextChanged() {
+                        suggestions.dismissed = false;
+                    }
                 }
             }
         }

@@ -103,6 +103,17 @@ def test_history_limit_and_variables():
     assert ctx.expand("since {{last_run}}", now, None) == "since never"
 
 
+def test_reply_limit_matches_the_widget():
+    cases = [(length, limit, kind, url) for length in (0, 1, 4) for limit in (0, 32000) for kind in ("openai", "anthropic")
+             for url in ("http://localhost:1234/v1", "http://192.168.1.5:8080/v1", "http://[::1]:1/v1", "http://box.local/v1",
+                         "http://172.32.0.1/v1", "https://api.example.com/v1", "")]
+    js = _load("chat/Privacy.js") + "\n" + _load("chat/ReplyLimit.js") + (
+        "\nconsole.log(JSON.stringify(%s.map(c => limitFor(c[0], c[1], c[2], placeOf(c[3])))));" % json.dumps(cases))
+    ours = [ctx.max_tokens({"responseLength": c[0]}, {"replyLimit": c[1]}, {"type": c[2], "baseUrl": c[3]}) for c in cases]
+    assert ours == _node(js)
+    assert ours[0] == -1 and 32000 in ours and 4096 in ours
+
+
 def test_history_never_starts_with_an_assistant_message():
     msgs = [{"role": "user" if i % 2 == 0 else "assistant", "content": str(i)} for i in range(7)]
     got = ctx.history(msgs, {"contextMessageLimit": 5})

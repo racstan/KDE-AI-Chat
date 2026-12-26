@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Longest reply** in Settings › Chat sets how many tokens a direct reply may have. ([#21](https://github.com/racstan/KDE-AI-Chat/issues/21))
+
+### Fixed
+- **Long replies from local models are no longer cut off.** Direct chats always asked for at most 4096 tokens. A model on your computer or your own network now has no limit unless you set one, also in background tasks and schedules. ([#21](https://github.com/racstan/KDE-AI-Chat/issues/21))
+- **A reply that reaches a token limit says so** instead of just stopping.
+- **The message box scrolls** when the text is longer than the box. ([#21](https://github.com/racstan/KDE-AI-Chat/issues/21))
+
 ## [1.6.2] - 2026-12-23
 
 ### Fixed

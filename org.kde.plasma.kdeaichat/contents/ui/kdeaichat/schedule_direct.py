@@ -46,6 +46,8 @@ def build_request(cfg: Dict[str, Any], key: str, model: str, system: str,
             headers["Authorization"] = "Bearer " + key
         body = {"model": model, "messages": ([{"role": "system", "content": system}] if system else []) + messages,
                 "max_tokens": max_tokens, "stream": False}
+        if max_tokens < 0:      # the server decides (schedule_context.max_tokens)
+            del body["max_tokens"]
         if re.match(r"^https?://([^/]*\.)?openrouter\.ai(/|$)", base, re.I):
             body["usage"] = {"include": True}
     if tools:
@@ -119,6 +121,15 @@ def parse_response(kind: str, obj: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
+CUT_OFF_NOTE = "\n\n[This reply was cut off: it reached a token limit. See Longest reply in Settings › Chat.]"
+
+
+def cut_off(obj: Dict[str, Any]) -> bool:
+    """Whether the reply stopped at a token limit (DirectBackend.js _emitCutOff)."""
+    choice = (obj.get("choices") or [{}])[0] or {}
+    return choice.get("finish_reason") == "length" or obj.get("stop_reason") == "max_tokens"
+
+
 def post(cfg: Dict[str, Any], key: str, model: str, system: str, messages: List[Dict[str, Any]],
          max_tokens: int, timeout: float, opener: Optional[Any] = None,
          tools: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
@@ -157,6 +168,8 @@ def send(cfg: Dict[str, Any], key: str, model: str, system: str, messages: List[
     obj = post(cfg, key, model, system, messages, max_tokens, timeout, opener)
     insecure = obj.pop("_insecure_key_url", False)
     result = parse_response(cfg["type"], obj)
+    if cut_off(obj):
+        result["content"] += CUT_OFF_NOTE
     if insecure:
         result["warning"] = http_safe.INSECURE_KEY_WARNING
     return result

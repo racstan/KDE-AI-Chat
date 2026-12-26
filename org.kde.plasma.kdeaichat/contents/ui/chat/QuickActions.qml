@@ -16,6 +16,8 @@ import "../backends/DirectStream.js" as DirectStream
 import "../config/QuickActions.js" as Actions
 import "ImageExtract.js" as ImageExtract
 import "../backends/HttpDeadline.js" as HttpDeadline
+import "Privacy.js" as Privacy
+import "ReplyLimit.js" as ReplyLimit
 
 // i18n() is provided by Plasma at runtime.
 // qmllint disable unqualified
@@ -82,7 +84,7 @@ QtObject {
             "plainMessages": null,
             "tools": [],
             "collector": null,
-            "maxTokens": 4096,
+            "maxTokens": ReplyLimit.limitFor(0, config.replyLimit, cfg.type, Privacy.placeOf(cfg.baseUrl)),
             "variantSend": {},
             "images": ImageExtract,
             "stream": false,
