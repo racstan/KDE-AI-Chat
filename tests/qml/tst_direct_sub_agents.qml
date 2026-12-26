@@ -175,6 +175,10 @@ DirectToolsFixture {
             compare(root.xhrs.length, 4);
             compare(toolMessages(3).map(function(m) { return [m.tool_call_id, m.content]; }), [["call_1", "First."], ["call_2", "Second."]]);
             answer(3, "Both done.");
+            // A later Stop must not overwrite finished cards.
+            compare(direct.toolRounds._subCards.length, 0);
+            sender.invalidateActiveRequest(false);
+            compare(card("call_1").output, "First.");
         }
 
         function test_the_fourth_waits_its_turn() {
