@@ -30,7 +30,7 @@ Short clips: [sending a message](docs/media/send-message.gif) · [search](docs/m
 ## What it does
 
 - **Many AI providers.** OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, Mistral and more, plus local programs such as Ollama and LM Studio. It can find local servers for you. See [Providers](docs/providers.md).
-- **Tools in direct chats.** Your MCP servers, web search, reading web pages, skills, sub-agents (beta), and agent tools that read and change files in a chat's folder. Every tool use asks you first, and Settings › Tools keeps the rules in one place. See [Tools](docs/tools.md).
+- **Tools in direct chats.** Your MCP servers, web search, reading web pages, skills, sub-agents (beta), and agent tools that read and change files in a chat's folder. Tools that change something or go online ask you first unless you always allow them, and Settings › Tools keeps the rules in one place. See [Tools](docs/tools.md).
 - **Ways to chat.** Directly to a provider, through the OpenCode coding agent, or through the Pi coding agent, each built in. In beta: other coding agents through ACP (Gemini CLI, Goose, Codex …) and web-service agents through AG-UI. See [Modes](docs/modes.md).
 - **Chats that stay organised.** History, search across all chats, projects, incognito chats, quotes, edit and rewind, slash commands, export. See [Chats](docs/chats.md).
 - **Memory and personality.** Tell the AI who you are and what to remember. See [Memory and personality](docs/memory-and-personality.md).

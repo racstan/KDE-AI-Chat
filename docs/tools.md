@@ -2,7 +2,7 @@
 
 In a **direct** chat the AI can use tools: tools from your own **MCP servers**, a **web search**, and **reading a web page**. You set them up in **Settings → Tools**; reading web pages is switched on in **Settings → Features**. OpenCode and Pi chats have their own tools and don't use these.
 
-**Every tool call waits for you.** The chat shows what the AI wants to run and with which input, with three buttons:
+**Tool calls wait for you** unless you always allow the tool. Reading files in a chat's folder and starting [sub-agents](#sub-agents), once you turn those features on, don't ask each time. For the rest, the chat shows what the AI wants to run and with which input, with three buttons:
 
 - **Allow** runs it this once;
 - **Always allow** runs it now and from then on without asking (for that one tool, in every chat);
