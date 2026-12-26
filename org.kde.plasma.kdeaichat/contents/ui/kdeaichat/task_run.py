@@ -42,8 +42,8 @@ def _direct(task: Dict[str, Any], config: Dict[str, Any], chat: Dict[str, Any], 
     if task_direct.bridge_config(config) != {"servers": {}, "web": {"search": "none", "searxngUrl": "", "fetch": False}}:
         bridge.load()      # nothing is started when no tool is configured
     system = task_direct.system_text(ctx.system_prompt(config, chat, project, direct=True), task_store.notes_for_context(task["id"]))
-    return task_direct.run(task, cfg=cfg, key=key, model=model, system=system, max_tokens=ctx.max_tokens(chat), bridge=bridge,
-                           always_allowed=always_allowed(config, project), limits=limits, denied=denied(config, project))
+    return task_direct.run(task, cfg=cfg, key=key, model=model, system=system, max_tokens=ctx.max_tokens(chat, config, cfg),
+                           bridge=bridge, always_allowed=always_allowed(config, project), limits=limits, denied=denied(config, project))
 
 
 def _verdicts(config: Dict[str, Any], project: Optional[Dict[str, Any]], verdict: str) -> list:

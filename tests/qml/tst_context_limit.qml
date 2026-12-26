@@ -17,6 +17,7 @@ Item {
         property var sessions: []
         property string currentSessionId: "s1"
         property var messages: []
+        function getSessionProperty(id, key, fallback) { return fallback; }
         property var walletApiKeys: ({})
         property var streamBuffer: QtObject {}
         property var imageStore: QtObject {}
@@ -34,6 +35,14 @@ Item {
     HarnessTestCase {
         name: "ContextLimit"
 
+        function test_reply_limit() {
+            chat.plasmoid.configuration = {"replyLimit": 0};
+            compare(direct.responseMaxTokens("s1", "openai", "http://localhost:1234/v1"), -1, "your own server: no limit");
+            compare(direct.responseMaxTokens("s1", "openai", "https://api.example.com/v1"), 4096);
+            chat.plasmoid.configuration = {"replyLimit": 32000};
+            compare(direct.responseMaxTokens("s1", "openai", "https://api.example.com/v1"), 32000);
+            verify(direct.cutOffText(4096) !== direct.cutOffText(-1));
+        }
         function test_limit_cuts_on_a_user_message() {
             chat.plasmoid.configuration = {"contextMessageLimit": 5};
             // u,a,u,a,u,a,u with a limit of 5 would keep a,u,a,u,a,u

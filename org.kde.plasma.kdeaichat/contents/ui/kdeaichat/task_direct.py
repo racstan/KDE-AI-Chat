@@ -209,7 +209,7 @@ def run(task: Dict[str, Any], *, cfg: Dict[str, Any], key: str, model: str, syst
         task_store.update(tid, {"calls": calls, "outputChars": out_chars, "lastActivity": (turn["text"] or "Working")[:200]})
         task_store.log(tid, "model", n=calls, text=turn["text"][:2000], tools=[c["name"] for c in turn["calls"]])
         if not turn["calls"]:
-            return finish("done", turn["text"])
+            return finish("done", turn["text"] + (schedule_direct.CUT_OFF_NOTE if schedule_direct.cut_off(obj) else ""))
         if out_chars > limits["maxOutputChars"]:
             return finish("stopped", turn["text"], "Stopped: the task wrote more than its output limit.")
         messages.append(turn["assistant"])

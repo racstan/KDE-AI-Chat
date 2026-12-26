@@ -50,6 +50,7 @@ A project groups chats. The history starts with **All chats**, then each project
 ## Writing messages
 
 - **Files**: drop, paste or attach images, PDFs, CSV files, Word documents and text files. You can send a file without typing text. In direct chats the file's text is put into your message (a very large file gets a warning, because it may be slow or expensive); in Pi and OpenCode chats only the file's path is sent and the agent reads what it needs (see [Modes](modes.md#attached-files-in-each-mode)). Images are always sent with the message. Reading PDFs needs `pdftotext`. Word documents are read better with `pandoc`; without it a simpler built-in reader is used (see the [README](../README.md#system-dependencies)).
+- **How long a reply may be**: **Settings → Chat → Longest reply** sets the most tokens one direct reply may have. "Automatic" sets no limit for a model on your computer or your own network, and 4096 tokens for online providers. A reply that reaches the limit says so. A chat's own Response length comes before this.
 - **How much of the chat is sent**: **Settings → Chat → Earlier messages sent** sets how many earlier messages go with each request ("All (up to 100)" by default). Fewer is faster and cheaper; more lets the AI remember more.
 - **Queue**: if you write while a reply is coming, your message waits and is sent after it.
 - **Quote**: each message has a **Quote** button (**Ctrl+Q** for the picked message). The quote shows as a chip above the message box and goes to the AI with your message, in every mode.

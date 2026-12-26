@@ -80,6 +80,7 @@ var DEFAULTS = {
     "providersJson": "",
     "quickActionsEnabled": false,
     "quickActionsJson": "[{\"name\":\"Rewrite\",\"instruction\":\"Rewrite the text so it is clearer. Keep the meaning and the language. Return only the rewritten text, with no preamble.\",\"mode\":\"copy\"},{\"name\":\"Fix grammar\",\"instruction\":\"Fix the spelling and grammar only. Change nothing else. Return only the corrected text, with no preamble.\",\"mode\":\"copy\"},{\"name\":\"Shorter\",\"instruction\":\"Make the text about half as long. Keep the meaning and the language. Return only the shorter text, with no preamble.\",\"mode\":\"copy\"},{\"name\":\"Explain\",\"instruction\":\"Explain what the text means in plain words. Keep it short. Return only the explanation, with no preamble.\",\"mode\":\"chat\"},{\"name\":\"Translate\",\"instruction\":\"Translate the text into English. If it is already English, translate it into the user's language instead. Return only the translation, with no preamble.\",\"mode\":\"copy\"}]",
+    "replyLimit": 0,
     "requestTimeout": 60,
     "screenshotEnabled": false,
     "searxngUrl": "",

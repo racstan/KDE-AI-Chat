@@ -95,6 +95,24 @@ const tests = {
         assert.deepStrictEqual(plain(r.body.messages[0]), {role: "system", content: "be brief"});
     },
 
+    no_limit_sends_no_max_tokens_except_to_anthropic() {
+        const base = {baseUrl: "http://localhost:1234/v1", model: "m", messages: [], maxTokens: -1};
+        assert.ok(!("max_tokens" in B.buildRequest(Object.assign({type: "openai"}, base)).body));
+        assert.strictEqual(B.buildRequest(Object.assign({type: "anthropic"}, base)).body.max_tokens, B.DEFAULT_MAX_TOKENS);
+    },
+
+    a_reply_stopped_by_the_limit_is_reported() {
+        const o = {type: "openai", baseUrl: "https://x/v1", model: "m", messages: []};
+        const a = {type: "anthropic", baseUrl: "https://x/v1", model: "m", messages: []};
+        const kinds = (opts, chunks) => { const r = run(opts, 200, chunks); r.xhr.play(); return r.events.map(e => e.type); };
+        const cut = kinds(o, ['data: {"choices":[{"delta":{"content":"Hel"}}]}\n\n',
+                              'data: {"choices":[{"delta":{},"finish_reason":"length"}]}\n\n', "data: [DONE]\n\n"]);
+        assert.ok(cut.indexOf("cut_off") > 0 && cut.indexOf("cut_off") < cut.indexOf("done"), cut.join());
+        assert.ok(kinds(a, ['data: {"type":"message_delta","delta":{"stop_reason":"max_tokens"},"usage":{"output_tokens":9}}\n\n']).includes("cut_off"));
+        assert.ok(!kinds(o, ['data: {"choices":[{"delta":{"content":"x"},"finish_reason":"stop"}]}\n\n']).includes("cut_off"));
+        assert.ok(kinds(Object.assign({stream: false}, o), ['{"choices":[{"message":{"content":"x"},"finish_reason":"length"}]}']).includes("cut_off"));
+    },
+
     an_empty_system_prompt_sends_no_system_message() {
         for (const type of ["openai", "anthropic"]) {
             for (const system of ["", undefined, null]) {

@@ -18,9 +18,11 @@ logic), tools, the chart format, and the direct model's variant (reasoning level
 the model catalogue.
 """
 import datetime as dt
+import ipaddress
 import json
 import re
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlsplit
 
 PERSONALITY_TONES = {"friendly": "friendly and warm", "professional": "professional and to the point",
                      "concise": "short and direct, without filler", "playful": "light and playful, with some humour"}
@@ -204,10 +206,31 @@ def agent_instructions(chat: Dict[str, Any], project: Optional[Dict[str, Any]]) 
     return "\n\n".join(p for p in parts if p)
 
 
-def max_tokens(chat: Dict[str, Any]) -> int:
-    limits = [DEFAULT_MAX_TOKENS, 512, 1024, 4096, 8192]
+def own_server(base_url: str) -> bool:
+    """Privacy.placeOf: a server on this computer or the local network."""
+    try:
+        host = (urlsplit(base_url).hostname or "").lower()
+    except ValueError:
+        return False
+    if host == "localhost" or host.endswith(".local"):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    nets = ("127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16", "0.0.0.0/32", "::1/128", "fc00::/7")
+    return any(ip in ipaddress.ip_network(n) for n in nets)
+
+
+def max_tokens(chat: Dict[str, Any], config: Dict[str, Any], cfg: Dict[str, Any]) -> int:
+    """ReplyLimit.limitFor; -1: no limit is sent."""
+    limits = [0, 512, 1024, 4096, 8192]
     length = _int(chat.get("responseLength"))
-    return limits[length] if 0 <= length < len(limits) else DEFAULT_MAX_TOKENS
+    if 0 < length < len(limits):
+        return limits[length]
+    if _int(config.get("replyLimit")) > 0:
+        return _int(config.get("replyLimit"))
+    return -1 if cfg["type"] != "anthropic" and own_server(cfg["baseUrl"]) else DEFAULT_MAX_TOKENS
 
 
 def _int(value: Any) -> int:
