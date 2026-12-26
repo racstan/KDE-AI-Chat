@@ -12,6 +12,7 @@
 
 var ASK_USER = "ask_user";
 var LOAD_SKILL = "load_skill";   // answered by the widget itself (chat/SkillLibrary.qml)
+var RUN_SUBAGENT = "run_subagent";   // also answered by the widget itself (chat/SubAgents.qml)
 var MAX_ROUNDS = 8;
 // With agent tools (a workspace folder, Settings › Features › Agent tools) a task takes more rounds.
 var MAX_WORKSPACE_ROUNDS = 30;
@@ -34,7 +35,7 @@ function cleanSchema(schema) {
     return out;
 }
 
-// options: {askUser: bool, skills: bool (load_skill), clickable: bool (suggest_replies and show_cards, backends/ClickableAnswers.js), tools: [{name, description, inputSchema}]} (tools from the tool bridge,
+// options: {askUser: bool, skills: bool (load_skill), subAgents: bool (run_subagent), clickable: bool (suggest_replies and show_cards, backends/ClickableAnswers.js), tools: [{name, description, inputSchema}]} (tools from the tool bridge,
 // listed after ask_user). [] when no tool is offered.
 function toolDefinitions(type, options) {
     var defs = [];
@@ -84,10 +85,23 @@ function toolDefinitions(type, options) {
             "required": ["name"]
         });
     }
+    if (options && options.subAgents) {
+        add(RUN_SUBAGENT, "Hand a self-contained job to a sub-agent and get its answer back as the result. The sub-agent does not see "
+            + "this conversation, so put everything it needs into the task. It can only use tools that run without asking the user. "
+            + "Call it several times in one turn to work in parallel.", {
+            "type": "object",
+            "properties": {
+                "title": {"type": "string", "description": "A few words naming the job, shown to the user."},
+                "task": {"type": "string", "description": "The whole job, with all the facts it needs and what to answer with."}
+            },
+            "required": ["title", "task"]
+        });
+    }
     var extra = options && Array.isArray(options.tools) ? options.tools : [];
     var seen = {};
     seen[ASK_USER] = true;
     seen[LOAD_SKILL] = true;
+    seen[RUN_SUBAGENT] = true;
     seen["suggest_replies"] = true;
     seen["show_cards"] = true;
     for (var i = 0; i < extra.length; i++) {

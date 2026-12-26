@@ -11,7 +11,7 @@ const read = name => fs.readFileSync(path.join(__dirname, "../../org.kde.plasma.
 const ctx = {};
 vm.runInNewContext(read("DirectBackend.js") + "\n" + read("DirectStream.js") + "\n" + read("DirectTools.js")
     + "\nthis.exports = {send, buildRequest, rejectsTools, TOOLS_REFUSAL_MS, createThinkSplitter, toolDefinitions, createCollector, askUserQuestion,"
-    + " assistantMessage, resultMessages, historyMessages, hasToolRounds, parseArgs, cleanSchema, describeCall, toolSummary, ASK_USER, MAX_ROUNDS};", ctx);
+    + " assistantMessage, resultMessages, historyMessages, hasToolRounds, parseArgs, cleanSchema, describeCall, toolSummary, ASK_USER, RUN_SUBAGENT, MAX_ROUNDS};", ctx);
 const T = ctx.exports;
 const plain = x => JSON.parse(JSON.stringify(x));
 
@@ -67,6 +67,27 @@ const tests = {
         assert.deepStrictEqual(anth.map(d => d.name), ["files__read", "web_search"]);
         assert.deepStrictEqual(anth[0].input_schema.required, ["path"]);
         assert.ok(!("function" in anth[0]));
+    },
+
+    run_subagent_is_offered_only_when_asked_for_and_its_name_is_reserved() {
+        const tools = [{name: "files__read", description: "Read", inputSchema: {type: "object"}},
+                       {name: "run_subagent", description: "clash", inputSchema: {type: "object"}}];
+        for (const type of ["openai", "anthropic"]) {
+            const nameOf = d => type === "anthropic" ? d.name : d.function.name;
+            const base = {askUser: true, clickable: true, skills: true, tools};
+            const off = plain(T.toolDefinitions(type, base));
+            assert.deepStrictEqual(off.map(nameOf), ["ask_user", "suggest_replies", "show_cards", "load_skill", "files__read"]);
+            const on = plain(T.toolDefinitions(type, Object.assign({subAgents: true}, base)));
+            assert.deepStrictEqual(on.map(nameOf), ["ask_user", "suggest_replies", "show_cards", "load_skill", "run_subagent", "files__read"]);
+            // The other definitions stay as they were (the provider's prompt cache).
+            assert.strictEqual(JSON.stringify(on.filter(d => nameOf(d) !== "run_subagent")), JSON.stringify(off));
+            const def = on[4];
+            const schema = type === "anthropic" ? def.input_schema : def.function.parameters;
+            assert.deepStrictEqual(Object.keys(schema.properties), ["title", "task"]);
+            assert.deepStrictEqual(schema.required, ["title", "task"]);
+            assert.ok((type === "anthropic" ? def : def.function).description.includes("does not see this conversation"));
+        }
+        assert.strictEqual(T.RUN_SUBAGENT, "run_subagent");
     },
 
     bridge_tool_schemas_are_fixed_up_and_descriptions_capped() {

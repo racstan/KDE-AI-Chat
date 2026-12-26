@@ -28,6 +28,7 @@ QtObject {
 
     property var chat: null
     property var directVariantRef: null  // chat/DirectVariant.qml
+    property var spendingRef: null  // chat/SpendingLog.qml, for the sub-agents' requests
     // Replaces XMLHttpRequest in tests.
     property var xhrFactory: null
     // Replaces XMLHttpRequest for the tool bridge in tests.
@@ -250,7 +251,8 @@ QtObject {
     function sendWithTools(cfg, sessionId, generation, variantSend, bridgeTools, tried) {
         var apiType = cfg.type === "anthropic" ? "anthropic" : "openai";
         var tools = DirectTools.toolDefinitions(apiType, {"askUser": chat.plasmoid.configuration.allowAskUser !== false, "clickable": chat.plasmoid.configuration.clickableAnswersEnabled !== false,
-                                                          "skills": direct.skills.enabledFor(sessionId).length > 0, "tools": bridgeTools});
+                                                          "skills": direct.skills.enabledFor(sessionId).length > 0, "tools": bridgeTools,
+                                                          "subAgents": direct.toolRounds.subAgents.featureOn()});
         var withTools = tools.length > 0 && !DirectBackend.rejectsTools({"baseUrl": cfg.baseUrl, "model": cfg.model || ""});
         var parts = direct.buildDirectRequestParts(sessionId, apiType, withTools);
         // The skills block goes only with the tool that loads them.

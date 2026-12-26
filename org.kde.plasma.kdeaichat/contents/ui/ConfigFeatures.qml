@@ -51,6 +51,7 @@ KCM.SimpleKCM {
     property bool cfg_agentToolsEnabled: false
     property bool cfg_skillsEnabled: false
     property bool cfg_fallbackModelsEnabled: false
+    property bool cfg_subAgentsEnabled: false
     property bool cfg_visualsEnabled: true
 
     // The saved settings (tests pass their own).

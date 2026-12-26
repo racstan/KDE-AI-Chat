@@ -2,7 +2,7 @@
 
 In a **direct** chat the AI can use tools: tools from your own **MCP servers**, a **web search**, and **reading a web page**. You set them up in **Settings → Tools**; reading web pages is switched on in **Settings → Features**. OpenCode and Pi chats have their own tools and don't use these.
 
-**Every tool call waits for you.** The chat shows what the AI wants to run and with which input, with three buttons:
+**Tool calls wait for you** unless you always allow the tool. Reading files in a chat's folder and starting [sub-agents](#sub-agents), once you turn those features on, don't ask each time. For the rest, the chat shows what the AI wants to run and with which input, with three buttons:
 
 - **Allow** runs it this once;
 - **Always allow** runs it now and from then on without asking (for that one tool, in every chat);
@@ -63,6 +63,22 @@ Two small tools are offered in direct chats next to the question tool (Settings 
 - **show_cards** shows up to 8 results as cards (title, the address's host, a short snippet). A click opens the address in your browser, for `http` and `https` addresses only; nothing is loaded from the web by itself, and all text is shown as plain text.
 
 Neither tool waits for you or asks for permission: the AI gets its result at once and ends its reply. What was shown is saved with the reply, so it is still there when you reopen the chat. OpenCode, Pi and AG-UI chats are not affected.
+
+## Sub-agents
+
+A sub-agent (beta) is a helper the AI hands one job to, for example "compare these three fonts". It works on its own and only its answer comes back to the chat. The AI can start several at once. Turn on **Sub-agents** in **Settings → Features**; it is off until you do, and the switch is your permission: starting a sub-agent doesn't ask you each time. Sub-agents can send many requests to your AI provider.
+
+A sub-agent:
+
+- sees only the task the AI wrote for it, not your chat, your memories or your instructions;
+- uses the same provider and model as the reply;
+- may use only the tools that already run without asking: tools you always allow and, in a chat with a folder, the file reading tools. It can't ask you anything, show cards, load skills or start other sub-agents. Tools set to ask or never stay out of reach.
+
+Limits: 3 work at once (more wait their turn), 6 for one reply, 12 steps each, and an answer of at most 20,000 characters.
+
+Each sub-agent is a card on the reply that shows its title and current step. **Stop** ends them all. Their requests are counted in **Settings → Spending** when that is on.
+
+Sub-agents differ from [background tasks](tasks.md): a sub-agent is part of the reply you are waiting for and ends with it. A background task keeps running after you close the chat and reports back later.
 
 ## How it works
 

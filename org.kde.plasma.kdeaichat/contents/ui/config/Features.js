@@ -74,6 +74,11 @@ var features = [
         "explanation": I18N_NOOP("A direct chat can use skills: folders with a SKILL.md that tell the AI how to do a particular job. The AI sees each skill's name and one line about it, and reads the full instructions only when it needs them. Skills are only instructions, nothing in them is run. Choose which skills are on in Settings › Tools. Turn off to chat without them.")
     },
     {
+        "id": "subAgents", "beta": true, "directOnly": true, "key": "subAgentsEnabled", "group": "tools", "page": "Tools", "heavy": true, "default": false,
+        "title": I18N_NOOP("Sub-agents"),
+        "explanation": I18N_NOOP("Lets the AI in a direct chat hand parts of a job to sub-agents that work on their own, also several at once, and get only their answers back. This can send many requests to your AI provider. A sub-agent can use only the tools that already run without asking you. Turn off to remove the “run_subagent” tool from requests.")
+    },
+    {
         "id": "readAloud", "key": "voiceTtsEnabled", "group": "voice", "page": "Voice", "heavy": true, "default": false,
         "title": I18N_NOOP("Read aloud"),
         "explanation": I18N_NOOP("Adds a speaker button under each reply that reads it out loud. Choose the voice on the Voice page.")

@@ -20,6 +20,15 @@ QtObject {
 
     property var bridge: null    // chat/ToolBridge.qml: tools, call(name, args, callback)
     property var skills: null    // chat/SkillLibrary.qml: load_skill
+    // run_subagent (chat/SubAgents.qml), and the cards of the sub-agents still working.
+    readonly property var subAgents: SubAgents {
+        chat: rounds.chat
+        request: rounds.request
+        toolRounds: rounds
+        bridge: rounds.bridge
+        spendingRef: rounds.request ? rounds.request.spendingRef : null
+    }
+    property var _subCards: []
 
     // What the model is waiting on: a question {kind: "question", questionId, bubbleId, callId, done(output)}
     // or a permission {kind: "permission", permissionId, bubbleId, callId, call, done(output, isError)}.
@@ -61,21 +70,50 @@ QtObject {
             msg.toolRounds = (msg.toolRounds || []).concat([{"text": roundText, "calls": calls}]);
         });
         chat.saveCurrentSessionState(true);
-        var results = [];
-        function next(n) {
-            if (n >= calls.length) {
-                rounds._continue(ctx, calls, ev.thinking || [], results, roundText);
+        // Sub-agents start together; the other calls run one after another. The results keep the calls' order.
+        var results = new Array(calls.length);
+        var left = calls.length;
+        function settle(n, output, isError) {
+            if (!chat.requestIsCurrent(ctx.sessionId, ctx.generation))
                 return;
-            }
-            rounds._execute(ctx, calls[n], bubbleId, function(output, isError) {
+            results[n] = {"id": calls[n].id, "output": output, "isError": isError};
+            rounds._setResult(bubbleId, calls[n].id, output, isError);
+            if (--left === 0)
+                rounds._continue(ctx, calls, ev.thinking || [], results, roundText);
+        }
+        var others = [];
+        calls.forEach(function(call, n) {
+            if (call.name === DirectTools.RUN_SUBAGENT && rounds.subAgents.featureOn())
+                rounds._runSubAgent(ctx, call, bubbleId, function(output, isError) { settle(n, output, isError); });
+            else
+                others.push(n);
+        });
+        function next(at) {
+            if (at >= others.length)
+                return;
+            rounds._execute(ctx, calls[others[at]], bubbleId, function(output, isError) {
                 if (!chat.requestIsCurrent(ctx.sessionId, ctx.generation))
                     return;
-                results.push({"id": calls[n].id, "output": output, "isError": isError});
-                rounds._setResult(bubbleId, calls[n].id, output, isError);
-                next(n + 1);
+                settle(others[at], output, isError);
+                next(at + 1);
             });
         }
         next(0);
+    }
+
+    function _runSubAgent(ctx, call, bubbleId, done) {
+        var card = {"bubbleId": bubbleId, "callId": call.id};
+        rounds._subCards = rounds._subCards.concat([card]);
+        rounds.subAgents.run(ctx, call, function(title) { rounds._setTitle(bubbleId, call.id, title); }, function(output, isError) {
+            rounds._subCards = rounds._subCards.filter(function(other) { return other !== card; });
+            done(output, isError);
+        });
+    }
+
+    function _setTitle(bubbleId, callId, title) {
+        chat.updateMessageAt(rounds._indexOfId(bubbleId), function(msg) {
+            AgentEvents.applyToReply(msg, {"type": "tool_update", "callId": callId, "title": title});
+        });
     }
 
     // The results are in: the next round of the request carries the calls and their results.
@@ -142,9 +180,7 @@ QtObject {
     function _loadSkill(ctx, call, bubbleId, done) {
         rounds.skills.load(ctx.sessionId, call.args, function(output, isError, title) {
             if (title)
-                chat.updateMessageAt(rounds._indexOfId(bubbleId), function(msg) {
-                    AgentEvents.applyToReply(msg, {"type": "tool_update", "callId": call.id, "title": title});
-                });
+                rounds._setTitle(bubbleId, call.id, title);
             done(output, isError);
         });
     }
@@ -167,6 +203,12 @@ QtObject {
 
     // The request is stopped or the user wrote something else: the question or permission is not answered.
     function cancelPending() {
+        rounds.subAgents.stopAll();
+        var cards = rounds._subCards;
+        rounds._subCards = [];
+        cards.forEach(function(card) { rounds._setResult(card.bubbleId, card.callId, i18n("Stopped."), true); });
+        if (cards.length > 0)
+            chat.saveCurrentSessionState(true);
         var p = rounds.pending;
         if (!p)
             return;
@@ -195,6 +237,8 @@ QtObject {
             names.push(ClickableAnswers.SUGGEST_REPLIES, ClickableAnswers.SHOW_CARDS);
         if (rounds.skills && rounds.skills.featureOn())
             names.push(DirectTools.LOAD_SKILL);
+        if (rounds.subAgents.featureOn())
+            names.push(DirectTools.RUN_SUBAGENT);
         var list = rounds.bridge ? rounds.bridge.tools : [];
         for (var i = 0; i < list.length && names.length < 30; i++)
             names.push(list[i].name);
@@ -225,17 +269,27 @@ QtObject {
         rounds.bridge.call(call.name, call.args, done, agent ? rounds.bridge.workspaceFor(sessionId) : undefined);
     }
 
+    // Whether a call of this tool "run"s without asking, is turned off ("deny") or has to "ask" first. Also what a
+    // sub-agent may use (chat/SubAgents.qml).
+    function gate(sessionId, name) {
+        var kind = rounds.bridge.kindOf(name);
+        var verdict = ToolRules.decide(rounds._rules(), rounds._projectOf(sessionId), name, kind === "write" || kind === "run");
+        if (verdict === "deny")
+            return "deny";
+        return verdict === "allow" || kind === "read" ? "run" : "ask";
+    }
+
     // A tool the user allowed always runs at once; any other shows a permission card and waits. Agent tools
     // that read run at once; those that change files or run commands ask every time.
     function _useBridgeTool(ctx, call, bubbleId, done) {
         var kind = rounds.bridge.kindOf(call.name);
         var askEveryTime = kind === "write" || kind === "run";
-        var verdict = ToolRules.decide(rounds._rules(), rounds._projectOf(ctx.sessionId), call.name, askEveryTime);
+        var verdict = rounds.gate(ctx.sessionId, call.name);
         if (verdict === "deny") {
             done("This tool is turned off in Settings › Tools › Tool permissions. Continue without it.", true);
             return;
         }
-        if (verdict === "allow" || kind === "read") {
+        if (verdict === "run") {
             rounds._runTool(ctx.sessionId, call, done);
             return;
         }

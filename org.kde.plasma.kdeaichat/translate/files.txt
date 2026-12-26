@@ -105,6 +105,7 @@ contents/ui/chat/SideChats.qml
 contents/ui/chat/SkillLibrary.qml
 contents/ui/chat/SpendingLog.qml
 contents/ui/chat/StarterTexts.qml
+contents/ui/chat/SubAgents.qml
 contents/ui/chat/TaskDetail.qml
 contents/ui/chat/TaskList.qml
 contents/ui/chat/TaskRow.qml

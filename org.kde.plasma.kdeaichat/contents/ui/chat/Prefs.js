@@ -58,6 +58,7 @@ var featureDefaults = {
     "agentToolsEnabled": false,
     "skillsEnabled": false,
     "fallbackModelsEnabled": false,
+    "subAgentsEnabled": false,
     "visualsEnabled": true
 };
 

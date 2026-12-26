@@ -101,6 +101,7 @@ var DEFAULTS = {
     "sttRemoteModel": "whisper-1",
     "sttRemoteUrl": "",
     "sttSpeechNoteModel": "",
+    "subAgentsEnabled": false,
     "systemPrompt": "You are KDE AI Chat, a precise and helpful assistant. Give accurate answers, ask clarifying questions when context is missing, and clearly state uncertainty instead of inventing facts.",
     "timeFormat": "24h",
     "toolRulesJson": "{}",
