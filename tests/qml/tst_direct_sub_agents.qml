@@ -258,7 +258,7 @@ DirectToolsFixture {
                                     root.sse({"type": "content_block_delta", "index": 0, "delta": {"type": "input_json_delta", "partial_json": "{\"title\":\"J\",\"task\":\"Look\"}"}}),
                                     root.sse({"type": "message_stop"})]);
             compare(root.xhrs.length, 3);
-            compare(root.xhrs[2].sent.system, direct.toolRounds.subAgents.systemPrompt);
+            compare(root.xhrs[2].sent.system[0].text, direct.toolRounds.subAgents.systemPrompt);  // (marked for the prompt cache)
             compare(root.xhrs[2].sent.messages, [{"role": "user", "content": "Look"}]);
             root.xhrs[2].play(200, blocks([{"type": "thinking", "thinking": "hm", "signature": "sig"},
                                            {"type": "tool_use", "id": "t3", "name": "read_file", "input": {}}]));
