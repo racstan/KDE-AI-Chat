@@ -218,7 +218,7 @@ Item {
         // Features that work in direct chats only say so; OpenCode and Pi get these from their own extensions.
         function test_10_direct_only_features_are_marked() {
             open();
-            var direct = ["clickableAnswers", "sideChats", "webFetch", "agentTools", "skills", "fallbackModels"];
+            var direct = ["clickableAnswers", "sideChats", "webFetch", "agentTools", "skills", "fallbackModels", "subAgents"];
             ["memory", "backgroundTasks", "readAloud", "contextRing", "visuals"].concat(direct).forEach(function(id) {
                 compare(findChild(page, "featureDirectOnly-" + id).visible, direct.indexOf(id) >= 0, id);
             });
@@ -227,7 +227,7 @@ Item {
             verify(note.indexOf("OpenCode or Pi") >= 0 && note.indexOf("extensions") >= 0, note);
             verify(note.indexOf("without asking") >= 0, "says OpenCode and Pi decide what asks first");
             // New features not yet tried enough with real services say "(beta)".
-            ["agUi", "acp", "backgroundTasks", "watches", "kdeConnect", "sideChats", "clickableAnswers", "notificationReply"].forEach(function(id) {
+            ["agUi", "acp", "backgroundTasks", "watches", "kdeConnect", "sideChats", "clickableAnswers", "notificationReply", "subAgents"].forEach(function(id) {
                 verify(findChild(page, "featureSwitch-" + id).text.indexOf(" (beta)") > 0, id);
             });
             ["memory", "skills", "agentTools", "fallbackModels", "webFetch"].forEach(function(id) {

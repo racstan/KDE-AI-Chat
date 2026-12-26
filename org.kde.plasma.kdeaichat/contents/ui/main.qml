@@ -240,7 +240,7 @@ PlasmoidItem {
         directToolsRef: directRequest.toolRounds
     }
 
-    Chat.DirectRequest { id: directRequest; chat: root; directVariantRef: directVariant }
+    Chat.DirectRequest { id: directRequest; chat: root; directVariantRef: directVariant; spendingRef: replyEvents.spendingLog }
 
     Chat.ReplyEvents { id: replyEvents; chat: root; notifierRef: notifier }
 

@@ -64,6 +64,22 @@ Two small tools are offered in direct chats next to the question tool (Settings 
 
 Neither tool waits for you or asks for permission: the AI gets its result at once and ends its reply. What was shown is saved with the reply, so it is still there when you reopen the chat. OpenCode, Pi and AG-UI chats are not affected.
 
+## Sub-agents
+
+A sub-agent (beta) is a helper the AI hands one job to, for example "compare these three fonts". It works on its own and only its answer comes back to the chat. The AI can start several at once. Turn on **Sub-agents** in **Settings → Features**; it is off until you do, and the switch is your permission: starting a sub-agent doesn't ask you each time. Sub-agents can send many requests to your AI provider.
+
+A sub-agent:
+
+- sees only the task the AI wrote for it, not your chat, your memories or your instructions;
+- uses the same provider and model as the reply;
+- may use only the tools that already run without asking: tools you always allow and, in a chat with a folder, the file reading tools. It can't ask you anything, show cards, load skills or start other sub-agents. Tools set to ask or never stay out of reach.
+
+Limits: 3 work at once (more wait their turn), 6 for one reply, 12 steps each, and an answer of at most 20,000 characters.
+
+Each sub-agent is a card on the reply that shows its title and current step. **Stop** ends them all. Their requests are counted in **Settings → Spending** when that is on.
+
+Sub-agents differ from [background tasks](tasks.md): a sub-agent is part of the reply you are waiting for and ends with it. A background task keeps running after you close the chat and reports back later.
+
 ## How it works
 
 The tools run in a small helper process on your computer (`tool_bridge_server.py`). It listens only on `127.0.0.1`, answers only the widget (a random token, stored in a file only you can read), and exits after ten minutes without use. Its log is `~/.local/share/kdeaichat/tool-bridge.log`.
