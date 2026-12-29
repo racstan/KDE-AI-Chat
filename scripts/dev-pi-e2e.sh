@@ -38,6 +38,7 @@ if raw.startswith('"'):
     raw = raw[1:-1].replace('\\"', '"').replace("\\\\", "\\")
 sessions = json.loads(raw)
 sessions[0]["source"] = "pi"
+sessions[0]["openCodeWorkspaceCwd"] = work   # the default folder is only copied into new chats
 if os.environ.get("PI_E2E_THINKING"):
     sessions[0]["piThinking"] = os.environ["PI_E2E_THINKING"]
 encoded = json.dumps(sessions, separators=(",", ":")).replace("\\", "\\\\").replace('"', '\\"')
@@ -49,7 +50,7 @@ text = text.replace(group, group + f"usePi=true\nopenCodeWorkspaceCwd={work}\npi
 open(config, "w", encoding="utf-8").write(text)
 PY
 
-DEV_KEEP=1 DEV_SEND_MESSAGE="$MESSAGE" "$ROOT/scripts/dev-run.sh" "${PI_E2E_SECONDS:-20}" | tail -1
+DEV_KEEP=1 DEV_SEND_MESSAGE="$MESSAGE" "$ROOT/scripts/dev-run.sh" "${PI_E2E_SECONDS:-20}" | tail -1 || true   # a QML warning must not hide the results
 
 if [ -f "$KDEAICHAT_PI_MOCK_LOG" ]; then
     echo "--- pi was asked:"

@@ -41,7 +41,7 @@ text = text.replace(group, group + f"useOpenCode=true\nopenCodeUrl=http://127.0.
 open(config, "w", encoding="utf-8").write(text)
 PY
 
-DEV_KEEP=1 DEV_SEND_MESSAGE="Create hello.txt" "$ROOT/scripts/dev-run.sh" 20 | tail -1
+DEV_KEEP=1 DEV_SEND_MESSAGE="Create hello.txt" "$ROOT/scripts/dev-run.sh" 20 | tail -1 || true   # a QML warning must not hide the results
 
 echo "--- requests:"
 python3 - "$LOG" <<'PY'
