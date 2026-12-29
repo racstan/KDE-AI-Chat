@@ -121,6 +121,7 @@ The widget works out of the box. Some features need a small tool; if one is miss
 ## Known Problems
 
 - **Translations are partial and unchecked.** About 15% of the texts are translated; the rest shows in English. The translations that exist haven't been checked by people who speak those languages. Completing them is planned, and testers are welcome to help.
+- **OpenCode 1 is deprecated.** It still works, but support for it will be removed in a later version. Please update to [OpenCode 2](https://opencode.ai/docs/migrate-v1). See the [changelog](changelog.md).
 - **Tools, skills and permissions of the widget are for direct chats.** OpenCode and Pi chats use OpenCode's or Pi's own tools, skills, MCP servers, extensions and permissions, set up in OpenCode or Pi. With their default settings they may change files in the chat's folder without asking.
 - **Features marked (beta) are new.** ACP and AG-UI agents, sub-agents, background tasks, watching web pages, KDE Connect, side chats, clickable answers, replying from a notification and the pop-out window haven't been tried enough with real services yet. Reports are welcome.
 - **The word being read aloud only glows with system voices.** With Speech Note, the whole sentence being read glows instead, because Speech Note doesn't report which word it is saying.

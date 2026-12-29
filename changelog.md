@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Longest reply** in Settings › Chat sets how many tokens a direct reply may have. ([#21](https://github.com/racstan/KDE-AI-Chat/issues/21))
 - **Pi extensions.** Settings › Connection › Through Pi lists the extensions Pi has, and can install one from npm, update it and remove it. In a Pi chat, typing / lists the commands of your extensions and skills, and what an extension shows, such as a plan's to-do list, appears above the message box.
 
+### Deprecated
+- **OpenCode 1.** OpenCode 2 is the official release now, so support for OpenCode 1.x will be removed in a later version of the widget. It keeps working until then, but gets no new features. Please update to OpenCode 2 ([how to move](https://opencode.ai/docs/migrate-v1)); the widget finds it by itself when **Version** in Settings › Connection is Automatic.
+
 ### Fixed
 - **Long replies from local models are no longer cut off.** Direct chats always asked for at most 4096 tokens. A model on your computer or your own network now has no limit unless you set one, also in background tasks and schedules. ([#21](https://github.com/racstan/KDE-AI-Chat/issues/21))
 - **A reply that reaches a token limit says so** instead of just stopping.
