@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.3] - 2026-12-29
+
 ### Added
 - **Sub-agents (beta).** In a direct chat the AI can hand jobs to sub-agents that work on their own, also several at once, and get their answers back. Turn it on in Settings › Features. ([#21](https://github.com/racstan/KDE-AI-Chat/issues/21))
 - **Longest reply** in Settings › Chat sets how many tokens a direct reply may have. ([#21](https://github.com/racstan/KDE-AI-Chat/issues/21))
