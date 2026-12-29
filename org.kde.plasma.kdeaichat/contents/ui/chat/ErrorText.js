@@ -93,7 +93,12 @@ function describe(raw, providerName_) {
     if (/^cannot send|missing:|isn't set up any more|configure:/.test(low))
         return _result("setup", I18N_NOOP("This chat isn't set up yet. Finish the provider and model settings, then try again."), [], msg, true);
 
-    if (status === 401 || status === 403 || /api key (was )?(rejected|invalid|incorrect)|rejected the api key|invalid api key|incorrect api key|unauthori[sz]ed|authentication (failed|error)/.test(low))
+    // The key is fine but the plan doesn't have this model (often sent as 401 or 403): another model is the fix.
+    var refused = (status === 401 || status === 403) && /\bmodels?\b/.test(low)
+        && /(isn't|not) (included|available|allowed|enabled) (in|on|with|for|under) (your|the|this)( [a-z]+)? (plan|subscription|tier)|upgrade your (plan|subscription)/.test(low)
+        && !/(invalid|incorrect|expired|missing) (api )?key|key (is |has )?(invalid|incorrect|expired)/.test(low);
+
+    if (!refused && (status === 401 || status === 403 || /api key (was )?(rejected|invalid|incorrect)|rejected the api key|invalid api key|incorrect api key|unauthori[sz]ed|authentication (failed|error)/.test(low)))
         return _result("auth", I18N_NOOP("Your API key was rejected. Check the key for this provider in Settings."), [], msg, true);
 
     // The model can't take what was sent (a picture, ...): another model is the fix.
@@ -106,7 +111,7 @@ function describe(raw, providerName_) {
     }
 
     var creditWords = /insufficient|out of credit|credits?\b|billing|balance|quota|payment/.test(low);
-    if (status === 402 || (creditWords && status !== 429) || (status === 429 && creditWords && /insufficient|credit|billing|balance/.test(low)))
+    if (status === 402 || (creditWords && !refused && status !== 429) || (status === 429 && creditWords && /insufficient|credit|billing|balance/.test(low)))
         return _result("credit", I18N_NOOP("The provider says your account is out of credit or over its quota. Add credit with the provider, or switch to another one."), [], msg, false);
 
     if (status === 429 || /rate.?limit|too many requests/.test(low))
@@ -126,8 +131,8 @@ function describe(raw, providerName_) {
         || (/\bfunction\b/.test(low) && /not found/.test(low) && (status === 404 || status === 0))
         || ((status === 404 || status === 400 || status === 0) && /model/.test(low)
             && /not found|does not exist|doesn't exist|not available|unknown|no such|invalid model|not a valid model|not supported|isn't included|not included/.test(low));
-    if (retired || unknown) {
-        var body = /\):\s*([\s\S]+)$/.exec(msg);
+    if (retired || unknown || refused) {
+        var body = /\):\s*([\s\S]+)$/.exec(msg) || (refused && /check the key in settings\.\s+([\s\S]+)$/i.exec(msg));
         var extra = body ? "\n\n" + body[1].trim() : "";
         if (retired && providerName_)
             return _result("model", I18N_NOOP("This model has been retired and isn't available on your %1 account any more. Pick another model in Settings \u2192 Connection, or in this chat's settings."), [providerName_], msg, true, extra);

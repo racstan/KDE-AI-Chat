@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A reply that reaches a token limit says so** instead of just stopping.
 - **Pi commands no longer leave a chat waiting.** A command of a Pi extension that gives no reply, such as `/plan`, kept the chat on “Thinking…” until you pressed Stop. It now ends at once. Memories are no longer put in front of a Pi command, which kept it from running.
 - **The docs and Settings say that Pi and OpenCode may not ask first.** The FAQ wrongly said they ask before they change things. Pi never asks by itself, and OpenCode allows most things by default.
+- **A model outside your plan no longer blames your API key.** Providers often refuse such a model with HTTP 401 or 403, and the card then said your key was rejected. It now says the model isn't available to you and offers “Change model”.
 - **The message box scrolls** when the text is longer than the box. ([#21](https://github.com/racstan/KDE-AI-Chat/issues/21))
 
 ## [1.6.2] - 2026-12-23

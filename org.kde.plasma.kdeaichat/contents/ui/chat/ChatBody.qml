@@ -115,7 +115,7 @@ Item {
                 active: keep || body.historyOpen
                 asynchronous: !body.historyOpen
                 onLoaded: {
-                    keep = true;
+                    Qt.callLater(function() { historyLoader.keep = true; });   // not while `active` is being worked out
                     if (!body.historyOpen) {
                         pane.warming = true;
                         warmTimer.restart();

@@ -193,7 +193,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"location": {}, "data": [{"id": "mockprov/mock-model", "modelID": "mock-model", "providerID": "mockprov",
                                                               "name": "Mock", "enabled": True, "variants": ["high"]}]})
         if url.path == "/api/agent":
-            return self._json(200, {"location": {}, "data": [{"id": "build", "name": "build", "mode": "primary", "hidden": False}]})
+            return self._json(200, {"location": {}, "data": [{"id": "build", "name": "Build", "mode": "primary", "hidden": False}]})
         if url.path == "/api/session/active":
             return self._json(200, {"data": {}})
         if url.path.endswith("/message"):

@@ -18,6 +18,9 @@ const T = load("PromptTemplates.js", "parse, expand, suggest");
 
 const cases = [
     ["The provider rejected the API key (HTTP 401). Check the key in Settings. Incorrect API key", "auth", true],
+    ["The provider rejected the API key (HTTP 403). Check the key in Settings. This model is not included in your plan", "model", true],
+    ["The provider rejected the API key (HTTP 401). Check the key in Settings. Model big-1 isn't available on your current plan. See billing.", "model", true],
+    ["The provider rejected the API key (HTTP 401). Check the key in Settings. Invalid API key. This model is not included in your plan", "auth", true],
     ["Request to https://api.x/v1/chat failed (HTTP 403): forbidden", "auth", true],
     ["⚠️ Cannot send message with OpenRouter. Missing: API key. Please open Widget Settings", "missing-key", true],
     ["⚠️ Cannot send message with Ollama. Missing: base URL, model. Please open Widget Settings", "setup", true],
@@ -142,4 +145,5 @@ for (const [raw] of cases) {
     const r = E.describe(raw);
     assert.strictEqual(r.checkSetup, !!checkable[r.kind], raw);
 }
+assert.ok(E.describe(cases[1][0]).extra.endsWith("This model is not included in your plan"), "the provider's own words are shown");
 console.log("PASS error_text");
