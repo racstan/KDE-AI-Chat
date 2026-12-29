@@ -16,6 +16,7 @@ QtObject {
     property var chat: null
     // {baseUrl, token} of the running bridge, once known.
     property var bridge: null
+    readonly property PiExtensions extensions: PiExtensions { chat: mode.chat }
     // Each model's context size in tokens ("provider/model"), from `pi --list-models` (applyDiscovery).
     property var contextSizes: ({})
 
@@ -141,7 +142,7 @@ QtObject {
             "provider": eff.provider,
             "model": eff.model,
             "thinking": mode.thinkingFor(eff),
-            "message": chat.memory ? chat.memory.withMemories(sessionId, text) : text,
+            "message": chat.memory && !mode.extensions.isCommand(sessionId, text) ? chat.memory.withMemories(sessionId, text) : text,
             "images": images,
             // An incognito chat (chat/Incognito.qml): Pi keeps no session file of it.
             "ephemeral": !!chat.incognito && chat.incognito.isIncognito(sessionId)
@@ -205,6 +206,8 @@ QtObject {
                 });
                 return;
             }
+            if (mode.extensions.take(event, sessionId))
+                return;
             if (event.type !== "start")
                 progressed = true;
             chat.applyBackendEvent(event, label, {"harness": "pi", "chatId": sessionId});

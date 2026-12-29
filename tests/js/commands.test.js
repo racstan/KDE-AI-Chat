@@ -50,6 +50,12 @@ assert.strictEqual(C.suggest("/im", [], {})[0].usage, "<prompt>");
 assert.strictEqual(C.suggest("hello", templates, {}).length, 0);
 assert.strictEqual(C.suggest("/zzz", templates, {}).length, 0);
 
+// Pi's own commands come last; a built-in or a template of the same name hides them
+const pi = {agentCommands: [{name: "plan", description: "Plan mode"}, {name: "new"}, {name: "fix"}, {name: "skill:web"}]};
+assert.deepStrictEqual(names(C.suggest("/", templates, pi)).slice(-3), ["template:new-year", "agent:plan", "agent:skill:web"]);
+assert.deepStrictEqual(plain(C.suggest("/pl", templates, pi)), [{kind: "agent", name: "plan", usage: "", description: "Plan mode", insert: "/plan "}]);
+assert.strictEqual(C.resolve("/plan"), null, "not run by the widget: Pi runs it");
+
 // completion text
 assert.strictEqual(C.suggest("/mod", [], {})[0].insert, "/model ");
 assert.strictEqual(C.suggest("/ne", [], {})[0].insert, "/new");

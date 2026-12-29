@@ -22,6 +22,8 @@ Routes:
   POST /chats/<id>/abort
   POST /chats/<id>/ui-response   {id, value | confirmed | cancelled}
   POST /chats/<id>/close         stops that chat's Pi process
+                                 (a command of an extension that starts no reply ends with
+                                 {"type": "agent_settled", "handled": true}, made here: Pi sends none)
   POST /streams/close            {id}: ends the event stream opened with that X-Stream-Id
   POST /shutdown
 
@@ -43,22 +45,16 @@ import time
 # Started with `python -I`: only this file's own folder is added, for pi_files.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bridge_http import ChatHandler, ChatHub, serve, stop_serving  # noqa: E402
-from pi_files import default_directory, instructions_file  # noqa: E402
+from pi_files import default_directory, extensions_stamp, instructions_file, pi_env  # noqa: E402
 
 AGENT_IDLE = float(os.environ.get("KDEAICHAT_PI_AGENT_IDLE", 15 * 60))
+HANDLED_WAIT = 0.5    # seconds a command that Pi has handled gets to start a reply of its own
 SERVER_IDLE = float(os.environ.get("KDEAICHAT_PI_SERVER_IDLE", 10 * 60))
 THINKING = ("", "off", "minimal", "low", "medium", "high", "xhigh", "max")
 ROUTE = re.compile(r"^/chats/([^/]+)/(events|status|prompt|abort|ui-response|close)\Z")
 
 hub = ChatHub()
 lock, agents, broadcast = hub.lock, hub.agents, hub.broadcast   # agents: chat id -> Agent
-
-
-def pi_env():
-    env = os.environ.copy()
-    extra = [os.path.expanduser(p) for p in ("~/.npm-global/bin", "~/.local/bin", "~/bin")]
-    env["PATH"] = os.pathsep.join([env.get("PATH", "")] + extra)
-    return env
 
 
 class Agent:
@@ -75,8 +71,10 @@ class Agent:
             if value:
                 argv += [flag, value]
         self.chat_id = chat_id
-        self.key = (directory, provider, model, thinking, instructions, ephemeral)
+        self.key = None      # what it was started with (prompt())
         self.running = False
+        self.turns = 0       # prompts given to it
+        self.replied = False # Pi started a reply since the last prompt
         self.quiet = False   # stopped on purpose for a newer Pi: its exit is not news for the stream
         self.last_active = time.monotonic()
         self.stderr_tail = collections.deque(maxlen=40)
@@ -121,11 +119,23 @@ class Agent:
             return
         kind = event.get("type")
         if kind == "agent_start":
-            self.running = True
+            self.running = self.replied = True
         elif kind == "agent_settled" or (kind == "response" and event.get("command") == "prompt" and not event.get("success")):
             self.running = False
         self.last_active = time.monotonic()
         broadcast(self.chat_id, event)
+        if kind == "response" and event.get("command") == "prompt" and (event.get("data") or {}).get("disposition") == "handled":
+            timer = threading.Timer(HANDLED_WAIT, self._settle_handled, (self.turns,))
+            timer.daemon = True
+            timer.start()
+
+    def _settle_handled(self, turn):
+        """An extension's command is done and started no reply: no agent_settled will come."""
+        with lock:
+            if self.turns != turn or self.replied or not self.running:
+                return
+            self.running = False
+        broadcast(self.chat_id, {"type": "agent_settled", "handled": True})
 
     def _read_stderr(self):
         for raw in self.proc.stderr:
@@ -174,7 +184,8 @@ def prompt(chat_id, payload):
     while time.monotonic() < deadline and getattr(agents.get(chat_id), "running", False):
         time.sleep(0.1)
     ephemeral = payload.get("ephemeral") is True
-    key = (directory, provider, model, thinking, instructions, ephemeral)
+    # An incognito chat exists only in its running Pi, so a new extension waits for the next chat there.
+    key = (directory, provider, model, thinking, instructions, ephemeral, "" if ephemeral else extensions_stamp())
     with lock:
         replaced = agents.pop(chat_id) if chat_id in agents and agents[chat_id].key != key and not agents[chat_id].running else None
     if replaced:
@@ -190,6 +201,9 @@ def prompt(chat_id, payload):
             return 409, {"error": "Pi is still working on this chat."}
         if agent is None:
             agent = agents[chat_id] = Agent(chat_id, directory, provider, model, thinking, instructions, ephemeral)
+            agent.key = key
+        agent.replied = False
+        agent.turns += 1
         agent.running = True
     command = {"id": "prompt-" + secrets.token_hex(4), "type": "prompt", "message": message}
     if images:

@@ -73,6 +73,7 @@ PlasmoidItem {
     property var piProviderModelMap: ({})
     property var piThinkingModels: ({})   // "provider/model" -> true for models Pi marks as thinking
     property bool piModelsFetching: false
+    readonly property var piExtensionsRef: piAgent.extensions
     property var piModelFetchWaiters: []
     property bool sttEnabled: plasmoid.configuration.sttEnabled === true
     property bool voiceTtsEnabled: plasmoid.configuration.voiceTtsEnabled === true
@@ -193,8 +194,7 @@ PlasmoidItem {
     function fetchPiModels(callback) {
         if (callback)
             root.piModelFetchWaiters = (root.piModelFetchWaiters || []).concat([callback]);
-        if (root.piModelsFetching)
-            return;
+        if (root.piModelsFetching) return;
         root.piModelsFetching = true;
         piDiscoveryDs.connectSource("python3 " + Sec.quoteForShell(root.getHelperPath()) + " get_pi_models #pi-models-" + Date.now());
     }

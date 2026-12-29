@@ -1,7 +1,45 @@
 """Files and folders of the Pi bridge (pi_bridge_server.py): each chat's own
-working folder, its instructions file, and private atomic writes. Stdlib only."""
+working folder, its instructions file, and private atomic writes; and where Pi keeps
+its own things. Stdlib only."""
+import json
 import os
 import re
+
+
+def pi_env():
+    """The environment `pi` runs in: it is often installed in a user folder Plasma's PATH leaves out."""
+    env = os.environ.copy()
+    extra = [os.path.expanduser(p) for p in ("~/.npm-global/bin", "~/.local/bin", "~/bin")]
+    env["PATH"] = os.pathsep.join([env.get("PATH", "")] + extra)
+    return env
+
+
+def agent_dir():
+    """Pi's own folder (settings, extensions, sessions)."""
+    return os.path.expanduser(os.environ.get("PI_CODING_AGENT_DIR") or "~/.pi/agent")
+
+
+def read_json(path):
+    """The JSON object in a file; {} when there is none."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            value = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
+def extensions_stamp():
+    """Changes when a Pi extension is installed, updated, removed or edited in Pi's settings: a running Pi
+    has loaded the old ones."""
+    settings = read_json(os.path.join(agent_dir(), "settings.json"))
+    times = []
+    for name in ("extensions", "npm/package.json", "npm/package-lock.json", "npm/node_modules/.package-lock.json"):
+        try:
+            times.append(os.stat(os.path.join(agent_dir(), name)).st_mtime_ns)
+        except OSError:
+            times.append(0)
+    return json.dumps([settings.get("packages"), settings.get("extensions"), times])
 
 
 def instructions_file(chat_id, text):
@@ -27,8 +65,7 @@ def _has_home_history(chat_id, home):
     Before 1.4.0 a chat without a workspace ran Pi in the home folder, and Pi
     files sessions by working folder (core/session-manager.js), so such a chat
     must stay there or Pi loses what was said."""
-    agent_dir = os.environ.get("PI_CODING_AGENT_DIR") or os.path.expanduser("~/.pi/agent")
-    folder = os.path.join(agent_dir, "sessions", "--" + re.sub(r"[/\\:]", "-", home.lstrip("/\\")) + "--")
+    folder = os.path.join(agent_dir(), "sessions", "--" + re.sub(r"[/\\:]", "-", home.lstrip("/\\")) + "--")
     suffix = "_kde-ai-chat-" + chat_id + ".jsonl"
     try:
         return any(name.endswith(suffix) for name in os.listdir(folder))

@@ -4,6 +4,9 @@
 // first, then the prompt templates (PromptTemplates.js). Plain functions, so
 // tests run them in node.
 //
+// In a Pi chat Pi's own commands (extensions, skills) follow (chat/PiExtensions.qml): those
+// ARE sent, as typed, and Pi runs them.
+//
 // A built-in command is never sent to the model: Enter on a line that is a
 // command runs it. Anything else that starts with "/" is ordinary text: a
 // template ("/name rest" expands, see PromptTemplates.expand) or, when it
@@ -131,9 +134,9 @@ function rank(items, query, nameOf) {
 }
 
 // What the list under the input shows for `text`. Entries:
-// {kind: "command"|"template"|"option"|"notice", name, usage, description, insert},
+// {kind: "command"|"template"|"agent"|"option"|"notice", name, usage, description, insert},
 // where `insert` is what Tab puts in the box. ctx: {hasVariants, models: [id],
-// variants: [id], perChat}: the options of /model, /variant and /mode follow the
+// variants: [id], agentCommands: [{name, description}], perChat}: the options of /model, /variant and /mode follow the
 // command. With perChat false a chat can't have its own model or variant, so
 // /model and /variant list nothing but one "perChatOff" notice saying so.
 function suggest(text, templates, ctx) {
@@ -162,8 +165,14 @@ function suggest(text, templates, ctx) {
     var result = rank(commands, query, function(c) { return c.name; }).map(function(c) {
         return {"kind": "command", "name": c.name, "usage": c.args, "description": c.description, "insert": "/" + c.name + (c.args !== "" ? " " : "")};
     });
+    // A built-in or a template of the same name wins, so Pi's command would never run: not listed.
+    var own = (ctx.agentCommands || []).filter(function(c) {
+        return !find(c.name) && !(templates || []).some(function(t) { return t.name === c.name; });
+    });
     return result.concat(rank(templates || [], query, function(t) { return t.name; }).map(function(t) {
         return {"kind": "template", "name": t.name, "usage": "", "description": t.prompt.replace(/\s+/g, " "), "insert": "/" + t.name + " "};
+    })).concat(rank(own, query, function(c) { return c.name; }).map(function(c) {
+        return {"kind": "agent", "name": c.name, "usage": "", "description": c.description || "", "insert": "/" + c.name + " "};
     }));
 }
 
