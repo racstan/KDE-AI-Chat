@@ -77,7 +77,7 @@ All V2 routes live under `/api`. Every route takes an optional `location[directo
 | `POST /permission/{id}/reply` `{reply}` | `POST /api/session/{sessionID}/permission/{requestID}/reply` | Body `{decision: "once"|"always"|"reject"}`; 204. The session id is needed: the event carries it. |
 | `GET /permission` | `GET /api/permission/request` | Pending requests for a catch-up after a lost stream. |
 | `GET /event` | `GET /api/event` | See below. |
-| `POST /question/...` | none found | V2 has "forms" (`/api/session/{id}/form/...`, `form.created`). Their shapes are not in what was read. **Not supported in V2 chats yet**: a question the model asks is not shown. Stated in `docs/modes.md`. |
+| `POST /question/...` | `POST /api/session/{id}/form/{formID}/reply` `{answer: {fieldKey: value}}`, `DELETE …/form/{formID}` | V2 asks with "forms": `form.created` `{form: {id, sessionID, fields: [{key, type, title, description, options, custom}]}}`, then `form.replied` or `form.cancelled`; pending ones at `GET /api/form`. Shown as question cards (seen live with 2.4.3). Cancelling a form interrupts the whole run, so schedules and tasks answer that nobody is there. |
 
 ## Event stream
 
@@ -113,3 +113,8 @@ subagent handling stay one code path. Token usage comes from the finished assist
   never a crash) and listed as unverified in the changelog hand-over.
 - `/api/info` is described as "Security: none" in the schema but a password-protected server may
   still answer 401; both are handled.
+
+**Subagents (seen live with 2.4.3).** They run in the background: `session.created` with `parentID`, the main session's
+`session.execution.succeeded`, then the subagent's end, a `synthetic` `session.inbox.enqueued` for the main session, and a
+second execution by itself. `createSubagentWatch` (OpenCodeV2Events.js) and `_track_subagents` (schedule_opencode_v2.py)
+keep the reply open until no subagent runs and no result is unread.

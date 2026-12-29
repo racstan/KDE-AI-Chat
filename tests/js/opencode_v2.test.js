@@ -15,7 +15,7 @@ function load(file, names) {
 }
 const Probe = load("OpenCodeProbe.js", ["probe", "authHeader"]);
 const V2 = load("OpenCodeV2.js", ["api", "toHistory", "catalogAsV1"]);
-const V2E = load("OpenCodeV2Events.js", ["createEventMapper", "permissionSession"]);
+const V2E = load("OpenCodeV2Events.js", ["createEventMapper", "permissionSession", "formAnswer", "formSession"]);
 const OC = load("OpenCodeBackend.js", ["send", "replyPermission", "V1"]);
 const createInner = load("OpenCodeEvents.js", ["createEventMapper"]).createEventMapper;
 const DB = load("DirectBackend.js", ["createSseParser"]);
@@ -133,7 +133,9 @@ const tests = {
         ev("session.reasoning.delta", {assistantMessageID: "msg_a", ordinal: 0, delta: "hmm "});
         ev("session.text.delta", {assistantMessageID: "msg_a", ordinal: 0, delta: "Created "});
         ev("session.text.delta", {assistantMessageID: "msg_a", ordinal: 0, delta: "it."});
-        ev("session.tool.called", {assistantMessageID: "msg_a", id: "call_1", name: "write", input: {filePath: "hello.txt"}, executed: true});
+        // As 2.4 sends it: the name comes only with input.started.
+        ev("session.tool.input.started", {assistantMessageID: "msg_a", id: "call_1", name: "write"});
+        ev("session.tool.called", {assistantMessageID: "msg_a", id: "call_1", input: {path: "hello.txt", content: "hi"}, executed: false});
         ev("permission.asked", {id: "per_1", action: "edit", resources: ["hello.txt"], metadata: {}});
         ev("permission.replied", {requestID: "per_1", reply: "once"});
         ev("session.tool.success", {assistantMessageID: "msg_a", id: "call_1", content: [{type: "text", text: "Wrote hello.txt"}]});
@@ -145,13 +147,74 @@ const tests = {
         const text = out.filter(e => e.type === "text_delta").map(e => e.delta).join("");
         assert.strictEqual(text, "Created it.");
         assert.strictEqual(out.filter(e => e.type === "reasoning_delta").map(e => e.delta).join(""), "hmm ");
-        assert.deepStrictEqual(out.filter(e => e.type === "tool_start").map(e => e.name), ["write", "bash"]);
+        assert.deepStrictEqual(out.filter(e => e.type === "tool_start").map(e => [e.name, e.input.path]), [["write", "hello.txt"], ["bash", undefined]]);
+        assert.deepStrictEqual(out.filter(e => e.type === "file_changed").map(e => e.path), ["hello.txt"], "only a write that worked");
         assert.deepStrictEqual(out.filter(e => e.type === "tool_end").map(e => [e.callId, e.isError, e.output]), [["call_1", false, "Wrote hello.txt"], ["call_2", true, "exit 1"]]);
         const asked = out.find(e => e.type === "permission_request");
         assert.deepStrictEqual([asked.id, asked.permission, asked.patterns], ["per_1", "edit", ["hello.txt"]]);
         assert.strictEqual(out.find(e => e.type === "permission_resolved").id, "per_1");
         assert.strictEqual(V2E.permissionSession("per_1"), SID);
         assert.deepStrictEqual(out[out.length - 1], {type: "done", reason: "complete"});
+    },
+
+    v2_waits_for_subagents_that_work_in_the_background() {
+        const run = () => {
+            const out = [];
+            const m = V2E.createEventMapper("root", e => out.push(plain(e)), createInner);
+            const ev = (sid, type, data) => m.handle({type, data: Object.assign({sessionID: sid}, data)});
+            const say = (mid, text) => ev("root", "session.text.delta", {assistantMessageID: mid, ordinal: 0, delta: text});
+            const done = () => out.filter(e => e.type === "done").length;
+            ev("root", "session.execution.started", {});
+            return {out, m, ev, say, done};
+        };
+        // The order OpenCode 2.4.3 sent it in.
+        let t = run();
+        t.ev("kid", "session.created", {parentID: "root"}); t.ev("kid", "session.execution.started", {});
+        t.say("m1", "Waiting."); t.ev("root", "session.execution.succeeded", {});
+        assert.strictEqual(t.done(), 0, "the subagent still works");
+        t.ev("kid", "session.execution.succeeded", {});
+        t.ev("root", "session.inbox.enqueued", {inboxID: "i1", item: {type: "synthetic"}});
+        t.ev("root", "session.execution.started", {}); t.ev("root", "session.inbox.delivered", {inboxID: "i1"});
+        t.say("m2", "turquoise"); t.ev("root", "session.execution.succeeded", {});
+        assert.strictEqual(t.done(), 1);
+        assert.deepStrictEqual(t.out.filter(e => e.type === "text_delta").map(e => e.delta), ["Waiting.", "\n\n", "turquoise"]);
+        // A result that came just before the reply ended is still to be read.
+        t = run();
+        t.ev("kid", "session.created", {parentID: "root"}); t.ev("kid", "session.execution.failed", {error: {message: "x"}});
+        t.ev("root", "session.inbox.enqueued", {inboxID: "i1", item: {type: "synthetic"}});
+        t.ev("root", "session.execution.succeeded", {}); assert.strictEqual(t.done(), 0);
+        t.ev("root", "session.inbox.delivered", {inboxID: "i1"}); t.ev("root", "session.execution.succeeded", {}); assert.strictEqual(t.done(), 1);
+        assert.ok(!t.out.some(e => e.type === "error"), "a subagent's failure is the agent's business");
+        // Stopped: at once. Another chat's subagent: not ours. A lost connection: the server's list counts.
+        t = run(); t.ev("kid", "session.created", {parentID: "root"}); t.ev("root", "session.execution.interrupted", {}); assert.strictEqual(t.done(), 1);
+        t = run(); t.ev("kid", "session.created", {parentID: "other"}); t.ev("root", "session.execution.succeeded", {}); assert.strictEqual(t.done(), 1);
+        t = run(); t.ev("kid", "session.created", {parentID: "root"}); t.ev("grandkid", "session.created", {parentID: "kid"});
+        assert.deepStrictEqual(plain(t.m.subagents.running()), ["kid", "grandkid"]);
+        t.m.subagents.sync({grandkid: {}}); assert.ok(t.m.subagents.waiting()); t.m.subagents.sync({}); assert.ok(!t.m.subagents.waiting());
+    },
+
+    v2_forms_are_questions() {
+        const out = [];
+        const m = V2E.createEventMapper(SID, e => out.push(plain(e)), createInner);
+        // As 2.4 sends its question tool; then the other field types.
+        m.handle({type: "form.created", data: {form: {id: "frm_1", sessionID: SID, title: "Questions", fields: [
+            {key: "q0", title: "Drink", description: "Tea or coffee?", type: "string", custom: true, options: [{value: "t", label: "Tea", description: "hot"}, {value: "c", label: "Coffee"}]},
+            {key: "q1", type: "multiselect", title: "Extras", options: [{value: "m", label: "Milk"}, {value: "s", label: "Sugar"}]},
+            {key: "secret", type: "string", hidden: true}, {key: "ok", type: "boolean", title: "Sure?"}, {key: "n", type: "integer", title: "Cups"}]}}});
+        const q = out.find(e => e.type === "question_request");
+        assert.strictEqual(q.id, "frm_1");
+        assert.deepStrictEqual(q.questions[0], {header: "Drink", question: "Tea or coffee?", options: [{label: "Tea", description: "hot"}, {label: "Coffee", description: ""}], multiple: false});
+        assert.deepStrictEqual(q.questions.map(x => [x.header, x.multiple, x.options.length]), [["Drink", false, 2], ["Extras", true, 2], ["Sure?", false, 2], ["Cups", false, 0]]);
+        assert.deepStrictEqual(plain(V2E.formAnswer("frm_1", [["Tea"], ["Milk", "Sugar"], ["Yes"], ["2"]])), {q0: "t", q1: ["m", "s"], ok: true, n: 2});
+        assert.deepStrictEqual(plain(V2E.formAnswer("frm_1", [["my own"], [], [], []])), {q0: "my own"});
+        assert.strictEqual(V2E.formSession("frm_1"), SID);
+        const opts = {sessionId: SID, formAnswer: {q0: "t"}};
+        assert.deepStrictEqual(plain(V2.api.questionReply(opts, "frm_1", [["Tea"]])), {method: "POST", path: "/session/" + SID + "/form/frm_1/reply", body: {answer: {q0: "t"}}, withDirectory: false});
+        assert.strictEqual(V2.api.questionReply(opts, "frm_1", null).method, "DELETE");
+        m.handle({type: "form.replied", data: {id: "frm_1", sessionID: SID, answer: {q0: "t"}}});
+        assert.deepStrictEqual(out[out.length - 1], {type: "question_resolved", id: "frm_1", status: "answered"});
+        assert.deepStrictEqual(plain(V2.api.questionEvents({data: [{id: "frm_2"}]})), [{type: "form.created", data: {form: {id: "frm_2"}}}]);
+        assert.deepStrictEqual(plain(V2.api.questionEvents(null)), []);
     },
 
     v2_failure_is_an_error() {
@@ -223,8 +286,10 @@ const tests = {
         assert.deepStrictEqual(requests.map(r => r.url.replace("http://h:1", "")),
             ["/api/session/ses_old/agent", "/api/session/ses_old/model", "/api/session/ses_old/prompt"]);
         assert.deepStrictEqual(requests[0].body, {agent: "plan"});
+        stream.responseText += 'data: {"type":"session.created","data":{"sessionID":"kid","parentID":"ses_old"}}\n\n';
+        stream.onreadystatechange();
         handle.abort();
-        assert.strictEqual(requests[3].url, "http://h:1/api/session/ses_old/interrupt");
+        assert.deepStrictEqual(requests.slice(3).map(r => r.url), ["ses_old", "kid", "ses_old"].map(id => "http://h:1/api/session/" + id + "/interrupt"));
     },
 
     a_catch_up_repeats_nothing_and_knows_when_the_reply_ended() {
@@ -240,7 +305,7 @@ const tests = {
         m.replay(V2.api.history({data: messages}));
         ev("session.text.delta", {ordinal: 1, delta: " part"});
         const all = t => out.filter(e => e.type === t).map(e => e.delta).join("");
-        assert.strictEqual(all("text_delta"), "one two threesecond part");
+        assert.strictEqual(all("text_delta"), "one two three\n\nsecond part");
         assert.strictEqual(all("reasoning_delta"), "hm yes");
         assert.strictEqual(out.filter(e => e.type === "usage").length, 1);
         assert.strictEqual(V2.api.endEvent({data: messages}, "ses_1"), null, "the idle entry is an earlier turn's");

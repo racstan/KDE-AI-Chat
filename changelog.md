@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Pi commands no longer leave a chat waiting.** A command of a Pi extension that gives no reply, such as `/plan`, kept the chat on “Thinking…” until you pressed Stop. It now ends at once. Memories are no longer put in front of a Pi command, which kept it from running.
 - **The docs and Settings say that Pi and OpenCode may not ask first.** The FAQ wrongly said they ask before they change things. Pi never asks by itself, and OpenCode allows most things by default.
 - **A model outside your plan no longer blames your API key.** Providers often refuse such a model with HTTP 401 or 403, and the card then said your key was rejected. It now says the model isn't available to you and offers “Change model”.
+- **OpenCode 2: steps show their names, and changed files are listed.** Every step was called “tool”, and the list of changed files stayed empty.
+- **OpenCode 2: the result of a sub-agent arrives.** OpenCode 2 runs sub-agents in the background and answers again when they are done. The chat had stopped listening by then, so you only saw that one was started. Chats, schedules and background tasks now wait for it, and Stop also stops the sub-agents.
+- **OpenCode: paragraphs no longer run together.** What the agent wrote before and after a step was joined without a space.
+- **OpenCode 2: questions show in the chat.** When OpenCode 2 asked you something, nothing appeared and the chat waited until you pressed Stop. Its questions are now cards you can answer or dismiss. In schedules and background tasks, where nobody can answer, OpenCode is told to go on without an answer and the reply says so.
 - **The message box scrolls** when the text is longer than the box. ([#21](https://github.com/racstan/KDE-AI-Chat/issues/21))
 
 ## [1.6.2] - 2026-12-23

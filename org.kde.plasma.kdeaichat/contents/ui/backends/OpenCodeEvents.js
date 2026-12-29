@@ -28,6 +28,7 @@ function createEventMapper(sessionId, emit) {
     var tools = {};          // callID -> last status
     var counted = {};        // step-finish partIDs whose usage was reported
     var children = {};       // sessionID -> true: subagent sessions started by this one
+    var lastText = "";       // partID of the text shown last
     var busy = false;
     var errored = false;
     var finished = false;
@@ -50,11 +51,20 @@ function createEventMapper(sessionId, emit) {
         return role === "assistant";
     }
 
+    // A new text after a tool step starts a new paragraph.
+    function emitDelta(partId, kind, delta) {
+        if (kind !== "reasoning" && delta !== "") {
+            if (lastText !== "" && lastText !== partId) emit({"type": "text_delta", "delta": "\n\n"});
+            lastText = partId;
+        }
+        emit({"type": kind === "reasoning" ? "reasoning_delta" : "text_delta", "delta": delta});
+    }
+
     function emitText(partId, kind, text) {
         var state = parts[partId] || (parts[partId] = {"kind": kind, "emitted": 0});
         state.kind = kind;
         if (text.length > state.emitted) {
-            emit({"type": kind === "reasoning" ? "reasoning_delta" : "text_delta", "delta": text.substring(state.emitted)});
+            emitDelta(partId, kind, text.substring(state.emitted));
             state.emitted = text.length;
         }
     }
@@ -155,7 +165,7 @@ function createEventMapper(sessionId, emit) {
         } else if (type === "message.part.delta") {
             var state = parts[props.partID];
             if (props.field === "text" && state && roles[props.messageID] === "assistant") {
-                emit({"type": state.kind === "reasoning" ? "reasoning_delta" : "text_delta", "delta": String(props.delta || "")});
+                emitDelta(props.partID, state.kind, String(props.delta || ""));
                 state.emitted += String(props.delta || "").length;
             }
         } else if (type === "file.edited") {

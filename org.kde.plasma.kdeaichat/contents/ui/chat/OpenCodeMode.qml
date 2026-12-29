@@ -275,6 +275,8 @@ QtObject {
         var target = mode.openCodeTarget(chat.currentSessionId);
         target.directory = chat.messages[index].openCodeDirectory || target.directory;
         var answers = isReject ? null : (Array.isArray(answerValue) ? answerValue : [[String(answerValue || "")]]);
+        target.sessionId = OpenCodeV2Events.formSession(questionId) || chat.currentOpenCodeSessionId(chat.currentSessionId);
+        target.formAnswer = isReject ? null : OpenCodeV2Events.formAnswer(questionId, answers);
         chat.updateMessageAt(index, function(msg) { msg.status = isReject ? "dismissing..." : "answering..."; });
         OpenCodeBackend.replyQuestion(target, questionId, answers, function(ok, status) {
             chat.updateMessageAt(chat.findRequestMessage("question_request", "questionId", questionId), function(msg) {

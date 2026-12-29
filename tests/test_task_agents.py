@@ -146,3 +146,36 @@ def test_opencode_v2_permission_reply_follows_decide(monkeypatch):
     schedule_opencode_v2._on_event("http://x", "", "", "s", event, [], {}, lambda k, l: True)
     schedule_opencode_v2._on_event("http://x", "", "", "s", event, [], {}, None)
     assert sent == [{"decision": "once"}, {"decision": "reject"}]
+
+
+def test_a_question_from_opencode_2_never_blocks_when_nobody_can_answer(monkeypatch):
+    calls, notes = [], []
+    monkeypatch.setattr(schedule_opencode_v2, "_call", lambda base, password, method, path, *rest, **more: calls.append((method, path, rest[1] if len(rest) > 1 else None)))
+    form = {"type": "form.created", "data": {"form": {"id": "frm_1", "sessionID": "s", "fields": []}}}
+    schedule_opencode_v2._on_event("http://x", "", "", "s", form, notes, {}, None)
+    schedule_opencode_v2._on_event("http://x", "", "", "another", form, notes, {}, None)
+    assert calls == [("DELETE", "/api/session/s/form/frm_1", None)] and len(notes) == 1 and "dismissed" in notes[0]
+    form["data"]["form"]["fields"] = [{"key": "q0", "type": "string", "options": [{"value": "a", "label": "A"}], "custom": True},
+                                      {"key": "q1", "type": "multiselect", "options": [], "custom": True}]
+    schedule_opencode_v2._on_event("http://x", "", "", "s", form, notes, {}, None)
+    said = schedule_opencode_v2.NOBODY   # dismissing would end the whole run
+    assert calls[1] == ("POST", "/api/session/s/form/frm_1/reply", {"answer": {"q0": said, "q1": [said]}}) and "go on" in notes[1]
+    form["data"]["form"]["fields"].append({"key": "ok", "type": "boolean"})
+    schedule_opencode_v2._on_event("http://x", "", "", "s", form, notes, {}, None)
+    assert calls[2][0] == "DELETE"
+
+
+def test_an_opencode_2_run_waits_for_its_subagents():
+    ended = {}
+
+    def ev(who, kind, **data):
+        schedule_opencode_v2._on_event("http://x", "", "", "root", {"type": kind, "data": {"sessionID": who, **data}}, [], ended, None)
+        return bool(ended.get("done"))
+
+    ev("kid", "session.created", parentID="root")
+    assert not ev("root", "session.execution.succeeded")
+    ev("kid", "session.execution.succeeded")
+    ev("root", "session.inbox.enqueued", inboxID="i", item={"type": "synthetic"})
+    assert not ev("root", "session.execution.succeeded")
+    ev("root", "session.inbox.delivered", inboxID="i")
+    assert ev("root", "session.execution.succeeded")

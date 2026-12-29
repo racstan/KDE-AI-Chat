@@ -82,7 +82,8 @@ def scripted_run_v2(prompt_text):
     steps = [
         ("session.execution.started", s),
         ("session.reasoning.delta", {**a, "ordinal": 0, "delta": "I'll write the file."}),
-        ("session.tool.called", {**a, "id": "call_1", "name": "write", "input": {"filePath": "hello.txt"}, "executed": True}),
+        ("session.tool.input.started", {**a, "id": "call_1", "name": "write"}),
+        ("session.tool.called", {**a, "id": "call_1", "input": {"path": "hello.txt", "content": "hi"}, "executed": False}),
         ("permission.asked", {**s, "id": "per_mock", "action": "edit", "resources": ["hello.txt"], "save": [], "metadata": {}}),
         ("session.tool.success", {**a, "id": "call_1", "content": [{"type": "text", "text": "Wrote hello.txt"}], "executed": True}),
         ("session.text.delta", {**a, "ordinal": 0, "delta": "Created "}),

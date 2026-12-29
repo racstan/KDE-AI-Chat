@@ -71,7 +71,7 @@ PC3.ScrollView {
                         Image {
                             anchors.fill: parent
                             visible: !fileChip.modelData.loading && fileChip.modelData.type === "image"
-                            source: fileChip.modelData.content ? ("data:" + (fileChip.modelData.mimeType || "image/png") + ";base64," + fileChip.modelData.content) : ("file://" + fileChip.modelData.path)
+                            source: fileChip.modelData.type !== "image" ? "" : fileChip.modelData.content ? ("data:" + (fileChip.modelData.mimeType || "image/png") + ";base64," + fileChip.modelData.content) : ("file://" + fileChip.modelData.path)
                             fillMode: Image.PreserveAspectCrop
                             clip: true
                         }

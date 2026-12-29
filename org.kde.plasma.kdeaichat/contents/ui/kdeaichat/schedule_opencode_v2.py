@@ -4,8 +4,8 @@ Used by schedule_opencode.run when the probe finds a 2.x server. Route and
 field names follow docs/plan/08-opencode-v2.md. The prompt returns once it is
 queued, so the end of the run is read from the event stream (with polling of
 ``/api/session/active`` as a fallback); the reply is then read from the
-session's messages. Nobody can answer a permission request: each one for this
-session is refused and the reply says so. Auth is HTTP Basic (see opencode_probe).
+session's messages. Nobody can answer a permission request or a question (a
+"form"): each one for this session is refused (a question is answered with "nobody is here") and the reply says so. Auth is HTTP Basic (see opencode_probe).
 """
 import json
 import threading
@@ -18,6 +18,7 @@ from typing import Any, Callable, Dict, List, Optional
 from kdeaichat import opencode_probe
 from kdeaichat.schedule_direct import RunError
 
+NOBODY = "Nobody is here to answer. Go on without an answer, using your best judgement."
 END_EVENTS = ("session.execution.succeeded", "session.execution.failed", "session.execution.interrupted", "session.idle")
 
 
@@ -76,14 +77,61 @@ def _watch(base: str, password: str, directory: str, sid: str, notes: List[str],
             stop.wait(1)
 
 
+def _track_subagents(sid: str, kind: Any, data: Dict[str, Any], ended: Dict[str, Any]) -> bool:
+    """True while subagents work or their results wait to be read: 2.x runs them in the background, and the
+    session answers once more by itself when they are done (the widget: createSubagentWatch in OpenCodeV2Events.js)."""
+    known, running, results = (ended.setdefault(k, set()) for k in ("known", "running", "results"))
+    who = str(data.get("sessionID") or "")
+    if kind == "session.created" and (data.get("parentID") == sid or data.get("parentID") in known):
+        known.add(who)
+        running.add(who)
+    elif kind == "session.inbox.enqueued" and who == sid and (data.get("item") or {}).get("type") == "synthetic":
+        results.add(data.get("inboxID"))
+    elif kind == "session.inbox.delivered":
+        results.discard(data.get("inboxID"))
+    elif kind == "session.execution.started" and who in known:
+        running.add(who)
+    elif kind in END_EVENTS:
+        running.discard(who)
+    return bool(running or results)
+
+
+def _nobody_answer(form: Dict[str, Any]) -> Dict[str, Any]:
+    """The answer saying nobody is here, or {} if a field takes no free text. Dismissing a form ends the whole run."""
+    answer: Dict[str, Any] = {}
+    for field in form.get("fields") or []:
+        if not isinstance(field, dict) or field.get("hidden") is True:
+            continue
+        free = field.get("custom") is True or (field.get("type") == "string" and not field.get("options"))
+        if field.get("type") not in ("string", "multiselect") or not free or not field.get("key"):
+            return {}
+        answer[str(field["key"])] = [NOBODY] if field["type"] == "multiselect" else NOBODY
+    return answer
+
+
 def _on_event(base: str, password: str, directory: str, sid: str, event: Any, notes: List[str], ended: Dict[str, Any],
               decide: Decide = None) -> None:
     if not isinstance(event, dict) or not isinstance(event.get("data"), dict):
         return
     data = event["data"]
+    kind = event.get("type")
+    waiting = _track_subagents(sid, kind, data, ended)
+    form = data.get("form")
+    if kind == "form.created" and isinstance(form, dict) and form.get("sessionID") == sid:
+        path = f"/api/session/{_quote(sid)}/form/{_quote(str(form.get('id', '')))}"
+        answer = _nobody_answer(form)
+        notes.append("OpenCode asked a question; no one was there to answer, so "
+                     + ("it was told to go on without one." if answer else "it was dismissed."))
+        try:
+            if answer:
+                _call(base, password, "POST", path + "/reply", "", {"answer": answer})
+            else:
+                _call(base, password, "DELETE", path)
+        except (OSError, ValueError):
+            pass
+        return
     if data.get("sessionID") != sid:
         return
-    kind = event.get("type")
     if kind == "permission.asked":
         what = str(data.get("action") or "a tool")
         allow = decide("permission", what) if decide else False
@@ -95,7 +143,7 @@ def _on_event(base: str, password: str, directory: str, sid: str, event: Any, no
                   "", {"decision": "once" if allow else "reject"})
         except (OSError, ValueError):
             pass
-    elif kind in END_EVENTS:
+    elif kind in END_EVENTS and (not waiting or kind in ("session.execution.failed", "session.execution.interrupted")):
         if kind == "session.execution.failed":
             err = data.get("error")
             ended["error"] = str((err.get("message") if isinstance(err, dict) else err) or "the request failed.")
@@ -159,7 +207,7 @@ def _wait(base: str, password: str, directory: str, sid: str, ended: Dict[str, A
             active = _data(_call(base, password, "GET", "/api/session/active", directory)) or {}
         except (OSError, ValueError):
             continue
-        idle_polls = idle_polls + 1 if sid not in active else 0
+        idle_polls = idle_polls + 1 if not any(s in active for s in {sid} | ended.get("known", set())) else 0
         if idle_polls >= 3:
             return
     if not ended.get("done"):

@@ -149,8 +149,19 @@ var api = {
         for (var i = 0; Array.isArray(list) && i < list.length; i++) events.push({"type": "permission.asked", "data": list[i]});
         return events;
     },
-    "questionsPath": "",
+    "questionsPath": "/form",
+    "questionEvents": function(json) {
+        var list = _data(json);
+        return (Array.isArray(list) ? list : []).map(function(form) { return {"type": "form.created", "data": {"form": form}}; });
+    },
+    // options.formAnswer: OpenCodeV2Events.formAnswer; answers null cancels the form.
+    "questionReply": function(options, requestId, answers) {
+        var path = "/session/" + encodeURIComponent(options.sessionId || "") + "/form/" + encodeURIComponent(requestId);
+        return answers === null ? {"method": "DELETE", "path": path, "body": null, "withDirectory": false}
+            : {"method": "POST", "path": path + "/reply", "body": {"answer": options.formAnswer || {}}, "withDirectory": false};
+    },
     "statusPath": "/session/active",
+    "running": function(json) { return _data(json) || {}; },
     // true while the session runs (a session missing from the map is idle).
     "busy": function(json, sessionId) {
         var d = _data(json);

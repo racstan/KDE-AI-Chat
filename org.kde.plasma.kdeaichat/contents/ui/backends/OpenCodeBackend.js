@@ -67,6 +67,13 @@ var V1 = {
         return events;
     },
     "questionsPath": "/question",
+    "questionEvents": function(json) {
+        return (Array.isArray(json) ? json : []).map(function(q) { return {"type": "question.asked", "properties": q}; });
+    },
+    "questionReply": function(options, requestId, answers) {
+        return {"method": "POST", "path": "/question/" + encodeURIComponent(requestId) + (answers === null ? "/reject" : "/reply"),
+                "body": answers === null ? null : {"answers": answers}};
+    },
     "statusPath": "/session/status",
     "busy": function(json, sessionId) { return !!json && typeof json === "object" && !!json[sessionId] && json[sessionId].type !== "idle"; },
     "abort": function(sessionId) { return {"path": "/session/" + encodeURIComponent(sessionId) + "/abort", "body": null}; },
@@ -218,8 +225,14 @@ function send(options) {
         function finishWithStatus() {
             if (messages && api.endEvent) {
                 var end = api.endEvent(messages, sessionId);
-                if (end) m.handle(end);
-                else m.syncStatus(true);
+                if (!end) { m.syncStatus(true); return; }
+                if (!m.subagents || !m.subagents.waiting()) { m.handle(end); return; }
+                get(api.statusPath, function(s4, t4) {   // subagents worked when the connection was lost: do they still?
+                    var states = _json(s4, t4, null);
+                    m.subagents.sync(api.running(states));
+                    if (api.busy(states, sessionId)) m.syncStatus(true);
+                    else m.handle(end);
+                });
                 return;
             }
             get(api.statusPath, function(s3, t3) {
@@ -235,10 +248,9 @@ function send(options) {
             get(api.permissionsPath, function(s1, t1) {
                 var asked = api.permissionEvents(_json(s1, t1, null));
                 for (var i = 0; i < asked.length; i++) m.handle(asked[i]);
-                if (!api.questionsPath) { finishWithStatus(); return; }
                 get(api.questionsPath, function(s2, t2) {
-                    var questions = _json(s2, t2, []);
-                    for (var j = 0; Array.isArray(questions) && j < questions.length; j++) m.handle({"type": "question.asked", "properties": questions[j]});
+                    var questions = api.questionEvents(_json(s2, t2, null));
+                    for (var j = 0; j < questions.length; j++) m.handle(questions[j]);
                     finishWithStatus();
                 });
             });
@@ -311,8 +323,15 @@ function send(options) {
         "abort": function() {
             if (closed) return;
             if (sessionId) {
-                var stop = api.abort(sessionId);
-                call("POST", stop.path, stop.body, 10000, function() {});
+                var stopSession = function(id, done) {
+                    var stop = api.abort(id);
+                    call("POST", stop.path, stop.body, 10000, done);
+                };
+                stopSession(sessionId, function() {});
+                // A stopped subagent reports back, which wakes the session a moment later: stop that as well.
+                (mapper && mapper.subagents ? mapper.subagents.running() : []).forEach(function(id) {
+                    stopSession(id, function() { later(function() { stopSession(sessionId, function() {}); }, 300); });
+                });
             }
             if (mapper) mapper.markAborted();
             else { options.onEvent({"type": "done", "reason": "aborted"}); close(); }
@@ -333,7 +352,8 @@ function replyPermission(options, requestId, reply, done) {
 // Answers a question: answers is one array of selected labels per question;
 // null rejects it.
 function replyQuestion(options, requestId, answers, done) {
-    var path = "/question/" + encodeURIComponent(requestId) + (answers === null ? "/reject" : "/reply");
-    _request(options.xhrFactory, "POST", url(options.baseUrl, path, options.directory),
-             answers === null ? null : {"answers": answers}, 15000, function(status) { if (done) done(status >= 200 && status < 300, status); }, options.auth);
+    var api = options.api || V1;
+    var request = api.questionReply(options, requestId, answers);
+    _request(options.xhrFactory, request.method, api.url(options.baseUrl, request.path, request.withDirectory === false ? "" : options.directory),
+             request.body, 15000, function(status) { if (done) done(status >= 200 && status < 300, status); }, options.auth);
 }
