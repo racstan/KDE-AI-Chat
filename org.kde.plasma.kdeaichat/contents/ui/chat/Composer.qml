@@ -165,6 +165,8 @@ ColumnLayout {
         }
     }
 
+    AgentPanel { chat: composer.chat }
+
     ComposerStatus {
         chat: composer.chat
         settingUp: composer.settingUp

@@ -46,10 +46,19 @@ You set up providers in [Providers](providers.md). The widget sends your message
 
 The model you choose is always used, also when the chat has an agent (such as `build`) that names its own model in OpenCode's configuration. Leave the model empty to let the agent use its own.
 
-In an OpenCode chat you can pick the agent and the folder it works in. The agent shows what it is doing in cards, and asks for permission before it changes things: you answer with **Allow**, **Always allow** or **Reject**. If the popup is closed, an "input needed" notification lets you answer from the desktop.
+In an OpenCode chat you can pick the agent and the folder it works in. The agent shows what it is doing in cards. When OpenCode asks for permission, you answer with **Allow**, **Always allow** or **Reject**; [by default it rarely asks](#does-the-agent-ask-first). If the popup is closed, an "input needed" notification lets you answer from the desktop.
 
 ![OpenCode at work: thinking, steps and a permission request](media/chat-opencode-light.png)
 *OpenCode at work: thinking, steps and a permission request.*
+
+## Does the agent ask first?
+
+In direct chats the widget asks you before a tool changes something or goes online. In OpenCode and Pi chats that is up to the agent:
+
+- **Pi** has no permission questions of its own. It changes files and runs commands without asking, unless you add an extension that asks.
+- **OpenCode** asks only for what its [permission settings](https://opencode.ai/docs/permissions/) say. By default it allows most things.
+
+So give such a chat a folder you have a backup of, or that is under version control.
 
 ## Pi mode
 
@@ -57,6 +66,18 @@ In an OpenCode chat you can pick the agent and the folder it works in. The agent
 2. Choose the **Provider**, **Model** and **Thinking** level for new Pi chats. The list comes from Pi itself.
 
 The widget starts a small helper that runs one Pi per chat, in the chat's own folder. It stops by itself when idle.
+
+**Pi doesn't ask before it changes files or runs commands.** See [Does the agent ask first?](#does-the-agent-ask-first)
+
+### Pi extensions
+
+[Extensions](https://pi.dev/packages) add tools and commands to Pi. The widget uses the ones Pi has, and **Settings → Connection → Through Pi** lists them:
+
+- **Install** adds a package by its npm name; the buttons beside a package update or remove it. This uses Pi's own commands, so the terminal shows the same. An extension is a program that can do everything you can on this computer: install only ones you trust.
+- Files you put in Pi's own `extensions` folder are named too, but you manage those yourself. Packages from git or a folder are installed with `pi install` in a terminal.
+- Type **/** in a Pi chat to see the commands of your extensions and skills. A command that gives no reply ends with "Command done."
+- What an extension shows, such as a plan's to-do list, appears above the message box. Its questions appear as cards in the chat. Extensions that draw their own screens work only in a terminal.
+- A chat uses a new or changed extension from its next message on; an incognito chat only when it is started anew.
 
 ![A Pi chat](media/chat-pi-light.png)
 *A Pi chat.*

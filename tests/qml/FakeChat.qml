@@ -142,6 +142,7 @@ QtObject {
     property var piProviderCandidates: []
     property var piProviderModelMap: ({})
     property bool piModelsFetching: false
+    property var piExtensionsRef: null
     property var piModelFetchWaiters: []
     property string openCodeAgent: ""
     property string openCodeWorkspaceCwd: ""

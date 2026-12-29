@@ -83,6 +83,8 @@ Kirigami.FormLayout {
         });
     }
 
+    SettingHelp { objectName: "asksFirstNote"; font: Kirigami.Theme.defaultFont; text: i18n("Pi changes files and runs commands without asking you first. Choose a folder you have a backup of.") }
+
     RowLayout {
         Kirigami.FormData.label: i18n("Provider:")
         Layout.fillWidth: true
@@ -142,5 +144,23 @@ Kirigami.FormLayout {
         text: pi.status
         wrapMode: Text.Wrap
         opacity: 0.8
+    }
+
+    Kirigami.Separator {
+        Kirigami.FormData.isSection: true
+        Kirigami.FormData.label: i18n("Pi extensions")
+    }
+
+    PiExtensionList {
+        id: extensionList
+        Layout.fillWidth: true
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 28
+        helper: pi.helper
+        active: pi.active
+    }
+
+    SettingHelp {
+        text: i18n("Extensions add tools and commands to Pi. They are shared with Pi in a terminal, and a chat uses a change from its next message on.")
+        details: i18n("A chat lists the commands of its extensions when you type / in the message box. Find packages at pi.dev/packages.")
     }
 }

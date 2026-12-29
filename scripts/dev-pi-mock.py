@@ -7,6 +7,9 @@ pauses at a dialog until the client answers it, and `abort` ends the run the
 way Pi does. With KDEAICHAT_PI_MOCK_LOG set, the arguments, folder and every
 command received are appended there as JSON lines.
 
+A prompt that starts with "/handled" is an extension's command that starts no reply, and one that
+starts with "/replies" is one that starts a reply itself; both are answered as Pi 1.7 does.
+
 Install as `pi` by putting a symlink named `pi` on PATH.
 """
 import json
@@ -65,6 +68,14 @@ def main():
         log({"command": command})
         if command.get("type") == "prompt":
             aborted.clear()
+            text = str(command.get("message", ""))
+            if text.startswith(("/handled", "/replies")):
+                emit({"type": "extension_ui_request", "id": "s1", "method": "setStatus", "statusKey": "plan", "statusText": "plan on"})
+                emit({"type": "response", "id": command.get("id"), "command": "prompt", "success": True, "data": {"disposition": "handled"}})
+                if text.startswith("/handled"):
+                    continue
+                emit({"type": "agent_start"})
+                time.sleep(1)
             threading.Thread(target=replay, args=(command.get("id"),), daemon=True).start()
         elif command.get("type") == "abort":
             aborted.set()

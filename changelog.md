@@ -10,10 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Sub-agents (beta).** In a direct chat the AI can hand jobs to sub-agents that work on their own, also several at once, and get their answers back. Turn it on in Settings › Features. ([#21](https://github.com/racstan/KDE-AI-Chat/issues/21))
 - **Longest reply** in Settings › Chat sets how many tokens a direct reply may have. ([#21](https://github.com/racstan/KDE-AI-Chat/issues/21))
+- **Pi extensions.** Settings › Connection › Through Pi lists the extensions Pi has, and can install one from npm, update it and remove it. In a Pi chat, typing / lists the commands of your extensions and skills, and what an extension shows, such as a plan's to-do list, appears above the message box.
 
 ### Fixed
 - **Long replies from local models are no longer cut off.** Direct chats always asked for at most 4096 tokens. A model on your computer or your own network now has no limit unless you set one, also in background tasks and schedules. ([#21](https://github.com/racstan/KDE-AI-Chat/issues/21))
 - **A reply that reaches a token limit says so** instead of just stopping.
+- **Pi commands no longer leave a chat waiting.** A command of a Pi extension that gives no reply, such as `/plan`, kept the chat on “Thinking…” until you pressed Stop. It now ends at once. Memories are no longer put in front of a Pi command, which kept it from running.
+- **The docs and Settings say that Pi and OpenCode may not ask first.** The FAQ wrongly said they ask before they change things. Pi never asks by itself, and OpenCode allows most things by default.
 - **The message box scrolls** when the text is longer than the box. ([#21](https://github.com/racstan/KDE-AI-Chat/issues/21))
 
 ## [1.6.2] - 2026-12-23

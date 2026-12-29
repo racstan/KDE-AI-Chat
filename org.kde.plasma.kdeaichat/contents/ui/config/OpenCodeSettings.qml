@@ -222,6 +222,8 @@ Kirigami.FormLayout {
         });
     }
 
+    SettingHelp { objectName: "asksFirstNote"; font: Kirigami.Theme.defaultFont; text: i18n("By default OpenCode changes files and runs most commands without asking you first; its own permission settings decide. Choose a folder you have a backup of.") }
+
     QQC2.ComboBox {
         id: versionBox
         objectName: "openCodeVersion"

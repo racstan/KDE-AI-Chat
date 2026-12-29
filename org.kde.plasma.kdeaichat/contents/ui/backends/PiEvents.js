@@ -10,6 +10,9 @@
 // `editor` dialogs become a question_request with one question. Answers go
 // back with BridgeBackend.answer(). `notify` dialogs and retries become
 //   {type: "notice", message, level}
+// What extensions show or type goes to chat/PiExtensions.qml:
+//   {type: "agent_status", key, text}, {type: "agent_panel", key, lines}, {type: "agent_input", text}
+// ("" or no lines: that one is gone).
 //
 // Self-contained (no QML globals, no .import), so tests run it in node.
 
@@ -20,6 +23,12 @@ function _text(content) {
     for (var i = 0; i < (content || []).length; i++)
         if (content[i] && content[i].type === "text") out.push(String(content[i].text || ""));
     return out.join("\n");
+}
+
+// Extensions colour their text for a terminal; here only the text counts.
+function _plain(value) {
+    return String(value === undefined || value === null ? "" : value).substring(0, 4000)
+        .replace(/\x1b(?:\[[0-?]*[ -\/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\))/g, "").replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "");
 }
 
 // Turns Pi RPC events (one parsed JSON object each) into backend events.
@@ -70,6 +79,13 @@ function createEventMapper(emit) {
                   "options": options, "custom": method !== "select", "multiple": false}]});
         } else if (method === "notify") {
             emit({"type": "notice", "message": String(event.message || ""), "level": String(event.notifyType || "info")});
+        } else if (method === "setStatus") {
+            emit({"type": "agent_status", "key": String(event.statusKey || ""), "text": _plain(event.statusText).replace(/\s+/g, " ").trim()});
+        } else if (method === "setWidget") {
+            emit({"type": "agent_panel", "key": String(event.widgetKey || ""),
+                  "lines": Array.isArray(event.widgetLines) ? event.widgetLines.slice(0, 200).map(_plain) : []});
+        } else if (method === "set_editor_text") {
+            emit({"type": "agent_input", "text": String(event.text || "")});
         }
     }
 
@@ -125,6 +141,9 @@ function createEventMapper(emit) {
             } else if (type === "extension_error") {
                 emit({"type": "notice", "message": "A Pi extension failed: " + String(event.error || ""), "level": "warning"});
             } else if (type === "agent_settled") {
+                // An extension's command that started no reply (pi_bridge_server.py): say that it ran.
+                if (event.handled === true && !wroteText && !errored && !aborted)
+                    emit({"type": "text_delta", "delta": "Command done."});
                 finish(errored ? "error" : aborted ? "aborted" : "complete");
             } else if (type === "bridge_exit") {
                 var detail = String(event.stderr || "").trim().split("\n").slice(-5).join("\n");

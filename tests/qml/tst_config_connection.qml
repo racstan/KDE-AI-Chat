@@ -79,6 +79,10 @@ Item {
         property var piReply: ({"providers": [{"id": "ollama", "models": ["llama3.2", "qwen3:8b"]}, {"id": "opencode", "models": ["big-pickle"]}]})
         readonly property QtObject fakeHelper: QtObject {
             function run(command, payload, done) {
+                if (command === "pi_extensions_list") {   // config/PiExtensionList.qml, tested in tst_pi_extensions.qml
+                    done(JSON.stringify({"packages": [], "files": ["plan-mode"]}), 0, "");
+                    return;
+                }
                 testCase.piCommands.push(command);
                 if (command === "wallet_keys_save") {
                     testCase.keyPayloads.push(payload);

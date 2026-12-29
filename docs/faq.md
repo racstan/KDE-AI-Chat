@@ -25,7 +25,7 @@ Archive it. Archived chats are under **Archived** in the history, and you can re
 Only a KRunner question without files is sent at once. With files or selected text, the question waits in the message box until you press Send. See [Desktop integration](desktop-integration.md).
 
 ### Can the AI see my files?
-Only the files you attach. In OpenCode and Pi modes, the agent can read and change files in the chat's folder, and asks you for permission before it changes things.
+Only the files you attach. In OpenCode and Pi modes, the agent can read and change files and run commands, and usually **does not ask you first**. Pi never asks by itself: only an extension you add to Pi can make it ask. OpenCode asks only for what its own permission settings say, and by default it allows most things. So choose a folder you have a backup of. See [Modes](modes.md#does-the-agent-ask-first).
 
 ### Why are the translations not perfect?
 They were made by machine and have not been checked by people who speak those languages. You can help: see [Translating](translating.md).

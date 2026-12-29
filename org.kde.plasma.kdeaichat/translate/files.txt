@@ -2,6 +2,7 @@ contents/config/config.qml
 contents/ui/chat/AcpMode.qml
 contents/ui/chat/AcpSessionList.qml
 contents/ui/chat/ActivityBox.qml
+contents/ui/chat/AgentPanel.qml
 contents/ui/chat/AgUiMode.qml
 contents/ui/chat/AnswerChoices.qml
 contents/ui/chat/AskInbox.qml
@@ -150,6 +151,7 @@ contents/ui/config/MemoryRow.qml
 contents/ui/config/ModeChooser.qml
 contents/ui/config/OpenCodeSettings.qml
 contents/ui/ConfigPersonality.qml
+contents/ui/config/PiExtensionList.qml
 contents/ui/config/PiSettings.qml
 contents/ui/config/ProviderChecker.qml
 contents/ui/config/ProviderEditor.qml

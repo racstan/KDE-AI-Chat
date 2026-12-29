@@ -304,3 +304,37 @@ def test_a_bad_content_length_is_refused(bridge):
         response = conn.getresponse()
         assert response.status == 413, value
         conn.close()
+
+
+def test_a_command_that_starts_no_reply_ends_the_wait(bridge):
+    q = bridge.events("chat-8")
+    body = {"directory": bridge.tmp, "message": "/handled now"}
+    assert bridge.post("/chats/chat-8/prompt", body)[0] == 202
+    events = _until(q, "agent_settled", timeout=5)
+    assert events[-1] == {"type": "agent_settled", "handled": True}
+    assert bridge.get("/chats/chat-8/status") == (200, {"running": False, "alive": True})
+    # The chat goes on, with the same Pi.
+    assert bridge.post("/chats/chat-8/prompt", dict(body, message="hi"))[0] == 202
+    assert "handled" not in _until(q, "agent_settled")[-1]
+    assert sum(1 for entry in _log(bridge) if "argv" in entry) == 1
+
+
+def test_a_command_that_starts_a_reply_is_waited_for(bridge):
+    q = bridge.events("chat-10")
+    assert bridge.post("/chats/chat-10/prompt", {"directory": bridge.tmp, "message": "/replies"})[0] == 202
+    events = _until(q, "agent_settled")
+    assert "handled" not in events[-1] and any(e["type"] == "message_end" for e in events)
+
+
+def test_a_new_extension_restarts_pi_for_the_next_message_but_not_an_incognito_chat(bridge):
+    agent = os.path.join(bridge.tmp, "pi-agent")
+    os.makedirs(agent, exist_ok=True)
+    for chat, extra in (("chat-11", {}), ("chat-12", {"ephemeral": True})):
+        q = bridge.events(chat)
+        for packages in ([], ["npm:" + chat]):
+            with open(os.path.join(agent, "settings.json"), "w", encoding="utf-8") as f:
+                json.dump({"packages": packages}, f)
+            assert bridge.post(f"/chats/{chat}/prompt", dict({"directory": bridge.tmp, "message": "hi"}, **extra))[0] == 202
+            _until(q, "agent_settled")
+    starts = [" ".join(e["argv"]) for e in _log(bridge) if "argv" in e]
+    assert [("--no-session" in s) for s in starts] == [False, False, True]

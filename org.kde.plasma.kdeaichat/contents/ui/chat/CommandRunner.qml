@@ -43,6 +43,8 @@ Item {
             ids.push(options[i].value === "" ? "default" : options[i].value);
         return ids;
     }
+    // Pi's own commands, in a Pi chat (chat/PiExtensions.qml).
+    readonly property var piExtensions: chat && chat.piMode === true && chat.piExtensionsRef ? chat.piExtensionsRef : null
     // What Commands.suggest() needs to list the arguments.
     readonly property var context: ({
         "hasVariants": variantIds.length > 0,
@@ -50,6 +52,7 @@ Item {
         "perChat": !!picker && picker.perChat,
         "watches": watchesOn,
         "tasks": tasksOn,
+        "agentCommands": piExtensions ? piExtensions.commandsFor(chat.currentSessionId) : [],
         "agUi": chat.plasmoid.configuration.agUiEnabled === true,
         "acp": chat.plasmoid.configuration.acpEnabled === true,
         "models": picker ? (picker.modelList || []).map(function(m) { return String(m); }) : []
@@ -60,6 +63,8 @@ Item {
     function track(text) {
         if (text !== "")
             notice = "";
+        if (text.charAt(0) === "/" && piExtensions)
+            piExtensions.load(chat.currentSessionId);
         if (text.charAt(0) !== "/") {
             prepared = false;
         } else if (!prepared && picker && picker.perChat) {
@@ -98,6 +103,8 @@ Item {
             openSettings();
         else if (entry.kind === "command" && text.trim() === "/" + entry.name)
             run(text);
+        else if (entry.kind === "agent" && text.trim() === "/" + entry.name)
+            chat.sendMessage();   // Pi runs it
         else
             complete(entry);
     }

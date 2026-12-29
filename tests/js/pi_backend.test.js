@@ -61,6 +61,21 @@ const tests = {
         assert.deepStrictEqual(out[out.length - 1], {type: "done", reason: "complete"});
     },
 
+    a_command_without_a_reply_says_it_ran() {
+        const out = run([{type: "response", command: "prompt", success: true, data: {disposition: "handled"}}, {type: "agent_settled", handled: true}]);
+        assert.deepStrictEqual(out, [{type: "text_delta", delta: "Command done."}, {type: "done", reason: "complete"}]);
+    },
+
+    extension_status_and_panels_are_plain_text() {
+        const ui = (method, more) => Object.assign({type: "extension_ui_request", id: "1", method}, more);
+        const out = run([ui("setStatus", {statusKey: "p", statusText: "\u001b[33m\u23f8 plan\u001b[39m\n on"}), ui("setStatus", {statusKey: "p"}),
+                         ui("setWidget", {widgetKey: "t", widgetLines: ["\u001b[1m\u2610 one\u001b[0m", "two"]}), ui("setWidget", {widgetKey: "t"}),
+                         ui("set_editor_text", {text: "draft"}), ui("setTitle", {title: "x"})]);
+        assert.deepStrictEqual(out, [{type: "agent_status", key: "p", text: "\u23f8 plan on"}, {type: "agent_status", key: "p", text: ""},
+                                     {type: "agent_panel", key: "t", lines: ["\u2610 one", "two"]}, {type: "agent_panel", key: "t", lines: []},
+                                     {type: "agent_input", text: "draft"}]);
+    },
+
     model_error() {
         const out = run(fixture("pi-0.84-ollama-model-error.jsonl"));
         const err = out.find(e => e.type === "error");
@@ -100,7 +115,8 @@ const tests = {
         assert.strictEqual(out[1].type, "question_request");
         assert.strictEqual(out[1].questions[0].custom, true);
         assert.deepStrictEqual(out[2], {type: "notice", message: "Blocked", level: "warning"});
-        assert.deepStrictEqual(out.slice(3), [{type: "error", message: "Pi refused the message: busy", status: 0}, {type: "done", reason: "error"}]);
+        assert.deepStrictEqual(out[3], {type: "agent_status", key: "k", text: "t"});
+        assert.deepStrictEqual(out.slice(4), [{type: "error", message: "Pi refused the message: busy", status: 0}, {type: "done", reason: "error"}]);
     },
 
     bridge_exit_is_an_error() {

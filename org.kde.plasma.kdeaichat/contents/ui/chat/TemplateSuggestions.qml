@@ -96,6 +96,7 @@ QQC2.Popup {
             width: ListView.view.width - (listBar.visible ? listBar.width : 0)
             highlighted: index === popup.current
             Accessible.name: modelData.kind === "command" ? i18n("Command %1", modelData.name) : modelData.kind === "template" ? i18n("Template %1", modelData.name)
+                : modelData.kind === "agent" ? i18n("Pi command %1", modelData.name)
                 : modelData.kind === "notice" ? popup.noticeTitle + ": " + popup.describe(modelData) : modelData.name
             onClicked: { popup.current = index; popup.chosen(modelData); }
 
