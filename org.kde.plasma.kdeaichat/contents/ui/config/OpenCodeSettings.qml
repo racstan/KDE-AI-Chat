@@ -222,14 +222,7 @@ Kirigami.FormLayout {
         });
     }
 
-    QQC2.Label {
-        objectName: "asksFirstNote"
-        Layout.fillWidth: true
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 28
-        textFormat: Text.PlainText
-        wrapMode: Text.Wrap
-        text: i18n("By default OpenCode changes files and runs most commands without asking you first; its own permission settings decide. Choose a folder you have a backup of.")
-    }
+    SettingHelp { objectName: "asksFirstNote"; font: Kirigami.Theme.defaultFont; text: i18n("By default OpenCode changes files and runs most commands without asking you first; its own permission settings decide. Choose a folder you have a backup of.") }
 
     QQC2.ComboBox {
         id: versionBox

@@ -83,14 +83,7 @@ Kirigami.FormLayout {
         });
     }
 
-    QQC2.Label {
-        objectName: "asksFirstNote"
-        Layout.fillWidth: true
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 28
-        textFormat: Text.PlainText
-        wrapMode: Text.Wrap
-        text: i18n("Pi changes files and runs commands without asking you first. Choose a folder you have a backup of.")
-    }
+    SettingHelp { objectName: "asksFirstNote"; font: Kirigami.Theme.defaultFont; text: i18n("Pi changes files and runs commands without asking you first. Choose a folder you have a backup of.") }
 
     RowLayout {
         Kirigami.FormData.label: i18n("Provider:")
